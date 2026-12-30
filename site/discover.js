@@ -1076,9 +1076,9 @@
     var el = document.createElement("button");
     el.type = "button";
     el.className = "wp-pin";
-    el.setAttribute("aria-label", "My waypoint: " + w.name);
     el.addEventListener("click", function (e) { e.stopPropagation(); showWaypoint(w.lat, w.lon, w); });
     pins[w.id] = new maplibregl.Marker({ element: el }).setLngLat([w.lon, w.lat]).addTo(m);
+    el.setAttribute("aria-label", "My waypoint: " + w.name);
     if (!pinsOn) el.style.display = "none";
   }
   function pinsVisible(on) { pinsOn = on; Object.keys(pins).forEach(function (k) { pins[k].getElement().style.display = on ? "" : "none"; }); }

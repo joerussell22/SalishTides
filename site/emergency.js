@@ -243,13 +243,20 @@
       }
     }
 
-    var rawSubAreas = asList(src.sub_area_ids).concat(asList(src.sub_area_id));
+    var rawSubAreas = asList(src.sub_area_ids).concat(asList(src.sub_area_id), src === input ? [] : asList(input.sub_area_id), asList(input.subArea));
     for (var si = 0; si < rawSubAreas.length; si++) {
       var sub = String(rawSubAreas[si] || "").trim().toLowerCase();
       if (/^ma:(?:(?:2|8)-[12]|1[0-3]|[1-9])\/[a-z0-9-]+$/.test(sub)) {
         subAreaIds.push(sub);
         unitIds.push(sub);
       }
+    }
+
+    var partialAreas = [];
+    var rawPartial = asList(src.partial_areas).concat(src === input ? [] : asList(input.partial_areas));
+    for (var pai = 0; pai < rawPartial.length; pai++) {
+      var pa = normalizeMaCode(rawPartial[pai]);
+      if (pa) partialAreas.push("ma:" + pa);
     }
 
     var rawMas = asList(src.marine_area_codes).concat(
@@ -311,6 +318,12 @@
       } else if (/^(?:pier|mpa|group):[a-z0-9-]+$/.test(rawU)) {
         placeUnitIds.push(rawU);
         unitIds.push(rawU);
+      } else if (/^pier:/.test(rawU)) {
+        var pierSlug = rawU.slice(5).replace(/\bfishing\b/g, " ").replace(/\bpier\b/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        if (pierSlug) {
+          placeUnitIds.push("pier:" + pierSlug);
+          unitIds.push("pier:" + pierSlug);
+        }
       }
     }
 
@@ -334,17 +347,28 @@
     for (var rp = 0; rp < reachIds.length; rp++) {
       reachParents[reachIds[rp].split("/")[0]] = 1;
     }
+    // If explicit sub_area_ids exist for a marine area, strip bare parent ma:<code>
+    // so sub-area notices/targets never blur into sibling sub-areas or whole MA.
+    var subParents = Object.create(null);
+    for (var sp = 0; sp < subAreaIds.length; sp++) {
+      subParents[subAreaIds[sp].split("/")[0]] = 1;
+    }
     var filteredUnitIds = [];
     for (var fu = 0; fu < unitIds.length; fu++) {
-      if (!reachParents[unitIds[fu]]) filteredUnitIds.push(unitIds[fu]);
+      if (!reachParents[unitIds[fu]] && !subParents[unitIds[fu]]) filteredUnitIds.push(unitIds[fu]);
+    }
+    var filteredMaCodes = [];
+    for (var fm = 0; fm < maCodes.length; fm++) {
+      if (!subParents["ma:" + maCodes[fm]]) filteredMaCodes.push(maCodes[fm]);
     }
 
     var outUnits = uniqueSorted(filteredUnitIds);
     var outWaters = uniqueSorted(waterIds);
     var outReaches = uniqueSorted(reachIds);
     var outSubAreas = uniqueSorted(subAreaIds);
+    var outPartial = uniqueSorted(partialAreas);
     var outPlaces = uniqueSorted(placeUnitIds);
-    var outMas = uniqueSorted(maCodes);
+    var outMas = uniqueSorted(filteredMaCodes);
     var outWsrs = uniqueSorted(wsrNumbers);
 
     return {
@@ -352,9 +376,12 @@
       water_ids: outWaters,
       reach_ids: outReaches,
       sub_area_ids: outSubAreas,
+      partial_areas: outPartial,
       place_unit_ids: outPlaces,
       marine_area_codes: outMas,
       wsr_numbers: outWsrs,
+      location_missing: !!(src.location_missing || input.location_missing),
+      location_source: src.location_source || input.location_source || null,
       unresolved: unresolved,
       mapped: !unresolved && (outUnits.length > 0 || outReaches.length > 0 || outSubAreas.length > 0 || outPlaces.length > 0 || outMas.length > 0)
     };
@@ -365,6 +392,7 @@
     if (notice.unmapped === true || notice.unresolved === true) return false;
     if (notice.scope && typeof notice.scope === "object") {
       if (notice.scope.unmapped === true || notice.scope.unresolved === true ||
+          notice.scope.location_missing === true ||
           notice.scope.scope_level === "unmapped" || notice.scope.scope_level === "unverified") {
         return false;
       }
@@ -375,6 +403,15 @@
       return notice.flags.units.length > 0;
     }
     return false;
+  }
+
+  function isLegacyProseFeed(feed) {
+    if (!feed || typeof feed !== "object" || typeof feed.generated_utc !== "string") return false;
+    if (Number(feed.schema_version) >= 2) return false;
+    if (!Array.isArray(feed.notices) || !feed.notices.length) return false;
+    return feed.notices.some(function (n) {
+      return n && n.scope && n.scope.location_source !== "explicit_field";
+    });
   }
 
   function isFeedFresh(feed, nowMs) {
@@ -395,7 +432,7 @@
 
   function classifyNoticeDate(notice, targetDatePT) {
     if (!isValidDateString(targetDatePT)) return "unverified";
-    if (!notice || notice.date_status === "unverified") return "unverified";
+    if (!notice || notice.date_status === "unverified" || notice.date_unresolved === true) return "unverified";
     var start = notice.effective_start != null ? notice.effective_start : notice.effective_date;
     var end = notice.effective_end != null ? notice.effective_end : notice.expires_on;
 
@@ -456,8 +493,8 @@
       return false;
     }
 
-    // 5. Target with marine sub_area_ids (e.g. ma:8-2/tulalip-terminal):
-    //    matches exact sub_area_id OR whole parent marine_area_code (ma:8-2).
+    // 5. Target with marine sub_area_ids (e.g. ma:8-2/tulalip-terminal, ma:4/east-of-bonilla-tatoosh):
+    //    matches exact sub_area_id OR whole parent marine_area_code (ma:4).
     if (ts.sub_area_ids.length > 0) {
       for (var tsa = 0; tsa < ts.sub_area_ids.length; tsa++) {
         if (ns.sub_area_ids.indexOf(ts.sub_area_ids[tsa]) >= 0) return true;
@@ -495,10 +532,124 @@
         if (targetScope.water_ids.indexOf(parentWater) >= 0) return true;
       }
     }
+    // Generic marine area target (unknown side of partial boundary, e.g. ma:4 or ma:12)
+    // when notice targets a sub-area of that MA or marks that MA in partial_areas -> unresolved!
+    if (targetScope.marine_area_codes.length > 0 && targetScope.sub_area_ids.length === 0) {
+      for (var si = 0; si < ns.sub_area_ids.length; si++) {
+        var parentMa = ns.sub_area_ids[si].slice(3).split("/")[0];
+        if (targetScope.marine_area_codes.indexOf(parentMa) >= 0) return true;
+      }
+      for (var pi = 0; pi < ns.partial_areas.length; pi++) {
+        var pCode = ns.partial_areas[pi].slice(3);
+        if (targetScope.marine_area_codes.indexOf(pCode) >= 0) return true;
+      }
+    }
+    // Specific marine sub-area target when feed has an unmapped partial boundary in the same MA
+    if (targetScope.sub_area_ids.length > 0 && ns.partial_areas.length > 0) {
+      for (var tsi = 0; tsi < targetScope.sub_area_ids.length; tsi++) {
+        var tParent = targetScope.sub_area_ids[tsi].split("/")[0];
+        if (ns.partial_areas.indexOf(tParent) >= 0) return true;
+      }
+    }
     return false;
   }
 
-  function unverifiedResult(reason, targetDatePT, feed) {
+  function ruleMatchesSpecies(ruleSpecies, filterSpecies) {
+    if (!filterSpecies) return true;
+    var r = String(ruleSpecies || "").toLowerCase();
+    var f = String(filterSpecies || "").toLowerCase();
+    if (!r || r === f) return true;
+    if (f === "crab" && /crab|dungeness/.test(r)) return true;
+    if (f === "dungeness" && (r === "dungeness" || r === "crab")) return true;
+    if (f === "salmon" && /chinook|coho|chum|sockeye|pink|salmon/.test(r)) return true;
+    return false;
+  }
+
+  function collectExplicitClosures(targetScope, targetDatePT, opts, target) {
+    var out = [];
+    if (!isValidDateString(targetDatePT) || !targetScope || !targetScope.mapped) return out;
+    var wd = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][new Date(targetDatePT + "T12:00:00Z").getUTCDay()];
+    var wantSpecies = (opts && opts.species) || (target && target.species) || null;
+    var rawList = [];
+    if (opts && Array.isArray(opts.explicitClosures)) rawList = rawList.concat(opts.explicitClosures);
+    if (opts && Array.isArray(opts.baselineRules)) rawList = rawList.concat(opts.baselineRules);
+    for (var i = 0; i < rawList.length; i++) {
+      var r = rawList[i];
+      if (!r || (r.status !== "closed" && r.status !== "restricted")) continue;
+      if (r.start && targetDatePT < r.start) continue;
+      if (r.end && targetDatePT > r.end) continue;
+      if (Array.isArray(r.weekdays) && r.weekdays.length && r.weekdays.indexOf(wd) < 0) continue;
+      if (!ruleMatchesSpecies(r.species, wantSpecies)) continue;
+      var ru = String(r.unit || "").trim().toLowerCase();
+      if (!ru) continue;
+      var hit = false;
+      if (targetScope.sub_area_ids.length > 0) {
+        if (targetScope.sub_area_ids.indexOf(ru) >= 0) hit = true;
+        else {
+          for (var s = 0; s < targetScope.sub_area_ids.length; s++) {
+            if (targetScope.sub_area_ids[s].split("/")[0] === ru) { hit = true; break; }
+          }
+        }
+      } else if (targetScope.reach_ids.length > 0) {
+        if (targetScope.reach_ids.indexOf(ru) >= 0) hit = true;
+        else {
+          for (var k = 0; k < targetScope.reach_ids.length; k++) {
+            if (targetScope.reach_ids[k].split("/")[0] === ru) { hit = true; break; }
+          }
+        }
+      } else if (targetScope.unit_ids.indexOf(ru) >= 0) {
+        hit = true;
+      }
+      if (!hit) continue;
+      out.push({
+        id: r.id || null,
+        unit: ru,
+        species: r.species || null,
+        status: r.status,
+        start: r.start || null,
+        end: r.end || null,
+        checked_on: r.checked_on || null,
+        source_url: safeWdfwUrl(r.source_url),
+        rule_text: r.rule_text || ""
+      });
+    }
+    return out;
+  }
+
+  function buildSupersededSet(notices, targetDatePT) {
+    var set = Object.create(null);
+    if (!Array.isArray(notices) || !isValidDateString(targetDatePT)) return set;
+    for (var i = 0; i < notices.length; i++) {
+      var n = notices[i];
+      if (!n || typeof n !== "object") continue;
+      var refs = asList(n.supersedes).concat(asList(n.repeals));
+      if (!refs.length) continue;
+      var dClass = classifyNoticeDate(n, targetDatePT);
+      if (dClass !== "active" && dClass !== "expired") continue;
+      for (var j = 0; j < refs.length; j++) {
+        var id = String(refs[j] || "").trim().toLowerCase();
+        if (id) set[id] = 1;
+      }
+    }
+    return set;
+  }
+
+  function isNoticeSuperseded(notice, supersededSet) {
+    if (!notice || !supersededSet) return false;
+    var guid = String(notice.guid || "").trim().toLowerCase();
+    if (guid && supersededSet[guid]) return true;
+    var wsrs = notice.scope && Array.isArray(notice.scope.wsr_numbers) ? notice.scope.wsr_numbers : [];
+    for (var i = 0; i < wsrs.length; i++) {
+      if (supersededSet[String(wsrs[i]).toLowerCase()]) return true;
+    }
+    return false;
+  }
+
+  function suppressesOpenText(text) {
+    return /\b(?:open|clear|no\s+restrictions?)\b/i.test(String(text || ""));
+  }
+
+  function unverifiedResult(reason, targetDatePT, feed, explicitClosures) {
     return {
       status: "unverified",
       verified: false,
@@ -513,6 +664,9 @@
       active: [],
       scheduled: [],
       unresolved: [],
+      explicitClosures: explicitClosures || [],
+      ambiguousBoundary: false,
+      supersededCount: 0,
       unmappedCount: 0,
       coverageWarning: "",
       expiredCount: 0
@@ -526,35 +680,57 @@
       : (opts && opts.now != null ? Number(opts.now) : Date.now());
     var targetDatePT = (opts && opts.targetDate) ? String(opts.targetDate) : ptDate(freshnessNowMs);
     if (!isValidDateString(targetDatePT)) {
-      return unverifiedResult("invalid_date", null, feed);
+      return unverifiedResult("invalid_date", null, feed, []);
     }
 
     var targetScope = normalizeScope(target);
+    var explicitClosures = collectExplicitClosures(targetScope, targetDatePT, opts, target);
     if (!targetScope.mapped) {
-      return unverifiedResult("unmapped_target", targetDatePT, feed);
+      return unverifiedResult("unmapped_target", targetDatePT, feed, explicitClosures);
     }
 
     if (!feed || typeof feed !== "object") {
-      return unverifiedResult("missing_feed", targetDatePT, null);
+      return unverifiedResult("missing_feed", targetDatePT, null, explicitClosures);
     }
     if (feed.status === "unmapped" || feed.mapped === false) {
-      return unverifiedResult("unmapped_feed", targetDatePT, feed);
+      return unverifiedResult("unmapped_feed", targetDatePT, feed, explicitClosures);
     }
     if (!isFeedFresh(feed, freshnessNowMs)) {
       var reason = feed.status === "stale" || (feed.fetched_ok_at && !isFreshTimestamp(feed.fetched_ok_at, freshnessNowMs))
         ? "stale_feed"
         : "invalid_feed";
-      return unverifiedResult(reason, targetDatePT, feed);
+      return unverifiedResult(reason, targetDatePT, feed, explicitClosures);
     }
 
+    // Pre-R2 prose-scraped snapshots lack explicit Location:/Locations: provenance -> fail closed!
+    if (isLegacyProseFeed(feed)) {
+      var legacyRes = unverifiedResult("legacy_prose_scope", targetDatePT, feed, explicitClosures);
+      legacyRes.unmappedCount = feed.notices.length;
+      legacyRes.coverageWarning = COVERAGE_COPY;
+      return legacyRes;
+    }
+
+    var supersededSet = buildSupersededSet(feed.notices, targetDatePT);
     var active = [];
     var scheduled = [];
     var unresolved = [], unmappedCount = 0, ambiguousCount = 0;
-    var expiredCount = 0;
+    var expiredCount = 0, supersededCount = 0;
+    var ambiguousBoundary = false;
 
     for (var i = 0; i < feed.notices.length; i++) {
       var notice = feed.notices[i];
+      if (isNoticeSuperseded(notice, supersededSet)) {
+        supersededCount++;
+        continue;
+      }
       if (!isNoticeMapped(notice)) {
+        if (hasAmbiguousParentScope(notice, targetScope)) {
+          var unmAmbClass = classifyNoticeDate(notice, targetDatePT);
+          if (unmAmbClass !== "expired") {
+            ambiguousCount++;
+            ambiguousBoundary = true;
+          }
+        }
         unmappedCount++;
         continue;
       }
@@ -562,6 +738,7 @@
         var ambClass = classifyNoticeDate(notice, targetDatePT);
         if (ambClass !== "expired") {
           ambiguousCount++;
+          ambiguousBoundary = true;
           continue;
         }
         expiredCount++;
@@ -582,12 +759,15 @@
         pub_date: notice.pub_date || null,
         effective_start: notice.effective_start || notice.effective_date || null,
         effective_end: notice.effective_end || notice.expires_on || null,
+        action: notice.action || "unknown",
+        species: notice.flags && Array.isArray(notice.flags.species) ? notice.flags.species.slice() : [],
         scope: normalizeScope(notice),
         status: dateClass,
         badge: dateClass === "scheduled" ? SCHEDULED_COPY : "Emergency rule"
       };
-      if (dateClass === "unverified") {
-        entry.badge = "Dates unverified";
+      if (dateClass === "unverified" || notice.species_unresolved === true) {
+        entry.status = "unverified";
+        entry.badge = notice.species_unresolved === true ? "Species unverified" : "Dates unverified";
         unresolved.push(entry);
       } else if (dateClass === "scheduled") scheduled.push(entry);
       else active.push(entry);
@@ -599,8 +779,8 @@
     var first = active[0] || scheduled[0];
     return {
       status: active.length ? "active_rule" : scheduled.length ? "scheduled_change" : gap ? "unverified" : "clear",
-      verified: !gap,
-      suppressOpen: !!gap || active.length > 0,
+      verified: !gap && explicitClosures.length === 0,
+      suppressOpen: !!gap || active.length > 0 || explicitClosures.length > 0,
       reason: active.length ? "active_emergency_rule" : scheduled.length ? "scheduled_rule_change" : gap,
       label: active.length ? ACTIVE_COPY : scheduled.length ? SCHEDULED_COPY : gap ? UNVERIFIED_COPY : "",
       badge: first ? first.badge : gap ? "Unverified" : null,
@@ -611,6 +791,9 @@
       active: active,
       scheduled: scheduled,
       unresolved: unresolved,
+      explicitClosures: explicitClosures,
+      ambiguousBoundary: ambiguousBoundary,
+      supersededCount: supersededCount,
       unmappedCount: unmappedCount,
       coverageWarning: gap ? COVERAGE_COPY : "",
       expiredCount: expiredCount
@@ -634,6 +817,9 @@
       active: res.active,
       scheduled: res.scheduled,
       unresolved: res.unresolved,
+      explicitClosures: res.explicitClosures,
+      ambiguousBoundary: res.ambiguousBoundary,
+      supersededCount: res.supersededCount,
       unmappedCount: res.unmappedCount,
       coverageWarning: res.coverageWarning,
       targetDatePT: res.targetDatePT,
@@ -646,11 +832,13 @@
     if (!spec || typeof spec !== "object") return {};
     var out = {};
     if (spec.unit_id || spec.unitId || spec.unit) out.unit_id = spec.unit_id || spec.unitId || spec.unit;
+    if (spec.sub_area_id || spec.subArea) out.sub_area_id = spec.sub_area_id || spec.subArea;
     if (spec.water_id || spec.waterId) out.water_id = spec.water_id || spec.waterId;
     if (spec.reach_id || spec.reachId) out.reach_id = spec.reach_id || spec.reachId;
     if (spec.marine_area_code || spec.marineArea || spec.marine_area) {
       out.marine_area_code = spec.marine_area_code || spec.marineArea || spec.marine_area;
     }
+    if (spec.species && typeof spec.species === "string") out.species = spec.species;
     // Preserve exact pier:*, mpa:*, water:*, ma:* identity from spec.id even when marineArea is also present.
     if (!out.unit_id && typeof spec.id === "string") {
       if (/^(?:pier|mpa|water|ma):/i.test(spec.id)) {
@@ -677,7 +865,7 @@
   }
 
   function renderBannerHTML(result) {
-    if (!result || result.status === "clear") return "";
+    if (!result || (result.status === "clear" && !(result.explicitClosures && result.explicitClosures.length))) return "";
     if (result.status === "unavailable") {
       return '<div class="rb-banner closed" data-rb-emergency="unavailable" role="alert"><b>Emergency rules</b>' +
         '<a class="rb-link" href="' + esc(safeWdfwUrl(result.source_url)) +
@@ -687,12 +875,20 @@
     function append(rows, kind, heading) {
       (rows || []).forEach(function (entry) {
         var range = kind === "unresolved" ? "" : " (" + entry.effective_start + " through " + entry.effective_end + " PT)";
+        var unresKind = kind === "unresolved" && entry.badge === "Species unverified" ? "WDFW notice · species unverified" : heading;
         html += '<div class="rb-banner' + (kind === "active" ? " closed" : "") + '" data-rb-emergency="' + kind +
-          '" role="status"><b>' + esc(heading) + "</b>" + esc(entry.title + range) +
+          '" role="status"><b>' + esc(unresKind) + "</b>" + esc(entry.title + range) +
           ' <a class="rb-link" href="' + esc(safeWdfwUrl(entry.link)) +
           '" target="_blank" rel="noopener noreferrer">WDFW notice \u2197</a></div>';
       });
     }
+    (result.explicitClosures || []).forEach(function (c) {
+      var span = c.start && c.end ? " (" + c.start + " through " + c.end + " PT)" : "";
+      html += '<div class="rb-banner closed" data-rb-emergency="closure" role="status"><b>Closure/restriction</b>' +
+        esc((c.species ? c.species + " · " : "") + (c.rule_text || c.status) + span) +
+        ' <a class="rb-link" href="' + esc(safeWdfwUrl(c.source_url)) +
+        '" target="_blank" rel="noopener noreferrer">WDFW source \u2197</a></div>';
+    });
     append(result.active, "active", "Emergency rule active");
     append(result.scheduled, "scheduled", SCHEDULED_COPY);
     append(result.unresolved, "unresolved", "WDFW notice · dates unverified");
@@ -958,7 +1154,7 @@
         if (ans.classList && typeof ans.classList.toggle === "function") ans.classList.toggle("closed", restricted);
       } else if (res.suppressOpen) {
         var cur = ans.textContent || "";
-        if (/\b(?:open|clear|no\s+restrictions?)\b/i.test(cur)) {
+        if (suppressesOpenText(cur)) {
           if (!b.baseAnswer) b.baseAnswer = cur;
           ans.textContent = res.label;
         } else if ((cur === UNVERIFIED_COPY || cur === ACTIVE_COPY || cur === UNAVAILABLE_COPY || cur === SCHEDULED_COPY) && b.baseAnswer) {
@@ -1133,6 +1329,7 @@
     setFeed: setFeed,
     getFeed: getFeed,
     loadFeed: loadFeed,
-    hydrateReconCard: hydrateReconCard
+    hydrateReconCard: hydrateReconCard,
+    suppressesOpenText: suppressesOpenText
   };
 })(typeof window !== "undefined" ? window : globalThis);

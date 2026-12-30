@@ -1154,7 +1154,10 @@
     var emerg = window.SalishEmergency && window.SalishEmergency.evaluateForSpec
       ? window.SalishEmergency.evaluateForSpec(spec, spec.emergencyFeed)
       : null;
-    if (emerg && emerg.suppressOpen && answer && /\bopen\b/i.test(answer)) {
+    var suppressOpen = window.SalishEmergency && window.SalishEmergency.suppressesOpenText
+      ? window.SalishEmergency.suppressesOpenText(answer)
+      : /\b(?:open|clear|no\s+restrictions?)\b/i.test(answer);
+    if (emerg && emerg.suppressOpen && answer && suppressOpen) {
       answer = emerg.label;
     }
     var emergHtml = window.SalishEmergency && window.SalishEmergency.renderBannerHTML

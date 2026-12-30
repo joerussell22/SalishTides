@@ -115,12 +115,12 @@ test("1. Strict MA 8 != 8-1 != 8-2, explicit ranges only, MA 8-3 rejected, and m
   assert.deepEqual(Array.from(api.extractMarineAreasFromText("Marine Areas 2-1 through 4 closed").unit_ids), ["ma:2-1", "ma:2-2", "ma:3", "ma:4"]);
   assert.deepEqual(Array.from(api.extractMarineAreasFromText("Marine Area 0 and Marine Area 14").unit_ids), []);
 
-  // End-to-end Python RSS -> JS matching
+  // End-to-end Python RSS -> JS matching (explicit WDFW Location: & Species affected: fields)
   const feed = parseRssViaPython(
-    rssItem({ slug: "ma-8-bare", title: "Marine Area 8 chinook rule", body: "Effective date: Dec. 12 through Dec. 31, 2026 in Marine Area 8." }) +
-    rssItem({ slug: "ma-8-1-only", title: "Marine Area 8-1 salmon rule", body: "Effective 2026-12-01 through 2026-12-31 in Marine Area 8-1." }) +
-    rssItem({ slug: "ma-8-3-bad", title: "MA 8-3 invalid code", body: "MA 8-3 test." }) +
-    rssItem({ slug: "tulalip-only", title: "Tulalip Terminal Area (MA 8-2) closure", body: "Effective 2026-12-01 through 2026-12-31 in Tulalip Terminal Area in Marine Area 8-2." })
+    rssItem({ slug: "ma-8-bare", title: "Marine Area 8 chinook rule", body: "Effective date: Dec. 12 through Dec. 31, 2026.\nSpecies affected: Chinook salmon.\nLocation: Marine Area 8." }) +
+    rssItem({ slug: "ma-8-1-only", title: "Marine Area 8-1 salmon rule", body: "Effective date: 2026-12-01 through 2026-12-31.\nSpecies affected: Salmon.\nLocation: Marine Area 8-1." }) +
+    rssItem({ slug: "ma-8-3-bad", title: "MA 8-3 invalid code", body: "Species affected: Salmon.\nLocation: MA 8-3 test." }) +
+    rssItem({ slug: "tulalip-only", title: "Tulalip Terminal Area (MA 8-2) closure", body: "Effective date: 2026-12-01 through 2026-12-31.\nSpecies affected: Salmon.\nLocation: Tulalip Terminal Area in Marine Area 8-2." })
   );
   const byGuid = Object.fromEntries(feed.notices.map(n => [n.guid, n]));
 
@@ -148,10 +148,10 @@ test("1. Strict MA 8 != 8-1 != 8-2, explicit ranges only, MA 8-3 rejected, and m
 test("2. Green River vs Green Lake, Carbon River != Puyallup, and exact pier:edmonds preserved with marineArea 9", () => {
   const { api } = loadEmergency();
   const feed = parseRssViaPython(
-    rssItem({ slug: "green-river-rule", title: "Green River steelhead closure", body: "Effective 2026-12-01 through 2026-12-31. Green River closed." }) +
-    rssItem({ slug: "green-lake-rule", title: "Green Lake trout rule", body: "Effective 2026-12-01 through 2026-12-31. Green Lake closed." }) +
-    rssItem({ slug: "carbon-river-rule", title: "Carbon River closure", body: "Effective 2026-12-01 through 2026-12-31. Carbon River closed." }) +
-    rssItem({ slug: "edmonds-pier-rule", title: "Edmonds Fishing Pier closure", body: "Effective 2026-12-01 through 2026-12-31. Edmonds Fishing Pier closed." })
+    rssItem({ slug: "green-river-rule", title: "Green River steelhead closure", body: "Effective date: 2026-12-01 through 2026-12-31.\nSpecies affected: Steelhead.\nLocation: Green River." }) +
+    rssItem({ slug: "green-lake-rule", title: "Green Lake trout rule", body: "Effective date: 2026-12-01 through 2026-12-31.\nSpecies affected: Trout.\nLocation: Green Lake." }) +
+    rssItem({ slug: "carbon-river-rule", title: "Carbon River closure", body: "Effective date: 2026-12-01 through 2026-12-31.\nSpecies affected: Salmon.\nLocation: Carbon River." }) +
+    rssItem({ slug: "edmonds-pier-rule", title: "Edmonds Fishing Pier closure", body: "Effective date: 2026-12-01 through 2026-12-31.\nSpecies affected: Salmon.\nLocation: Edmonds Fishing Pier." })
   );
   const byGuid = Object.fromEntries(feed.notices.map(n => [n.guid, n]));
 
@@ -183,7 +183,7 @@ test("3. Green River WSR 26-23-013 Kent S 212th except Hwy 18 EB & unknown bridg
     rssItem({
       slug: "green-river-kent-except-18",
       title: "Green River closure (WSR 26-23-013)",
-      body: "WSR 26-23-013: Green River at Kent S 212th St Bridge closed except Hwy 18 EB. Effective date: Dec. 12 through Dec. 31, 2026."
+      body: "Action: WSR 26-23-013 closes salmon fishing.\nEffective date: Dec. 12 through Dec. 31, 2026.\nSpecies affected: Salmon.\nLocation: Green River at Kent S 212th St Bridge except Hwy 18 EB."
     })
   );
   const notice = feed.notices[0];
@@ -213,7 +213,7 @@ test("3. Green River WSR 26-23-013 Kent S 212th except Hwy 18 EB & unknown bridg
     rssItem({
       slug: "green-river-unknown-bridges",
       title: "Green River bridge reach closure",
-      body: "Green River between Flaming Geyser Bridge and Maple Valley Bridge closed. Effective date: Dec. 12 through Dec. 31, 2026."
+      body: "Effective date: Dec. 12 through Dec. 31, 2026.\nSpecies affected: Salmon.\nLocation: Green River between Flaming Geyser Bridge and Maple Valley Bridge."
     })
   );
   const ubNotice = unknownBridgeFeed.notices[0];

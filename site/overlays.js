@@ -1133,6 +1133,11 @@
       '<div class="rb-slot" data-ma-spots="' + esc(p.area) + '" hidden><h4 class="rb-tag">Named spots here</h4></div>' +
       maRunsHTML(p.area) +
       '<div class="rb-slot"><h4 class="rb-tag">When &amp; go</h4>' +
+      '<div data-rb-emergency-host>' +
+      (typeof window !== "undefined" && window.SalishEmergency && window.SalishEmergency.renderBannerHTML
+        ? window.SalishEmergency.renderBannerHTML(window.SalishEmergency.evaluateForSpec({ kind: "marine_area", id: "ma:" + p.area, marineArea: String(p.area), name: title }))
+        : "") +
+      '</div>' +
       '<div class="rb-banner"><b>Check WDFW before you fish</b>Seasons and limits change mid-season.</div>' +
       '<div class="rb-links">' +
         '<a class="rb-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">WDFW MA ' + esc(p.area) + " rules ↗</a>" +
@@ -1145,7 +1150,7 @@
       '<p class="rb-safe">Planning only — not for navigation. <a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Check WDFW rules ↗</a></p>' +
       '<span class="sp" hidden></span></div></div>';
   }
-  function openSheet(html) {
+  function openSheet(html, area) {
     if (!window.SalishOpenCard) return;
     window.SalishOpenCard(html);
     var c = document.getElementById("card");
@@ -1157,6 +1162,11 @@
           if (window.SalishRuns && window.SalishRuns.openRun) window.SalishRuns.openRun(b.getAttribute("data-ma-run"));
         });
       });
+      if (area && window.SalishEmergency && window.SalishEmergency.hydrateReconCard) {
+        window.SalishEmergency.hydrateReconCard(c, { kind: "marine_area", id: "ma:" + area, marineArea: String(area), name: "Marine Area " + area }, function () {
+          return !c.hidden && !!c.querySelector('[data-ma-spots="' + String(area) + '"]');
+        });
+      }
     }
   }
   function openMarine(area) {
@@ -1165,7 +1175,7 @@
       if (f) {
         openZoneKey = "";
         openZoneFallback = null;
-        openSheet(marineSheet(f.properties));
+        openSheet(marineSheet(f.properties), f.properties.area);
       }
     }).catch(function () {});
   }
@@ -1239,7 +1249,7 @@
       if (mf && mf.properties) {
         openZoneKey = "";
         openZoneFallback = null;
-        openSheet(marineSheet(mf.properties));
+        openSheet(marineSheet(mf.properties), mf.properties.area);
       }
     }
   }

@@ -661,7 +661,12 @@
   function openPlace(p, lng, lat, openCard, preserveCamera) {
     cancelLookup();
     // Use the place inventory key, not the detail feed's coordinate-based ID.
-    var opts = { ref: { kind: "place", id: placePublicId(p) }, preserveCamera: preserveCamera === true };
+    var pAccess = p.kind === "launch" ? ["boat", "crab"] : p.kind === "pier" ? ["shore", "crab"] : p.kind === "beach" ? ["shore", "clam"] : null;
+    var opts = {
+      ref: { kind: "place", id: placePublicId(p) },
+      placeCtx: { kind: "place", id: placePublicId(p), water: "salt", access: pAccess },
+      preserveCamera: preserveCamera === true
+    };
     if (window.SalishRecon) {
       window.SalishRecon.open(placeReconSpec(p, lng, lat), [lng, lat], opts);
       var card = document.getElementById("card");
@@ -1087,6 +1092,7 @@
     openFeature: function (f) { return openFound(f); },
     classifyLaunchFee: classifyLaunchFee
   };
+  try { window.dispatchEvent(new CustomEvent("salish:places-ready")); } catch (e) {}
   function afterMapPaint() {
     if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(start);
     else start();

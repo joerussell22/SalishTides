@@ -438,6 +438,7 @@
     for (var k in sel) sel[k].value = p[k] || (typeof SHOWN[k] === "function" ? SHOWN[k]() : SHOWN[k]);
     pills.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.skill === p.skill ? "true" : "false"); });
   }
+  var explicitTrip = false;
   function completeLinks() {
     var chart = form.querySelector("#tripMap"), lesson = form.querySelector("#planBook");
     if (!chart || !lesson) return;
@@ -461,26 +462,44 @@
     } else if (other) other.removeAttribute("href");
     // Preview defaults are suggestions. Only a displayed trip should take
     // precedence over the visitor's home water on the chart.
-    function destination(page, hash) {
-      if (q) return page + q + hash;
+    function destination(page, hash, useTrip) {
+      if (useTrip && q) return page + q + hash;
       return (spine && spine.url && spine.url(page + hash)) || page + hash;
     }
-    chart.setAttribute("href", destination("./map", ""));
+    chart.setAttribute("href", destination("./map", "", true));
     chart.textContent = "Open chart near " + pick.selectedOptions[0].textContent + " →";
+    var syncAll = ocean || explicitTrip;
+    [].slice.call(document.querySelectorAll("#planMap, #peekMap, #peekLayers, .stnav a[href], .zdock a[href]")).forEach(function (link) {
+      var raw = link.getAttribute("href") || "";
+      var base = raw.split(/[?#]/)[0];
+      if (!/^\.\/map(?:\.html)?$/.test(base) || /^\.\/map#map=/.test(raw)) return;
+      var hash = raw.indexOf("#") >= 0 ? raw.slice(raw.indexOf("#")) : "";
+      link.setAttribute("href", destination("./map", hash, syncAll));
+    });
+    var peekLink = document.querySelector("#peekMap");
+    var opt = pick.selectedOptions && pick.selectedOptions[0];
+    if (peekLink && opt && opt.dataset && opt.dataset.lon) {
+      var destUrl = new URL(peekLink.getAttribute("href") || "./map", location.href);
+      peekLink.setAttribute("aria-label", "Open the live map" + (destUrl.searchParams.get("area") === opt.value ? " near " + opt.textContent : ""));
+    }
     // home-trip.js picks a chapter for the current target and method.
     if (/^#ch-(salt|rivers|lakes|rigs|species|coast)$/.test(lesson.hash)) {
-      lesson.setAttribute("href", destination("./read.html", lesson.hash));
+      lesson.setAttribute("href", destination("./read.html", lesson.hash, true));
     }
     [].slice.call(document.querySelectorAll(".qa-chip[href], .reading-head a[href]")).forEach(function (link) {
       var start = link.getAttribute("href").split(/[?#]/)[0];
-      if (start === "./read.html" || start === "./map") link.setAttribute("href", destination(start, link.hash));
+      if (start === "./read.html" || start === "./map") link.setAttribute("href", destination(start, link.hash, true));
     });
   }
   // Let the deferred trip calendar choose its chapter before copying the choices.
   document.addEventListener("DOMContentLoaded", function () {
     completeLinks();
     var toggle = form.querySelector("#showPlan");
-    if (toggle) toggle.addEventListener("click", completeLinks);
+    if (toggle) toggle.addEventListener("click", function () {
+      var result = form.querySelector("#tripResult");
+      explicitTrip = !!(result && !result.hidden);
+      completeLinks();
+    });
     window.addEventListener("salish:plan", completeLinks);
   });
   // A cached nav.js may lack the trip helper. Keep the area-only fallback for that case.
@@ -498,6 +517,12 @@
   function commit(k) {
     picked[k] = value(k);
     var change = {}; change[k] = picked[k];
+    if (k === "mode" && picked.mode === "pier") {
+      change = { mode: "pier", target: value("target"), month: value("month"), area: value("area") };
+      if (sel.water && sel.water.value !== "any") change.water = sel.water.value;
+      if (value("skill") !== DEFAULT_SKILL) change.skill = value("skill");
+      if (dateInput && dateInput.value && dateInput.validity && dateInput.validity.valid) change.date = dateInput.value;
+    }
     if (k === "month" && dateInput && dateInput.value && Number(dateInput.value.slice(5,7)) !== sel.month.selectedIndex + 1) dateInput.value = "";
     if (k === "target" && picked.target === "halibut") {
       oldLocal = {area:value("area"), mode:value("mode"), water:sel.water ? value("water") : "any"};

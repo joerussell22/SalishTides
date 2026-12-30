@@ -2557,10 +2557,17 @@
     addCoastPorts();
     if (tripPoints) {
       tripPoints.mount(map, function (html, point) {
-        openCard(html, [point.lon,point.lat], {isMarine:false,preserveCamera:true});
+        openCard(html, [point.lon,point.lat], {isMarine:false,preserveCamera:true,lakeTripId:point.id});
       });
-      if (openingLake && !openingLake.cancelled() && !activeCardRef &&
-          !(opening && (!intent.current(opening) || opening.request))) tripPoints.open(openingLake.id);
+      var savedLakeId = null;
+      try { savedLakeId = history.state && typeof history.state.stLakeTrip === "string" ? history.state.stLakeTrip : null; } catch (e) {}
+      if (savedLakeId && tripPoints.find(savedLakeId) && !activeCardRef &&
+          !(opening && (!intent.current(opening) || opening.request))) {
+        tripPoints.open(savedLakeId, { preserveCamera: !!camera });
+      } else if (openingLake && !openingLake.cancelled() && !activeCardRef &&
+          !(opening && (!intent.current(opening) || opening.request))) {
+        tripPoints.open(openingLake.id, { preserveCamera: !!camera });
+      }
     }
     if (window.SalishLand) window.SalishLand.start(map);
     var omt = map.getSource("openmaptiles");
@@ -3658,6 +3665,19 @@
     if (pendingCard && opening && opening.source === "spot" && opts && opts.ref &&
         opts.ref.id === pendingCard.id) opts = Object.assign({},opts,{preserveCamera:false});
     writeCardState(opts && opts.ref);
+    try {
+      var hCur = history.state && typeof history.state === "object" ? Object.assign({}, history.state) : {};
+      if (opts && opts.lakeTripId) hCur.stLakeTrip = opts.lakeTripId;
+      else delete hCur.stLakeTrip;
+      history.replaceState(hCur, "");
+    } catch (e) {}
+    if (opts && opts.placeCtx) {
+      if (window.SalishModes && typeof window.SalishModes.syncPlace === "function") {
+        window.SalishModes.syncPlace(opts.placeCtx);
+      } else {
+        window.__stPendingPlaceCtx = opts.placeCtx;
+      }
+    }
     var restoredPadding = opts && opts.preserveCamera && camera && camera.tapPadding;
     tappedHole = !!(activeCardRef && activeCardRef.kind === "hole" && (opts.fromMapTap || restoredPadding));
     if (card.hidden && document.activeElement && document.activeElement !== document.body && !card.contains(document.activeElement)) {
@@ -3762,6 +3782,13 @@
     clearCardAsync();
     try { window.dispatchEvent(new Event("salish:card-close")); } catch (e) { /* old browser */ }
     writeCardState(null);
+    try {
+      var hClr = history.state && typeof history.state === "object" ? Object.assign({}, history.state) : null;
+      if (hClr && Object.prototype.hasOwnProperty.call(hClr, "stLakeTrip")) {
+        delete hClr.stLakeTrip;
+        history.replaceState(hClr, "");
+      }
+    } catch (e) {}
     tappedHole = false;
     var ret = cardTrigger;
     cardTrigger = null;
@@ -3812,7 +3839,22 @@
     });
     return n ? { name: slug.split("-").map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join(" "), lon: lon / n, lat: lat / n } : null;
   }
-  window.SalishArea = { slug: areaSlug, place: areaPlace };
+  function pierForArea(slug, gj) {
+    if (!slug || !gj || !Array.isArray(gj.features)) return null;
+    var matches = [];
+    gj.features.forEach(function (f) {
+      if (!f || f.private === true || f.public === false) return;
+      var p = f.properties;
+      if (!p || p.kind !== "pier" || p.private === true || p.public === false || typeof p.name !== "string" || !p.name.trim()) return;
+      var c = f.geometry && f.geometry.type === "Point" && f.geometry.coordinates;
+      if (!Array.isArray(c) || c.length < 2 || !Number.isFinite(c[0]) || !Number.isFinite(c[1])) return;
+      if (/\b(?:private|tribal|tribes?|marina|resort|yacht\s+club|members?\s+only)\b/i.test([p.owner || "", p.name].join(" "))) return;
+      var s = p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      if (s === slug || s.indexOf(slug + "-") === 0) matches.push("pier:" + p.name);
+    });
+    return matches.length === 1 ? matches[0] : null;
+  }
+  window.SalishArea = { slug: areaSlug, place: areaPlace, pierForArea: pierForArea };
   function coastCard(port) {
     var west = port.slug === "westport";
     var sid = west ? "9441102" : "9443090";
@@ -3840,6 +3882,7 @@
     openCard(body,[port.lon,port.lat],{isMarine:true,preserveCamera:true});
   }
   function addCoastPorts() {
+    var portPin = { water: "salt", access: ["boat"], reference: true };
     ["neah-bay","westport"].forEach(function(slug){
       var p=coastTown(slug);
       if(!p)return;
@@ -3851,8 +3894,17 @@
       });
       var marker=new maplibregl.Marker({element:button,anchor:"left"}).setLngLat([p.lon,p.lat]).addTo(map);
       button.setAttribute("aria-label",p.name+" · coastal fishing and tide data");
-      function show(){button.hidden=map.getZoom()<7;}
-      map.on("zoomend",show);show();
+      function show(){
+        var pred = window.SalishMapIntent && window.SalishMapIntent.pinEligibility;
+        var st = (window.SalishModes && window.SalishModes.get && window.SalishModes.get()) ||
+          (window.SalishIntent && window.SalishIntent.read && window.SalishIntent.read().plan) || { activity: "all" };
+        var elig = typeof pred === "function" ? pred(portPin, st) : { visible: true, match: "reference" };
+        if (button.dataset) button.dataset.pinMatch = elig.match;
+        button.hidden = !elig.visible || map.getZoom()<7;
+      }
+      map.on("zoomend",show);
+      window.addEventListener("salish:activity", show);
+      show();
     });
   }
   var openingLake = null;
@@ -3871,23 +3923,45 @@
     else return false;
     return true;
   }
+  function openAreaPier(slug, gj, movedFn) {
+    var q = new URLSearchParams(location.search || "");
+    var planMode = (opening && opening.plan && opening.plan.mode) || q.get("mode");
+    var planWater = (opening && opening.plan && opening.plan.water) || q.get("water");
+    if (planMode !== "pier" || planWater === "fresh" || movedFn()) return false;
+    var pierId = pierForArea(slug, gj);
+    if (!pierId) return false;
+    var tryOpen = function () {
+      if (movedFn() || activeCardRef || (opening && (!intent.current(opening) || opening.request))) return;
+      if (window.SalishPlaces && typeof window.SalishPlaces.openById === "function") window.SalishPlaces.openById(pierId);
+    };
+    if (window.SalishPlaces && typeof window.SalishPlaces.openById === "function") tryOpen();
+    else {
+      if (window.SalishFetch && typeof window.SalishFetch.needDetails === "function") window.SalishFetch.needDetails();
+      window.addEventListener("salish:places-ready", tryOpen, { once: true });
+    }
+    return true;
+  }
+  var userPanned = false;
+  map.on("dragstart", function (e) { if (e && e.originalEvent) userPanned = true; });
+  map.on("zoomstart", function (e) { if (e && e.originalEvent) userPanned = true; });
+  function areaLakeCancelled() { return userPanned || !!hashView || !!window.SalishOpeningWaypoint; }
+  function loadPlacesJson() { return window.fetchOnce ? window.fetchOnce("./data/places.geojson") : fetch("./data/places.geojson").then(function (r) { return r.json(); }); }
   (function () {
     var slug = areaSlug(location.search);
     if (!slug) return;
     var moved = !!camera || !!hashView || !!window.SalishOpeningWaypoint;
     map.on("movestart", function (e) { if (e && e.originalEvent) moved = true; });
-    if (openMappedArea(slug, function () { return moved; })) return;
-    (window.fetchOnce ? window.fetchOnce("./data/places.geojson") : fetch("./data/places.geojson").then(function (r) { return r.json(); })).then(function (gj) {
+    if (openMappedArea(slug, areaLakeCancelled)) return;
+    loadPlacesJson().then(function (gj) {
       if (activeCardRef || (opening && (!intent.current(opening) || opening.request))) return;
+      if (openAreaPier(slug, gj, function () { return moved; })) return;
       var p = areaPlace(slug, gj);
       if (!p) return;
-      var el = document.createElement("div");
-      el.className = "st-area-pin";
-      el.textContent = p.name;
+      var el = document.createElement("div"); el.className = "st-area-pin"; el.textContent = p.name;
       if (!moved) map.jumpTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 11.5) });
       new maplibregl.Marker({ element: el, anchor: "left" }).setLngLat([p.lon, p.lat]).addTo(map);
-      el.setAttribute("aria-label", "Picked on Home: " + p.name); // after addTo: MapLibre labels every marker "Map marker"
-    }).catch(function () { /* no places file: the map stays where it opens */ });
+      el.setAttribute("aria-label", "Picked on Home: " + p.name);
+    }).catch(function () {});
   })();
 
   function currentState(st, now) {
@@ -4062,7 +4136,7 @@
       '<div class="rb-slot"><h4 class="rb-tag">Wind vs current</h4><section class="chop" data-chop><p class="chop-v">Checking the NWS hourly wind for this spot…</p></section></div>' +
       '<div class="rb-slot"><h4 class="rb-tag">Upcoming slacks</h4><div class="pills">' + s.upcoming.map(function (e) { return '<span class="pill2"><b>' + esc(pt(e.time_utc, true)) + "</b>" + esc(e.label) + "</span>"; }).join("") + "</div>" +
       (peak ? '<p class="sub">' + esc(peak) + "</p>" : "") + "</div>" +
-      '<div class="rb-slot"><h4 class="rb-tag">When &amp; go</h4><div class="rb-acts">' +
+      '<div class="rb-slot"><h4 class="rb-tag">When &amp; go</h4><div data-rb-emergency-host></div><div class="rb-acts">' +
       '<button type="button" class="rb-btn boat-gpx">Send to my boat</button>' +
       '<a class="rb-link" href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a>' +
       '<a class="rb-link" href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">Emergency rules ↗</a>' +
@@ -4191,6 +4265,12 @@
     });
     openCurrent = id;
     wireCurrent(id);
+    if (window.SalishEmergency && window.SalishEmergency.hydrateReconCard) {
+      var stMa = ({ PUG1606: "9", PCT1496: "9", PUG1509: "10", PUG1515: "10" })[id] || "";
+      window.SalishEmergency.hydrateReconCard(card, { kind: "station", id: "station:" + id, marineArea: stMa, name: st.spot }, function () {
+        return openCurrent === id && !card.hidden;
+      });
+    }
   }
   restorePublicCard("station", function (id, wanted) {
     function reopen() {
@@ -5257,6 +5337,7 @@
       (record && window.SalishLakeTrips ? window.SalishLakeTrips.camping(record[1]) : "") +
       '<div class="rb-slot"><p class="hs-sum">' + esc(summary) + '</p></div>' +
       '<div class="rb-slot"><h4 class="rb-tag">Check before you go</h4>' +
+      '<div data-rb-emergency-host></div>' +
       '<div class="rb-banner"><b>Verify current rules &amp; conditions</b>Seasons, limits and closures change mid-season.</div>' +
       '<div class="rb-links">' +
         '<a class="rb-link" href="' + esc(srcHref) + '" target="_blank" rel="noopener noreferrer">' + esc(agency) + ' source ↗</a>' +
@@ -5349,6 +5430,13 @@
     var fallbackOpen = function () {
       if (myToken !== overviewSelectionToken) return;
       openCard(statewidePlaceCardHTML(p), [p.lon, p.lat], { preserveCamera: true, skipMapPadding: true, isMarine: marine });
+      if (window.SalishEmergency && window.SalishEmergency.hydrateReconCard) {
+        var rec = p.open_action && p.open_action.type === "recon_spot" && /^([a-z0-9-]+):/.exec(p.open_action.id);
+        var eSpec = { kind: marine ? "place" : "lake", id: rec ? "water:" + rec[1] : p.id, marineArea: p.marine_area || "", name: p.name };
+        window.SalishEmergency.hydrateReconCard(card, eSpec, function () {
+          return !card.hidden && !!card.querySelector('[data-wa-place-card="' + String(p.id) + '"]');
+        });
+      }
     };
     var act = p.open_action;
     if (act && act.type === "hotspot" && act.id && window.SalishHotspots && typeof window.SalishHotspots.open === "function") {

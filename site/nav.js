@@ -638,9 +638,11 @@
   if (map) window.addEventListener("salish:activity", function (e) {
     if (!e.detail) return;
     delete plan.water; delete plan.access;
+    if (e.detail.area === null) delete plan.area;
     Object.assign(plan, filter(e.detail));
     applyActivity(e.detail.activity);
     sync();
+    try { window.dispatchEvent(new CustomEvent("salish:plan", { detail: filter(plan) })); } catch (err) {}
   });
   if (map) window.addEventListener("salish:card", function (e) {
     var card = e.detail && e.detail.el;

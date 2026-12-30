@@ -17,6 +17,7 @@
   }
   window.addEventListener("salish:activity", sync);
   window.addEventListener("salish:plan", sync);
+  window.addEventListener("salish:card", sync);
   window.addEventListener("pageshow", sync);
 
   // app.js records the active public card and camera on click and pagehide.

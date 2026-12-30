@@ -17,7 +17,7 @@ KLICKITAT = "chinook-retention-allowed-lower-klickitat"
 COHO = "limit-reduced-to-1-coho-salmon-daily"
 
 
-def item(slug=KLICKITAT, body="Only the lower Klickitat River", title="Chinook update",
+def item(slug=KLICKITAT, body="Location: Only the lower Klickitat River\nSpecies affected: Chinook salmon", title="Chinook update",
          stamp="Fri, 12 Jul 2019 07:00:00 -0700"):
     return (f"<item><guid>{slug}</guid><title>{title}</title><link>{rules.SOURCE}/{slug}</link>"
             f"<pubDate>{stamp}</pubDate><description><![CDATA[{body}]]></description></item>")
@@ -38,7 +38,7 @@ class Notices(unittest.TestCase):
             return rules.collect(now, self.cache)
 
     def test_multiple_notices_are_review_hints_never_legal_permissions(self):
-        marine = item(COHO, "Marine Areas 9 through 12 except piers", "Coho salmon update")
+        marine = item(COHO, "Location: Marine Areas 9 through 12 except piers\nSpecies affected: Coho salmon", "Coho salmon update")
         out = self.get(rss(item(), marine))
         self.assertEqual(out["status"], "ok")
         self.assertEqual(out["coverage"], "advisory_only")

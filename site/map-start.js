@@ -424,7 +424,9 @@
       : rows.concat(anchors);
     previewRows.forEach(function (r) {
       var kinds = plainOverviewStart ? null : pinTypes[activity];
-      if (!plainOverviewStart && account && account.read().plan.water === "salt" && r[2] === "water") return;
+      var planWater = !plainOverviewStart && account ? account.read().plan.water : null;
+      if (planWater === "salt" && r[2] === "water") return;
+      if (planWater === "fresh" && r[2] !== "water") return;
       if (kinds && !kinds.includes(r[2] === "place" ? r[4] : r[2])) return;
       if (!Number.isFinite(r[5]) || !Number.isFinite(r[6])) return;
       var a = x(r[6]), b = y(r[5]);

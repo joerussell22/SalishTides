@@ -61,6 +61,80 @@
     if (access) result.access = access;
     return result;
   }
+  var freshAreas = ["potholes-reservoir", "potholes-state-park", "glen-williams", "medicare-beach", "crab-creek-potholes"];
+  function validForecast(raw) {
+    return /^\d{13}$/.test(String(raw || "")) && +raw >= Date.UTC(2000, 0) && +raw < Date.UTC(2100, 0) ? String(raw) : null;
+  }
+  function reconcileContext(currentState, placeCtx) {
+    var cur = filters(currentState && currentState.activity, currentState && currentState.water, currentState && currentState.access);
+    var curWater = cur.water || (cur.activity === "rivers" ? "fresh" : null);
+    var curMethod = cur.access || (["shore", "boat", "crab", "clam"].includes(cur.activity) ? cur.activity : null);
+    var placeWater = valid("water", placeCtx && placeCtx.water);
+    var placeAccess = Array.isArray(placeCtx && placeCtx.access)
+      ? placeCtx.access.map(function (v) { return valid("activity", v); }).filter(Boolean)
+      : null;
+    var compatible = !curMethod || (placeAccess !== null && placeAccess.includes(curMethod));
+    var nextWater = curWater;
+    if (placeWater) {
+      if (curWater && curWater !== placeWater) nextWater = placeWater;
+      else if (!curWater && (!compatible || (placeCtx && placeCtx.forceWater))) nextWater = placeWater;
+    }
+    var nextMethod = curMethod && compatible ? curMethod : null;
+    var passAccess = (nextMethod === "shore" || nextMethod === "boat") && (nextWater || cur.access) ? nextMethod : null;
+    var next = filters(
+      nextMethod || (nextWater === "fresh" ? "rivers" : "all"),
+      nextWater,
+      passAccess
+    );
+    var placeArea = valid("area", placeCtx && placeCtx.area);
+    if (placeArea) {
+      next.area = placeArea;
+    } else if (currentState && currentState.area) {
+      var isFreshArea = freshAreas.includes(currentState.area);
+      if ((nextWater === "salt" && isFreshArea) || (nextWater === "fresh" && !isFreshArea)) {
+        next.area = null;
+      }
+    }
+    return next;
+  }
+  function reconcileSearch(search, state, reconciled, placeCtx) {
+    var q = new URLSearchParams(search || "");
+    ["activity", "water", "access"].forEach(function (k) {
+      if (state && state[k]) q.set(k, state[k]); else q.delete(k);
+    });
+    if (state && state.view === "seasons") q.set("view", "seasons"); else q.delete("view");
+    var spotParam = q.get("spot");
+    if (spotParam && placeCtx && placeCtx.id) {
+      var targetRef = placeCtx.kind && placeCtx.kind !== "area" ? placeCtx.kind + ":" + placeCtx.id : placeCtx.id;
+      if (spotParam !== targetRef && spotParam !== placeCtx.id) {
+        q.delete("spot");
+        q.delete("kind");
+      }
+    }
+    if (reconciled && Object.hasOwn(reconciled, "area")) {
+      if (reconciled.area) q.set("area", reconciled.area);
+      else q.delete("area");
+    }
+    var out = q.toString();
+    return out ? "?" + out : "";
+  }
+  function pinEligibility(pin, filterState) {
+    var f = filters(filterState && filterState.activity, filterState && filterState.water, filterState && filterState.access);
+    var reqWater = f.water || (f.activity === "rivers" ? "fresh" : (f.activity === "crab" || f.activity === "clam") ? "salt" : null);
+    var reqAccess = f.access || (["shore", "boat", "crab", "clam"].includes(f.activity) ? f.activity : null);
+    var pinWater = valid("water", pin && pin.water);
+    var pinAccess = Array.isArray(pin && pin.access) ? pin.access : null;
+    var isRef = !!(pin && pin.reference);
+    if (reqWater && pinWater && pinWater !== reqWater) return { visible: false, match: "none" };
+    if (reqAccess === "crab" || reqAccess === "clam") {
+      if (pinAccess && pinAccess.includes(reqAccess)) return { visible: true, match: isRef ? "reference" : "access" };
+      return { visible: false, match: "none" };
+    }
+    if (!reqAccess) return { visible: true, match: isRef ? "reference" : "access" };
+    if (pinAccess && pinAccess.includes(reqAccess)) return { visible: true, match: isRef ? "reference" : "access" };
+    if (isRef && !pinAccess) return { visible: true, match: "reference" };
+    return { visible: false, match: "none" };
+  }
   function activityPlan(plan, activity, choice) {
     var p = Object.assign({}, plan);
     delete p.water; delete p.access;
@@ -87,6 +161,8 @@
         p.month = month;
       }
     }
+    var at = validForecast(once(q, "at"));
+    if (at) p.at = at;
     p.view = p.view || "live";
     var activity = p.activity || valid("activity", once(q, "mode"));
     if (activity || p.water || p.access) return activityPlan(p, activity, p);
@@ -167,6 +243,25 @@
       selected = null;
       return advance({plan:now.plan, source:"spot", request:r, camera:null, depth:now.depth, species:null});
     }
+    function syncPlace(placeCtx) {
+      if (!placeCtx || typeof placeCtx !== "object") return now;
+      var next = reconcileContext(now.plan, placeCtx);
+      var p = Object.assign({}, now.plan);
+      delete p.water; delete p.access; delete p.mode;
+      p.activity = next.activity;
+      if (next.water) p.water = next.water;
+      if (next.access) p.access = next.access;
+      var method = p.access || p.activity;
+      if (method === "shore") p.mode = now.plan.mode === "pier" ? "pier" : "shore";
+      else if (method === "boat") p.mode = "boat";
+      else if (method === "clam") p.mode = "clam-beach";
+      if (Object.hasOwn(next, "area")) {
+        if (next.area) p.area = next.area;
+        else delete p.area;
+      }
+      var nextPlan = Object.freeze(p);
+      return advance(Object.assign({}, now, { plan: nextPlan, depth: allowedDepth(nextPlan) }));
+    }
     // Resolve only against the complete public inventory. An untyped ID must be unique across kinds.
     function resolve(t, publicRefs) {
       if (!current(t) || !t.request || selected || !Array.isArray(publicRefs)) return null;
@@ -198,12 +293,13 @@
       var q = new URLSearchParams();
       Object.keys(allowed).forEach(function (k) { if (now.plan[k]) q.set(k, now.plan[k]); });
       if (now.plan.date) q.set("date", now.plan.date);
+      if (now.plan.at) q.set("at", now.plan.at);
       if (selected) { q.set("kind", selected.kind); q.set("spot", selected.id); }
       return "?" + q.toString();
     }
     begin("");
-    return {begin:begin, current:current, read:function () { return now; }, activity:activity, select:select,
+    return {begin:begin, current:current, read:function () { return now; }, activity:activity, select:select, syncPlace:syncPlace,
       clear:function () { return begin(""); }, resolve:resolve, contours:contours, target:target, highlight:highlight, query:query};
   }
-  return Object.freeze({parse:parse, create:create, filters:filters});
+  return Object.freeze({parse:parse, create:create, filters:filters, reconcileContext:reconcileContext, reconcileSearch:reconcileSearch, pinEligibility:pinEligibility});
 });

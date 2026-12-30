@@ -120,9 +120,10 @@
     catalog = Promise.all([get("places.geojson"),get("waters.json"),get("wa_places_index.json")]).then(([geo, waters, compact]) => {
       travel = window.SalishTravelBarriers?.createDriveAdapter({placesIndex:compact,allowFerry:true});
       const candidates = (geo?.features || []).filter(f => f.geometry?.type === "Point").map(f => {
-        const {kind,name,marine_area} = f.properties;
+        const {kind,name,marine_area,sub_area_id} = f.properties;
         const [lon,lat] = f.geometry.coordinates;
-        return {kind,name,lon,lat,spot:"place:" + kind + ":" + name,unit:marine_area ? "ma:" + marine_area : ""};
+        const pierUnit = kind === "pier" ? "pier:" + String(name || "").toLowerCase().replace(/\bfishing\b|\bpier\b/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") : "";
+        return {kind,name,lon,lat,spot:"place:" + kind + ":" + name,unit:sub_area_id || (marine_area ? "ma:" + marine_area : ""),sub_area_id:sub_area_id || "",pierUnit};
       });
       for (const {id,name,lon,lat,accessPoint,accessLeads} of waters?.waters || [])
         candidates.push({kind:"water",name,lon,lat,accessPoint,accessLeads,spot:"water:" + id,unit:"water:" + id});
@@ -169,6 +170,12 @@
           "Confirm launch access and boating restrictions before you go.");
       }
       add(item,"small",date + " · ~" + route.minutes + " min · " + route.via);
+      for (const c of emergency?.explicitClosures || []) {
+        const span = c.start && c.end ? " (" + c.start + " through " + c.end + " PT)" : "";
+        const label = "Closure/restriction · " + (c.species ? c.species + " · " : "") + (c.rule_text || c.status) + span;
+        if (rules.trusted(c.source_url, "wdfw.wa.gov")) add(item, "a", label, c.source_url);
+        else add(item, "small", label);
+      }
       for (const [key,label] of [["active","Emergency rule in effect"],["scheduled","Scheduled rule change"],["unresolved","WDFW notice · dates unverified"]]) {
         for (const n of emergency?.[key] || []) {
           const title = label + " · " + n.title + (key === "unresolved" ? "" : " (" + n.effective_start + " through " + n.effective_end + " PT)");
@@ -241,7 +248,7 @@
       info.textContent = (ready ? "" : "Schedule unavailable. ") +
         (checkAccess ? "Water markers do not confirm " + (options.access === "shore" ? "shore" : "boat") + " access. " :
         report.open.length ? "Read all conditions before fishing. " : "No opening verified for this trip. ");
-      const incomplete = (Array.isArray(feed?.notices) && feed.notices.some(n => !window.SalishEmergency?.isNoticeMapped?.(n))) ||
+      const incomplete = report.unverified ||
         [report.open,report.verify,report.scheduled].some(list => list.some(x => x.emergency?.coverageWarning));
       if (report.unverified || incomplete)
         add(info,"a","Emergency rules unverified — check WDFW ↗","https://wdfw.wa.gov/fishing/regulations/emergency-rules");

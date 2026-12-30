@@ -201,8 +201,76 @@
     return "";
   }
 
-  const reader = Object.freeze({ current, publicSpot, chartUrl, lessonUrl, when, forecastNotice });
-  if (typeof module === "object" && module.exports) module.exports = { resolve, timing, update, load, ...reader };
+  function placeContextFor(ref, data) {
+    if (!ref || !data) return null;
+    const { kind, id } = ref;
+    if (kind === "water") {
+      const w = (data.waters || []).find(x => x.id === id);
+      if (!w) return null;
+      return { kind: "water", id, water: "fresh", access: Array.isArray(w.accessLeads) && w.accessLeads.length ? w.accessLeads.slice() : null };
+    }
+    if (kind === "hole") {
+      const h = (data.spots || []).flatMap(s => [s].concat(s.sub_holes || [])).find(s => s.spot_id === id);
+      if (!h) return null;
+      const access = (h.vessel_class === "shore" || h.shore_access) ? ["boat", "shore"] : h.vessel_class ? ["boat"] : null;
+      return { kind: "hole", id, water: "salt", access };
+    }
+    if (kind === "place") {
+      const f = (data.features || []).find(feat => feat?.properties && feat.properties.kind + ":" + feat.properties.name === id);
+      if (!f) return null;
+      const p = f.properties;
+      const access = p.kind === "launch" ? ["boat", "crab"] : p.kind === "pier" ? ["shore", "crab"] : p.kind === "beach" ? ["shore", "clam"] : null;
+      return { kind: "place", id, water: "salt", access };
+    }
+    return null;
+  }
+  function reconcileFilters(choice, placeCtx) {
+    if (!choice) return null;
+    if (!placeCtx) return filters(choice);
+    const reconciler = root && root.SalishMapIntent && typeof root.SalishMapIntent.reconcileContext === "function"
+      ? root.SalishMapIntent.reconcileContext : null;
+    if (reconciler) return filters(reconciler(choice, placeCtx));
+    const cur = filters(choice);
+    if (!cur) return null;
+    const curMethod = cur.access || (["shore", "boat", "crab", "clam"].includes(cur.activity) ? cur.activity : null);
+    const compat = !curMethod || (Array.isArray(placeCtx.access) && placeCtx.access.includes(curMethod));
+    const water = placeCtx.water || cur.water;
+    const access = compat && (curMethod === "shore" || curMethod === "boat") ? curMethod : undefined;
+    const activity = water === "fresh" ? "rivers" : (compat && curMethod) ? curMethod : "all";
+    const out = { activity };
+    if (water) out.water = water;
+    if (access) out.access = access;
+    return filters(out);
+  }
+  function emergencyTargetFor(item) {
+    if (!item) return null;
+    if (item.kind === "water") return { water_id: item.id };
+    if (item.kind === "place" && item.id.startsWith("pier:")) return { unit_id: item.id };
+    return null;
+  }
+  function ruleWarning(item, feed) {
+    const E = root && root.SalishEmergency;
+    if (!E || typeof E.evaluate !== "function" || !item) return null;
+    if (!item.day) {
+      return { text: "Trip day not chosen — verify current WDFW emergency rules before going.", url: E.SOURCE_URL };
+    }
+    const target = emergencyTargetFor(item);
+    if (!target) {
+      return { text: "Verify WDFW emergency rules for " + item.day + " PT before going.", url: E.SOURCE_URL };
+    }
+    const res = E.evaluate(target, feed !== undefined ? feed : E.getFeed?.(), { targetDate: item.day });
+    if (!res || res.status === "clear") return null;
+    if (res.active && res.active.length) {
+      return { text: "WDFW emergency rule active (" + item.day + " PT): " + res.active[0].title, url: res.active[0].link || E.SOURCE_URL };
+    }
+    if (res.scheduled && res.scheduled.length) {
+      return { text: "Scheduled WDFW rule change (" + item.day + " PT): " + res.scheduled[0].title, url: res.scheduled[0].link || E.SOURCE_URL };
+    }
+    return { text: (res.coverageWarning || res.label || E.UNVERIFIED_COPY) + " (" + item.day + " PT)", url: res.source_url || E.SOURCE_URL };
+  }
+
+  const reader = Object.freeze({ current, publicSpot, chartUrl, lessonUrl, when, forecastNotice, reconcileFilters, ruleWarning });
+  if (typeof module === "object" && module.exports) module.exports = { resolve, timing, update, load, placeContextFor, ...reader };
   if (!root || !root.document) return;
   root.SalishTripPair = reader;
   const doc = root.document;
@@ -267,10 +335,11 @@
         button.disabled = true;
         status.textContent = "Saving…";
         try {
-          const selection = snapshot(), spot = resolve(ref, await catalog(ref.kind));
+          const selection = snapshot(), data = await catalog(ref.kind), spot = resolve(ref, data);
           if (request !== serial[slot]) return;
           if (!spot) { status.textContent = "Couldn’t confirm this place in the public guide."; return; }
-          update(root.localStorage, slot, { ...spot, ...selection, lesson: lesson.dataset.rbChapter });
+          const safeFilters = root.__stPendingPlaceCtx ? reconcileFilters(selection.filters, placeContextFor(ref, data)) : selection.filters;
+          update(root.localStorage, slot, { ...spot, ...selection, filters: safeFilters, lesson: lesson.dataset.rbChapter });
           status.replaceChildren(doc.createTextNode(primary ? "Trip saved · " : "Backup saved · "), link("My Water →", "./my-water"));
         } catch (_) { status.textContent = "Couldn’t save here. Check the connection and browser storage."; }
         finally { button.disabled = false; }
@@ -305,6 +374,15 @@
         if (item.filters) box.append(node("p", selectionLabel(item.filters)));
         const notice = forecastNotice(item);
         if (notice) box.append(node("p", notice, "trip-caution"));
+        const rulesWarn = ruleWarning(item);
+        if (rulesWarn) {
+          const rw = node("p", rulesWarn.text + " ", "trip-caution");
+          const rl = link("WDFW rules ↗", rulesWarn.url);
+          rl.target = "_blank";
+          rl.rel = "noopener noreferrer";
+          rw.append(rl);
+          box.append(rw);
+        }
         const access = item.access;
         if (access && access.address) box.append(node("p", access.name + " · " + access.address));
         else box.append(node("p", access ? "Verify entry with the site operator." : "No access point confirmed. Check before visiting."));
@@ -336,5 +414,8 @@
   }
   root.addEventListener("storage", event => { if (event.key === key || event.key === null) showPair(); });
   root.addEventListener("pageshow", showPair);
+  if (root.SalishEmergency && typeof root.SalishEmergency.loadFeed === "function") {
+    root.SalishEmergency.loadFeed().then(() => showPair()).catch(() => {});
+  }
   showPair();
 })(typeof window !== "undefined" ? window : null);

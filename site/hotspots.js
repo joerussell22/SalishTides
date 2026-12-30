@@ -558,7 +558,14 @@
         if (!target || !map || !window.SalishDepth.showTargetFtMLLW ||
             !window.SalishDepth.showTargetFtMLLW(target.range)) return false;
       }
-      var opts = { ref: { kind: "hole", id: h.spot_id }, preserveCamera: !!wanted, fromMapTap: !!fromMapTap };
+      var p = h.__parent || h, vc = h.vessel_class || p.vessel_class, sa = h.shore_access || p.shore_access;
+      var access = (vc === "shore" || sa) ? ["boat", "shore"] : vc ? ["boat"] : null;
+      var opts = {
+        ref: { kind: "hole", id: h.spot_id },
+        placeCtx: { kind: "hole", id: h.spot_id, water: "salt", access: access },
+        preserveCamera: !!wanted,
+        fromMapTap: !!fromMapTap
+      };
       fitOnResize = !wanted && !fromMapTap && !run;
       if (window.SalishRecon) {
         window.SalishRecon.open(reconSpec(h), [h.lon, h.lat], opts);

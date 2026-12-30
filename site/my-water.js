@@ -104,9 +104,15 @@
     var sel = $("mwHome"), savedId = "", choices;
     function say() {
       var place = choices[sel.value];
-      $("mwHomeNote").textContent = place
+      var base = place
         ? "The chart opens at " + place.name + "." + (place.station ? " NOAA current station " + sel.value + " · " + place.station : "")
         : "Without a home water, the chart uses your last view when available.";
+      if (place && window.SalishEmergency && typeof window.SalishEmergency.evaluate === "function" && /^water-/.test(sel.value)) {
+        var eRes = window.SalishEmergency.evaluate({ water_id: sel.value.slice(6) }, window.SalishEmergency.getFeed && window.SalishEmergency.getFeed());
+        if (eRes && eRes.active && eRes.active.length) base += " WDFW emergency rule active: " + eRes.active[0].title + ".";
+        else if (eRes && eRes.coverageWarning) base += " " + eRes.coverageWarning;
+      }
+      $("mwHomeNote").textContent = base;
     }
     function restore() {
       var saved = read(HOME, null);

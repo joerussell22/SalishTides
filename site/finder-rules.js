@@ -21,6 +21,9 @@
     return Number.isFinite(t) && t <= now && now - t < DAY;
   }
   function current(feed, now) {
+    if (root.SalishEmergency && typeof root.SalishEmergency.isFeedFresh === "function") {
+      return root.SalishEmergency.isFeedFresh(feed, now);
+    }
     return !!feed && feed.status === "ok" && feed.coverage === "advisory_only" &&
       feed.feed_url === "https://wdfw.wa.gov/fishing/regulations/emergency-rules/rss" &&
       fresh(feed.fetched_ok_at, now) && /^sha256:[0-9a-f]{64}$/.test(feed.snapshot_hash) &&
@@ -60,12 +63,24 @@
   function screen(origin, when, mode, limit, places, index, feed, now, drive) {
     const result = {open:[], scheduled:[], verify:[], excluded:0, unlocated:0, unverified:!current(feed,now)};
     const scoped = new Map();
-    function assess(unit, date) {
-      const key = unit + "|" + date;
+    function assess(dest, date) {
+      const targetUnit = dest.sub_area_id || dest.unit || "";
+      const pierUnit = dest.kind === "pier" && dest.pierUnit ? dest.pierUnit : "";
+      const key = targetUnit + "|" + pierUnit + "|" + date;
       if (!scoped.has(key)) {
-        const answer = root.SalishEmergency?.summarizeForFinder?.({unit_id:unit},feed,{now,targetDate:date});
-        if (!answer || answer.status === "unverified") result.unverified = true;
-        scoped.set(key,answer);
+        const target = {};
+        if (pierUnit) {
+          target.unit_id = pierUnit;
+          if (dest.sub_area_id) target.sub_area_id = dest.sub_area_id;
+          else if (targetUnit.startsWith("ma:")) target.marine_area_code = targetUnit.slice(3);
+        } else if (dest.sub_area_id) {
+          target.sub_area_id = dest.sub_area_id;
+        } else if (targetUnit) {
+          target.unit_id = targetUnit;
+        }
+        const answer = root.SalishEmergency?.summarizeForFinder?.(target, feed, { now, targetDate: date, baselineRules: index.rules });
+        if (!answer || answer.status === "unverified" || answer.coverageWarning) result.unverified = true;
+        scoped.set(key, answer);
       }
       return scoped.get(key);
     }
@@ -98,16 +113,22 @@
           if (!grouped.has(r.species)) grouped.set(r.species, []);
           grouped.get(r.species).push(r);
         }
-        const emergency = assess(dest.unit, date);
+        const emergency = assess(dest, date);
         const item = {dest, route, date, emergency};
-        if (!grouped.size) result.verify.push(item);
+        const hasEmergencyClosure = Array.isArray(emergency?.active) && emergency.active.some(n => n.action === "closure");
+        if (!grouped.size) {
+          if (hasEmergencyClosure) result.excluded++;
+          else result.verify.push(item);
+        }
         for (const rows of grouped.values()) {
           const row = rows[0];
-          if (rows.some(r => r.status !== "open")) { result.excluded++; continue; }
+          if (rows.some(r => r.status !== "open") || hasEmergencyClosure) { result.excluded++; continue; }
           const evidence = emergency?.allowOpen === true && rows.length === 1 &&
             reviewed(index.checks, dest, row, date, feed, now);
+          const unverifiedEmergency = !emergency || emergency.status === "unverified" || emergency.status === "active_rule" ||
+            emergency.ambiguousBoundary === true || (Array.isArray(emergency.unresolved) && emergency.unresolved.length > 0);
           const tier = evidence ? "open" : date > day(now) && rows.length === 1 &&
-            emergency?.status !== "active_rule" ? "scheduled" : "verify";
+            !unverifiedEmergency ? "scheduled" : "verify";
           result[tier].push({...item, row, evidence});
         }
       }

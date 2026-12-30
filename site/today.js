@@ -222,14 +222,20 @@
   }
   document.getElementById("tmLive").addEventListener("click", backToNow);
   var hotRunsBtn = document.getElementById("hotRunsBtn");
-  function activity() {
-    var state = window.SalishModes && window.SalishModes.get && window.SalishModes.get();
-    return state && state.activity || "all";
+  function modeState() {
+    var s = (window.SalishModes && window.SalishModes.get && window.SalishModes.get()) ||
+      (window.SalishIntent && window.SalishIntent.read && window.SalishIntent.read().plan) || null;
+    return {
+      activity: (s && s.activity) || "all",
+      water: (s && s.water) || "",
+      access: (s && s.access) || ""
+    };
   }
+  function activity() { return modeState().activity; }
   function openCalendar() {
-    var mode = activity();
+    var ms = modeState(), mode = ms.activity;
     if (mode === "clam" || mode === "crab") return;
-    var target = mode === "rivers" ? window.SalishWaters : window.SalishRuns;
+    var target = (mode === "rivers" || ms.water === "fresh") ? window.SalishWaters : window.SalishRuns;
     if (target && target.open) target.open();
   }
   if (hotRunsBtn) hotRunsBtn.addEventListener("click", openCalendar);
@@ -295,8 +301,9 @@
     });
     return out.sort(function (a, b) { return b.strength - a.strength; });
   }
-  function runCards(view, sl, mode) {
-    if (mode === "rivers") return inlandRuns();
+  function runCards(view, sl, ms) {
+    var mode = ms.activity, water = ms.water;
+    if (mode === "rivers" || water === "fresh") return inlandRuns();
     if (mode === "clam" || mode === "crab") return [];
     var R = window.SalishRuns;
     if (!R || !R.activeNow) return [];
@@ -304,7 +311,7 @@
     var seen = {}, out = [];
     R.activeNow(new Date(view)).forEach(function (r) { // already strongest first
       var full = all[r.id] || {}, units = full.units || [];
-      if (mode === "shore" || mode === "boat") {
+      if (water === "salt" || mode === "shore" || mode === "boat") {
         units = units.filter(function (u) { return /^ma:/.test(u); });
         if (!units.length) return;
       }
@@ -416,16 +423,29 @@
   function anyPicks() { var S = window.SalishSpecies; return !!(S && S.selectedList && S.selectedList().length); }
   function showNow() { var S = window.SalishSpecies; return !S || !S.showNow || S.showNow(); }
 
+  function emergencyHint(unitId, view) {
+    var E = window.SalishEmergency;
+    if (!E || typeof E.evaluate !== "function" || !unitId) return "";
+    var day = E.ptDate ? E.ptDate(view) : null;
+    if (!day) return "";
+    var res = E.evaluate({ unit_id: unitId }, E.getFeed ? E.getFeed() : null, { targetDate: day });
+    if (!res || res.status === "clear") return "";
+    if (res.active && res.active.length) return " · WDFW rule active (" + day + " PT)";
+    if (res.coverageWarning) return " · Verify WDFW rules (" + day + " PT)";
+    return "";
+  }
+
   var seqN = 0, items = [], paintedActivity = "";
   function compute() {
-    var my = ++seqN, view = T.now(), mode = activity();
-    var shell = mode === "clam" || mode === "crab", inland = mode === "rivers";
-    var marine = !shell && !inland, allowInland = mode === "all" || inland;
+    var my = ++seqN, view = T.now(), ms = modeState(), mode = ms.activity, water = ms.water;
+    var stateKey = mode + "|" + water + "|" + ms.access;
+    var shell = mode === "clam" || mode === "crab", inland = water === "fresh" || mode === "rivers";
+    var marine = !shell && !inland, allowInland = !shell && water !== "salt" && (mode === "all" || inland);
     var sl = marine || mode === "crab" ? slacks(view) : {};
-    if (mode !== paintedActivity) {
+    if (stateKey !== paintedActivity) {
       items = []; cardsEl.innerHTML = ""; reportNote = "";
       document.getElementById("hotNote").hidden = true;
-      paintedActivity = mode;
+      paintedActivity = stateKey;
     }
     document.getElementById("hotTitle").textContent = shell ? (mode === "clam" ? "Shellfish checks" : "Crab checks") : hotTitle(view);
     if (hotRunsBtn) {
@@ -436,7 +456,7 @@
       if (my !== seqN) return;
       var picks = anyPicks(), now = showNow();
       reps = reps.filter(function (r) { return picked(r.species); });
-      var runs = runCards(view, sl, mode).filter(function (r) { return picked(r.run.species) && (now || (picks && picked(r.run.species))); }), list = [];
+      var runs = runCards(view, sl, ms).filter(function (r) { return picked(r.run.species) && (now || (picks && picked(r.run.species))); }), list = [];
       // Fresh catch reports (14-day window) lead; older ones go after the runs
       // so a weeks-old sample never outranks what is running today.
       var fresh = reps.filter(function (r) { return r.days <= 14; }), stale = reps.filter(function (r) { return r.days > 14; });
@@ -515,7 +535,8 @@
         k = esc(cap(c.run.species)) + " <em>· " + esc(STRENGTH[c.strength] || "") + "</em>";
         b = esc(c.run.name);
         var mt = monthsText(c.months), at = areasText(c.units, c.where);
-        s = esc(at) + (mt ? " · " + esc(mt) : "") + (c.slack ? "<br>" + slackText(c.slack, true) : "");
+        var eUnit = c.waterId ? "water:" + c.waterId : (c.units && c.units.length === 1 ? c.units[0] : "");
+        s = esc(at) + (mt ? " · " + esc(mt) : "") + (c.slack ? "<br>" + slackText(c.slack, true) : "") + esc(emergencyHint(eUnit, view));
         if (c.waterId) {
           k = esc(cap(c.run.species)) + " <em>· seasonal pattern</em>";
           s += " · Verify WDFW rules for this water.";

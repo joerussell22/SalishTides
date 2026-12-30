@@ -9,6 +9,7 @@
   const lakes = [{
     id: "potholes-reservoir", name: "Potholes Reservoir", county: "Grant",
     lat: 46.996189, lon: -119.298678, zoom: 11, min: 7, anchor: "right", role: "Lake reference",
+    pin: { water: "fresh", access: null, reference: true },
     source: wdfw + "fishing/locations/lowland-lakes/potholes-reservoir",
     fish: "Look for walleye, smallmouth and largemouth bass. Medicare Beach is a shore option for rainbow trout.",
     level: "https://www.usbr.gov/pn/hydromet/daily_grapha.html?list=pot%20fb",
@@ -17,6 +18,7 @@
     places: [{
       id: "potholes-state-park", name: "Potholes State Park", role: "Park entrance",
       lat: 46.97079, lon: -119.3486, zoom: 13, min: 10, icon: "tent",
+      pin: { water: "fresh", access: null, reference: true },
       source: parks + "find-parks/state-parks/potholes-state-park",
       summary: "State park · camping and boat launch",
       note: "Enter at 6762 Highway 262 East, Othello. Follow the park map to the launch or your assigned site. Check parking passes and launch fees.",
@@ -25,16 +27,19 @@
     }, {
       id: "glen-williams", name: "Glen Williams", role: "WDFW access site",
       lat: 46.982924, lon: -119.255716, zoom: 13, min: 11.8, icon: "boat",
+      pin: { water: "fresh", access: ["boat"], reference: false },
       source: access + "glen-williams-1733", summary: "Boat · concrete ramp",
       note: "WDFW lists a concrete ramp, parking and restrooms. Check the ramp and loading arrangements before departure."
     }, {
       id: "medicare-beach", name: "Medicare Beach", role: "WDFW access site",
       lat: 46.990343, lon: -119.267023, zoom: 13, min: 11.8, icon: "shore", anchor: "right",
+      pin: { water: "fresh", access: ["shore"], reference: false },
       source: access + "medicare-beach-1734", summary: "Shore · hand launch",
       note: "WDFW lists a hand launch and parking. There is no trailer ramp or restroom listed. Check shoreline access before walking in."
     }, {
       id: "crab-creek-potholes", name: "Crab Creek", role: "WDFW access site",
       lat: 47.066254, lon: -119.359362, zoom: 13, min: 10, icon: "boat",
+      pin: { water: "fresh", access: ["boat"], reference: false },
       source: access + "crab-creek-1589", summary: "Boat · unimproved ramp",
       note: "Low water can make this primitive launch unusable, especially in summer and fall. WDFW lists parking and no restrooms."
     }]
@@ -104,11 +109,30 @@
   }
 
   let active = null;
-  function open(id) {
+  function filterState() {
+    return root.SalishModes?.get?.() || root.SalishIntent?.read?.().plan || { activity: "all" };
+  }
+  function pinStatus(record) {
+    const pred = root.SalishMapIntent?.pinEligibility;
+    if (typeof pred === "function") return pred(record.pin, filterState());
+    return { visible: true, match: record.pin?.reference ? "reference" : "access" };
+  }
+  function open(id, opts) {
     const row = catalog.get(id);
     if (!row || !active) return false;
     const {map, show} = active, p = row.point;
-    map.jumpTo({center:[p.lon,p.lat], zoom:row.record.zoom});
+    const placeCtx = {
+      kind: "area",
+      id: row.record.id,
+      area: row.record.id,
+      water: "fresh",
+      access: row.record.pin?.access || ["boat", "shore"],
+      forceWater: true
+    };
+    root.SalishIntent?.select?.({ kind: "water", id: row.record.id });
+    if (root.SalishModes?.syncPlace) root.SalishModes.syncPlace(placeCtx);
+    else root.__stPendingPlaceCtx = placeCtx;
+    if (!opts?.preserveCamera) map.jumpTo({center:[p.lon,p.lat], zoom:row.record.zoom});
     root.dispatchEvent(new CustomEvent("salish:lake-trip",{detail:p}));
     show(render(row),p);
     return true;
@@ -135,13 +159,16 @@
     function update() {
       const zoom = map.getZoom(), bounds = map.getBounds?.();
       for (const {button,record} of markers) {
-        button.hidden = zoom < record.min || !!(bounds && !bounds.contains([record.lon, record.lat]));
+        const elig = pinStatus(record);
+        if (button.dataset) button.dataset.pinMatch = elig.match;
+        button.hidden = !elig.visible || zoom < record.min || !!(bounds && !bounds.contains([record.lon, record.lat]));
       }
     }
     function cleanup() {
       map.off("moveend", update);
       map.off("remove", cleanup);
       document.removeEventListener("click", select);
+      root.removeEventListener?.("salish:activity", update);
       markers.forEach(item => item.marker.remove());
       active = null;
     }
@@ -150,16 +177,18 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "lt-pin";
-      button.setAttribute("aria-label", record.name + " · " + (record.summary || record.role));
       button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + icons[record.icon || "water"] + '"/></svg><span>' + esc(record.name) + '</span>';
       button.addEventListener("click", event => { event.stopPropagation(); open(record.id); });
       const marker = new root.maplibregl.Marker({element:button,anchor:record.anchor || "left"})
         .setLngLat([record.lon,record.lat]).addTo(map);
+      // Restore unique accessible name after MapLibre's Marker.addTo() sets "Map marker".
+      button.setAttribute("aria-label", record.name + " · " + (record.summary || record.role));
       markers.push({button,record,marker});
     }
     map.on("moveend", update);
     map.on("remove", cleanup);
     document.addEventListener("click", select);
+    root.addEventListener?.("salish:activity", update);
     update();
     return true;
   }

@@ -836,7 +836,12 @@
   }
   function openCard(w, preserveCamera) {
     if (w.lat == null || w.lon == null) return;
-    var opts = { ref: { kind: "water", id: w.id }, preserveCamera: preserveCamera === true };
+    var leads = Array.isArray(w.accessLeads) && w.accessLeads.length ? w.accessLeads.slice() : null;
+    var opts = {
+      ref: { kind: "water", id: w.id },
+      placeCtx: { kind: "water", id: w.id, water: "fresh", access: leads },
+      preserveCamera: preserveCamera === true
+    };
     if (window.SalishRecon) {
       window.SalishRecon.open(waterReconSpec(w), [w.lon, w.lat], opts);
       return;
@@ -991,8 +996,8 @@
       el.type = "button";
       el.className = "wpill " + w.type;
       el.setAttribute("data-water", w.id);
-      el.setAttribute("aria-label", w.name + (w.type === "lake" ? " (lake)" : " (river)") + " run calendar");
-      el.setAttribute("data-label", el.getAttribute("aria-label"));
+      var label = w.name + (w.type === "lake" ? " (lake)" : " (river)") + " run calendar";
+      el.setAttribute("data-label", label);
       el.innerHTML = '<i aria-hidden="true"></i><span>' + esc(w.name) + "</span>";
       el.addEventListener("click", function (ev) {
         ev.stopPropagation();
@@ -1000,6 +1005,7 @@
         else openCard(w);
       });
       var m = new maplibregl.Marker({ element: el, anchor: "left", offset: [-8, (stack - 1) * 24] }).setLngLat([w.lon, w.lat]).addTo(map);
+      el.setAttribute("aria-label", label);
       markers.push(m);
     });
     var onZoom = function () { syncZoomDots(map); schedulePillClearance(); };
@@ -1022,17 +1028,19 @@
   function setLayer(on) {
     var box = document.getElementById("wLayer");
     if (box) box.checked = !!on;
-    var state = window.SalishModes && window.SalishModes.get && window.SalishModes.get();
+    var state = (window.SalishModes && window.SalishModes.get && window.SalishModes.get()) ||
+      (window.SalishIntent && window.SalishIntent.read && window.SalishIntent.read().plan) || null;
+    var hideFresh = !!(state && (state.water === "salt" || state.activity === "crab" || state.activity === "clam"));
     var access = state && (state.access || state.activity);
-    var specific = access === "boat" || access === "shore";
+    var specific = !hideFresh && (access === "boat" || access === "shore");
     markers.forEach(function (m) {
       var el = m.getElement(), w = byId(el.getAttribute("data-water"));
-      var match = !specific || (w && Array.isArray(w.accessLeads) && w.accessLeads.includes(access));
+      var match = !hideFresh && (!specific || (w && Array.isArray(w.accessLeads) && w.accessLeads.includes(access)));
       el.style.display = on && match ? "" : "none";
     });
     var label = document.getElementById("wSub");
     if (label) label.textContent = specific ? (access === "shore" ? "Shore or pier" : "Launch") + " records · verify access" : "WA waters · WDFW · USGS";
-    if (on) { syncZoomDots(); schedulePillClearance(); }
+    if (on && !hideFresh) { syncZoomDots(); schedulePillClearance(); }
   }
 
   // ---- entry points: Layers panel + Run Calendar header ----
