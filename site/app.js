@@ -3650,7 +3650,7 @@
       location.reload();
     } catch (err) { /* Keep the native link if the browser refused the entry. */ }
   });
-  var cardTrigger = null, cardAnimToken = 0, cardCloseTimer = null, cardOpenRaf1 = null, cardOpenRaf2 = null;
+  var cardTrigger = null, cardAnimToken = 0, cardCloseTimer = null, cardOpenRaf1 = null, cardOpenRaf2 = null, popstateRestoring = false;
   function clearCardAsync() {
     if (cardCloseTimer != null) { clearTimeout(cardCloseTimer); cardCloseTimer = null; }
     if (cardOpenRaf1 != null) { if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(cardOpenRaf1); cardOpenRaf1 = null; }
@@ -3662,7 +3662,7 @@
     }
     var animToken = ++cardAnimToken;
     clearCardAsync();
-    if (pendingCard && opening && opening.source === "spot" && opts && opts.ref &&
+    if (pendingCard && opening && opening.source === "spot" && !returnCamera() && opts && opts.ref &&
         opts.ref.id === pendingCard.id) opts = Object.assign({},opts,{preserveCamera:false});
     writeCardState(opts && opts.ref);
     try {
@@ -3671,7 +3671,7 @@
       else delete hCur.stLakeTrip;
       history.replaceState(hCur, "");
     } catch (e) {}
-    if (opts && opts.placeCtx) {
+    if (opts && opts.placeCtx && !opts.fromPop && !popstateRestoring) {
       if (window.SalishModes && typeof window.SalishModes.syncPlace === "function") {
         window.SalishModes.syncPlace(opts.placeCtx);
       } else {
@@ -3777,18 +3777,30 @@
     var closeBtn = card.querySelector(".x");
     if (closeBtn && closeBtn.focus && !card.contains(document.activeElement)) closeBtn.focus({ preventScroll: true });
   }
-  function closeCard() {
+  function closeCard(closeOpts) {
     var animToken = ++cardAnimToken;
     clearCardAsync();
     try { window.dispatchEvent(new Event("salish:card-close")); } catch (e) { /* old browser */ }
-    writeCardState(null);
-    try {
-      var hClr = history.state && typeof history.state === "object" ? Object.assign({}, history.state) : null;
-      if (hClr && Object.prototype.hasOwnProperty.call(hClr, "stLakeTrip")) {
-        delete hClr.stLakeTrip;
-        history.replaceState(hClr, "");
-      }
-    } catch (e) {}
+    if (!(closeOpts && closeOpts.fromPop)) {
+      writeCardState(null);
+      try {
+        var hClr = history.state && typeof history.state === "object" ? Object.assign({}, history.state) : {};
+        if (Object.prototype.hasOwnProperty.call(hClr, "stLakeTrip")) delete hClr.stLakeTrip;
+        var curSearch = location.search || "";
+        var nextSearch = window.SalishMapIntent && typeof window.SalishMapIntent.clearPlaceFromSearch === "function"
+          ? window.SalishMapIntent.clearPlaceFromSearch(curSearch) : curSearch;
+        if (nextSearch !== curSearch) {
+          var nextPath = location.pathname + nextSearch;
+          if (hClr.stMapCamera) hClr.stMapCamera = Object.assign({}, hClr.stMapCamera, { path: nextPath });
+          history.replaceState(hClr, "", nextPath + (location.hash || ""));
+        } else if (history.state && Object.prototype.hasOwnProperty.call(history.state, "stLakeTrip")) {
+          history.replaceState(hClr, "");
+        }
+      } catch (e) {}
+    } else {
+      pendingCard = null;
+      activeCardRef = null;
+    }
     tappedHole = false;
     var ret = cardTrigger;
     cardTrigger = null;
@@ -6007,6 +6019,41 @@
     }
     if (statewideOverview && overviewLevel === "region") {
       enterStatewideOverview({ resetInteraction: true, closeCard: true, reason: "popstate", history: "none" });
+    }
+    var _tp = typeof tripPoints !== "undefined" ? tripPoints : null;
+    var _slug = typeof areaSlug === "function" ? areaSlug(location.search) : "";
+    var popLake = (st && typeof st.stLakeTrip === "string" && st.stLakeTrip) ||
+      (_tp && _slug && _tp.find(_slug) ? _slug : null);
+    if (popLake && _tp && typeof _tp.open === "function") {
+      _tp.open(popLake, { preserveCamera: true, fromPop: true });
+      return;
+    }
+    var _cleanRef = typeof cleanCardRef === "function" ? cleanCardRef : function () { return null; };
+    var _card = typeof card !== "undefined" ? card : null;
+    var _activeRef = typeof activeCardRef !== "undefined" ? activeCardRef : null;
+    var popRef = _cleanRef(st && st.stMapCard) ||
+      (window.SalishIntent && typeof window.SalishIntent.read === "function" && _cleanRef(window.SalishIntent.read().request));
+    if (popRef) {
+      if (!_activeRef || _activeRef.kind !== popRef.kind || _activeRef.id !== popRef.id || (_card && _card.hidden)) {
+        if (typeof popstateRestoring !== "undefined") popstateRestoring = true;
+        var clearPop = function () { if (typeof popstateRestoring !== "undefined") popstateRestoring = false; };
+        try {
+          if (popRef.kind === "hole" && window.SalishHotspots && typeof window.SalishHotspots.open === "function") {
+            Promise.resolve(window.SalishHotspots.open(popRef.id, function () { return true; })).finally(clearPop);
+          } else if (popRef.kind === "water" && window.SalishWaters && typeof window.SalishWaters.openCard === "function") {
+            window.SalishWaters.openCard(popRef.id, true);
+            clearPop();
+          } else if (popRef.kind === "place" && window.SalishPlaces && typeof window.SalishPlaces.openById === "function") {
+            window.SalishPlaces.openById(popRef.id, true);
+            clearPop();
+          } else if (popRef.kind === "station" && typeof window.SalishOpenCurrent === "function") {
+            window.SalishOpenCurrent(popRef.id);
+            clearPop();
+          } else clearPop();
+        } catch (err) { clearPop(); }
+      }
+    } else if (_card && !_card.hidden && _activeRef) {
+      closeCard({ fromPop: true });
     }
   });
   window.addEventListener("salish:area", function () {

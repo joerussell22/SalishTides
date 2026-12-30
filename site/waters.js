@@ -1234,7 +1234,7 @@
   window.SalishWaters = {
     ready: ready, open: open, close: close,
     openWater: function (id) { open(id); },
-    openCard: function (id) { var w = byId(id); if (w) openCard(w); },
+    openCard: function (id, preserve) { var w = byId(id); if (w) openCard(w, preserve === true); },
     show: function (on) {
       if (window.SalishFetch) window.SalishFetch.needDetails();
       ready.then(function () {

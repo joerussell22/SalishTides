@@ -426,8 +426,11 @@
   function emergencyHint(unitId, view) {
     var E = window.SalishEmergency;
     if (!E || typeof E.evaluate !== "function" || !unitId) return "";
-    var day = E.ptDate ? E.ptDate(view) : null;
-    if (!day) return "";
+    var dayInfo = typeof E.resolveTripDate === "function"
+      ? E.resolveTripDate(null, { useContext: true, viewMs: view })
+      : { ok: true, date: E.ptDate ? E.ptDate(view) : null };
+    if (!dayInfo || !dayInfo.ok || !dayInfo.date) return " · Verify WDFW rules (trip day unverified)";
+    var day = dayInfo.date;
     var res = E.evaluate({ unit_id: unitId }, E.getFeed ? E.getFeed() : null, { targetDate: day });
     if (!res || res.status === "clear") return "";
     if (res.active && res.active.length) return " · WDFW rule active (" + day + " PT)";

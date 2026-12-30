@@ -131,12 +131,12 @@ function boot() {
   }
   function syncPlace(ctx) {
     if (!ctx || typeof ctx !== "object") return;
-    const q0 = new URLSearchParams(location.search), a0 = q0.get("area") || intent?.read?.().plan?.area;
+    const a0 = new URLSearchParams(location.search).get("area") || intent?.read?.().plan?.area;
     const rec = planner?.reconcileContext ? planner.reconcileContext({...state,area:a0},ctx) : choose(state);
-    const pick = choose(rec), chg = differs(state,pick), hasA = Object.hasOwn(rec,"area");
-    if (!chg && !hasA && !q0.has("spot")) return;
-    intent?.syncPlace?.(ctx); state = {...pick,view:state.view}; save(); paint();
-    const ns = planner?.reconcileSearch ? planner.reconcileSearch(location.search,state,rec,ctx) : writeSearch(location.search,state);
+    const pick = choose(rec), chg = differs(state,pick), hasA = Object.hasOwn(rec,"area"), nxt = {...pick,view:state.view};
+    const ns = planner?.reconcileSearch ? planner.reconcileSearch(location.search,nxt,rec,ctx) : writeSearch(location.search,nxt);
+    if (!chg && !hasA && ns === location.search) return;
+    intent?.syncPlace?.(ctx); state = nxt; save(); paint();
     const np = location.pathname + ns, cur = entry() || {}, nh = {...cur,stModes:snapshot()};
     if (cur.stMapCamera) nh.stMapCamera = {...cur.stMapCamera,path:np};
     try { history.replaceState(nh,"",np + (location.hash || "")); } catch {}

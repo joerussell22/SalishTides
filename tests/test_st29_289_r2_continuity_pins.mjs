@@ -143,7 +143,8 @@ test("2. Item 2: map-modes.js syncPlace atomically syncs URL, localStorage, stMo
   assert.equal(new URLSearchParams(location.search).get("water"), "salt");
   assert.equal(new URLSearchParams(location.search).get("access"), null);
   assert.equal(new URLSearchParams(location.search).get("date"), "2026-12-20", "Pacific planning date preserved");
-  assert.equal(new URLSearchParams(location.search).get("spot"), null, "stale ballinger spot cleared from URL");
+  assert.equal(new URLSearchParams(location.search).get("kind"), "hole", "selected public kind persisted in safe URL");
+  assert.equal(new URLSearchParams(location.search).get("spot"), "jefferson-head", "selected public place ID persisted in safe URL (stale ballinger replaced)");
 
   // Explicit Boat selection updates atomically
   window.SalishModes.setAccess("boat");

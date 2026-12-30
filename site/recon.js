@@ -923,7 +923,7 @@
     var tideInfo = tideFor(spec, tNow);
 
     var emerg = window.SalishEmergency && window.SalishEmergency.evaluateForSpec
-      ? window.SalishEmergency.evaluateForSpec(spec, spec.emergencyFeed)
+      ? window.SalishEmergency.evaluateForSpec(spec, spec.emergencyFeed, spec.emergencyOpts)
       : null;
 
     // Slot 1: Name, Marine Area, kind (<= 8 words)
@@ -1152,7 +1152,7 @@
     var metaHtml = renderMetaHTML(spec);
     var answer = firstTimerAnswer(spec);
     var emerg = window.SalishEmergency && window.SalishEmergency.evaluateForSpec
-      ? window.SalishEmergency.evaluateForSpec(spec, spec.emergencyFeed)
+      ? window.SalishEmergency.evaluateForSpec(spec, spec.emergencyFeed, spec.emergencyOpts)
       : null;
     var suppressOpen = window.SalishEmergency && window.SalishEmergency.suppressesOpenText
       ? window.SalishEmergency.suppressesOpenText(answer)

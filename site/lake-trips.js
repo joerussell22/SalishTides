@@ -130,8 +130,10 @@
       forceWater: true
     };
     root.SalishIntent?.select?.({ kind: "water", id: row.record.id });
-    if (root.SalishModes?.syncPlace) root.SalishModes.syncPlace(placeCtx);
-    else root.__stPendingPlaceCtx = placeCtx;
+    if (!(opts && opts.fromPop)) {
+      if (root.SalishModes?.syncPlace) root.SalishModes.syncPlace(placeCtx);
+      else root.__stPendingPlaceCtx = placeCtx;
+    }
     if (!opts?.preserveCamera) map.jumpTo({center:[p.lon,p.lat], zoom:row.record.zoom});
     root.dispatchEvent(new CustomEvent("salish:lake-trip",{detail:p}));
     show(render(row),p);

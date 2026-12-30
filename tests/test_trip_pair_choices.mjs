@@ -11,7 +11,7 @@ const base = "https://salish.test/SalishTides/";
 const at = Date.parse("2027-01-06T07:25:14.138Z");
 const date = "2027-01-03";
 const first = {activity:"rivers",water:"fresh",access:"boat"};
-const second = {activity:"shore",access:"shore"};
+const second = {activity:"all",water:"salt"};
 const marine = {activity:"boat",water:"salt",access:"boat"};
 
 function memory() {
@@ -100,7 +100,7 @@ test("a real Recon save snapshots independent chart filters for each slot before
 });
 test("silent storage refusals never report saved or removed for either slot", async () => {
   const db = memory(), save = recon(db);
-  for(const [slot,choice] of [["primary",first],["backup",second]]) {
+  for(const [slot,choice] of [["primary",marine],["backup",second]]) {
     db.ignore = true;
     const status = await save(slot,choice);
     assert.match(status.textContent,/Couldn[’']t save/);
@@ -110,6 +110,9 @@ test("silent storage refusals never report saved or removed for either slot", as
     await save(slot,choice);
     assert.deepEqual(trips.load(db)[slot].filters,choice);
   }
+  // Mixed freshwater filters on a saltwater hole are reconciled (never saved as water=fresh)
+  await save("backup",first);
+  assert.deepEqual(trips.load(db).backup.filters,marine);
   const controls = {tripPair:node(),tripChoices:node(),tripNotice:node()};
   const document = {getElementById:id=>controls[id],createElement:node};
   const window = {document,localStorage:db,addEventListener(){}};

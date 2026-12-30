@@ -66,7 +66,7 @@
     function assess(dest, date) {
       const targetUnit = dest.sub_area_id || dest.unit || "";
       const pierUnit = dest.kind === "pier" && dest.pierUnit ? dest.pierUnit : "";
-      const key = targetUnit + "|" + pierUnit + "|" + date;
+      const key = targetUnit + "|" + pierUnit + "|" + String(date ?? "");
       if (!scoped.has(key)) {
         const target = {};
         if (pierUnit) {
@@ -78,7 +78,7 @@
         } else if (targetUnit) {
           target.unit_id = targetUnit;
         }
-        const answer = root.SalishEmergency?.summarizeForFinder?.(target, feed, { now, targetDate: date, baselineRules: index.rules });
+        const answer = root.SalishEmergency?.summarizeForFinder?.(target, feed, { freshnessNow: now, now, targetDate: date, baselineRules: index.rules });
         if (!answer || answer.status === "unverified" || answer.coverageWarning) result.unverified = true;
         scoped.set(key, answer);
       }
@@ -102,10 +102,19 @@
     for (const dest of eligible) {
       let routed = false;
       for (const date of when) {
+        const validDate = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+          Number.isFinite(Date.parse(date + "T12:00:00Z")) && new Date(date + "T12:00:00Z").toISOString().slice(0, 10) === date;
         const route = drive(origin, dest, {date});
         if (!route || !Number.isFinite(route.minutes) || route.minutes < 0) continue;
         routed = true;
         if (route.minutes > limit) continue;
+        const emergency = assess(dest, date);
+        const item = {dest, route, date, emergency};
+        if (!validDate) {
+          result.unverified = true;
+          result.verify.push(item);
+          continue;
+        }
         const wd = ["sun","mon","tue","wed","thu","fri","sat"][new Date(date + "T12:00:00Z").getUTCDay()];
         const grouped = new Map();
         for (const r of byUnit.get(dest.unit) || []) {
@@ -113,8 +122,6 @@
           if (!grouped.has(r.species)) grouped.set(r.species, []);
           grouped.get(r.species).push(r);
         }
-        const emergency = assess(dest, date);
-        const item = {dest, route, date, emergency};
         const hasEmergencyClosure = Array.isArray(emergency?.active) && emergency.active.some(n => n.action === "closure");
         if (!grouped.size) {
           if (hasEmergencyClosure) result.excluded++;

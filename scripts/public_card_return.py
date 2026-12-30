@@ -101,7 +101,8 @@ def journey(browser, width, fallback=False):
         visit_book()
         expect(heading).to_have_text(NAME)
         after = view()
-        assert page.url == BASE + "map?" + query
+        assert urlsplit(page.url).path == "/SalishTides/map"
+        assert parse_qs(urlsplit(page.url).query) == dict(parse_qs(query), kind=["place"], spot=["launch:" + NAME])
         assert before["mode"] == after["mode"] == {"activity": "boat", "view": "live"}
         assert before["prefs"] == after["prefs"]
         assert all(abs(x-y) < 1e-5 for x, y in zip(before["camera"], after["camera"])), (before, after)
@@ -110,6 +111,7 @@ def journey(browser, width, fallback=False):
             assert after["pin"][1] < after["top"], after
         hit("#card .card-ctrls .x")
         expect(loc("#card")).to_be_hidden()
+        assert page.url == BASE + "map?" + query
         visit_book()
         assert page.evaluate("() => !history.state?.stMapCard")
         expect(loc("#card")).to_be_hidden()

@@ -97,16 +97,48 @@
     }
     return next;
   }
+  var privateQueryKeys = ["lat", "lon", "lng", "wp", "pin", "gps", "waypoint", "private"];
   function reconcileSearch(search, state, reconciled, placeCtx) {
     var q = new URLSearchParams(search || "");
+    privateQueryKeys.forEach(function (k) { q.delete(k); });
     ["activity", "water", "access"].forEach(function (k) {
       if (state && state[k]) q.set(k, state[k]); else q.delete(k);
     });
     if (state && state.view === "seasons") q.set("view", "seasons"); else q.delete("view");
-    var spotParam = q.get("spot");
-    if (spotParam && placeCtx && placeCtx.id) {
-      var targetRef = placeCtx.kind && placeCtx.kind !== "area" ? placeCtx.kind + ":" + placeCtx.id : placeCtx.id;
-      if (spotParam !== targetRef && spotParam !== placeCtx.id) {
+    // Drop incompatible mode when access is unresolved or water switched.
+    var curMode = q.get("mode");
+    if (curMode) {
+      var method = (state && (state.access || (state.activity === "rivers" ? null : state.activity))) || null;
+      var keepMode = (curMode === "pier" && method === "shore" && (!state || state.water !== "fresh")) ||
+        (curMode === "shore" && method === "shore") ||
+        (curMode === "boat" && method === "boat") ||
+        (curMode === "clam-beach" && method === "clam");
+      if (!keepMode) q.delete("mode");
+    }
+    // Reject mixed date/month if date is present and month disagrees.
+    var curDate = q.get("date");
+    if (curDate) {
+      var dObj = /^20\d\d-\d\d-\d\d$/.test(curDate) ? new Date(curDate + "T00:00:00Z") : null;
+      var validD = !!(dObj && Number.isFinite(+dObj) && dObj.toISOString().slice(0, 10) === curDate);
+      if (!validD) {
+        q.delete("date");
+      } else {
+        var dMon = allowed.month.split(" ")[dObj.getUTCMonth()];
+        if (q.get("month") && q.get("month") !== dMon) q.delete("month");
+      }
+    }
+    // Persist canonical public place ID & kind (or canonical area for reference panels). Never write private/coord refs.
+    if (placeCtx && placeCtx.kind === "area") {
+      q.delete("spot");
+      q.delete("kind");
+      var safeArea = valid("area", placeCtx.area || placeCtx.id);
+      if (safeArea) q.set("area", safeArea);
+    } else if (placeCtx && placeCtx.id) {
+      var pubRef = request(placeCtx.kind || null, placeCtx.id);
+      if (pubRef && pubRef.kind) {
+        q.set("kind", pubRef.kind);
+        q.set("spot", pubRef.id);
+      } else {
         q.delete("spot");
         q.delete("kind");
       }
@@ -115,6 +147,13 @@
       if (reconciled.area) q.set("area", reconciled.area);
       else q.delete("area");
     }
+    var out = q.toString();
+    return out ? "?" + out : "";
+  }
+  function clearPlaceFromSearch(search) {
+    var q = new URLSearchParams(search || "");
+    q.delete("spot");
+    q.delete("kind");
     var out = q.toString();
     return out ? "?" + out : "";
   }
@@ -153,13 +192,23 @@
       if (v) p[k] = v;
     });
     // The planning day is a Washington calendar label. Never set the live clock.
+    // Reject mixed date/month context rather than silently choosing one.
     var day = once(q, "date");
     if (day && /^20\d\d-\d\d-\d\d$/.test(day)) {
       var d = new Date(day + "T00:00:00Z"), month = allowed.month.split(" ")[d.getUTCMonth()];
-      if (Number.isFinite(+d) && d.toISOString().slice(0, 10) === day && (!p.month || p.month === month)) {
-        p.date = day;
-        p.month = month;
+      if (Number.isFinite(+d) && d.toISOString().slice(0, 10) === day) {
+        if (p.month && p.month !== month) {
+          delete p.month;
+        } else {
+          p.date = day;
+          p.month = month;
+        }
       }
+    }
+    // Reject mixed freshwater + shellfish activity context.
+    if (p.water === "fresh" && (p.activity === "crab" || p.activity === "clam")) {
+      p.activity = "rivers";
+      delete p.mode;
     }
     var at = validForecast(once(q, "at"));
     if (at) p.at = at;
@@ -214,6 +263,15 @@
         if (l && l.path === path) r = ref(l);
       }
     } else r = spot(q);
+    // Reject mixed spot + incompatible area context (canonical spot wins).
+    if (r && p.area) {
+      var isFreshSpot = r.kind === "water", isFreshArea = freshAreas.includes(p.area);
+      if (isFreshSpot !== isFreshArea || (r.kind === "hole" && p.area !== r.id)) {
+        var cleanPlan = Object.assign({}, p);
+        delete cleanPlan.area;
+        p = Object.freeze(cleanPlan);
+      }
+    }
     return Object.freeze({plan:p, request:r, camera:camera,
       source:camera ? "back" : r ? "spot" : p.area ? "area" : "none"});
   }
@@ -259,8 +317,19 @@
         if (next.area) p.area = next.area;
         else delete p.area;
       }
+      var nextSelected = selected;
+      if (placeCtx.kind === "area") {
+        nextSelected = null;
+      } else if (placeCtx.id) {
+        var pubRef = request(placeCtx.kind || null, placeCtx.id);
+        if (pubRef && pubRef.kind) {
+          nextSelected = pubRef;
+          if (!Object.hasOwn(next, "area")) delete p.area;
+        }
+      }
+      selected = nextSelected;
       var nextPlan = Object.freeze(p);
-      return advance(Object.assign({}, now, { plan: nextPlan, depth: allowedDepth(nextPlan) }));
+      return advance(Object.assign({}, now, { plan: nextPlan, request: nextSelected || now.request, depth: allowedDepth(nextPlan) }));
     }
     // Resolve only against the complete public inventory. An untyped ID must be unique across kinds.
     function resolve(t, publicRefs) {
@@ -301,5 +370,5 @@
     return {begin:begin, current:current, read:function () { return now; }, activity:activity, select:select, syncPlace:syncPlace,
       clear:function () { return begin(""); }, resolve:resolve, contours:contours, target:target, highlight:highlight, query:query};
   }
-  return Object.freeze({parse:parse, create:create, filters:filters, reconcileContext:reconcileContext, reconcileSearch:reconcileSearch, pinEligibility:pinEligibility});
+  return Object.freeze({parse:parse, create:create, filters:filters, reconcileContext:reconcileContext, reconcileSearch:reconcileSearch, clearPlaceFromSearch:clearPlaceFromSearch, pinEligibility:pinEligibility});
 });

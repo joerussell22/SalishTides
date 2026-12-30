@@ -574,18 +574,28 @@
         if (name !== dest.pathname && name !== dest.pathname + ".html") return;
         var approved = filter(plan);
         var seen = Object.create(null);
+        function safeCardRef(ref) {
+          var id = ref && ref.id;
+          if (!ref || ref.private || ref.public === false ||
+              typeof id !== "string" || id.length > 120 || id.trim() !== id ||
+              /(?:waypoint|(?:^|[^a-z])(?:wp|private|pin|gps|lat|lon|lng)(?:[^a-z]|$)|[+-]?\d+\.\d+\s*[,/ ]\s*[+-]?\d+\.\d+)/i.test(id)) return false;
+          return ((ref.kind === "water" || ref.kind === "hole" || ref.kind === "station") && /^[a-z0-9][a-z0-9_-]*$/i.test(id)) ||
+            (ref.kind === "place" && /^(?:launch|pier|beach):[\p{L}\p{M}0-9:_./ ()\[\]'\u2019,&#-]+$/u.test(id));
+        }
         if (q >= 0 && !path.slice(q + 1).split("&").every(function (part) {
-          // Finder puts the public destination in the chart entry only. The
-          // fallback may restore that exact record, never arbitrary URL data.
+          // Public destination in the chart entry must match saved.stMapCard strictly.
+          if (part.startsWith("kind=")) {
+            var refK = saved.stMapCard;
+            if (seen.kind || !safeCardRef(refK)) return false;
+            seen.kind = true;
+            return part === new URLSearchParams({kind:refK.kind}).toString();
+          }
           if (part.startsWith("spot=")) {
             var ref = saved.stMapCard, id = ref.id;
-            if (seen.spot || (!approved.date && !approved.month) || ref.private || ref.public === false ||
-                typeof id !== "string" || id.length > 120 || id.trim() !== id ||
-                /(?:waypoint|(?:^|[^a-z])(?:wp|private|pin|gps|lat|lon|lng)(?:[^a-z]|$)|[+-]?\d+\.\d+\s*[,/ ]\s*[+-]?\d+\.\d+)/i.test(id)) return false;
-            if (!((ref.kind === "water" || ref.kind === "hole") && /^[a-z0-9][a-z0-9_-]*$/i.test(id)) &&
-                !(ref.kind === "place" && /^(?:launch|pier|beach):[\p{L}\p{M}0-9:_./ ()\[\]'\u2019,&#-]+$/u.test(id))) return false;
+            if (seen.spot || !safeCardRef(ref)) return false;
             seen.spot = true;
-            return part === new URLSearchParams({spot:ref.kind + ":" + id}).toString();
+            return part === new URLSearchParams({spot:ref.kind + ":" + id}).toString() ||
+              part === new URLSearchParams({spot:id}).toString();
           }
           if (/^date=20\d\d-\d\d-\d\d$/.test(part)) {
             if (seen.date || part.slice(5) !== approved.date) return false;
@@ -603,6 +613,7 @@
           if (m[1] === "view") return m[2] === "live" || m[2] === "seasons";
           return m[2] === approved[m[1]];
         })) return;
+        if (seen.kind && !seen.spot) return;
         if (!!seen.date !== !!approved.date) return;
         history.pushState({ stMapCard: saved.stMapCard, stMapCamera: saved.stMapCamera,
           stModes: saved.stModes }, "", path);

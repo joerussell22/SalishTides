@@ -95,13 +95,18 @@
     const row = rows[0];
     if (!safe(row.name) || row.private || row.public === false) return null;
     const spot = { kind, id, name: row.name };
-    if (kind === "water") {
+    if (kind === "hole") {
+      const u = row.sub_area_id || (row.marine_area ? "ma:" + String(row.marine_area).trim().toLowerCase() : "");
+      if (/^ma:(?:(?:2|8)-[12]|1[0-3]|[1-9])(?:\/[a-z0-9-]+)?$/.test(u)) spot.unit = u;
+    } else if (kind === "water") {
       const point = row.accessPoint;
       if (point && point.type === "address" && safe(point.name) && safe(point.address) && point.source && agencyLink(point.source.url)) {
         spot.access = { name: point.name, address: point.address, source: agencyLink(point.source.url) };
       }
-    } else if (kind === "place" && agencyLink(row.source_url)) {
-      spot.access = { source: agencyLink(row.source_url) };
+    } else if (kind === "place") {
+      const pu = row.sub_area_id || (row.marine_area ? "ma:" + String(row.marine_area).trim().toLowerCase() : "");
+      if (/^ma:(?:(?:2|8)-[12]|1[0-3]|[1-9])(?:\/[a-z0-9-]+)?$/.test(pu)) spot.unit = pu;
+      if (agencyLink(row.source_url)) spot.access = { source: agencyLink(row.source_url) };
     }
     return spot;
   }
@@ -112,8 +117,14 @@
         !(item.forecast == null || validTime(item.forecast))) return null;
     const result = { kind: item.kind, id: item.id, name: item.name, lesson: item.lesson,
       day: item.day || null, month: item.day ? null : item.month, forecast: item.forecast || null };
+    if (typeof item.unit === "string" && /^ma:(?:(?:2|8)-[12]|1[0-3]|[1-9])(?:\/[a-z0-9-]+)?$/.test(item.unit)) {
+      result.unit = item.unit;
+    }
     const choice = filters(item.filters);
     if (choice) {
+      // Reject mixed trip context (freshwater place with salt/shellfish filters or marine place with freshwater filters).
+      if (result.kind === "water" && (choice.water === "salt" || choice.activity === "crab" || choice.activity === "clam")) return null;
+      if ((result.kind === "hole" || result.kind === "place") && (choice.water === "fresh" || choice.activity === "rivers")) return null;
       result.filters = choice;
       if (choice.access === "boat" && result.lesson === "salt") result.lesson = "coast";
     }
@@ -165,7 +176,7 @@
 
   // A typed URL is not evidence of a public place. Match only the exact
   // public record and date/time our inventory-backed save action persisted.
-  const routeFields = new Set(["from_map", "spot", "date", "month", "at",
+  const routeFields = new Set(["from_map", "kind", "spot", "date", "month", "at",
     "activity", "water", "access", "mode", "area", "target", "skill", "view"]);
   function current(search, storage) {
     try {
@@ -179,7 +190,10 @@
       const pair = load(storage || root.localStorage);
       for (const slot of slots) {
         const item = pair[slot];
-        if (!item || params.get("spot") !== item.kind + ":" + item.id) continue;
+        if (!item) continue;
+        const rawSpot = params.get("spot"), rawKind = params.get("kind");
+        const spotOk = rawKind ? (rawKind === item.kind && rawSpot === item.id) : (rawSpot === item.kind + ":" + item.id);
+        if (!spotOk) continue;
         if (params.get("date") !== item.day) continue;
         if (filterKeys.some(k => params.get(k) !== (item.filters?.[k] || null))) continue;
         const month = item.day ? months[Number(item.day.slice(5, 7)) - 1] : item.month;
@@ -207,7 +221,11 @@
     if (kind === "water") {
       const w = (data.waters || []).find(x => x.id === id);
       if (!w) return null;
-      return { kind: "water", id, water: "fresh", access: Array.isArray(w.accessLeads) && w.accessLeads.length ? w.accessLeads.slice() : null };
+      const acc = Array.isArray(w.accessLeads) && w.accessLeads.length ? w.accessLeads.slice() : [];
+      if (w.accessPoint && /\b(?:boat|launch|ramp)\b/i.test(String(w.accessPoint.name || "")) && !acc.includes("boat")) {
+        acc.push("boat");
+      }
+      return { kind: "water", id, water: "fresh", access: acc.length ? acc : null };
     }
     if (kind === "hole") {
       const h = (data.spots || []).flatMap(s => [s].concat(s.sub_holes || [])).find(s => s.spot_id === id);
@@ -227,8 +245,8 @@
   function reconcileFilters(choice, placeCtx) {
     if (!choice) return null;
     if (!placeCtx) return filters(choice);
-    const reconciler = root && root.SalishMapIntent && typeof root.SalishMapIntent.reconcileContext === "function"
-      ? root.SalishMapIntent.reconcileContext : null;
+    const intent = (root && root.SalishMapIntent) || (typeof globalThis !== "undefined" ? globalThis.SalishMapIntent : null);
+    const reconciler = intent && typeof intent.reconcileContext === "function" ? intent.reconcileContext : null;
     if (reconciler) return filters(reconciler(choice, placeCtx));
     const cur = filters(choice);
     if (!cur) return null;
@@ -245,27 +263,39 @@
   function emergencyTargetFor(item) {
     if (!item) return null;
     if (item.kind === "water") return { water_id: item.id };
-    if (item.kind === "place" && item.id.startsWith("pier:")) return { unit_id: item.id };
+    if (item.kind === "place" && item.id.startsWith("pier:")) {
+      const t = { unit_id: item.id };
+      if (item.unit && item.unit.startsWith("ma:")) {
+        if (item.unit.includes("/")) t.sub_area_id = item.unit;
+        else t.marine_area_code = item.unit.slice(3);
+      }
+      return t;
+    }
+    if (item.unit && item.unit.startsWith("ma:")) {
+      return item.unit.includes("/") ? { sub_area_id: item.unit } : { marine_area_code: item.unit.slice(3) };
+    }
     return null;
   }
-  function ruleWarning(item, feed) {
-    const E = root && root.SalishEmergency;
+  function ruleWarning(item, feed, opts) {
+    const E = (opts && opts.emergency) || (root && root.SalishEmergency) || (typeof globalThis !== "undefined" ? globalThis.SalishEmergency : null);
     if (!E || typeof E.evaluate !== "function" || !item) return null;
-    if (!item.day) {
+    if (!item.day || !validDay(item.day)) {
       return { text: "Trip day not chosen — verify current WDFW emergency rules before going.", url: E.SOURCE_URL };
     }
     const target = emergencyTargetFor(item);
     if (!target) {
       return { text: "Verify WDFW emergency rules for " + item.day + " PT before going.", url: E.SOURCE_URL };
     }
-    const res = E.evaluate(target, feed !== undefined ? feed : E.getFeed?.(), { targetDate: item.day });
-    if (!res || res.status === "clear") return null;
+    const evalOpts = Object.assign({}, opts || {}, { targetDate: item.day });
+    const res = E.evaluate(target, feed !== undefined ? feed : E.getFeed?.(), evalOpts);
+    if (!res) return null;
     if (res.active && res.active.length) {
       return { text: "WDFW emergency rule active (" + item.day + " PT): " + res.active[0].title, url: res.active[0].link || E.SOURCE_URL };
     }
     if (res.scheduled && res.scheduled.length) {
       return { text: "Scheduled WDFW rule change (" + item.day + " PT): " + res.scheduled[0].title, url: res.scheduled[0].link || E.SOURCE_URL };
     }
+    if (res.status === "clear" && !res.coverageWarning) return null;
     return { text: (res.coverageWarning || res.label || E.UNVERIFIED_COPY) + " (" + item.day + " PT)", url: res.source_url || E.SOURCE_URL };
   }
 
@@ -338,7 +368,7 @@
           const selection = snapshot(), data = await catalog(ref.kind), spot = resolve(ref, data);
           if (request !== serial[slot]) return;
           if (!spot) { status.textContent = "Couldn’t confirm this place in the public guide."; return; }
-          const safeFilters = root.__stPendingPlaceCtx ? reconcileFilters(selection.filters, placeContextFor(ref, data)) : selection.filters;
+          const safeFilters = reconcileFilters(selection.filters, placeContextFor(ref, data));
           update(root.localStorage, slot, { ...spot, ...selection, filters: safeFilters, lesson: lesson.dataset.rbChapter });
           status.replaceChildren(doc.createTextNode(primary ? "Trip saved · " : "Backup saved · "), link("My Water →", "./my-water"));
         } catch (_) { status.textContent = "Couldn’t save here. Check the connection and browser storage."; }
