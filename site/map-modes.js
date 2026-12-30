@@ -8,11 +8,11 @@ const ACTIVITIES = [
 ];
 const WATERS = [{id:"any",label:"Any water"},{id:"fresh",label:"Fresh"},{id:"salt",label:"Salt"}];
 const VIEWS = [{id:"live",label:"Live Now",glyph:"●",short:"Live"},{id:"seasons",label:"Species & Seasons",glyph:"◈",short:"Seasons"}];
-const B = {placeNames:true,shoreAccess:true,pier:true,beach:true,launch:true,depth:true,maLayer:true,currents:true,stLayer:false,wLayer:false,hsLayer:false,shLayer:false};
+const T = true, F = false, B = {placeNames:true,shoreAccess:true,pier:T,beach:T,launch:T,depth:T,maLayer:T,currents:T,stLayer:F,wLayer:F,hsLayer:F,shLayer:F};
 const LAYERS = {
-  all:{...B,hsLayer:true,wLayer:true,stLayer:true,wind:true},shore:{...B,launch:false},boat:{...B,hsLayer:true,pier:false,beach:false},
-  rivers:{...B,wLayer:true,stLayer:true,maLayer:false,currents:false,depth:false,launch:false,pier:false,beach:false,shoreAccess:false},
-  crab:{...B,beach:false},clam:{...B,shLayer:true,launch:false,pier:false,maLayer:false,currents:false,depth:false}
+  all:{...B,hsLayer:T,wLayer:T,stLayer:T,wind:T},shore:{...B,launch:F},boat:{...B,hsLayer:T,pier:F,beach:F},
+  rivers:{...B,wLayer:T,stLayer:T,maLayer:F,currents:F,depth:F,launch:F,pier:F,beach:F,shoreAccess:F},
+  crab:{...B,beach:F},clam:{...B,shLayer:T,launch:F,pier:F,maLayer:F,currents:F,depth:F}
 };
 const al = {pier:"shore","clam-beach":"clam",clams:"clam",shellfish:"clam",oyster:"clam",
   "rivers-lakes":"rivers",river:"rivers",lakes:"rivers",lake:"rivers",freshwater:"rivers",crabbing:"crab"};
@@ -21,15 +21,15 @@ const normActivity = v => item(ACTIVITIES,al[norm(v)] || norm(v))?.id || null;
 const normView = v => /^(season|species)$/.test(norm(v)) ? "seasons" : item(VIEWS,norm(v))?.id || null;
 const ch = pl?.filters || ((a,w) => ({activity:w === "fresh" ? "rivers" : normActivity(a) || "all"}));
 const chs = s => ch(s.activity,s.water,s.access), keys = ["activity","water","access"];
-const dif = (a,b) => keys.some(k => a[k] !== b[k]), qy = q => String(q) ? "?" + q : "";
+const dif = (a,b) => keys.some(k => a[k] !== b[k]), qy = q => String(q) ? "?" + q : "", qs = s => new URLSearchParams(s);
 function readState(search,stored,prefs) {
-  const q = new URLSearchParams(search), get = k => q.getAll(k).length === 1 && q.get(k);
+  const q = qs(search), get = k => q.getAll(k).length === 1 && q.get(k);
   const a = normActivity(get("activity")) || normActivity(get("mode")), p = ch(a,get("water"),get("access"));
   const fromUrl = !!(a || p.water || p.access);
   return {...(fromUrl ? p : ch(stored,prefs?.water,prefs?.access)),view:normView(get("view")) || "live",fromUrl};
 }
 function writeSearch(search,s) {
-  const q = new URLSearchParams(search), v = normView(s?.view), p = ch(s?.activity,s?.water,s?.access);
+  const q = qs(pl?.needsBootSanitize?.(search) && pl.sanitizeSearch ? pl.sanitizeSearch(search) : search), v = normView(s?.view), p = ch(s?.activity,s?.water,s?.access);
   if (!normActivity(s?.activity) && !p.water && !p.access) delete p.activity;
   keys.forEach(k => p[k] ? q.set(k,p[k]) : q.delete(k));
   if (v === "seasons") q.set("view",v); else q.delete("view");
@@ -48,7 +48,7 @@ if (typeof module === "object" && module.exports) module.exports = api; else { r
 
 function boot() {
   if (typeof document === "undefined") return;
-  const W = window, D = document, L = location, H = history, id = k => D.getElementById(k);
+  const W = window, D = document, L = location, H = history, id = k => D.getElementById(k), on = (n,e,f) => n?.addEventListener(e,f);
   if (id("stModes")) return;
   const intent = W.SalishIntent, clock = W.SalishTime, scrub = W.SalishTimeScrubber;
   const emit = (n,d) => { try { W.dispatchEvent(new CustomEvent(n,{detail:d})); } catch {} };
@@ -70,16 +70,14 @@ function boot() {
       if (!c.disabled && c.checked !== w) { c.checked = w; c.dispatchEvent(new Event("change",{bubbles:true})); }
     });
   }
-  const lyr = () => layersFor(state.activity,state.water,state.access);
-  function apply() { pnd = lyr(); if (!pnd.depth) pnd.bands = false; flush(); }
-  const rOpen = () => id("runsBtn")?.getAttribute("aria-expanded") === "true";
-  const pln = () => clock && !clock.live();
+  const lyr = () => layersFor(state.activity,state.water,state.access), apply = () => { pnd = lyr(); if (!pnd.depth) pnd.bands = false; flush(); };
+  const rOpen = () => id("runsBtn")?.getAttribute("aria-expanded") === "true", pln = () => clock && !clock.live();
   function sRuns(saved) {
     const want = state.view === "seasons" && !(saved?.closed && pln()), r = W.SalishRuns;
     if (r && want !== rOpen()) want ? r.open() : r.close();
     qd = want && !rOpen();
   }
-  D.addEventListener("salishruns:ready",() => { if (qd) sRuns(); });
+  on(D,"salishruns:ready",() => { if (qd) sRuns(); });
   function rfl(e) {
     if (rst) return;
     const v = rOpen() || pln() ? "seasons" : "live";
@@ -94,7 +92,7 @@ function boot() {
   function rep(ns,extra) {
     const np = L.pathname + ns, cur = entry() || {}, nh = {...cur,...extra};
     if (cur.stMapCamera) nh.stMapCamera = {...cur.stMapCamera,path:np};
-    try { H.replaceState(nh,"",np + (L.hash || "")); } catch {}
+    try { H.replaceState(nh,"",np + (/^#wp=/i.test(L.hash) ? "" : L.hash || "")); } catch {}
   }
   function rem() {
     const stModes = snap(), cur = entry(), old = cur?.stModes;
@@ -102,10 +100,10 @@ function boot() {
     try { H.replaceState({...cur,stModes},""); } catch {}
   }
   function push(reset) {
-    const {search,hash="",pathname} = L, q = new URLSearchParams(search);
-    const next = reset ? (pl?.sanitizeSearch ? pl.sanitizeSearch(search,{dropKeys:[...keys,"mode"]}) : ([...keys,"mode"].forEach(k => q.delete(k)), qy(q))) : writeSearch(intent?.query() ?? search,state);
+    const {search,hash="",pathname} = L, q = qs(search), dk = [...keys,"mode"];
+    const next = reset ? (pl?.sanitizeSearch ? pl.sanitizeSearch(search,{dropKeys:dk}) : (dk.forEach(k => q.delete(k)), qy(q))) : writeSearch(intent?.query() ?? search,state);
     if (next === search) return;
-    const url = pathname + next + (reset || /^#(search|fish|water|rigs)$/.test(hash) ? hash : ""), stModes = snap();
+    const url = pathname + next + (!/^#wp=/i.test(hash) && (reset || /^#(search|fish|water|rigs)$/.test(hash)) ? hash : ""), stModes = snap();
     const cur = entry() || {}, ip = intent?.read?.(), hs = {stModes};
     if (!reset) {
       if (ip?.request && cur.stMapCard) hs.stMapCard = cur.stMapCard;
@@ -141,7 +139,7 @@ function boot() {
   }
   function syncPlace(ctx) {
     if (!ctx || typeof ctx !== "object") return;
-    const a0 = new URLSearchParams(L.search).get("area") || intent?.read?.().plan?.area;
+    const q0 = qs(L.search).getAll("area"), a0 = q0.length === 1 ? q0[0] : intent?.read?.().plan?.area;
     const rec = pl?.reconcileContext?.({...state,area:a0},ctx) || chs(state);
     const pick = chs(rec), c = dif(state,pick), hasA = Object.hasOwn(rec,"area"), nxt = {...pick,view:state.view};
     const ns = pl?.reconcileSearch?.(L.search,nxt,rec,ctx) ?? writeSearch(L.search,nxt);
@@ -151,12 +149,11 @@ function boot() {
     if (c) apply();
     emit("salish:activity",{...state,...(hasA ? {area:rec.area} : {}),layers:lyr(),place:ctx});
   }
-  const pW = w => item(WATERS,w) && change(ch(w === "fresh" && shf(mth()) ? "all" : mth(),w));
-  const pA = a => a === "rivers" ? pW("fresh") : normActivity(a) && change(ch(a,shf(a) ? "salt" : water()));
-  const el = (t,c) => Object.assign(D.createElement(t),{className:c || ""});
-  const setA = (n,m) => { for (const k in m) n.setAttribute(k,m[k]); return n; };
+  const cW = w => ch(w === "fresh" && shf(mth()) ? "all" : mth(),w), cA = a => ch(a,shf(a) ? "salt" : water());
+  const pW = w => item(WATERS,w) && change(cW(w)), pA = a => a === "rivers" ? pW("fresh") : normActivity(a) && change(cA(a));
+  const el = (t,c) => Object.assign(D.createElement(t),{className:c || ""}), setA = (n,m) => { for (const k in m) n.setAttribute(k,m[k]); return n; };
   const bar = el("div","stm-bar"), sel = el("select","stm-sel"), sum = el("option"), grps = [];
-  function grp(label,cls,items,attr,onPick) {
+  function grp(label,cls,items,attr,onPick,cand) {
     const g = setA(el("div","stm-grp " + cls),{role:"radiogroup","aria-label":label});
     const bs = items.map(it => {
       const b = setA(el("button","stm-pill"),{role:"radio",[attr]:it.id}); b.type = "button";
@@ -164,13 +161,18 @@ function boot() {
       b.innerHTML = (it.glyph ? '<span class="stm-glyph" aria-hidden="true">' + it.glyph + '</span>' : "") + '<span class="stm-l"></span>' + (it.short ? '<span class="stm-s" aria-hidden="true"></span>' : "");
       b.querySelector(".stm-l").textContent = it.label;
       if (it.short) { b.querySelector(".stm-s").textContent = it.short; b.setAttribute("aria-label",it.label); }
-      b.addEventListener("click",() => onPick(it.id)); g.appendChild(b); return b;
+      on(b,"click",() => onPick(it.id)); g.appendChild(b); return b;
     });
-    g.addEventListener("keydown",e => {
-      const i = bs.indexOf(D.activeElement), n = bs.length, nx = {ArrowRight:i+1,ArrowDown:i+1,ArrowLeft:i-1,ArrowUp:i-1,Home:0,End:n-1}[e.key];
-      if (i < 0 || !Number.isInteger(nx)) return;
-      e.preventDefault(); const t = bs[(nx+n)%n]; t.focus(); t.click();
+    on(g,"keydown",e => {
+      const i = bs.indexOf(D.activeElement), n = bs.length, k = e.key, nx = {ArrowRight:i+1,ArrowDown:i+1,ArrowLeft:i-1,ArrowUp:i-1,Home:0,End:n-1}[k];
+      if (i < 0) return;
+      if (k === "Enter" || k === " ") return e.preventDefault?.(), bs[i].click();
+      if (!Number.isInteger(nx)) return;
+      e.preventDefault?.(); const t = bs[(nx+n)%n], ap = cand && pl?.pinEligibility && intent?.activePlace?.();
+      bs.forEach(b => b.tabIndex = b === t ? 0 : -1); t.focus();
+      if (!ap || pl.pinEligibility(ap,cand(t.getAttribute(attr))).visible) t.click();
     });
+    on(g,"focusout",e => { if (!bs.includes(e.relatedTarget)) paint(); });
     grps.push(v => bs.forEach(b => { const on = b.getAttribute(attr) === v; b.setAttribute("aria-checked",String(on)); b.tabIndex = on ? 0 : -1; }));
     bar.appendChild(g);
   }
@@ -178,31 +180,28 @@ function boot() {
     const w = water(), a = mth(), r = D.documentElement;
     grps.forEach((u,i) => u([w,a,state.view][i]));
     const label = sum.textContent = item(WATERS,w).label + " · " + item(ACTIVITIES,a).label;
-    sum.hidden = w === "any";
-    sel.value = w === "any" ? a : "summary";
+    sum.hidden = w === "any"; sel.value = w === "any" ? a : "summary";
     sel.setAttribute("aria-label","Water and access. " + label);
-    r.setAttribute("data-st-activity", state.activity); r.setAttribute("data-st-water",w);
-    r.setAttribute("data-st-access",a); r.setAttribute("data-st-view", state.view);
+    r.setAttribute("data-st-activity", state.activity); setA(r,{"data-st-water":w,"data-st-access":a}); r.setAttribute("data-st-view", state.view);
   }
   function build() {
     bar.id = "stModes"; setA(bar,{role:"toolbar","aria-label":"Map filters and view"});
     sum.value = "summary"; sum.disabled = true; sel.appendChild(sum);
-    const wsG = el("optgroup"), acG = el("optgroup");
-    wsG.label = "Water"; acG.label = "Access and shellfish";
+    const wsG = el("optgroup"), acG = el("optgroup"); wsG.label = "Water"; acG.label = "Access and shellfish";
     for (const it of WATERS) { const o = el("option"); o.value = it.id === "fresh" ? "rivers" : it.id; o.textContent = it.label; wsG.appendChild(o); }
     ACTIVITIES.forEach(function (it) { var o = document.createElement("option"); if (it.id === "rivers") return; o.value = it.id; o.textContent = it.label; acG.appendChild(o); });
     sel.appendChild(wsG); sel.appendChild(acG);
-    sel.addEventListener("change",() => item(WATERS,sel.value) ? pW(sel.value) : pA(sel.value));
-    id("layersClear")?.addEventListener("click",() => change(ch("all"),"reset"));
+    on(sel,"change",() => item(WATERS,sel.value) ? pW(sel.value) : pA(sel.value));
+    on(id("layersClear"),"click",() => change(ch("all"),"reset"));
     bar.appendChild(sel);
-    grp("Water","stm-waters",WATERS,"data-water",pW);
-    grp(acG.label,"stm-acts",ACTIVITIES.filter(x => x.id !== "rivers"),"data-activity",pA);
+    grp("Water","stm-waters",WATERS,"data-water",pW,cW);
+    grp(acG.label,"stm-acts",ACTIVITIES.filter(x => x.id !== "rivers"),"data-activity",pA,cA);
     bar.appendChild(setA(el("span","stm-sep"),{"aria-hidden":"true"}));
     grp("Map view","stm-views",VIEWS,"data-view",setView);
     const help = el("button","stm-help"); help.type = "button";
     help.setAttribute("aria-label", "Help: New here? 6 things"); help.title = "New here? 6 things";
     help.innerHTML = '<span class="stm-help-q" aria-hidden="true">?</span><b class="stm-help-dot" hidden></b>';
-    help.addEventListener("click",() => { if (window.SalishWelcome) window.SalishWelcome.open(); });
+    on(help,"click",() => { if (window.SalishWelcome) window.SalishWelcome.open(); });
     bar.appendChild(help);
     let ws = id("wxStrip");
     if (!ws) {
@@ -212,7 +211,7 @@ function boot() {
     const slot = el("div"); slot.className = "stm-wx"; slot.appendChild(ws); bar.appendChild(slot);
     const head = D.querySelector("header.stnav");
     if (head?.nextSibling) head.parentNode.insertBefore(bar,head.nextSibling); else D.body.appendChild(bar);
-    W.addEventListener("salish:time",rfl);
+    on(W,"salish:time",rfl);
     if (W.MutationObserver) {
       const O = (n,fn,o={childList:true,subtree:true}) => n && new MutationObserver(fn).observe(n,o);
       O(id("runsBtn"),rfl,{attributes:true,attributeFilter:["aria-expanded"]});
@@ -222,19 +221,19 @@ function boot() {
     }
   }
   function start() {
-    if (pl?.sanitizeSearch && L.search) { const cs = pl.sanitizeSearch(L.search); if (cs !== L.search) rep(cs,{}); }
+    if (pl?.needsBootSanitize?.(L.search) && pl.sanitizeSearch) { const cs = pl.sanitizeSearch(L.search); if (cs !== L.search) rep(cs,{}); }
     const s = fUrl(), rev = entry()?.stModes;
     state = chs(!s.fromUrl && rev || s); build(); setView(s.view,"pop",rev);
     if (rev || s.fromUrl) save(); rem();
     if (!rev && (s.fromUrl || (normActivity(rd(ACT_KEY)) && !rd("st-layers-v1")))) {
       save(); apply(); let f = pnd;
-      id("layers")?.addEventListener("change",e => { if (e.isTrusted) f = null; });
-      if (D.readyState !== "complete") W.addEventListener("load",() => pnd === f && apply());
+      on(id("layers"),"change",e => { if (e.isTrusted) f = null; });
+      if (D.readyState !== "complete") on(W,"load",() => pnd === f && apply());
     }
     if (W.__stPendingPlaceCtx) { const p = W.__stPendingPlaceCtx; delete W.__stPendingPlaceCtx; syncPlace(p); }
   }
-  W.addEventListener("popstate",e => { const s = e.state?.stModes || fUrl(); change(chs(s),"pop"); setView(s.view,"pop",s); });
+  on(W,"popstate",e => { const s = e.state?.stModes || fUrl(); change(chs(s),"pop"); setView(s.view,"pop",s); });
   Object.assign(api,{get:()=>({...state}),setWater:pW,setAccess:pA,setActivity:a=>a==="all"?change(ch(a)):pA(normActivity(a)),setView,syncPlace});
-  if (D.readyState === "loading") D.addEventListener("DOMContentLoaded",start); else start();
+  if (D.readyState === "loading") on(D,"DOMContentLoaded",start); else start();
 }
 })(typeof self !== "undefined" ? self : this);

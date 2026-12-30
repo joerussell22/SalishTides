@@ -84,7 +84,7 @@
     if (window.SalishMapIntent?.parseDateQuery?.(location.search)?.state === "unverified") return true;
     try {
       const q = new URLSearchParams(location.search);
-      if (q.getAll("date_status").includes("unverified")) return true;
+      if (q.getAll("date_status").some(v => String(v || "").trim().toLowerCase() === "unverified")) return true;
       const allDates = q.getAll("date");
       if (allDates.length > 1) return true;
       if (allDates.length === 1) {
@@ -96,7 +96,7 @@
         if (allMonths.length > 1) return true;
         if (allMonths.length === 1 && allMonths[0] !== "") {
           const expected = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ")[Number(raw.slice(5, 7)) - 1];
-          if (allMonths[0] !== expected) return true;
+          if (String(allMonths[0] || "").trim().toLowerCase() !== expected) return true;
         }
       }
     } catch { /* ignore */ }

@@ -93,7 +93,7 @@
     var q = new URLSearchParams(search);
     var allDates = q.getAll("date");
     var allStatuses = q.getAll("date_status");
-    var hasUnverifiedStatus = allStatuses.some(function (v) { return v === "unverified"; });
+    var hasUnverifiedStatus = allStatuses.some(function (v) { return typeof v === "string" && v.trim().toLowerCase() === "unverified"; });
     if (allDates.length === 0) {
       return hasUnverifiedStatus
         ? { state: "unverified", reason: "invalid_date", date: null }
@@ -115,7 +115,7 @@
     }
     if (allMonths.length === 1 && allMonths[0] !== "") {
       var expectedMonth = MONTHS_SHORT[Number(raw.slice(5, 7)) - 1];
-      if (String(allMonths[0]) !== expectedMonth) {
+      if (String(allMonths[0] || "").trim().toLowerCase() !== expectedMonth) {
         return { state: "unverified", reason: "invalid_date", date: null };
       }
     }
@@ -939,6 +939,11 @@
     var unresolved = [], unmappedCount = 0, ambiguousCount = 0;
     var expiredCount = 0, supersededCount = 0;
     var ambiguousBoundary = false;
+    var isPierWithoutMa = targetScope.place_unit_ids.some(function (u) { return u.indexOf("pier:") === 0; }) &&
+      targetScope.marine_area_codes.length === 0 &&
+      targetScope.sub_area_ids.length === 0 &&
+      targetScope.water_ids.length === 0;
+    var unmappedParentPier = false;
 
     for (var i = 0; i < feed.notices.length; i++) {
       var notice = feed.notices[i];
@@ -967,7 +972,16 @@
         expiredCount++;
         continue;
       }
-      if (!noticeMatchesTarget(notice, targetScope)) continue;
+      if (!noticeMatchesTarget(notice, targetScope)) {
+        if (isPierWithoutMa) {
+          var pierNs = normalizeScope(notice);
+          if ((pierNs.marine_area_codes.length > 0 || pierNs.sub_area_ids.length > 0 || pierNs.partial_areas.length > 0) &&
+              classifyNoticeDate(notice, targetDatePT) !== "expired") {
+            unmappedParentPier = true;
+          }
+        }
+        continue;
+      }
 
       var dateClass = classifyNoticeDate(notice, targetDatePT);
       if (dateClass === "expired") {
@@ -1019,7 +1033,16 @@
           }
           continue;
         }
-        if (!noticeMatchesTarget(cl, targetScope)) continue;
+        if (!noticeMatchesTarget(cl, targetScope)) {
+          if (isPierWithoutMa) {
+            var clNs = normalizeScope(cl);
+            if ((clNs.marine_area_codes.length > 0 || clNs.sub_area_ids.length > 0 || clNs.partial_areas.length > 0) &&
+                classifyNoticeDate(cl, targetDatePT) !== "expired") {
+              unmappedParentPier = true;
+            }
+          }
+          continue;
+        }
         var clClass = classifyNoticeDate(cl, targetDatePT);
         if (clClass === "expired") {
           expiredCount++;
@@ -1088,7 +1111,7 @@
 
     // A confirmed date range and complete coverage are separate questions.
     // An unresolved row or conflicting WSR repeal blocks permissions without erasing other notices.
-    var gap = wsrCheck.conflict ? "conflicting_repeal" : unresolved.length ? "invalid_notice_date" : ambiguousCount ? "ambiguous_reach" : unmappedCount ? "unmapped_feed" : null;
+    var gap = wsrCheck.conflict ? "conflicting_repeal" : unresolved.length ? "invalid_notice_date" : ambiguousCount ? "ambiguous_reach" : unmappedCount ? "unmapped_feed" : unmappedParentPier ? "unmapped_pier_area" : null;
     var first = active[0] || scheduled[0];
     return {
       status: active.length ? "active_rule" : scheduled.length ? "scheduled_change" : gap ? "unverified" : "clear",
@@ -1425,6 +1448,13 @@
 
   function isCardCurrent(b) {
     if (!b || !b.rootEl || b.rootEl.isConnected === false) return false;
+    if (!b.host || b.host.isConnected === false) return false;
+    var container = typeof b.rootEl.closest === "function" ? b.rootEl.closest("#card") : null;
+    if (container) {
+      if (container.hidden || container.isConnected === false) return false;
+      var cState = typeof container.getAttribute === "function" ? container.getAttribute("data-card-state") : null;
+      if (cState != null && cState !== "" && cState !== "opening" && cState !== "open") return false;
+    }
     if (typeof b.isStillCurrent === "function" && !b.isStillCurrent()) return false;
     return true;
   }
@@ -1466,7 +1496,9 @@
     }
     if (alert) alert.textContent = summary.alert;
     if (date) date.textContent = summary.date;
-    var ans = b.ans || (b.rootEl.querySelector ? b.rootEl.querySelector("[data-rb-answer]") : null);
+    var ans = (b.ans && b.ans.isConnected !== false)
+      ? b.ans
+      : (b.rootEl.querySelector ? b.rootEl.querySelector("[data-rb-answer]") : null);
     if (ans) {
       b.ans = ans;
       if (isInlandKind(b.spec.kind)) {
@@ -1529,7 +1561,10 @@
     }
     var isOnline = typeof navigator === "undefined" || !navigator || navigator.onLine !== false;
     if (needFetch && isOnline) {
-      loadFeed(null, { force: !!o.force, fromReconnect: !!o.fromReconnect }).then(function () {
+      var rp = loadFeed(null, { force: !!o.force, fromReconnect: !!o.fromReconnect });
+      var rGen = feedGen;
+      rp.then(function () {
+        if (rGen !== feedGen) return;
         var current = pruneActiveCards();
         for (var j = 0; j < current.length; j++) {
           applyCardEval(current[j]);
@@ -1624,9 +1659,11 @@
     applyCardEval(binding);
     if (spec.emergencyFeed !== undefined || root.SalishEmergencyFeed) return;
     var isOnline = typeof navigator === "undefined" || !navigator || navigator.onLine !== false;
-    if (!isOnline || !feedNeedsRefresh(Date.now())) return;
-    loadFeed().then(function () {
-      if (!isCardCurrent(binding)) return;
+    if (!isOnline || (!inflightFeed && !feedNeedsRefresh(Date.now()))) return;
+    var p = loadFeed();
+    var reqFeedGen = feedGen;
+    p.then(function () {
+      if (reqFeedGen !== feedGen || !isCardCurrent(binding)) return;
       applyCardEval(binding);
     }).catch(function () {});
   }

@@ -320,8 +320,8 @@ def run_viewport(browser, width, height):
         assert qs_boat.get("water") == ["salt"] and qs_boat.get("access") == ["boat"], qs_boat
         assert qs_boat.get("activity") == ["boat"] and qs_boat.get("date") == ["2026-12-31"], qs_boat
         expect(loc("#card.open .rb-htitle h3")).to_contain_text("Jefferson Head")
-        expect(loc('#card .rb-reading')).to_have_attribute("data-rb-chapter", "coast")
-        assert "#ch-coast" in (loc('#card .rb-reading').get_attribute("href") or "")
+        expect(loc('#card .rb-reading')).to_have_attribute("data-rb-chapter", "salt")
+        assert "#ch-salt" in (loc('#card .rb-reading').get_attribute("href") or "")
 
         # Clean fresh browser context reload (empty localStorage, empty sessionStorage, fresh history.state!)
         clean_ctx = new_offline_context(browser, width, height, {"offline": False, "hold_places": False, "held_places": []})
@@ -374,7 +374,7 @@ def run_viewport(browser, width, height):
         page.go_forward()
         page.wait_for_function("() => new URLSearchParams(location.search).get('access') === 'boat'")
         expect(loc("#card.open .rb-htitle h3")).to_contain_text("Jefferson Head")
-        expect(loc('#card .rb-reading')).to_have_attribute("data-rb-chapter", "coast")
+        expect(loc('#card .rb-reading')).to_have_attribute("data-rb-chapter", "salt")
         hit('#card [data-trip-save="backup"]')
         page.wait_for_function(
             "() => { const p = JSON.parse(localStorage.getItem('st_trip_pair_v1') || '{}'); return p.backup?.filters?.access === 'boat'; }"
@@ -383,7 +383,7 @@ def run_viewport(browser, width, height):
         assert saved_boat["primary"]["id"] == "ballinger-lake"
         assert saved_boat["primary"]["filters"] == {"activity": "rivers", "water": "fresh", "access": "shore"}
         assert saved_boat["backup"]["filters"] == {"activity": "boat", "water": "salt", "access": "boat"}
-        assert saved_boat["backup"]["lesson"] == "coast"
+        assert saved_boat["backup"]["lesson"] == "salt"
 
         # Keyboard Boat activation check at desktop (focus + Space/Enter) and mobile ArrowDown check
         if not phone:
@@ -410,10 +410,10 @@ def run_viewport(browser, width, height):
         expect(loc("#tripChoices")).to_contain_text("Jefferson Head")
         hrefs = page.evaluate("() => [...document.querySelectorAll('#tripChoices a')].map(a => a.getAttribute('href') || '')")
         assert all("lat=" not in h and "lon=" not in h and "47." not in h and "122." not in h for h in hrefs), hrefs
-        lesson_link = loc('#tripChoices a[href*="read.html"][href*="jefferson-head"][href*="#ch-coast"]').first
+        lesson_link = loc('#tripChoices a[href*="read.html"][href*="jefferson-head"][href*="#ch-salt"]').first
         expect(lesson_link).to_be_visible()
         hit(lesson_link)
-        page.wait_for_url(f"{BASE}read.html*jefferson-head*#ch-coast")
+        page.wait_for_url(f"{BASE}read.html*jefferson-head*#ch-salt")
         expect(loc(".bk-back")).to_be_visible()
         page.go_back(wait_until="domcontentloaded")
         expect(loc("#tripChoices")).to_contain_text("Ballinger")

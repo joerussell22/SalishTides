@@ -132,7 +132,8 @@
     try {
       var q = new URLSearchParams(String(location.search || "").replace(/^\?/, ""));
       // First-visit default opens on core Puget Sound holes; Washington overview is explicit (?overview=wa).
-      return q.get("overview") === "wa";
+      var ov = q.getAll("overview");
+      return ov.length === 1 && ov[0] === "wa";
     } catch (e) { return false; }
   }
   var plainOverviewStart = isPlainWaOverview();

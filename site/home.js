@@ -362,12 +362,14 @@
   // private camera from the current address. The main serializer is nav.js.
   function planQuery(search, choice) {
     var q = new URLSearchParams(), source = new URLSearchParams(search || "");
-    var tags = source.get("utm");
+    var utms = source.getAll("utm"), tags = utms.length === 1 ? utms[0] : null;
     if (tags && /^[a-z-]{1,30}$/i.test(tags)) q.set("utm", tags);
-    if (source.get("from_map") === "1") q.set("from_map", "1");
+    var fromMaps = source.getAll("from_map");
+    if (fromMaps.length === 1 && fromMaps[0] === "1") q.set("from_map", "1");
     KEYS.forEach(function (k) {
       var v = choice && choice[k];
-      if (typeof v === "string" && /^[a-z]+(?:-[a-z]+)*$/.test(v) && !(k === "skill" && v === DEFAULT_SKILL)) q.set(k, v);
+      var ok = typeof v === "string" && (/^[a-z]+(?:-[a-z]+)*$/.test(v) || (k === "area" && /^ma-(?:[1-9]|1[0-3]|[28]-[12])$/.test(v)));
+      if (ok && !(k === "skill" && v === DEFAULT_SKILL)) q.set(k, v);
     });
     return q.toString() ? "?" + q.toString() : "";
   }

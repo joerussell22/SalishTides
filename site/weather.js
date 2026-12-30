@@ -1623,6 +1623,7 @@
   function cardSection(lat, lon, hasChart, stationName, cardMeta) {
     var sec = document.createElement("section");
     sec.className = "wxcard";
+    sec._cardOwner = (cardMeta && cardMeta.owner) || null;
     if (stationName) sec.dataset.stationName = stationName;
     var stBit = stationName ? "NWS forecast near " + esc(stationName) : "NWS forecast";
     sec.innerHTML = '<h3 class="wxh">' + (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + "<span>" + stBit + '</span></h3><div class="wxbody"></div>';
@@ -1660,7 +1661,13 @@
     function refreshCard() {
       var ticket = ++generation;
       var sig = cardMeta && cardMeta.signal;
-      function active() { return ticket === generation && !(sig && sig.aborted) && cardVisible(sec); }
+      var reqOpenSeq = cardMeta && cardMeta.openSeq != null ? cardMeta.openSeq : null;
+      function active() {
+        if (ticket !== generation || (sig && sig.aborted)) return false;
+        if (!cardVisible(sec, reqOpenSeq)) return false;
+        if (cardRequest && cardRequest.host === sec && reqOpenSeq != null && cardRequest.openSeq !== reqOpenSeq) return false;
+        return true;
+      }
       loadHourly(lat, lon, cardMeta, sig).then(function (d) {
         if (active()) paintCard(d);
       }).catch(function (err) {
@@ -1704,6 +1711,7 @@
   function reconAlertsHost(lat, lon, cardMeta) {
     var host = document.createElement("div");
     host.className = "wx-recon-alerts";
+    host._cardOwner = (cardMeta && cardMeta.owner) || null;
     if (host.setAttribute) {
       host.setAttribute("data-rb-alerts", "1");
       host.setAttribute("role", "region");
@@ -1730,7 +1738,13 @@
     function refreshHost() {
       var ticket = ++generation;
       var sig = cardMeta && cardMeta.signal;
-      function active() { return ticket === generation && !(sig && sig.aborted) && cardVisible(host); }
+      var reqOpenSeq = cardMeta && cardMeta.openSeq != null ? cardMeta.openSeq : null;
+      function active() {
+        if (ticket !== generation || (sig && sig.aborted)) return false;
+        if (!cardVisible(host, reqOpenSeq)) return false;
+        if (cardRequest && cardRequest.host === host && reqOpenSeq != null && cardRequest.openSeq !== reqOpenSeq) return false;
+        return true;
+      }
       loadHourly(lat, lon, cardMeta, sig).then(function (d) {
         if (active()) paintHost(d);
       }).catch(function (err) {
@@ -1758,11 +1772,20 @@
     return host;
   }
 
+  function sameCardRef(a, b) {
+    if (!a && !b) return true;
+    if (!a || !b) return false;
+    return a.kind === b.kind && a.id === b.id;
+  }
   function onCard(e) {
     var dt = e.detail || {}, el = dt.el, lat = +dt.lat, lon = +dt.lon;
+    var openSeq = dt.openSeq != null ? String(dt.openSeq) : (el && typeof el.getAttribute === "function" ? el.getAttribute("data-card-open-seq") : null);
+    var ref = dt.ref || null;
     // A repeat notification for the existing card should keep its own request.
     if (cardRequest && cardRequest.el === el && cardRequest.lat === lat && cardRequest.lon === lon &&
-        cardRequest.host && (el.querySelector("[data-rb-alerts]") || el.querySelector(".wxcard")) === cardRequest.host) return;
+        cardRequest.openSeq === openSeq && sameCardRef(cardRequest.ref, ref) &&
+        cardRequest.host && (el.querySelector("[data-rb-alerts]") || el.querySelector(".wxcard")) === cardRequest.host &&
+        cardVisible(cardRequest.host, openSeq)) return;
     cancelCardWeather();
     if (!el || !isFinite(lat) || !isFinite(lon)) return;
     // Map easing can center the strip on this waypoint after the card opens.
@@ -1772,8 +1795,8 @@
     if (!body) return;
     if (!existingWx) existingWx = body.querySelector(".wxcard");
     var ctl = typeof AbortController === "function" ? new AbortController() : null;
-    cardRequest = { el: el, lat: lat, lon: lon, ctl: ctl };
-    var cardMeta = { signal: ctl && ctl.signal };
+    cardRequest = { el: el, lat: lat, lon: lon, openSeq: openSeq, ref: ref, ctl: ctl };
+    var cardMeta = { signal: ctl && ctl.signal, openSeq: openSeq, ref: ref, owner: el };
     if (typeof dt.isMarine === "boolean") cardMeta.isMarine = dt.isMarine;
     if (existingWx) {
       var isHiddenWx = existingWx.hidden === true || (existingWx.getAttribute && existingWx.getAttribute("hidden") !== null);
@@ -1942,8 +1965,19 @@
   }
   if (window.SalishReady && window.SalishMap) startAfterPaint();
   else window.addEventListener("salish:ready", startAfterPaint);
-  function cardVisible(sec) {
-    return sec.isConnected !== false && !(sec.closest && sec.closest("[hidden]"));
+  function cardVisible(sec, expectedOpenSeq) {
+    if (!sec || sec.isConnected === false) return false;
+    if (sec.closest && sec.closest("[hidden]")) return false;
+    var owner = sec.id === "card" ? sec : (sec.closest ? sec.closest("#card") : (sec._cardOwner || null));
+    if (owner && typeof owner.getAttribute === "function") {
+      var st = owner.getAttribute("data-card-state");
+      if (st === "closing" || st === "closed") return false;
+      if (expectedOpenSeq != null) {
+        var curSeq = owner.getAttribute("data-card-open-seq");
+        if (curSeq && curSeq !== String(expectedOpenSeq)) return false;
+      }
+    }
+    return true;
   }
   function repaintCards(refresh) {
     document.querySelectorAll(".wxcard").forEach(function (sec) {

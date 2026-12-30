@@ -1059,9 +1059,9 @@ test("BOAT-01-7. Ballinger primary changes only on explicit Save; open card & sa
   // Explicit Boat: open card & saved Backup both promote to #ch-coast ("Coast & Strait")
   modeState = { activity: "boat", water: "salt", access: "boat" };
   rrWin.dispatchEvent({ type: "salish:activity", detail: modeState });
-  assert.equal(linkEl.getAttribute("data-rb-chapter"), "coast");
-  assert.equal(strongEl.textContent, "Coast & Strait");
-  assert.ok(linkEl.getAttribute("href").endsWith("#ch-coast"));
+  assert.equal(linkEl.getAttribute("data-rb-chapter"), "salt");
+  assert.equal(strongEl.textContent, "Puget Sound salt");
+  assert.ok(linkEl.getAttribute("href").endsWith("#ch-salt"));
   tripPair.update(storage, "backup", {
     kind: "hole", id: "jefferson-head", name: "Jefferson Head", unit: "ma:10", lesson: "salt",
     day: "2026-12-31", filters: { activity: "boat", water: "salt", access: "boat" }
@@ -1069,8 +1069,8 @@ test("BOAT-01-7. Ballinger primary changes only on explicit Save; open card & sa
   pair = tripPair.load(storage);
   assert.equal(pair.primary.id, "ballinger-lake", "Ballinger primary still untouched");
   assert.deepEqual(pair.primary.filters, { activity: "rivers", water: "fresh", access: "shore" });
-  assert.equal(pair.backup.lesson, "coast");
-  assert.ok(tripPair.lessonUrl(pair.backup).endsWith("#ch-coast"), "explicit Boat Backup lesson agrees on #ch-coast");
+  assert.equal(pair.backup.lesson, "salt");
+  assert.ok(tripPair.lessonUrl(pair.backup).endsWith("#ch-salt"), "explicit Boat Backup lesson agrees on #ch-salt");
 
   // Delayed async cancellation guard checks in places.js and hotspots.js
   const placesSrc = read("site/places.js");

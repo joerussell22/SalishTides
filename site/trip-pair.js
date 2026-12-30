@@ -35,7 +35,7 @@
     let q;
     try { q = new URLSearchParams(search); } catch (_) { return { state: "absent", date: null }; }
     const hasDate = q.has("date");
-    const hasUnverified = q.getAll("date_status").includes("unverified");
+    const hasUnverified = q.getAll("date_status").some(v => typeof v === "string" && v.trim().toLowerCase() === "unverified");
     if (!hasDate) {
       return hasUnverified ? { state: "unverified", reason: "invalid_date", date: null } : { state: "absent", date: null };
     }
@@ -46,7 +46,7 @@
     if (hasUnverified || !validDay(rawDate)) return { state: "unverified", reason: "invalid_date", date: null };
     const m = months[Number(rawDate.slice(5, 7)) - 1];
     const allMonths = q.getAll("month");
-    if (allMonths.length > 1 || (allMonths.length === 1 && allMonths[0] !== m)) {
+    if (allMonths.length > 1 || (allMonths.length === 1 && String(allMonths[0] || "").trim().toLowerCase() !== m)) {
       return { state: "unverified", reason: "invalid_date", date: null };
     }
     return { state: "valid", date: rawDate, month: m };
@@ -121,7 +121,13 @@
     const { kind, id } = ref;
     let rows;
     if (kind === "water") rows = data.waters.filter(w => w.id === id);
-    if (kind === "hole") rows = data.spots.flatMap(s => [s].concat(s.sub_holes || [])).filter(s => s.spot_id === id);
+    if (kind === "hole") {
+      rows = data.spots.flatMap(s => [s].concat((s.sub_holes || []).map(sh => ({
+        ...sh,
+        marine_area: sh.marine_area ?? s.marine_area,
+        sub_area_id: sh.sub_area_id ?? s.sub_area_id
+      })))).filter(s => s.spot_id === id);
+    }
     if (kind === "place") rows = data.features.map(f => f.properties).filter(p => p.kind + ":" + p.name === id);
     if (rows.length !== 1) return null;
     const row = rows[0];
@@ -149,8 +155,19 @@
         !(item.forecast == null || validTime(item.forecast))) return null;
     const result = { kind: item.kind, id: item.id, name: item.name, lesson: item.lesson,
       day: item.day || null, month: item.day ? null : item.month, forecast: item.forecast || null };
-    if (typeof item.unit === "string" && /^ma:(?:(?:2|8)-[12]|1[0-3]|[1-9])(?:\/[a-z0-9-]+)?$/.test(item.unit)) {
+    if (result.kind === "water") {
+      if (result.lesson !== "rivers" && result.lesson !== "lakes") return null;
+    } else {
+      if (result.lesson !== "salt" && result.lesson !== "coast") return null;
+    }
+    const unitMatch = typeof item.unit === "string"
+      ? /^ma:((?:2|8)-[12]|1[0-3]|[1-9])(?:\/[a-z0-9-]+)?$/.exec(item.unit)
+      : null;
+    if (unitMatch) {
       result.unit = item.unit;
+      if (result.kind === "hole" || result.kind === "place") {
+        result.lesson = /^(?:1|2(?:-[12])?|3|4|5|6|7)$/.test(unitMatch[1]) ? "coast" : "salt";
+      }
     }
     const choice = filters(item.filters);
     if (choice) {
@@ -158,7 +175,6 @@
       if (result.kind === "water" && (choice.water === "salt" || choice.activity === "crab" || choice.activity === "clam")) return null;
       if ((result.kind === "hole" || result.kind === "place") && (choice.water === "fresh" || choice.activity === "rivers")) return null;
       result.filters = choice;
-      if (choice.access === "boat" && result.lesson === "salt") result.lesson = "coast";
     }
     if (result.kind === "place" && result.id.slice(result.id.indexOf(":") + 1) !== result.name) return null;
     const access = item.access;

@@ -455,8 +455,11 @@
       if (!parsed || unv) return { state: "unverified", reason: "invalid_date", date: null, month: null };
       var months = p.getAll("month");
       if (months.length > 1) return { state: "unverified", reason: "invalid_date", date: null, month: null };
-      if (months.length === 1 && opts.month.indexOf(months[0]) >= 0 && months[0] !== parsed.month) {
-        return { state: "unverified", reason: "invalid_date", date: null, month: null };
+      if (months.length === 1) {
+        var mNorm = String(months[0] || "").trim().toLowerCase();
+        if (opts.month.indexOf(mNorm) >= 0 && mNorm !== parsed.month) {
+          return { state: "unverified", reason: "invalid_date", date: null, month: null };
+        }
       }
       return { state: "valid", date: parsed.date, month: parsed.month };
     }
@@ -476,9 +479,14 @@
     target.month = parsed.month;
     delete target.dateStatus;
   }
+  function validOpt(k, v) {
+    if (typeof v !== "string") return false;
+    if (k === "area" && /^ma-(?:[1-9]|1[0-3]|[28]-[12])$/.test(v)) return true;
+    return opts[k].indexOf(v) >= 0;
+  }
   function filter(raw) {
     var clean = {};
-    keys.forEach(function (k) { if (raw && opts[k].indexOf(raw[k]) >= 0) clean[k] = raw[k]; });
+    keys.forEach(function (k) { if (raw && validOpt(k, raw[k])) clean[k] = raw[k]; });
     if (raw && raw.dateStatus === "unverified") {
       delete clean.month;
       clean.dateStatus = "unverified";
@@ -503,7 +511,7 @@
     if (a === "rivers" && plan.access) plan.mode = plan.access;
     else if (a === "rivers" || a === "crab" || a === "all") delete plan.mode;
   }
-  keys.forEach(function (k) { if (query.getAll(k).length === 1 && opts[k].includes(query.get(k))) plan[k] = query.get(k); });
+  keys.forEach(function (k) { if (query.getAll(k).length === 1 && validOpt(k, query.get(k))) plan[k] = query.get(k); });
   if (map && window.SalishIntent && window.SalishIntent.read) {
     var opened = window.SalishIntent.read().plan;
     if (opened.water || opened.access || opened.dateStatus === "unverified") Object.assign(plan, filter(opened));
@@ -593,8 +601,94 @@
   }
   // Shared by the illustrated Book and the chapter reader. Public links
   // carry only planner fields. The selected record and camera stay in history.
-  var bound = new WeakSet(), saved;
+  var bound = new WeakSet(), saved, trail = null, TRAIL_KEY = "st_map_trail_v1";
   try { if (fromMap) saved = history.state && history.state.stBookMap; } catch (err) {}
+  function validTrail(t) {
+    return t && typeof t === "object" && Number.isInteger(t.depth) && t.depth >= 1 &&
+      t.date === (plan.date || null) && Boolean(t.unv) === (plan.dateStatus === "unverified")
+      ? { depth: t.depth, date: t.date, unv: Boolean(t.unv) } : null;
+  }
+  function readTrailHop() {
+    if (typeof sessionStorage === "undefined" || !sessionStorage) return null;
+    try {
+      var raw = sessionStorage.getItem(TRAIL_KEY);
+      sessionStorage.removeItem(TRAIL_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch (err) { return null; }
+  }
+  function writeTrailHop(t) {
+    if (!t || typeof sessionStorage === "undefined" || !sessionStorage) return;
+    try {
+      sessionStorage.setItem(TRAIL_KEY, JSON.stringify({
+        fromPath: location.pathname, depth: t.depth, date: t.date, unv: t.unv, ts: Date.now()
+      }));
+    } catch (err) {}
+  }
+  function navEntryType() {
+    try {
+      var entries = typeof performance !== "undefined" && performance && typeof performance.getEntriesByType === "function"
+        ? performance.getEntriesByType("navigation") : null;
+      return entries && entries[0] && entries[0].type ? entries[0].type : "";
+    } catch (err) { return ""; }
+  }
+  var hasNavApi = !!(window.navigation && window.navigation.currentEntry && window.navigation.entries && window.navigation.traverseTo);
+  if (fromMap && !pairSpot && !saved && !hasNavApi) {
+    var existingTrail = null;
+    try { existingTrail = validTrail(history.state && history.state.stMapTrail); } catch (err) {}
+    var hop = readTrailHop();
+    if (existingTrail) {
+      trail = existingTrail;
+    } else if (navEntryType() !== "reload" && (typeof history.length !== "number" || history.length >= 2) &&
+        typeof document.referrer === "string" && document.referrer) {
+      try {
+        var refUrl = new URL(document.referrer);
+        if (refUrl.origin === root.origin && refUrl.pathname.startsWith(root.pathname)) {
+          var refPage = refUrl.pathname.slice(root.pathname.length);
+          if (/^map(?:\.html)?$/.test(refPage)) {
+            var refDate = parseDateQuery(refUrl.searchParams);
+            if ((refDate.state === "valid" ? refDate.date : null) === (plan.date || null) &&
+                (refDate.state === "unverified") === (plan.dateStatus === "unverified")) {
+              trail = { depth: 1, date: plan.date || null, unv: plan.dateStatus === "unverified" };
+            }
+          } else if (/^(?:read|book|community)(?:\.html)?$/.test(refPage) && hop &&
+              hop.fromPath === refUrl.pathname && Number.isInteger(hop.depth) && hop.depth >= 1 &&
+              hop.date === (plan.date || null) && Boolean(hop.unv) === (plan.dateStatus === "unverified") &&
+              typeof hop.ts === "number" && Date.now() - hop.ts >= 0 && Date.now() - hop.ts <= 15000) {
+            trail = { depth: hop.depth + 1, date: hop.date, unv: Boolean(hop.unv) };
+          }
+        }
+      } catch (err) {}
+      if (trail) {
+        try { history.replaceState(Object.assign({}, history.state, { stMapTrail: trail }), ""); } catch (err) {}
+      }
+    }
+    if (trail) {
+      window.addEventListener("hashchange", function () {
+        try {
+          var curT = validTrail(history.state && history.state.stMapTrail);
+          if (curT) { trail = curT; return; }
+          trail = { depth: trail.depth + 1, date: trail.date, unv: trail.unv };
+          history.replaceState(Object.assign({}, history.state, { stMapTrail: trail }), "");
+        } catch (err) {}
+      });
+      window.addEventListener("popstate", function () {
+        try {
+          var curT = validTrail(history.state && history.state.stMapTrail);
+          if (curT) trail = curT;
+        } catch (err) {}
+      });
+      window.addEventListener("click", function (e) {
+        if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var link = e.target && e.target.closest && e.target.closest("a[href]");
+        if (!link || link.target || link.hasAttribute("download") || !readingDestination(link.href)) return;
+        var next = new URL(link.href, root);
+        if (next.pathname === location.pathname && next.search === location.search) return;
+        writeTrailHop(trail);
+      });
+    }
+  }
   if (saved) {
     window.addEventListener("hashchange", function () {
       try { history.replaceState(Object.assign({}, history.state, { stBookMap: saved }), ""); }
@@ -621,7 +715,17 @@
     bound.add(bk);
     function returnFromEntry(e) {
       try {
-        if (!saved || !saved.stMapCard || !saved.stMapCamera || !history.pushState) return;
+        if (!saved) {
+          var curTrail = validTrail(history.state && history.state.stMapTrail) || trail;
+          if (curTrail && typeof history.go === "function" &&
+              (typeof history.length !== "number" || curTrail.depth < history.length) &&
+              curTrail.date === (plan.date || null) && Boolean(curTrail.unv) === (plan.dateStatus === "unverified")) {
+            e.preventDefault();
+            history.go(-curTrail.depth);
+          }
+          return;
+        }
+        if (!saved.stMapCard || !saved.stMapCamera || !history.pushState) return;
         var dest = new URL("./map", window.location.href), path = saved.stMapCamera.path;
         if (typeof path !== "string") return;
         var q = path.indexOf("?"), name = q < 0 ? path : path.slice(0, q);
@@ -692,9 +796,9 @@
         if (!entries[i].url) return;
         var prev = new URL(entries[i].url);
         if (prev.origin !== root.origin || !prev.pathname.startsWith(root.pathname)) return;
-        var page = prev.pathname.slice(root.pathname.length), p = prev.searchParams;
-        if (p.get("date") !== (plan.date || null)) return;
-        if ((p.get("date_status") === "unverified") !== (plan.dateStatus === "unverified")) return;
+        var page = prev.pathname.slice(root.pathname.length), p = prev.searchParams, pd = parseDateQuery(p);
+        if ((pd.state === "valid" ? pd.date : null) !== (plan.date || null)) return;
+        if ((pd.state === "unverified") !== (plan.dateStatus === "unverified")) return;
         if (/^map(?:\.html)?$/.test(page)) break;
         if (!/^(?:read|book|community)(?:\.html)?$/.test(page) ||
             p.getAll("from_map").length !== 1 || p.get("from_map") !== "1") return;

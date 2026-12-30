@@ -475,7 +475,7 @@ test("R3-3. Search persists public kind+spot+day+compatible filters in safe URL,
   pair = tripPair.load(storage);
   assert.equal(pair.primary.id, "ballinger-lake", "Ballinger primary still intact");
   assert.deepEqual(pair.backup.filters, { activity: "boat", water: "salt", access: "boat" });
-  assert.equal(pair.backup.lesson, "coast", "explicit Boat promotes salt lesson to coast");
+  assert.equal(pair.backup.lesson, "salt", "Puget Sound MA 10 stays salt even with explicit Boat");
   const boatLesson = tripPair.lessonUrl(pair.backup);
   assert.equal(tripPair.current(new URL(boatLesson, "https://test.invalid").search, storage).filters.access, "boat");
 });

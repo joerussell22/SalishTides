@@ -948,7 +948,16 @@
   }
 
   // ---------- private waypoints ----------
-  function readWps() { try { var a = JSON.parse(lsGet(WP_KEY) || "[]"); return Array.isArray(a) ? a.filter(function (w) { return w && isFinite(w.lat) && isFinite(w.lon); }) : []; } catch (e) { return []; } }
+  function isValidWp(w, now) {
+    if (!w || typeof w !== "object" || Array.isArray(w)) return false;
+    if (typeof w.id !== "string" || !w.id) return false;
+    if (!Number.isFinite(w.lat) || !Number.isFinite(w.lon)) return false;
+    if (Math.abs(w.lat) > 85.051129 || Math.abs(w.lon) > 180) return false;
+    var exp = w.expires_utc != null ? Date.parse(w.expires_utc) : (typeof w.expiresAt === "number" ? w.expiresAt : (w.expiresAt != null ? Number(w.expiresAt) : NaN));
+    if (Number.isFinite(exp) && exp <= now) return false;
+    return true;
+  }
+  function readWps() { try { var a = JSON.parse(lsGet(WP_KEY) || "[]"), now = Date.now(); return Array.isArray(a) ? a.filter(function (w) { return isValidWp(w, now); }) : []; } catch (e) { return []; } }
   var wps = readWps();
   var pins = {}, tempPin = null, pinsOn = true;
   function saveWps(next, card) {
@@ -976,7 +985,14 @@
     var had = wps;
     wps = readWps().map(function (w) { return Object.assign(had.filter(function (x) { return x.id === w.id; })[0] || {}, w); });
     Object.keys(pins).forEach(function (id) { if (!wps.some(function (w) { return w.id === id; })) { pins[id].remove(); delete pins[id]; } });
-    wps.forEach(addPin); countWp();
+    wps.forEach(function (w) {
+      if (pins[w.id]) {
+        if (pins[w.id].setLngLat) pins[w.id].setLngLat([w.lon, w.lat]);
+        var el = pins[w.id].getElement && pins[w.id].getElement();
+        if (el) el.setAttribute("aria-label", "My waypoint: " + w.name);
+      } else addPin(w);
+    });
+    countWp();
   }
   window.addEventListener("salish:waypoints", syncWps);
   window.addEventListener("storage", function (e) { if (e.key === WP_KEY || e.key === null) syncWps(); });
@@ -1300,6 +1316,7 @@
     // Show the local pin only if the visitor has stayed on its opening view.
     var id = window.SalishOpeningWaypoint;
     if (id) {
+      window.SalishOpeningWaypoint = null;
       var w = wps.find(function (p) { return p.id === id; }), center = m.getCenter();
       if (w && !m.isMoving() && Math.abs(center.lng - w.lon) < 0.00001 &&
           Math.abs(center.lat - w.lat) < 0.00001 && m.getZoom() === 12) {

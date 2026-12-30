@@ -66,6 +66,7 @@
     return result;
   }
   var freshAreas = ["potholes-reservoir", "potholes-state-park", "glen-williams", "medicare-beach", "crab-creek-potholes"];
+  var bootDupKeys = ["date", "date_status", "area", "mode", "target", "month", "skill", "activity", "water", "access", "view", "kind", "spot", "at", "overview", "raster", "from_map", "utm"];
   var monthsList = allowed.month.split(" ");
   function validForecast(raw) {
     return /^\d{13}$/.test(String(raw || "")) && +raw >= Date.UTC(2000, 0) && +raw < Date.UTC(2100, 0) ? String(raw) : null;
@@ -99,6 +100,20 @@
     }
     if (unverifiedFlag) return Object.freeze({ state: "unverified", reason: "invalid_date", date: null, month: null, conflict: false });
     return Object.freeze({ state: "absent", date: null, month: null });
+  }
+  function needsBootSanitize(search) {
+    var q = search instanceof URLSearchParams
+      ? search
+      : new URLSearchParams(typeof search === "string" ? search.split("#")[0] : "");
+    if (parseDateQuery(q).state === "unverified") return true;
+    for (var i = 0; i < bootDupKeys.length; i++) {
+      if (q.getAll(bootDupKeys[i]).length > 1) return true;
+    }
+    if (valid("water", once(q, "water")) === "fresh") {
+      var a = valid("activity", once(q, "activity")) || valid("activity", once(q, "mode"));
+      if (a === "crab" || a === "clam") return true;
+    }
+    return false;
   }
   function reconcileContext(currentState, placeCtx) {
     var cur = filters(currentState && currentState.activity, currentState && currentState.water, currentState && currentState.access);
@@ -503,5 +518,5 @@
       activity:activity, select:select, syncPlace:syncPlace, clearPlace:clearPlace,
       clear:function () { return begin(""); }, resolve:resolve, contours:contours, target:target, highlight:highlight, query:query};
   }
-  return Object.freeze({parse:parse, create:create, filters:filters, parseDateQuery:parseDateQuery, sanitizeSearch:sanitizeSearch, reconcileContext:reconcileContext, reconcileSearch:reconcileSearch, clearPlaceFromSearch:clearPlaceFromSearch, pinEligibility:pinEligibility});
+  return Object.freeze({parse:parse, create:create, filters:filters, parseDateQuery:parseDateQuery, needsBootSanitize:needsBootSanitize, sanitizeSearch:sanitizeSearch, reconcileContext:reconcileContext, reconcileSearch:reconcileSearch, clearPlaceFromSearch:clearPlaceFromSearch, pinEligibility:pinEligibility});
 });

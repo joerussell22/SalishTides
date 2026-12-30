@@ -245,7 +245,7 @@ def run_viewport(browser, width, height):
         assert saved_boat["primary"]["filters"] == {"activity": "rivers", "water": "fresh", "access": "shore"}
         assert saved_boat["backup"]["id"] == "jefferson-head"
         assert saved_boat["backup"]["filters"] == {"activity": "boat", "water": "salt", "access": "boat"}
-        assert saved_boat["backup"]["lesson"] == "coast"
+        assert saved_boat["backup"]["lesson"] == "salt"
 
         # Visit My Water -> verify both Primary & Backup render, no private coords, lesson -> Back
         page.goto(f"{BASE}my-water", wait_until="domcontentloaded")

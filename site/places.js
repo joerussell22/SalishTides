@@ -12,7 +12,7 @@
     beach: { label: "Beaches", chip: "BEACH", color: "#F2D16B", noun: "Beach", on: false }
   };
   // WDFW's own Marine Area names (data/marine_areas.csv); check_mirrors.py keeps this copy.
-  var AREA = { "9": "Admiralty Inlet", "10": "Seattle-Bremerton Area", "11": "Tacoma-Vashon Island", "12": "Hood Canal", "13": "South Puget Sound" };
+  var AREA = { "8-2": "Ports Susan and Gardner", "9": "Admiralty Inlet", "10": "Seattle-Bremerton Area", "11": "Tacoma-Vashon Island", "12": "Hood Canal", "13": "South Puget Sound" };
   var ECY_PAGE = "https://apps.ecology.wa.gov/coastalatlas/tools/PublicAccess.aspx";
   var WDFW_PAGE = "https://wdfw.wa.gov/places-to-go/water-access-sites";
 
@@ -544,14 +544,32 @@
   var launchExpiry;
   var activeLaunchRefresh = null;
   var detailsReload = null;
+  var detailsReloadGen = 0;
   var detailsReconnectPending = false;
+  function clearLaunchRefresh() {
+    if (launchExpiry) { window.clearTimeout(launchExpiry); launchExpiry = null; }
+    activeLaunchRefresh = null;
+  }
+  function cardOpenForLaunch(card, expectedOpenSeq) {
+    if (!card || card.hidden || card.isConnected === false) return false;
+    var state = card.getAttribute ? card.getAttribute("data-card-state") : "";
+    if (state) {
+      if (state !== "opening" && state !== "open") return false;
+      if (expectedOpenSeq && card.getAttribute("data-card-open-seq") !== expectedOpenSeq) return false;
+      return true;
+    }
+    return !document.body || !document.body.classList || document.body.classList.contains("card-open");
+  }
   function reloadLaunchDetails() {
     if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) {
+      detailsReloadGen++;
+      detailsReload = null;
       if (typeof activeLaunchRefresh === "function") activeLaunchRefresh();
       return Promise.resolve(null);
     }
     if (!activeLaunchRefresh && DETAILS_META.missing) return Promise.resolve(null);
     if (detailsReload) return detailsReload;
+    var gen = ++detailsReloadGen;
     var req = typeof fetch === "function"
       ? fetch("./data/launch_details.json", { cache: "no-store" }).then(function (r) {
           if (!r || !r.ok || r.redirected) throw new Error("HTTP " + (r ? r.status : 0));
@@ -560,6 +578,7 @@
         })
       : getJSON("./data/launch_details.json");
     detailsReload = req.then(function (doc) {
+      if (gen !== detailsReloadGen) return null;
       DETAILS_META.fromCache = !!(doc && doc.__fromCache);
       indexDetails(doc);
       if (placesFC && allFeatures.length) {
@@ -578,6 +597,7 @@
       if (typeof activeLaunchRefresh === "function") activeLaunchRefresh();
       return doc;
     }).catch(function () {
+      if (gen !== detailsReloadGen) return null;
       DETAILS_META.fromCache = true;
       detailsReload = null;
       if (typeof activeLaunchRefresh === "function") activeLaunchRefresh();
@@ -590,6 +610,8 @@
     detailsReconnectPending = true;
     Promise.resolve().then(function () { detailsReconnectPending = false; });
     if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) {
+      detailsReloadGen++;
+      detailsReload = null;
       if (typeof activeLaunchRefresh === "function") activeLaunchRefresh();
       return;
     }
@@ -598,7 +620,11 @@
   window.addEventListener("online", onLaunchReconnect);
   window.addEventListener("salish:online", onLaunchReconnect);
   window.addEventListener("pageshow", onLaunchReconnect);
+  window.addEventListener("salish:card", clearLaunchRefresh);
+  window.addEventListener("salish:card-close", clearLaunchRefresh);
   window.addEventListener("offline", function () {
+    detailsReloadGen++;
+    detailsReload = null;
     if (typeof activeLaunchRefresh === "function") activeLaunchRefresh();
   });
   document.addEventListener("visibilitychange", function () {
@@ -609,17 +635,21 @@
     var card = document.getElementById("card");
     var shown = card && card.querySelector('[data-recon-brief="launch"]');
     if (!shown) return;
+    var openSeq = card && card.getAttribute ? (card.getAttribute("data-card-open-seq") || "") : "";
+    var hadDetail = !!detailFor(p.name, lat, lng);
+    clearLaunchRefresh();
     function scheduleExpiry() {
-      if (launchExpiry) window.clearTimeout(launchExpiry);
+      if (launchExpiry) { window.clearTimeout(launchExpiry); launchExpiry = null; }
       if (!detailsAreStale()) launchExpiry = window.setTimeout(refresh, Math.min(STALE_MS, DETAILS_META.expires - Date.now()));
     }
     function refresh() {
-      if (!shown.isConnected || card.hidden ||
-          !document.body.classList.contains("card-open") || card.querySelector("[data-recon-brief]") !== shown) {
-        if (activeLaunchRefresh === refresh) activeLaunchRefresh = null;
+      if (!shown.isConnected || !cardOpenForLaunch(card, openSeq) || card.querySelector("[data-recon-brief]") !== shown) {
+        if (activeLaunchRefresh === refresh) clearLaunchRefresh();
         return;
       }
-      if (!detailFor(p.name, lat, lng)) return;
+      var det = detailFor(p.name, lat, lng);
+      if (!det && !hadDetail) return;
+      hadDetail = !!det;
       var spec = placeReconSpec(p, lng, lat);
       var active = shown.contains(document.activeElement) ? document.activeElement : null;
       var template = document.createElement("template");
@@ -639,7 +669,7 @@
       }
       shown.replaceWith(next);
       shown = next;
-      shown._tideSite = { p: p, lng: lng, lat: lat };
+      shown._tideSite = { p: p, lng: lng, lat: lat, openSeq: openSeq };
       window.SalishRecon.wire(card, spec);
       if (active) {
         var same = Array.from(next.querySelectorAll("a,button,summary")).find(function (el) {
@@ -653,7 +683,7 @@
     }
     activeLaunchRefresh = refresh;
     if (!placesFC || DETAILS_META.missing) loadPlaces().then(refresh);
-    else if (detailFor(p.name, lat, lng)) scheduleExpiry();
+    else if (hadDetail) scheduleExpiry();
   }
   function placePublicId(p) {
     return p.kind + ":" + p.name;
@@ -671,7 +701,8 @@
       window.SalishRecon.open(placeReconSpec(p, lng, lat), [lng, lat], opts);
       var card = document.getElementById("card");
       var brief = card && card.querySelector("[data-recon-brief]");
-      if (brief) brief._tideSite = { p: p, lng: lng, lat: lat };
+      var openSeq = card && card.getAttribute ? (card.getAttribute("data-card-open-seq") || "") : "";
+      if (brief) brief._tideSite = { p: p, lng: lng, lat: lat, openSeq: openSeq };
       if (p.kind === "launch") updateLaunchWhenReady(p, lng, lat);
     } else {
       openCard(placeCard(p, lng, lat), [lng, lat], opts);
@@ -786,8 +817,12 @@
     // Recompute only the time-dependent content of the open Recon card.
     // Keep the wired actions, wind, advisory host and biotoxin status in place.
     var card = document.getElementById("card");
-    var brief = card && !card.hidden && card.querySelector("[data-recon-brief]");
+    var cardState = card && card.getAttribute ? card.getAttribute("data-card-state") : "";
+    var cardLive = card && !card.hidden && card.isConnected !== false &&
+      (!cardState || cardState === "opening" || cardState === "open");
+    var brief = cardLive && card.querySelector("[data-recon-brief]");
     var site = brief && brief._tideSite;
+    if (site && site.openSeq && cardState && card.getAttribute("data-card-open-seq") !== site.openSeq) site = null;
     if (site && window.SalishRecon) {
       var template = document.createElement("template");
       template.innerHTML = window.SalishRecon.render(placeReconSpec(site.p, site.lng, site.lat));
@@ -805,6 +840,11 @@
       }
     }
     document.querySelectorAll(".ld-tide[data-limit] .now").forEach(function (el) {
+      var hostCard = el.closest && el.closest("#card");
+      if (hostCard) {
+        var hs = hostCard.getAttribute ? hostCard.getAttribute("data-card-state") : "";
+        if (hostCard.hidden || (hs && hs !== "opening" && hs !== "open")) return;
+      }
       var p = el.parentNode;
       var html = tideNowHTML(+p.getAttribute("data-limit"), +p.getAttribute("data-lat"), +p.getAttribute("data-lon"), p.getAttribute("data-area") || "");
       el.innerHTML = html; el.hidden = !html;

@@ -28,6 +28,8 @@
   var activeBeachCards = [];
   var beachLifecycleWired = false;
   var beachReload = null;
+  var beachReloadGen = 0;
+  var beachReqGen = 0;
   var beachReconnectPending = false;
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var MONTH_INITIALS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
@@ -385,18 +387,6 @@
     });
     return out.slice(0, 4);
   }
-  function isExplicitBoat() {
-    if (window.SalishModes && typeof window.SalishModes.get === "function") {
-      var m = window.SalishModes.get();
-      return !!(m && (m.access === "boat" || m.activity === "boat"));
-    }
-    if (window.SalishPlan && typeof window.SalishPlan.get === "function") {
-      var p = window.SalishPlan.get();
-      return !!(p && (p.access === "boat" || p.activity === "boat"));
-    }
-    return false;
-  }
-
   function hasUnverifiedDateContext() {
     if (window.SalishPlan && typeof window.SalishPlan.get === "function") {
       var p = window.SalishPlan.get();
@@ -413,7 +403,7 @@
         return window.SalishMapIntent.parseDateQuery(search).state === "unverified";
       }
       var q = new URLSearchParams(search);
-      if (q.getAll("date_status").indexOf("unverified") >= 0) return true;
+      if (q.getAll("date_status").some(function (v) { return typeof v === "string" && v.trim().toLowerCase() === "unverified"; })) return true;
       var allDates = q.getAll("date");
       if (allDates.length > 1) return true;
       if (allDates.length === 1) {
@@ -425,49 +415,74 @@
         if (allMonths.length > 1) return true;
         if (allMonths.length === 1 && allMonths[0] !== "") {
           var expected = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"][Number(raw.slice(5, 7)) - 1];
-          if (allMonths[0] !== expected) return true;
+          if (String(allMonths[0] || "").trim().toLowerCase() !== expected) return true;
         }
       }
     } catch (e) { /* ignore */ }
     return false;
   }
 
+  function normalizedAreaCode(spec) {
+    if (!spec || typeof spec !== "object") return "";
+    var raw = spec.marineArea || spec.marine_area || spec.marine_area_code || "";
+    if (!raw) {
+      var u = String(spec.sub_area_id || spec.subArea || spec.unit || spec.unit_id || "").trim().toLowerCase();
+      var m = /^ma:((?:2|8)-[12]|1[0-3]|[1-9])(?:\/|$)/.exec(u);
+      if (m) raw = m[1];
+    }
+    return String(raw || "").trim().toLowerCase().replace(/^ma:/, "").replace(/^(?:marine\s+area|ma)\s*#?\s*/i, "");
+  }
+
   // These are generic habitat illustrations. Keep the actual mapped outline
   // separate so a chart boundary can never be composited over a painting.
+  // Water and authoritative area come before access: Puget Sound (MA 8-1..13)
+  // stays in Puget Sound salt regardless of Boat/Shore access.
   function readingFor(spec) {
-    var kind = spec.kind || "place";
+    var kind = (spec && spec.kind) || "place";
     if (isInland(kind, spec)) {
-      var river = [kind, spec.waterType, spec.water_type].some(function (t) { return /^river$/i.test(t); });
+      var river = [kind, spec && spec.waterType, spec && spec.water_type].some(function (t) { return /^river$/i.test(t); });
       return river
         ? { art: "seam", chapter: "rivers", baseChapter: "rivers", title: "Reading river seams" }
         : { art: "lake", chapter: "lakes", baseChapter: "lakes", title: "A lake in layers" };
     }
-    // Pacific coast and the Strait. Canadian banks have no Washington MA code.
-    var coast = /^[1-7](?:-\d+)?$/.test(String(spec.marineArea || "")) || canadianBank(spec);
+    // Pacific coast and the Strait (MA 1..7) plus Canadian banks (no WA MA code).
+    var area = normalizedAreaCode(spec);
+    var coast = /^(?:1|2(?:-[12])?|3|4|5|6|7)$/.test(area) || canadianBank(spec);
     var art = kind === "pier" ? "pier" : kind === "beach" ? "tide" :
       kind === "launch" ? "charter" : coast ? "offshore" : "charter";
     if (coast) return { art: art, chapter: "coast", baseChapter: "coast", title: "Coast & Strait" };
-    if ((kind === "hole" || kind === "launch") && isExplicitBoat()) {
-      return { art: art, chapter: "coast", baseChapter: "salt", title: "Coast & Strait" };
-    }
     return { art: art, chapter: "salt", baseChapter: "salt", title: "Puget Sound salt" };
   }
 
   function canadianBank(spec) {
-    return /^(?:hole:)?(?:constance-bank|swiftsure-bank)$/.test(spec.id || "");
+    if (!spec || typeof spec !== "object") return false;
+    if (String(spec.country || "").toUpperCase() === "CA") return true;
+    if (/^(?:hole:)?(?:constance-bank|swiftsure-bank)$/.test(spec.id || "")) return true;
+    var groups = [spec.rules_links, spec.when && spec.when.links, spec.sources];
+    for (var i = 0; i < groups.length; i++) {
+      var list = groups[i];
+      if (!Array.isArray(list)) continue;
+      for (var j = 0; j < list.length; j++) {
+        var l = list[j];
+        if (l && /^https:\/\/(?:[a-z0-9-]+\.)*dfo-mpo\.gc\.ca\//i.test(String(l.url || l.href || ""))) return true;
+      }
+    }
+    return false;
   }
 
-  // These two public records contain DFO links. Surface their source and any
+  // These public records contain DFO links. Surface their source and any
   // closure note up front, before a typical depth or seasonal pattern.
   function bankNotice(spec) {
     if (!canadianBank(spec)) return "";
-    var dfo = (spec.when && spec.when.links || []).find(function (l) {
-      return l && /^https:\/\/(?:[a-z0-9-]+\.)*dfo-mpo\.gc\.ca\//i.test(l.url || "");
+    var links = (spec.when && spec.when.links || []).concat(spec.rules_links || [], spec.sources || []);
+    var dfo = links.find(function (l) {
+      return l && /^https:\/\/(?:[a-z0-9-]+\.)*dfo-mpo\.gc\.ca\//i.test(l.url || l.href || "");
     });
+    var dfoUrl = dfo ? (dfo.url || dfo.href || "") : "";
     var closed = /\bclosed\b/i.test(spec.summary || "");
     return '<div class="rb-banner' + (closed ? " closed" : "") + '" role="note"><b>Canadian waters</b>' +
       (closed ? esc(spec.summary) + " " : "") +
-      (dfo ? '<a class="rb-link" href="' + esc(dfo.url) + '" target="_blank" rel="noopener noreferrer">Check DFO notices ↗</a>' : "Check DFO notices.") +
+      (dfoUrl ? '<a class="rb-link" href="' + esc(dfoUrl) + '" target="_blank" rel="noopener noreferrer">Check DFO notices ↗</a>' : "Check DFO notices.") +
       "</div>";
   }
 
@@ -658,9 +673,34 @@
     var end = (cross ? date(b) + " " : "") + ptTime(b);
     return answer + " · Slack fishing window " + start + "–" + end + " PT (planning only)";
   }
+  function isCardContainerOpen(cardEl, expectedOpenSeq) {
+    if (!cardEl || cardEl.hidden || cardEl.isConnected === false) return false;
+    var state = typeof cardEl.getAttribute === "function" ? cardEl.getAttribute("data-card-state") : null;
+    if (state != null && state !== "") {
+      if (state !== "opening" && state !== "open") return false;
+      if (expectedOpenSeq) {
+        var curSeq = cardEl.getAttribute("data-card-open-seq");
+        if (curSeq !== expectedOpenSeq) return false;
+      }
+      return true;
+    }
+    if (cardEl.id !== "card") return true;
+    if (cardEl.classList && typeof cardEl.classList.contains === "function") {
+      if (cardEl.classList.contains("open")) return true;
+      var docBody = typeof document !== "undefined" && document ? document.body : null;
+      if (docBody && docBody.classList && typeof docBody.classList.contains === "function" && docBody.classList.contains("card-open")) {
+        return true;
+      }
+      return false;
+    }
+    return true;
+  }
   function refreshCurrent(cardEl) {
+    if (!isCardContainerOpen(cardEl)) return;
     var root = cardEl && cardEl.querySelector('[data-recon-brief="hole"]');
-    var line = root && root.querySelector("[data-rb-answer]");
+    if (!root) return;
+    if (typeof root.getAttribute === "function" && root.getAttribute("data-rb-water") === "fresh") return;
+    var line = root.querySelector("[data-rb-answer]");
     if (!line) return;
     var prediction = slackAnswer(root._rbCurrentStation);
     var next = prediction || SLACK_UNKNOWN;
@@ -1427,18 +1467,20 @@
         year: "numeric", hour: "numeric", minute: "2-digit" }) + " PT.";
     return true;
   }
-  function fetchShellfishMeta(forceLive) {
+  function fetchShellfishMeta(forceLive, reqGen) {
     if (forceLive && typeof fetch === "function") {
-      if (beachReload) return beachReload;
-      beachReload = fetch("./data/shellfish.json", { cache: "no-store" }).then(function (r) {
+      if (beachReload && beachReloadGen === reqGen) return beachReload;
+      beachReloadGen = reqGen;
+      var p = fetch("./data/shellfish.json", { cache: "no-store" }).then(function (r) {
         if (!r || !r.ok || r.redirected) return null;
         if (r.headers && r.headers.get && r.headers.get("x-st-from-cache") === "1") return null;
         return r.json();
       }).catch(function () { return null; }).then(function (d) {
-        beachReload = null;
+        if (beachReload === p) beachReload = null;
         return d;
       });
-      return beachReload;
+      beachReload = p;
+      return p;
     }
     if (window.fetchOnce) return window.fetchOnce("./data/shellfish.json").catch(function () { return null; });
     return Promise.resolve(null);
@@ -1450,10 +1492,14 @@
     var current = pruneBeachCards();
     if (!current.length) return;
     if (isOffline()) {
+      beachReqGen++;
+      beachReload = null;
       for (var i = 0; i < current.length; i++) applyBeachBiotoxin(current[i], null);
       return;
     }
-    fetchShellfishMeta(true).then(function (feed) {
+    var reqGen = ++beachReqGen;
+    fetchShellfishMeta(true, reqGen).then(function (feed) {
+      if (reqGen !== beachReqGen) return;
       var list = pruneBeachCards();
       for (var j = 0; j < list.length; j++) applyBeachBiotoxin(list[j], feed);
     }).catch(function () {});
@@ -1466,6 +1512,8 @@
       window.addEventListener("salish:online", onBeachReconnect);
       window.addEventListener("pageshow", onBeachReconnect);
       window.addEventListener("offline", function () {
+        beachReqGen++;
+        beachReload = null;
         var list = pruneBeachCards();
         for (var i = 0; i < list.length; i++) applyBeachBiotoxin(list[i], null);
       });
@@ -1521,18 +1569,18 @@
     }
   }
 
-  function hydrateLive(cardEl, root, spec, placeId, token) {
+  function hydrateLive(cardEl, root, spec, placeId, token, cardKind, cardWater, openSeq) {
     function isStillCurrent() {
-      var isOpen = !cardEl.hidden && (cardEl.id !== "card" || !cardEl.classList || typeof cardEl.classList.contains !== "function" || cardEl.classList.contains("open"));
       return !!(
-        isOpen &&
-        cardEl.isConnected &&
-        root.isConnected &&
-        cardEl.contains(root) &&
+        isCardContainerOpen(cardEl, openSeq) &&
+        root.isConnected !== false &&
+        (typeof cardEl.contains !== "function" || cardEl.contains(root)) &&
         cardEl.getAttribute("data-rb-token") === token &&
         cardEl.getAttribute("data-rb-place-id") === placeId &&
         root.getAttribute("data-rb-token") === token &&
-        root.getAttribute("data-rb-place-id") === placeId
+        root.getAttribute("data-rb-place-id") === placeId &&
+        root.getAttribute("data-rb-kind") === cardKind &&
+        root.getAttribute("data-rb-water") === cardWater
       );
     }
     if (window.SalishTap && window.SalishTap.ready && window.SalishTap.placeTagHTML) {
@@ -1557,7 +1605,9 @@
         activeBeachCards = pruneBeachCards().filter(function (b) { return b.root !== root; });
         activeBeachCards.push(beachBinding);
         ensureBeachLifecycleWired();
-        fetchShellfishMeta(false).then(function (feed) {
+        var reqGen = ++beachReqGen;
+        fetchShellfishMeta(false, reqGen).then(function (feed) {
+          if (reqGen !== beachReqGen) return;
           applyBeachBiotoxin(beachBinding, feed);
         }).catch(function () {});
       }
@@ -1695,8 +1745,13 @@
     }
     var placeId = String(spec.id || ((spec.kind || "place") + ":" + (spec.name || "")));
     var token = String(++HYDRATE_SEQ);
+    var cardKind = String(spec.kind || "place");
+    var cardWater = isInland(spec.kind, spec) ? "fresh" : "salt";
+    var openSeq = typeof cardEl.getAttribute === "function" ? cardEl.getAttribute("data-card-open-seq") : null;
     root.setAttribute("data-rb-place-id", placeId);
     root.setAttribute("data-rb-token", token);
+    root.setAttribute("data-rb-kind", cardKind);
+    root.setAttribute("data-rb-water", cardWater);
     cardEl.setAttribute("data-rb-place-id", placeId);
     cardEl.setAttribute("data-rb-token", token);
     var fb = root.querySelector("[data-rb-fb]");
@@ -1705,7 +1760,9 @@
     var copyAction = root.querySelector("[data-rb-ddm]");
     var verifiedPoint = null, initialKind = spec.kind;
     function selected(preparing) {
-      return (preparing || !cardEl.hidden) && cardEl.querySelector("[data-recon-brief]") === root &&
+      var cState = typeof cardEl.getAttribute === "function" ? cardEl.getAttribute("data-card-state") : null;
+      var notClosing = !cardEl.hidden && cState !== "closing" && cState !== "closed";
+      return (preparing || notClosing) && cardEl.querySelector("[data-recon-brief]") === root &&
         cardEl.getAttribute("data-rb-token") === token && root.getAttribute("data-rb-token") === token &&
         spec.id === placeId && spec.kind === initialKind && !spec.private && spec.public !== false;
     }
@@ -1859,7 +1916,7 @@
         bandBtn.textContent = "✓ " + parts[0] + "–" + parts[1] + " ft on map";
       }
     });
-    hydrateLive(cardEl, root, spec, placeId, token);
+    hydrateLive(cardEl, root, spec, placeId, token, cardKind, cardWater, openSeq);
     if (typeof spec.onWire === "function") spec.onWire(cardEl);
   }
 
@@ -1893,6 +1950,7 @@
     open: open,
     close: close,
     wire: wire,
+    readingFor: readingFor,
     sourceTag: sourceTag,
     formatDDM: formatDDM,
     depthPlateSVG: depthPlateSVG,

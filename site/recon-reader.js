@@ -3,27 +3,16 @@
 (function () {
   "use strict";
 
-  function isExplicitBoat() {
-    if (window.SalishModes && typeof window.SalishModes.get === "function") {
-      var m = window.SalishModes.get();
-      return !!(m && (m.access === "boat" || m.activity === "boat"));
-    }
-    if (window.SalishPlan && typeof window.SalishPlan.get === "function") {
-      var p = window.SalishPlan.get();
-      return !!(p && (p.access === "boat" || p.activity === "boat"));
-    }
-    return false;
-  }
+  var CHAPTER_TITLES = {
+    salt: "Puget Sound salt",
+    coast: "Coast & Strait",
+    rivers: "Reading river seams",
+    lakes: "A lake in layers"
+  };
 
   function effectiveChapter(link) {
     var base = link.getAttribute("data-rb-base-chapter") || link.getAttribute("data-rb-chapter");
-    if (!/^(salt|coast|rivers|lakes)$/.test(base)) return "";
-    var card = typeof link.closest === "function" ? link.closest(".rb-card") : null;
-    var kind = card && typeof card.getAttribute === "function" ? card.getAttribute("data-recon-brief") : "";
-    if (base === "salt" && (kind === "hole" || kind === "launch")) {
-      return isExplicitBoat() ? "coast" : "salt";
-    }
-    return base;
+    return /^(salt|coast|rivers|lakes)$/.test(base) ? base : "";
   }
 
   function destination(link) {
@@ -32,7 +21,7 @@
     if (chapter !== link.getAttribute("data-rb-chapter")) {
       link.setAttribute("data-rb-chapter", chapter);
       var titleEl = typeof link.querySelector === "function" ? link.querySelector("strong") : null;
-      if (titleEl) titleEl.textContent = chapter === "coast" ? "Coast & Strait" : "Puget Sound salt";
+      if (titleEl && CHAPTER_TITLES[chapter]) titleEl.textContent = CHAPTER_TITLES[chapter];
     }
     var dest = "./read.html?from_map=1#ch-" + chapter;
     return window.SalishPlan && window.SalishPlan.url ? window.SalishPlan.url(dest) : dest;

@@ -87,9 +87,9 @@ test("a real Recon save snapshots independent chart filters for each slot before
   }
   await hole("primary",marine);
   const boat = trips.load(db).primary;
-  assert.equal(boat.lesson,"coast");
-  assert.match(trips.lessonUrl(boat),/#ch-coast$/);
-  assert.equal(trips.current(new URL(trips.lessonUrl(boat),base).search,db).lesson,"coast");
+  assert.equal(boat.lesson,"salt");
+  assert.match(trips.lessonUrl(boat),/#ch-salt$/);
+  assert.equal(trips.current(new URL(trips.lessonUrl(boat),base).search,db).lesson,"salt");
   assert.equal(trips.current(new URL(trips.lessonUrl(pair.backup),base).search,db).lesson,"salt");
   const altered = new URL(trips.lessonUrl(boat),base);
   altered.searchParams.set("water","fresh");
