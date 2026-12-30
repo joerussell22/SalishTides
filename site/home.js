@@ -390,7 +390,10 @@
       if (mode && mode !== "clam-beach") q.set("access", mode === "boat" ? "boat" : "shore");
       if (choice.water === "fresh") q.set("activity", "rivers");
     }
-    if (choice && /^20\d\d-\d\d-\d\d$/.test(choice.date)) {
+    if (choice && choice.dateStatus === "unverified") {
+      q.delete("month");
+      q.set("date_status", "unverified");
+    } else if (choice && /^20\d\d-\d\d-\d\d$/.test(choice.date)) {
       var day = new Date(choice.date + "T00:00:00Z");
       var month = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ")[day.getUTCMonth()];
       if (isFinite(+day) && day.toISOString().slice(0, 10) === choice.date && choice.month === month) q.set("date", choice.date);
@@ -445,7 +448,11 @@
     var choice = {};
     KEYS.forEach(function (k) { choice[k] = value(k); });
     if (sel.water) choice.water = sel.water.value;
-    if (spine && spine.get) choice.date = spine.get().date;
+    if (spine && spine.get) {
+      var sp = spine.get();
+      choice.date = sp.date;
+      if (sp.dateStatus === "unverified" && !(dateInput && dateInput.value)) choice.dateStatus = "unverified";
+    }
     var result = form.querySelector("#tripResult");
     if (!spine && dateInput && dateInput.value) choice.date = dateInput.value;
     var ocean = choice.target === "halibut";

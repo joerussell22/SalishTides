@@ -834,9 +834,31 @@
     return "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=" +
       [X - hw, Y - hh, X + hw, Y + hh].map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
   }
+  function accessLeadsFor(w) {
+    var acc = w && Array.isArray(w.accessLeads) && w.accessLeads.length ? w.accessLeads.slice() : [];
+    if (w && w.accessPoint && /\b(?:boat|launch|ramp)\b/i.test(String(w.accessPoint.name || "")) && acc.indexOf("boat") < 0) {
+      acc.push("boat");
+    }
+    return acc.length ? acc : null;
+  }
+  var showTimer = null, showGen = 0, showLayerGen = 0;
+  function cancelShowOnMap() {
+    ++showGen;
+    if (showTimer != null) { clearTimeout(showTimer); showTimer = null; }
+  }
+  ["salish:card", "salish:card-close", "popstate", "pagehide"].forEach(function (type) {
+    window.addEventListener(type, cancelShowOnMap, true);
+  });
+  window.addEventListener("salish:activity", function (e) {
+    if (!(e && e.detail && e.detail.place)) cancelShowOnMap();
+  }, true);
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") cancelShowOnMap();
+  }, true);
   function openCard(w, preserveCamera) {
     if (w.lat == null || w.lon == null) return;
-    var leads = Array.isArray(w.accessLeads) && w.accessLeads.length ? w.accessLeads.slice() : null;
+    cancelShowOnMap();
+    var leads = accessLeadsFor(w);
     var opts = {
       ref: { kind: "water", id: w.id },
       placeCtx: { kind: "water", id: w.id, water: "fresh", access: leads },
@@ -856,7 +878,12 @@
     var rc = document.querySelector("#runs.open");
     if (rc && window.SalishRuns) window.SalishRuns.close();
     setLayer(true);
-    setTimeout(function () { openCard(w); }, 200);
+    cancelShowOnMap();
+    var gen = showGen;
+    showTimer = setTimeout(function () {
+      showTimer = null;
+      if (gen === showGen) openCard(w);
+    }, 200);
   }
   var HUD_SEL = ".maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right,.stnav,#stModes,#sheet,#layers:not([hidden]),#card.open";
   var clearanceRaf = 0, clearanceWired = false, clearanceTimer = 0;
@@ -941,13 +968,15 @@
       var near = overview && groups.find(function (g) { return Math.hypot(g.x - p.x, g.y - p.y) < 44; });
       el.classList.toggle("water-grouped", !!near);
       if (near) { near.n++; return; }
-      groups.push({ el: el, x: p.x, y: p.y, n: 1 });
+      var w = byId(el.getAttribute("data-water"));
+      var gName = (w && w.name) || (el.textContent || "").trim();
+      groups.push({ el: el, x: p.x, y: p.y, n: 1, name: gName });
     });
     groups.forEach(function (g) {
       var el = g.el;
       if (g.n > 1) {
         el.setAttribute("data-count", g.n);
-        el.setAttribute("aria-label", "Zoom to " + g.n + " rivers and lakes");
+        el.setAttribute("aria-label", "Zoom to " + g.n + " rivers and lakes" + (g.name ? " near " + g.name : ""));
       } else if (el.hasAttribute("data-count")) {
         el.removeAttribute("data-count");
         el.setAttribute("aria-label", el.getAttribute("data-label"));
@@ -1026,6 +1055,7 @@
     });
   }
   function setLayer(on) {
+    ++showLayerGen;
     var box = document.getElementById("wLayer");
     if (box) box.checked = !!on;
     var state = (window.SalishModes && window.SalishModes.get && window.SalishModes.get()) ||
@@ -1035,7 +1065,8 @@
     var specific = !hideFresh && (access === "boat" || access === "shore");
     markers.forEach(function (m) {
       var el = m.getElement(), w = byId(el.getAttribute("data-water"));
-      var match = !hideFresh && (!specific || (w && Array.isArray(w.accessLeads) && w.accessLeads.includes(access)));
+      var leads = accessLeadsFor(w);
+      var match = !hideFresh && (!specific || (leads && leads.indexOf(access) >= 0));
       el.style.display = on && match ? "" : "none";
     });
     var label = document.getElementById("wSub");
@@ -1234,10 +1265,24 @@
   window.SalishWaters = {
     ready: ready, open: open, close: close,
     openWater: function (id) { open(id); },
-    openCard: function (id, preserve) { var w = byId(id); if (w) openCard(w, preserve === true); },
+    openCard: function (id, preserve) {
+      var w = byId(id);
+      if (w) { openCard(w, preserve === true); return Promise.resolve(true); }
+      var gen = ++showGen;
+      loadWaters();
+      return ready.then(function () {
+        if (gen !== showGen) return false;
+        var found = byId(id);
+        if (!found) return false;
+        openCard(found, preserve === true);
+        return true;
+      }).catch(function () { return false; });
+    },
     show: function (on) {
+      var lGen = ++showLayerGen;
       if (window.SalishFetch) window.SalishFetch.needDetails();
       ready.then(function () {
+        if (lGen !== showLayerGen) return;
         if (data && window.SalishMap) addMarkers(window.SalishMap);
         setLayer(on);
       });

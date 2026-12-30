@@ -425,16 +425,17 @@
 
   function emergencyHint(unitId, view) {
     var E = window.SalishEmergency;
-    if (!E || typeof E.evaluate !== "function" || !unitId) return "";
+    if (!E || typeof E.evaluate !== "function") return "";
     var dayInfo = typeof E.resolveTripDate === "function"
       ? E.resolveTripDate(null, { useContext: true, viewMs: view })
       : { ok: true, date: E.ptDate ? E.ptDate(view) : null };
     if (!dayInfo || !dayInfo.ok || !dayInfo.date) return " · Verify WDFW rules (trip day unverified)";
+    if (!unitId) return "";
     var day = dayInfo.date;
-    var res = E.evaluate({ unit_id: unitId }, E.getFeed ? E.getFeed() : null, { targetDate: day });
+    var res = E.evaluate({ unit_id: unitId }, E.getFeed ? E.getFeed() : null, { freshnessNow: Date.now(), targetDate: day });
     if (!res || res.status === "clear") return "";
     if (res.active && res.active.length) return " · WDFW rule active (" + day + " PT)";
-    if (res.coverageWarning) return " · Verify WDFW rules (" + day + " PT)";
+    if (res.status === "unverified" || res.coverageWarning) return " · Verify WDFW rules (" + day + " PT)";
     return "";
   }
 
@@ -643,6 +644,8 @@
   window.addEventListener("salish:reports", compute); // reports.js may announce itself
   window.addEventListener("salish:species", compute);
   window.addEventListener("salish:activity", compute);
+  window.addEventListener("salish:plan", compute);
+  window.addEventListener("popstate", compute);
   window.addEventListener("salish:innow", compute);
   window.addEventListener("salish:weather", function () { paintCond(T.now()); });
   // Weather and reports arrive on their own; refresh the line and, when live, the clock.

@@ -100,60 +100,123 @@
     return choices;
   }
 
+  var DATE_UNVERIFIED = "Trip date is unverified — check WDFW emergency rules before going.";
+  var MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  var homeCatalog = Object.create(null), homeSavedId = "", homeChoicesMap = Object.create(null), homeReady = false, homeWired = false;
+  function validDayStr(s) {
+    return typeof s === "string" && /^20\d\d-\d\d-\d\d$/.test(s) &&
+      Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
+  }
+  function isIncomingDateUnverified() {
+    var search = window.location && typeof window.location.search === "string" ? window.location.search : "";
+    if (window.SalishMapIntent && typeof window.SalishMapIntent.parseDateQuery === "function") {
+      try {
+        if (window.SalishMapIntent.parseDateQuery(search).state === "unverified") return true;
+      } catch (e) {}
+    } else if (search && typeof URLSearchParams === "function") {
+      try {
+        var q = new URLSearchParams(search);
+        if (q.getAll("date_status").indexOf("unverified") >= 0) return true;
+        if (q.has("date")) {
+          var allDates = q.getAll("date");
+          if (allDates.length !== 1 || !validDayStr(allDates[0])) return true;
+          var m = MONTHS[Number(allDates[0].slice(5, 7)) - 1];
+          var allMonths = q.getAll("month");
+          if (allMonths.length > 1 || (allMonths.length === 1 && allMonths[0] !== m)) return true;
+        }
+      } catch (e) {}
+    }
+    try {
+      var p = window.SalishPlan && typeof window.SalishPlan.get === "function" ? window.SalishPlan.get() : null;
+      if (p && p.dateStatus === "unverified") return true;
+    } catch (e) {}
+    try {
+      var ip = window.SalishIntent && typeof window.SalishIntent.read === "function" ? window.SalishIntent.read().plan : null;
+      if (ip && ip.dateStatus === "unverified") return true;
+    } catch (e) {}
+    if (window.SalishEmergency && typeof window.SalishEmergency.resolveTripDate === "function") {
+      try {
+        var r = window.SalishEmergency.resolveTripDate(null, { useContext: true });
+        if (r && !r.ok && r.source !== "month_only") return true;
+      } catch (e) {}
+    }
+    return false;
+  }
+  function say() {
+    var sel = $("mwHome"), note = $("mwHomeNote");
+    if (!sel || !note) return;
+    if (!homeReady) {
+      if (isIncomingDateUnverified()) {
+        note.textContent = "The live chart opens on your Home Water. " + DATE_UNVERIFIED;
+      }
+      return;
+    }
+    if (sel.disabled) {
+      note.textContent = "Water names are unavailable right now. Try again when you’re online." +
+        (isIncomingDateUnverified() ? " " + DATE_UNVERIFIED : "");
+      return;
+    }
+    var place = homeChoicesMap[sel.value];
+    var base = place
+      ? "The chart opens at " + place.name + "." + (place.station ? " NOAA current station " + sel.value + " · " + place.station : "")
+      : "Without a home water, the chart uses your last view when available.";
+    if (isIncomingDateUnverified()) {
+      base += " " + DATE_UNVERIFIED;
+    } else if (place && window.SalishEmergency && typeof window.SalishEmergency.evaluate === "function" && /^water-/.test(sel.value)) {
+      var eDay = typeof window.SalishEmergency.resolveTripDate === "function"
+        ? window.SalishEmergency.resolveTripDate(null, { useContext: true })
+        : { ok: true, date: window.SalishEmergency.ptDate && window.SalishEmergency.ptDate(Date.now()) };
+      var eOpts = eDay && eDay.ok ? { targetDate: eDay.date } : { targetDate: eDay && eDay.reason === "missing_date" ? "" : "__invalid__" };
+      var eRes = window.SalishEmergency.evaluate({ water_id: sel.value.slice(6) }, window.SalishEmergency.getFeed && window.SalishEmergency.getFeed(), eOpts);
+      if (eRes && eRes.active && eRes.active.length) base += " WDFW emergency rule active: " + eRes.active[0].title + ".";
+      else if (eRes && eRes.scheduled && eRes.scheduled.length) base += " Scheduled WDFW rule change: " + eRes.scheduled[0].title + ".";
+      else if (eRes && eRes.coverageWarning) base += " " + eRes.coverageWarning;
+      else if (eRes && eRes.status === "unverified") base += " " + (eRes.label || window.SalishEmergency.UNVERIFIED_COPY || DATE_UNVERIFIED);
+    }
+    note.textContent = base;
+  }
+  function restoreHome() {
+    var sel = $("mwHome"), saved = read(HOME, null);
+    homeChoicesMap = Object.assign(Object.create(null), homeCatalog);
+    // Keep a home station selectable when the prediction feed is offline.
+    if (usable(saved) && saved.id && typeof saved.name === "string" && saved.name && !homeChoicesMap[saved.id]) {
+      homeChoicesMap[saved.id] = { name: saved.name, lat: saved.lat, lon: saved.lon, group: "Saved in this browser" };
+    }
+    sel.textContent = "";
+    sel.add(new Option("No home water", ""));
+    var ids = Object.keys(homeChoicesMap).sort(function (a, b) {
+      return homeChoicesMap[a].name.localeCompare(homeChoicesMap[b].name);
+    });
+    ["Saved in this browser", "NOAA current stations", "Salt water", "Rivers", "Lakes"].forEach(function (group) {
+      var section = document.createElement("optgroup");
+      section.label = group;
+      ids.forEach(function (id) {
+        var place = homeChoicesMap[id];
+        if (place.group === group) section.appendChild(new Option(place.name + (place.unavailable ? " (no predictions right now)" : ""), id));
+      });
+      if (section.children.length) sel.appendChild(section);
+    });
+    homeSavedId = saved && homeChoicesMap[saved.id] ? saved.id : "";
+    sel.value = homeSavedId;
+    sel.disabled = !ids.length;
+    homeReady = true;
+    say();
+  }
   function stations(catalog) {
-    var sel = $("mwHome"), savedId = "", choices;
-    function say() {
-      var place = choices[sel.value];
-      var base = place
-        ? "The chart opens at " + place.name + "." + (place.station ? " NOAA current station " + sel.value + " · " + place.station : "")
-        : "Without a home water, the chart uses your last view when available.";
-      if (place && window.SalishEmergency && typeof window.SalishEmergency.evaluate === "function" && /^water-/.test(sel.value)) {
-        var eDay = typeof window.SalishEmergency.resolveTripDate === "function"
-          ? window.SalishEmergency.resolveTripDate(null, { useContext: true })
-          : { ok: true, date: window.SalishEmergency.ptDate && window.SalishEmergency.ptDate(Date.now()) };
-        var eOpts = eDay && eDay.ok ? { targetDate: eDay.date } : { targetDate: eDay && eDay.reason === "missing_date" ? "" : "__invalid__" };
-        var eRes = window.SalishEmergency.evaluate({ water_id: sel.value.slice(6) }, window.SalishEmergency.getFeed && window.SalishEmergency.getFeed(), eOpts);
-        if (eRes && eRes.active && eRes.active.length) base += " WDFW emergency rule active: " + eRes.active[0].title + ".";
-        else if (eRes && eRes.coverageWarning) base += " " + eRes.coverageWarning;
-      }
-      $("mwHomeNote").textContent = base;
-    }
-    function restore() {
-      var saved = read(HOME, null);
-      choices = Object.assign(Object.create(null), catalog);
-      // Keep a home station selectable when the prediction feed is offline.
-      if (usable(saved) && saved.id && typeof saved.name === "string" && saved.name && !choices[saved.id]) {
-        choices[saved.id] = { name: saved.name, lat: saved.lat, lon: saved.lon, group: "Saved in this browser" };
-      }
-      sel.textContent = "";
-      sel.add(new Option("No home water", ""));
-      var ids = Object.keys(choices).sort(function (a, b) {
-        return choices[a].name.localeCompare(choices[b].name);
+    homeCatalog = catalog || Object.create(null);
+    var sel = $("mwHome");
+    if (!homeWired) {
+      homeWired = true;
+      sel.addEventListener("change", function () {
+        var s = homeChoicesMap[sel.value], ok = write(HOME, s ? { id: sel.value, name: s.name, lat: s.lat, lon: s.lon } : null);
+        if (ok) { homeSavedId = sel.value; say(); }
+        else { sel.value = homeSavedId; $("mwHomeNote").textContent = "Could not save this change in your browser."; }
       });
-      ["Saved in this browser", "NOAA current stations", "Salt water", "Rivers", "Lakes"].forEach(function (group) {
-        var section = document.createElement("optgroup");
-        section.label = group;
-        ids.forEach(function (id) {
-          var place = choices[id];
-          if (place.group === group) section.appendChild(new Option(place.name + (place.unavailable ? " (no predictions right now)" : ""), id));
-        });
-        if (section.children.length) sel.appendChild(section);
+      window.addEventListener("storage", function (e) {
+        if (e.key === HOME || e.key === null) restoreHome();
       });
-      savedId = saved && choices[saved.id] ? saved.id : "";
-      sel.value = savedId;
-      sel.disabled = !ids.length;
-      say();
-      if (sel.disabled) $("mwHomeNote").textContent = "Water names are unavailable right now. Try again when you’re online.";
     }
-    sel.addEventListener("change", function () {
-      var s = choices[sel.value], ok = write(HOME, s ? { id: sel.value, name: s.name, lat: s.lat, lon: s.lon } : null);
-      if (ok) { savedId = sel.value; say(); }
-      else { sel.value = savedId; $("mwHomeNote").textContent = "Could not save this change in your browser."; }
-    });
-    window.addEventListener("storage", function (e) {
-      if (e.key === HOME || e.key === null) restore();
-    });
-    restore();
+    restoreHome();
   }
   $("mwUnits").addEventListener("click", function () { decimal = !decimal; this.setAttribute("aria-pressed", String(decimal)); paint(); });
   $("mwGpx").addEventListener("click", function () {
@@ -171,11 +234,36 @@
       return r.json();
     }).catch(function () { return {}; });
   }
-  readFeed("boot.json").then(function (boot) {
-    if (Array.isArray(boot.available_feeds) && !boot.available_feeds.includes("predictions.json")) {
-      stations(homeChoices(boot, {}));
-      return;
+  function loadCatalog() {
+    readFeed("boot.json").then(function (boot) {
+      if (Array.isArray(boot.available_feeds) && !boot.available_feeds.includes("predictions.json")) {
+        stations(homeChoices(boot, {}));
+        return;
+      }
+      readFeed("predictions.json").then(function (p) { stations(homeChoices(boot, p.currents)); });
+    });
+  }
+  function refreshEmergency(force) {
+    if (window.SalishEmergency && typeof window.SalishEmergency.loadFeed === "function") {
+      window.SalishEmergency.loadFeed(null, force ? { force: true, fromReconnect: true } : undefined)
+        .then(function () { say(); })
+        .catch(function () { say(); });
     }
-    readFeed("predictions.json").then(function (p) { stations(homeChoices(boot, p.currents)); });
+  }
+  window.addEventListener("online", function () {
+    say();
+    refreshEmergency(true);
+    if ($("mwHome") && $("mwHome").disabled) loadCatalog();
   });
+  window.addEventListener("offline", function () {
+    if (window.SalishEmergency && typeof window.SalishEmergency.setFeed === "function") {
+      window.SalishEmergency.setFeed(null);
+    }
+    say();
+  });
+  window.addEventListener("popstate", function () { say(); });
+  window.addEventListener("salish:plan", function () { say(); });
+  say();
+  refreshEmergency(false);
+  loadCatalog();
 })();

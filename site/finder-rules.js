@@ -5,6 +5,11 @@
   const calendar = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Los_Angeles",
     year: "numeric", month: "2-digit", day: "2-digit" });
   const day = time => calendar.format(time);
+  function validDateStr(str) {
+    if (typeof str !== "string" || !/^20\d\d-\d\d-\d\d$/.test(str)) return false;
+    const d = new Date(str + "T12:00:00Z");
+    return Number.isFinite(+d) && d.toISOString().slice(0, 10) === str;
+  }
   function dates(when, pick, now) {
     const today = day(now), t = Date.parse(today + "T00:00:00Z");
     if (when === "today") return [today];
@@ -13,8 +18,7 @@
       if (!weekday) return [today];
       return [6,7].map(n => new Date(t + (n - weekday) * DAY).toISOString().slice(0,10));
     }
-    const d = new Date(pick + "T00:00:00Z");
-    return when === "pick" && pick >= today && Number.isFinite(+d) && d.toISOString().slice(0,10) === pick ? [pick] : [];
+    return when === "pick" && validDateStr(pick) && pick >= today ? [pick] : [];
   }
   function fresh(iso, now) {
     const t = typeof iso === "string" && /Z$/.test(iso) && Date.parse(iso);
@@ -102,14 +106,14 @@
     for (const dest of eligible) {
       let routed = false;
       for (const date of when) {
-        const validDate = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
-          Number.isFinite(Date.parse(date + "T12:00:00Z")) && new Date(date + "T12:00:00Z").toISOString().slice(0, 10) === date;
-        const route = drive(origin, dest, {date});
+        const validDate = validDateStr(date);
+        const safeDate = validDate ? date : null;
+        const route = drive(origin, dest, {date: safeDate});
         if (!route || !Number.isFinite(route.minutes) || route.minutes < 0) continue;
         routed = true;
         if (route.minutes > limit) continue;
         const emergency = assess(dest, date);
-        const item = {dest, route, date, emergency};
+        const item = {dest, route, date: safeDate, emergency};
         if (!validDate) {
           result.unverified = true;
           result.verify.push(item);
@@ -142,7 +146,7 @@
       if (!routed) result.unlocated++;
     }
     for (const key of ["open","scheduled","verify"]) result[key].sort((a,b) =>
-      a.route.minutes - b.route.minutes || a.date.localeCompare(b.date) || a.dest.name.localeCompare(b.dest.name));
+      a.route.minutes - b.route.minutes || (a.date || "").localeCompare(b.date || "") || a.dest.name.localeCompare(b.dest.name));
     return result;
   }
   root.SalishFinderRules = {day, dates, fresh, current, screen, trusted};

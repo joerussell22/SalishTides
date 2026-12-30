@@ -321,8 +321,11 @@
   }
   register({ name: "Current stations", rank: 10, search: function (q) {
     var P = window.SalishPredictions, cur = (P && P.currents) || {};
-    var list = Object.keys(cur).filter(function (id) { return cur[id] && cur[id].status === "ok" && cur[id].lat != null; }).map(function (id) { var s = cur[id]; s.__id = id; return s; });
-    return top(list, q, function (s) { return s.spot; }, function (s) { return s.station_name + " current slack tide"; }, 8).map(function (s) {
+    var list = Object.keys(cur).filter(function (id) {
+      var st = cur[id];
+      return st && st.status === "ok" && st.private !== true && st.public !== false && Number.isFinite(st.lat) && Number.isFinite(st.lon);
+    }).map(function (id) { var s = cur[id]; s.__id = id; return s; });
+    return top(list, q, function (s) { return s.spot; }, function (s) { return s.__id + " " + s.station_name + " current slack tide"; }, 8, function (s) { return [s.__id]; }).map(function (s) {
       var st = window.SalishCurrentState && window.SalishCurrentState(s.__id);
       var sub = "Current station · " + currentSummary(st, s);
       return { title: s.spot, sub: sub, icon: "current", action: function () { window.SalishOpenCurrent && window.SalishOpenCurrent(s.__id); } };

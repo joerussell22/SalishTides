@@ -544,6 +544,9 @@
   ["salish:card", "salish:card-close", "pagehide", "popstate", "pointerdown"].forEach(function (type) {
     window.addEventListener(type, cancelPendingHole, true);
   });
+  window.addEventListener("salish:activity", function (e) {
+    if (!(e && e.detail && e.detail.place)) cancelPendingHole();
+  }, true);
   window.addEventListener("keydown", function (e) {
     if (e.key === "Escape") cancelPendingHole();
   }, true);
@@ -756,7 +759,11 @@
     m.on("click", "hs-cl", function (e) {
       var f = e.features && e.features[0];
       if (!f) return;
-      Promise.resolve(m.getSource(SRC).getClusterExpansionZoom(f.properties.cluster_id)).then(function (z) { m.easeTo({ center: f.geometry.coordinates, zoom: Math.min(z + 0.5, 14), duration: 600 }); }).catch(function () {});
+      var gen = ++selectionGeneration;
+      Promise.resolve(m.getSource(SRC).getClusterExpansionZoom(f.properties.cluster_id)).then(function (z) {
+        if (gen !== selectionGeneration || !m.getLayer("hs-cl") || m.getLayoutProperty("hs-cl", "visibility") === "none") return;
+        m.easeTo({ center: f.geometry.coordinates, zoom: Math.min(z + 0.5, 14), duration: 600 });
+      }).catch(function () {});
     });
     HIT.forEach(function (l) {
       m.on("mouseenter", l, function () { m.getCanvas().style.cursor = "pointer"; });
@@ -836,8 +843,10 @@
         // First search: load the list, then re-run the same query once it arrives.
         refreshQ = q;
         load().then(function () {
-          var inp = document.querySelector(".ds input");
-          if (inp && window.SalishSearch && refreshQ != null && inp.value === refreshQ) window.SalishSearch.open(inp.value);
+          var ds = document.querySelector(".ds");
+          var inp = ds && ds.querySelector("input");
+          var dsOpen = !!(ds && ds.classList.contains("show") && !ds.inert && !ds.hasAttribute("inert") && !ds.hidden);
+          if (dsOpen && inp && window.SalishSearch && refreshQ != null && inp.value === refreshQ) window.SalishSearch.open(inp.value);
           refreshQ = null;
         }).catch(function () {});
         return [];

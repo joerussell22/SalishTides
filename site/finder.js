@@ -78,8 +78,37 @@
     pick.parentElement.hidden = pick.disabled = !pick.required;
   };
   // Reopen the planning day, never the previous origin, GPS or results.
+  function isIncomingDateUnverified() {
+    if (window.SalishPlan?.get?.().dateStatus === "unverified") return true;
+    if (window.SalishIntent?.read?.().plan?.dateStatus === "unverified") return true;
+    if (window.SalishMapIntent?.parseDateQuery?.(location.search)?.state === "unverified") return true;
+    try {
+      const q = new URLSearchParams(location.search);
+      if (q.getAll("date_status").includes("unverified")) return true;
+      const allDates = q.getAll("date");
+      if (allDates.length > 1) return true;
+      if (allDates.length === 1) {
+        const raw = allDates[0];
+        if (!/^20\d\d-\d\d-\d\d$/.test(raw)) return true;
+        const d = new Date(raw + "T12:00:00Z");
+        if (!Number.isFinite(+d) || d.toISOString().slice(0, 10) !== raw) return true;
+        const allMonths = q.getAll("month");
+        if (allMonths.length > 1) return true;
+        if (allMonths.length === 1 && allMonths[0] !== "") {
+          const expected = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ")[Number(raw.slice(5, 7)) - 1];
+          if (allMonths[0] !== expected) return true;
+        }
+      }
+    } catch { /* ignore */ }
+    return false;
+  }
   const tripDay = window.SalishPlan?.get?.().date;
-  if (tripDay && rules.dates("pick",tripDay,Date.now()).length) {
+  if (isIncomingDateUnverified()) {
+    when.value = "pick";
+    when.onchange();
+    pick.value = "";
+    info.textContent = "Incoming trip date is invalid or unverified. Pick a valid Washington date or choose Today or This weekend.";
+  } else if (tripDay && rules.dates("pick",tripDay,Date.now()).length) {
     when.value = "pick";
     when.onchange();
     pick.value = tripDay;
@@ -150,10 +179,17 @@
     panel.open = expanded;
     const rendered = new Set();
     for (const {dest,route,date,emergency} of list) {
-      if (rendered.has(dest.spot + date)) continue;
-      rendered.add(dest.spot + date);
+      const dateKey = date || "unverified";
+      if (rendered.has(dest.spot + "|" + dateKey)) continue;
+      rendered.add(dest.spot + "|" + dateKey);
       const item = add(panel,"div","");
-      const params = new URLSearchParams({spot:dest.spot,month:"jan feb mar apr may jun jul aug sep oct nov dec".split(" ")[Number(date.slice(5,7))-1],date});
+      const params = new URLSearchParams({spot:dest.spot});
+      if (date && /^20\d\d-\d\d-\d\d$/.test(date)) {
+        params.set("month","jan feb mar apr may jun jul aug sep oct nov dec".split(" ")[Number(date.slice(5,7))-1]);
+        params.set("date",date);
+      } else {
+        params.set("date_status","unverified");
+      }
       const skill = window.SalishPlan?.get?.().skill;
       if (["first-day","weekend","seasoned","pro"].includes(skill)) params.set("skill",skill);
       const options = filters();
@@ -169,7 +205,7 @@
         add(item,"small",options.access === "shore" ? "Check shore or pier access before you go." :
           "Confirm launch access and boating restrictions before you go.");
       }
-      add(item,"small",date + " · ~" + route.minutes + " min · " + route.via);
+      add(item,"small",(date || "Trip date unverified") + " · ~" + route.minutes + " min · " + route.via);
       for (const c of emergency?.explicitClosures || []) {
         const span = c.start && c.end ? " (" + c.start + " through " + c.end + " PT)" : "";
         const label = "Closure/restriction · " + (c.species ? c.species + " · " : "") + (c.rule_text || c.status) + span;
@@ -243,7 +279,7 @@
       }
       if (checkAccess) {
         if (options.water) report.verify.push(...report.open.splice(0), ...report.scheduled.splice(0));
-        report.verify.sort((a,b) => a.route.minutes - b.route.minutes || a.date.localeCompare(b.date));
+        report.verify.sort((a,b) => a.route.minutes - b.route.minutes || (a.date || "").localeCompare(b.date || ""));
       }
       info.textContent = (ready ? "" : "Schedule unavailable. ") +
         (checkAccess ? "Water markers do not confirm " + (options.access === "shore" ? "shore" : "boat") + " access. " :

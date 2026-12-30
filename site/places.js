@@ -960,7 +960,11 @@
     var pick = 0;
     function supersede() { pick++; }
     window.addEventListener("salish:card", supersede);
+    window.addEventListener("salish:card-close", supersede);
+    window.addEventListener("salish:activity", function (e) { if (!(e && e.detail && e.detail.place)) supersede(); });
+    window.addEventListener("popstate", supersede);
     window.addEventListener("pointerdown", supersede, true);
+    window.addEventListener("keydown", function (e) { if (e.key === "Escape") supersede(); }, true);
     map.on("click", function (e) {
       var request = ++pick;
       var target = e.originalEvent && e.originalEvent.target;
@@ -1061,11 +1065,11 @@
     var matches = allFeatures.filter(function (f) { return f && f.properties && placePublicId(f.properties) === id; });
     return matches.length === 1 ? matches[0] : null;
   }
-  function openFound(f, wanted) {
+  function openFound(f, wanted, preserveCamera) {
     if (wanted && !wanted()) return null;
     if (!f || !window.SalishOpenCard) return null;
     var c = f.geometry.coordinates;
-    openPlace(f.properties, c[0], c[1], window.SalishOpenCard, !!wanted);
+    openPlace(f.properties, c[0], c[1], window.SalishOpenCard, !!(preserveCamera || wanted));
     return f.properties.name;
   }
   // A lookup can be waiting on the same inventory. A new
@@ -1073,20 +1077,23 @@
   var pendingLookup = null;
   function cancelLookup() { pendingLookup = null; }
   window.addEventListener("salish:card", cancelLookup);
+  window.addEventListener("salish:card-close", cancelLookup);
+  window.addEventListener("salish:activity", function (e) { if (!(e && e.detail && e.detail.place)) cancelLookup(); });
+  window.addEventListener("popstate", cancelLookup);
   window.addEventListener("pagehide", cancelLookup);
   window.addEventListener("pointerdown", cancelLookup, true);
   window.addEventListener("keydown", function (e) { if (e.key === "Escape") cancelLookup(); }, true);
-  function lookup(find, key, wanted) {
-    if (allFeatures.length) return openFound(find(key), wanted);
+  function lookup(find, key, wanted, preserveCamera) {
+    if (allFeatures.length) return openFound(find(key), wanted, preserveCamera);
     var request = pendingLookup = {};
     return loadPlaces().then(function () {
       if (pendingLookup !== request) return null;
       cancelLookup();
-      return openFound(find(key), wanted);
+      return openFound(find(key), wanted, preserveCamera);
     });
   }
   window.SalishPlaces = {
-    openById: function (id) { return lookup(findById, id); },
+    openById: function (id, preserveCamera) { return Promise.resolve(lookup(findById, id, null, preserveCamera === true)); },
     openFirst: function (kind) { return lookup(findFirst, kind); },
     openByName: function (sub) { return lookup(findByName, sub); },
     openFeature: function (f) { return openFound(f); },

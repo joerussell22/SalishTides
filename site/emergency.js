@@ -17,6 +17,8 @@
   var ACTIVE_COPY = "Emergency rule active \u2014 check WDFW \u2197";
   var SCHEDULED_COPY = "Scheduled rule change";
   var COVERAGE_COPY = "Some WDFW notices have unresolved locations or dates. Verify the rules for this water.";
+  var DATE_UNVERIFIED_COPY = "Trip date is invalid or unverified \u2014 rules could not be checked for that day.";
+  var MONTHS_SHORT = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
   var MA_ORDER = ["1", "2", "2-1", "2-2", "3", "4", "5", "6", "7", "8-1", "8-2", "9", "10", "11", "12", "13"];
   var MA_INDEX = Object.create(null);
@@ -70,14 +72,64 @@
     return SOURCE_URL;
   }
 
+  function isDateUnverifiedReason(reason) {
+    return reason === "invalid_date" || reason === "missing_date";
+  }
+
+  function parseDateSearch(search) {
+    if (!search || typeof search !== "string") return { state: "absent", reason: null, date: null };
+    try {
+      if (root && root.SalishMapIntent && typeof root.SalishMapIntent.parseDateQuery === "function") {
+        var parsed = root.SalishMapIntent.parseDateQuery(search);
+        if (parsed && (parsed.state === "absent" || parsed.state === "valid" || parsed.state === "unverified")) {
+          return {
+            state: parsed.state,
+            reason: parsed.state === "unverified" ? (parsed.reason || "invalid_date") : null,
+            date: parsed.state === "valid" && isValidDateString(parsed.date) ? parsed.date : null
+          };
+        }
+      }
+    } catch (e) { /* fall through to local parser */ }
+    var q = new URLSearchParams(search);
+    var allDates = q.getAll("date");
+    var allStatuses = q.getAll("date_status");
+    var hasUnverifiedStatus = allStatuses.some(function (v) { return v === "unverified"; });
+    if (allDates.length === 0) {
+      return hasUnverifiedStatus
+        ? { state: "unverified", reason: "invalid_date", date: null }
+        : { state: "absent", reason: null, date: null };
+    }
+    if (hasUnverifiedStatus || allDates.length !== 1) {
+      return { state: "unverified", reason: "invalid_date", date: null };
+    }
+    var raw = allDates[0];
+    if (raw === "" || !String(raw).trim()) {
+      return { state: "unverified", reason: "missing_date", date: null };
+    }
+    if (!isValidDateString(raw)) {
+      return { state: "unverified", reason: "invalid_date", date: null };
+    }
+    var allMonths = q.getAll("month");
+    if (allMonths.length > 1) {
+      return { state: "unverified", reason: "invalid_date", date: null };
+    }
+    if (allMonths.length === 1 && allMonths[0] !== "") {
+      var expectedMonth = MONTHS_SHORT[Number(raw.slice(5, 7)) - 1];
+      if (String(allMonths[0]) !== expectedMonth) {
+        return { state: "unverified", reason: "invalid_date", date: null };
+      }
+    }
+    return { state: "valid", reason: null, date: raw };
+  }
+
   function resolveTripDate(spec, opts) {
     var o = opts && typeof opts === "object" ? opts : {};
     var s = spec && typeof spec === "object" ? spec : null;
     if (Object.prototype.hasOwnProperty.call(o, "targetDate") || Object.prototype.hasOwnProperty.call(o, "tripDate")) {
       var rawOpt = Object.prototype.hasOwnProperty.call(o, "targetDate") ? o.targetDate : o.tripDate;
       if (rawOpt == null || rawOpt === "") return { ok: false, reason: "missing_date", date: null, source: "explicit" };
-      var strOpt = String(rawOpt).trim();
-      if (!strOpt) return { ok: false, reason: "missing_date", date: null, source: "explicit" };
+      var strOpt = String(rawOpt);
+      if (!strOpt.trim()) return { ok: false, reason: "missing_date", date: null, source: "explicit" };
       return isValidDateString(strOpt)
         ? { ok: true, reason: null, date: strOpt, source: "explicit" }
         : { ok: false, reason: "invalid_date", date: null, source: "explicit" };
@@ -85,8 +137,8 @@
     if (s && (Object.prototype.hasOwnProperty.call(s, "targetDate") || Object.prototype.hasOwnProperty.call(s, "tripDate"))) {
       var rawSpec = Object.prototype.hasOwnProperty.call(s, "targetDate") ? s.targetDate : s.tripDate;
       if (rawSpec == null || rawSpec === "") return { ok: false, reason: "missing_date", date: null, source: "spec" };
-      var strSpec = String(rawSpec).trim();
-      if (!strSpec) return { ok: false, reason: "missing_date", date: null, source: "spec" };
+      var strSpec = String(rawSpec);
+      if (!strSpec.trim()) return { ok: false, reason: "missing_date", date: null, source: "spec" };
       return isValidDateString(strSpec)
         ? { ok: true, reason: null, date: strSpec, source: "spec" }
         : { ok: false, reason: "invalid_date", date: null, source: "spec" };
@@ -98,34 +150,45 @@
       try {
         var search = root && root.location && typeof root.location.search === "string" ? root.location.search : "";
         if (search) {
-          var q = new URLSearchParams(search);
-          if (q.has("date")) {
-            var allDates = q.getAll("date");
-            if (allDates.length !== 1) return { ok: false, reason: "invalid_date", date: null, source: "url" };
-            var rawUrlDate = String(allDates[0] || "").trim();
-            if (!rawUrlDate) return { ok: false, reason: "missing_date", date: null, source: "url" };
-            return isValidDateString(rawUrlDate)
-              ? { ok: true, reason: null, date: rawUrlDate, source: "url" }
-              : { ok: false, reason: "invalid_date", date: null, source: "url" };
+          var urlParsed = parseDateSearch(search);
+          if (urlParsed.state === "unverified") {
+            return { ok: false, reason: urlParsed.reason || "invalid_date", date: null, source: "url" };
+          }
+          if (urlParsed.state === "valid" && urlParsed.date) {
+            return { ok: true, reason: null, date: urlParsed.date, source: "url" };
           }
         }
       } catch (e) { /* ignore */ }
-      var plan = null;
+      var navPlan = null;
+      var intentPlan = null;
       try {
-        if (root && root.SalishPlan && typeof root.SalishPlan.get === "function") plan = root.SalishPlan.get();
-        else if (root && root.SalishIntent && typeof root.SalishIntent.read === "function") plan = root.SalishIntent.read().plan;
-      } catch (e) { plan = null; }
-      if (plan && typeof plan === "object") {
-        if (plan.date != null && plan.date !== "") {
-          var strPlan = String(plan.date).trim();
-          return isValidDateString(strPlan)
-            ? { ok: true, reason: null, date: strPlan, source: "plan" }
-            : { ok: false, reason: "invalid_date", date: null, source: "plan" };
+        if (root && root.SalishPlan && typeof root.SalishPlan.get === "function") navPlan = root.SalishPlan.get();
+      } catch (e) { navPlan = null; }
+      try {
+        if (root && root.SalishIntent && typeof root.SalishIntent.read === "function") {
+          var intentRead = root.SalishIntent.read();
+          intentPlan = intentRead && intentRead.plan ? intentRead.plan : null;
         }
+      } catch (e) { intentPlan = null; }
+      if ((navPlan && navPlan.dateStatus === "unverified") || (intentPlan && intentPlan.dateStatus === "unverified")) {
+        return { ok: false, reason: "invalid_date", date: null, source: "plan" };
+      }
+      var rawPlanDate = (navPlan && navPlan.date != null && navPlan.date !== "")
+        ? navPlan.date
+        : (intentPlan && intentPlan.date != null && intentPlan.date !== "" ? intentPlan.date : null);
+      if (rawPlanDate != null) {
+        var strPlan = String(rawPlanDate);
+        if (!strPlan.trim()) return { ok: false, reason: "missing_date", date: null, source: "plan" };
+        return isValidDateString(strPlan)
+          ? { ok: true, reason: null, date: strPlan, source: "plan" }
+          : { ok: false, reason: "invalid_date", date: null, source: "plan" };
+      }
+      var planMonth = (navPlan && navPlan.month) || (intentPlan && intentPlan.month) || null;
+      if (planMonth) {
         var isHomePage = false;
         try { isHomePage = !!(root && root.document && root.document.getElementById && root.document.getElementById("planArea")); } catch (e) {}
         var clockLive = !root || !root.SalishTime || typeof root.SalishTime.live !== "function" || root.SalishTime.live();
-        if (!isHomePage && plan.month && !plan.date && o.viewMs == null && clockLive) {
+        if (!isHomePage && o.viewMs == null && clockLive) {
           return { ok: false, reason: "missing_date", date: null, source: "month_only" };
         }
       }
@@ -155,7 +218,7 @@
   }
 
   function isValidDateString(str) {
-    if (typeof str !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
+    if (typeof str !== "string" || !/^20\d\d-\d\d-\d\d$/.test(str)) return false;
     var parts = str.split("-").map(Number);
     var d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
     return Number.isFinite(+d) && d.toISOString().slice(0, 10) === str;
@@ -1149,8 +1212,10 @@
     append(result.scheduled, "scheduled", SCHEDULED_COPY);
     append(result.unresolved, "unresolved", "WDFW notice · dates unverified");
     if (result.status === "unverified" || result.coverageWarning) {
+      var dateUnverified = isDateUnverifiedReason(result.reason);
+      var warningText = dateUnverified ? DATE_UNVERIFIED_COPY : (result.coverageWarning || "");
       html += '<div class="rb-banner" data-rb-emergency="unverified" role="status"><b>Emergency rules</b>' +
-        (result.coverageWarning ? esc(result.coverageWarning) + " " : "") +
+        (warningText ? esc(warningText) + " " : "") +
         '<a class="rb-link" href="' + SOURCE_URL +
         '" target="_blank" rel="noopener noreferrer">' + esc(UNVERIFIED_COPY) + "</a></div>";
     }
@@ -1159,18 +1224,22 @@
 
   function reconSummary(result, offline) {
     var res = result || {}, active = res.active || [], scheduled = res.scheduled || [];
+    var dateUnverified = isDateUnverifiedReason(res.reason);
     var chip = offline ? "Offline" : active.length ? "Active" : scheduled.length ? "Scheduled" : "Check";
     var notes = [];
+    if (dateUnverified) notes.push(DATE_UNVERIFIED_COPY);
     if (active.length) notes.push("WDFW · " + active[0].title);
     if (scheduled.length) notes.push("Scheduled · " + scheduled[0].title);
     if (!active.length && !scheduled.length && res.unresolved && res.unresolved.length)
       notes.push("Dates unverified · " + res.unresolved[0].title);
-    if (res.coverageWarning) notes.push(res.coverageWarning);
+    if (res.coverageWarning && res.coverageWarning !== DATE_UNVERIFIED_COPY) notes.push(res.coverageWarning);
     if (res.status === "unavailable") notes.push("WDFW notices unavailable.");
     notes.push(offline ? "Offline — check NWS directly" : "Check NWS marine forecast");
     return {
       chip: chip, alert: notes.join(" · "),
-      date: res.targetDatePT && (active.length || scheduled.length || res.verified) ? "For " + res.targetDatePT + " PT" : "Check before going"
+      date: dateUnverified
+        ? "Trip date unverified"
+        : (res.targetDatePT && (active.length || scheduled.length || res.verified) ? "For " + res.targetDatePT + " PT" : "Check before going")
     };
   }
 
@@ -1375,9 +1444,9 @@
     var isOffline = typeof navigator !== "undefined" && navigator && navigator.onLine === false;
     var pendingRevalidation = usesLiveFeed && (isOffline || feedInvalidated || !!inflightFeed);
     var feedArg = b.spec.emergencyFeed !== undefined ? b.spec.emergencyFeed : (pendingRevalidation ? null : explicitFeed);
-    var res = evaluateForSpec(b.spec, feedArg);
+    var res = evaluateForSpec(b.spec, feedArg, b.spec.emergencyOpts);
     var useUnavailable = usesLiveFeed && reconnectFailed && !cachedFeed;
-    if (useUnavailable && res.status === "unverified") {
+    if (useUnavailable && res.status === "unverified" && !isDateUnverifiedReason(res.reason)) {
       res = Object.assign({}, res, {
         status: "unavailable",
         unavailable: true,
@@ -1569,6 +1638,7 @@
     UNVERIFIED_COPY: UNVERIFIED_COPY,
     UNAVAILABLE_COPY: UNAVAILABLE_COPY,
     SCHEDULED_COPY: SCHEDULED_COPY,
+    DATE_UNVERIFIED_COPY: DATE_UNVERIFIED_COPY,
     ptDate: ptDate,
     resolveTripDate: resolveTripDate,
     isValidDateString: isValidDateString,

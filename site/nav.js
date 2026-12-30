@@ -433,18 +433,58 @@
   }
   // Home and Book do not load map-intent.js. Keep its calendar validation here
   // too. A month-only plan stays monthly, including after a month change.
-  function applyDay(target, day) {
-    if (typeof day !== "string" || !/^20\d\d-\d\d-\d\d$/.test(day)) return;
-    var d = new Date(day + "T00:00:00Z"), month = opts.month[d.getUTCMonth()];
-    if (Number.isFinite(+d) && d.toISOString().slice(0, 10) === day && (!target.month || target.month === month)) {
-      target.date = day;
-      target.month = month;
+  function validIsoDate(day) {
+    if (typeof day !== "string" || !/^20\d\d-\d\d-\d\d$/.test(day)) return null;
+    var d = new Date(day + "T00:00:00Z");
+    if (!Number.isFinite(+d) || d.toISOString().slice(0, 10) !== day) return null;
+    return { date: day, month: opts.month[d.getUTCMonth()] };
+  }
+  function parseDateQuery(q) {
+    if (window.SalishMapIntent && typeof window.SalishMapIntent.parseDateQuery === "function") {
+      return window.SalishMapIntent.parseDateQuery(q);
     }
+    var p = q instanceof URLSearchParams ? q : new URLSearchParams(String(q || "").split("#")[0]);
+    var dates = p.getAll("date");
+    var statuses = p.getAll("date_status");
+    var unv = statuses.some(function (s) { return typeof s === "string" && s.trim().toLowerCase() === "unverified"; });
+    if (dates.length > 0) {
+      if (dates.length > 1) return { state: "unverified", reason: "invalid_date", date: null, month: null };
+      var raw = dates[0];
+      if (raw === "") return { state: "unverified", reason: "missing_date", date: null, month: null };
+      var parsed = validIsoDate(raw);
+      if (!parsed || unv) return { state: "unverified", reason: "invalid_date", date: null, month: null };
+      var months = p.getAll("month");
+      if (months.length > 1) return { state: "unverified", reason: "invalid_date", date: null, month: null };
+      if (months.length === 1 && opts.month.indexOf(months[0]) >= 0 && months[0] !== parsed.month) {
+        return { state: "unverified", reason: "invalid_date", date: null, month: null };
+      }
+      return { state: "valid", date: parsed.date, month: parsed.month };
+    }
+    if (unv) return { state: "unverified", reason: "invalid_date", date: null, month: null };
+    return { state: "absent", date: null, month: null };
+  }
+  function applyDay(target, day) {
+    var parsed = validIsoDate(day);
+    if (!parsed) return;
+    if (target.month && target.month !== parsed.month) {
+      delete target.month;
+      delete target.date;
+      target.dateStatus = "unverified";
+      return;
+    }
+    target.date = parsed.date;
+    target.month = parsed.month;
+    delete target.dateStatus;
   }
   function filter(raw) {
     var clean = {};
     keys.forEach(function (k) { if (raw && opts[k].indexOf(raw[k]) >= 0) clean[k] = raw[k]; });
-    if (raw) applyDay(clean, raw.date);
+    if (raw && raw.dateStatus === "unverified") {
+      delete clean.month;
+      clean.dateStatus = "unverified";
+    } else if (raw) {
+      applyDay(clean, raw.date);
+    }
     if (raw && forecast(raw.at)) clean.at = forecast(raw.at);
     return clean;
   }
@@ -466,9 +506,18 @@
   keys.forEach(function (k) { if (query.getAll(k).length === 1 && opts[k].includes(query.get(k))) plan[k] = query.get(k); });
   if (map && window.SalishIntent && window.SalishIntent.read) {
     var opened = window.SalishIntent.read().plan;
-    if (opened.water || opened.access) Object.assign(plan, filter(opened));
+    if (opened.water || opened.access || opened.dateStatus === "unverified") Object.assign(plan, filter(opened));
   }
-  if (query.getAll("date").length === 1) applyDay(plan, query.get("date"));
+  var dateInfo = parseDateQuery(query);
+  if (dateInfo.state === "valid") {
+    plan.date = dateInfo.date;
+    plan.month = dateInfo.month;
+    delete plan.dateStatus;
+  } else if (dateInfo.state === "unverified") {
+    delete plan.date;
+    delete plan.month;
+    plan.dateStatus = "unverified";
+  }
   if (query.getAll("at").length === 1 && forecast(query.get("at"))) plan.at = forecast(query.get("at"));
   if (home) {
     var month = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "short" }).format(new Date()).toLowerCase();
@@ -487,6 +536,7 @@
     if (trail && (fromMap || u.searchParams.get("from_map") === "1" || (map && /^community/.test(page)))) out.set("from_map", "1");
     keys.forEach(function (k) { if (plan[k]) out.set(k, plan[k]); });
     if (plan.date) out.set("date", plan.date);
+    else if (plan.dateStatus === "unverified") out.set("date_status", "unverified");
     if (plan.at && (trail || /^map/.test(page))) out.set("at", plan.at);
     if (pairSpot && (trail || /^map/.test(page))) out.set("spot", pairSpot);
     var hash = /^#(?:search|water|fish|rigs|tides-vs-currents|slack-current|salmon-id|ch-(?:salt|coast|rivers|lakes|species|rigs|tackle|events|charters|topics)|sec-[1-6]-[0-9])$/.test(u.hash) ? u.hash : "";
@@ -521,7 +571,11 @@
       delete plan.access;
       applyActivity(activity(changes.mode || plan.mode) || "all");
     }
-    if (changes.date === "" || (delta.month && delta.month !== plan.month)) delete plan.date;
+    if (changes.date === "" || (delta.month && delta.month !== plan.month)) {
+      delete plan.date;
+      if (delta.dateStatus !== "unverified") delete plan.dateStatus;
+    }
+    if (delta.date) delete plan.dateStatus;
     Object.assign(plan, delta);
     if (delta.mode || delta.activity) {
       var a = delta.mode ? activity(delta.mode) : delta.activity;
@@ -602,6 +656,11 @@
             seen.date = true;
             return true;
           }
+          if (part === "date_status=unverified") {
+            if (seen.date_status || approved.dateStatus !== "unverified") return false;
+            seen.date_status = true;
+            return true;
+          }
           if (/^at=\d{13}$/.test(part)) {
             if (seen.at || Number(part.slice(3)) !== approved.at) return false;
             seen.at = true;
@@ -615,6 +674,7 @@
         })) return;
         if (seen.kind && !seen.spot) return;
         if (!!seen.date !== !!approved.date) return;
+        if (!!seen.date_status !== (approved.dateStatus === "unverified")) return;
         history.pushState({ stMapCard: saved.stMapCard, stMapCamera: saved.stMapCamera,
           stModes: saved.stModes }, "", path);
         e.preventDefault();
@@ -634,6 +694,7 @@
         if (prev.origin !== root.origin || !prev.pathname.startsWith(root.pathname)) return;
         var page = prev.pathname.slice(root.pathname.length), p = prev.searchParams;
         if (p.get("date") !== (plan.date || null)) return;
+        if ((p.get("date_status") === "unverified") !== (plan.dateStatus === "unverified")) return;
         if (/^map(?:\.html)?$/.test(page)) break;
         if (!/^(?:read|book|community)(?:\.html)?$/.test(page) ||
             p.getAll("from_map").length !== 1 || p.get("from_map") !== "1") return;
@@ -664,15 +725,19 @@
         a.setAttribute("href", url("./book.html?from_map=1" + hash));
     });
   });
-  if (!home && !map && plan.month) {
+  if (!home && !map && (plan.month || plan.dateStatus === "unverified")) {
     var heading = document.querySelector("#bookSpread .bk-title");
     if (heading) {
       var tag = document.createElement("p");
       tag.className = "bk-subtitle";
-      var words = [plan.water, plan.access || plan.mode, plan.target, plan.date || plan.month, plan.area, plan.skill];
-      tag.textContent = "Trip plan · " + words.filter(Boolean).map(function (v) {
-        return v === plan.date ? v : v.replace(/-/g, " ").replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
-      }).join(" · ");
+      if (plan.dateStatus === "unverified") {
+        tag.textContent = "Trip plan · Date unverified";
+      } else {
+        var words = [plan.water, plan.access || plan.mode, plan.target, plan.date || plan.month, plan.area, plan.skill];
+        tag.textContent = "Trip plan · " + words.filter(Boolean).map(function (v) {
+          return v === plan.date ? v : v.replace(/-/g, " ").replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
+        }).join(" · ");
+      }
       heading.appendChild(tag);
     }
   }

@@ -20,6 +20,10 @@
     var nav = root.performance && root.performance.getEntriesByType("navigation")[0];
     resume(!!(nav && nav.type === "back_forward"));
     root.addEventListener("popstate", function () { resume(true); });
+    root.addEventListener("salish:card-close", function (e) {
+      var d = e && e.detail;
+      intent.clearPlace(d && d.area ? { area: d.area } : null);
+    });
   }
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
@@ -62,8 +66,39 @@
     return result;
   }
   var freshAreas = ["potholes-reservoir", "potholes-state-park", "glen-williams", "medicare-beach", "crab-creek-potholes"];
+  var monthsList = allowed.month.split(" ");
   function validForecast(raw) {
     return /^\d{13}$/.test(String(raw || "")) && +raw >= Date.UTC(2000, 0) && +raw < Date.UTC(2100, 0) ? String(raw) : null;
+  }
+  function validIsoDate(raw) {
+    if (typeof raw !== "string" || !/^20\d\d-\d\d-\d\d$/.test(raw)) return null;
+    var d = new Date(raw + "T00:00:00Z");
+    if (!Number.isFinite(+d) || d.toISOString().slice(0, 10) !== raw) return null;
+    return { date: raw, month: monthsList[d.getUTCMonth()] };
+  }
+  function parseDateQuery(search) {
+    var q = search instanceof URLSearchParams
+      ? search
+      : new URLSearchParams(typeof search === "string" ? search.split("#")[0] : "");
+    var dates = q.getAll("date");
+    var statuses = q.getAll("date_status");
+    var unverifiedFlag = statuses.some(function (s) { return typeof s === "string" && s.trim().toLowerCase() === "unverified"; });
+    if (dates.length > 0) {
+      if (dates.length > 1) return Object.freeze({ state: "unverified", reason: "invalid_date", date: null, month: null, conflict: false });
+      var raw = dates[0];
+      if (raw === "") return Object.freeze({ state: "unverified", reason: "missing_date", date: null, month: null, conflict: false });
+      var parsed = validIsoDate(raw);
+      if (!parsed || unverifiedFlag) return Object.freeze({ state: "unverified", reason: "invalid_date", date: null, month: null, conflict: false });
+      var months = q.getAll("month");
+      if (months.length > 1) return Object.freeze({ state: "unverified", reason: "invalid_date", date: null, month: null, conflict: true });
+      if (months.length === 1) {
+        var m = valid("month", months[0]);
+        if (m && m !== parsed.month) return Object.freeze({ state: "unverified", reason: "invalid_date", date: null, month: null, conflict: true });
+      }
+      return Object.freeze({ state: "valid", date: parsed.date, month: parsed.month });
+    }
+    if (unverifiedFlag) return Object.freeze({ state: "unverified", reason: "invalid_date", date: null, month: null, conflict: false });
+    return Object.freeze({ state: "absent", date: null, month: null });
   }
   function reconcileContext(currentState, placeCtx) {
     var cur = filters(currentState && currentState.activity, currentState && currentState.water, currentState && currentState.access);
@@ -87,26 +122,82 @@
       passAccess
     );
     var placeArea = valid("area", placeCtx && placeCtx.area);
+    var effWater = nextWater || placeWater;
     if (placeArea) {
       next.area = placeArea;
     } else if (currentState && currentState.area) {
       var isFreshArea = freshAreas.includes(currentState.area);
-      if ((nextWater === "salt" && isFreshArea) || (nextWater === "fresh" && !isFreshArea)) {
+      if ((effWater === "salt" && isFreshArea) || (effWater === "fresh" && !isFreshArea) ||
+          (isFreshArea && placeCtx && placeCtx.kind === "water")) {
         next.area = null;
       }
     }
     return next;
   }
-  var privateQueryKeys = ["lat", "lon", "lng", "wp", "pin", "gps", "waypoint", "private"];
+  function sanitizeSearch(search, opts) {
+    opts = opts || {};
+    var dropKeys = Array.isArray(opts.dropKeys) ? opts.dropKeys : [];
+    var dropArea = typeof opts.dropArea === "string" ? valid("area", opts.dropArea) : null;
+    var q = search instanceof URLSearchParams
+      ? search
+      : new URLSearchParams(typeof search === "string" ? search.split("#")[0] : "");
+    var di = parseDateQuery(q);
+    var keepSpot = !dropKeys.includes("spot") && !dropKeys.includes("kind");
+    var pubRef = keepSpot ? spot(q) : null;
+    var out = new URLSearchParams();
+    var seen = Object.create(null);
+    var order = [];
+    q.forEach(function (_v, k) {
+      if (!seen[k]) { seen[k] = true; order.push(k); }
+    });
+    var dateDone = false;
+    order.forEach(function (k) {
+      if (dropKeys.includes(k)) return;
+      if (Object.hasOwn(allowed, k)) {
+        if (k === "month" && di.state === "unverified") return;
+        var v = valid(k, once(q, k));
+        if (k === "area" && dropArea && v === dropArea) return;
+        if (v) out.set(k, v);
+      } else if (k === "date" || k === "date_status") {
+        if (dateDone) return;
+        dateDone = true;
+        if (di.state === "valid") out.set("date", di.date);
+        else if (di.state === "unverified") out.set("date_status", "unverified");
+      } else if (k === "at") {
+        var at = validForecast(once(q, "at"));
+        if (at) out.set("at", at);
+      } else if (k === "overview") {
+        if (once(q, "overview") === "wa") out.set("overview", "wa");
+      } else if (k === "raster") {
+        if (once(q, "raster") === "1") out.set("raster", "1");
+      } else if (k === "kind") {
+        if (pubRef && pubRef.kind) out.set("kind", pubRef.kind);
+      } else if (k === "spot") {
+        if (pubRef) {
+          if (q.has("kind") && pubRef.kind) out.set("spot", pubRef.id);
+          else if (pubRef.kind && pubRef.kind !== "place") out.set("spot", pubRef.kind + ":" + pubRef.id);
+          else out.set("spot", pubRef.id);
+        }
+      }
+    });
+    if (out.get("water") === "fresh" && (out.get("activity") === "crab" || out.get("activity") === "clam")) {
+      out.set("activity", "rivers");
+      out.delete("mode");
+    }
+    if (out.get("mode") === "pier" && out.get("water") === "fresh") out.delete("mode");
+    var s = out.toString();
+    return s ? "?" + s : "";
+  }
   function reconcileSearch(search, state, reconciled, placeCtx) {
-    var q = new URLSearchParams(search || "");
-    privateQueryKeys.forEach(function (k) { q.delete(k); });
+    var base = sanitizeSearch(search, { dropKeys: placeCtx ? ["spot", "kind"] : [] });
+    var q = new URLSearchParams(base);
     ["activity", "water", "access"].forEach(function (k) {
-      if (state && state[k]) q.set(k, state[k]); else q.delete(k);
+      var v = state && valid(k, state[k]);
+      if (v) q.set(k, v); else q.delete(k);
     });
     if (state && state.view === "seasons") q.set("view", "seasons"); else q.delete("view");
     // Drop incompatible mode when access is unresolved or water switched.
-    var curMode = q.get("mode");
+    var curMode = valid("mode", once(q, "mode"));
     if (curMode) {
       var method = (state && (state.access || (state.activity === "rivers" ? null : state.activity))) || null;
       var keepMode = (curMode === "pier" && method === "shore" && (!state || state.water !== "fresh")) ||
@@ -114,18 +205,8 @@
         (curMode === "boat" && method === "boat") ||
         (curMode === "clam-beach" && method === "clam");
       if (!keepMode) q.delete("mode");
-    }
-    // Reject mixed date/month if date is present and month disagrees.
-    var curDate = q.get("date");
-    if (curDate) {
-      var dObj = /^20\d\d-\d\d-\d\d$/.test(curDate) ? new Date(curDate + "T00:00:00Z") : null;
-      var validD = !!(dObj && Number.isFinite(+dObj) && dObj.toISOString().slice(0, 10) === curDate);
-      if (!validD) {
-        q.delete("date");
-      } else {
-        var dMon = allowed.month.split(" ")[dObj.getUTCMonth()];
-        if (q.get("month") && q.get("month") !== dMon) q.delete("month");
-      }
+    } else {
+      q.delete("mode");
     }
     // Persist canonical public place ID & kind (or canonical area for reference panels). Never write private/coord refs.
     if (placeCtx && placeCtx.kind === "area") {
@@ -144,18 +225,15 @@
       }
     }
     if (reconciled && Object.hasOwn(reconciled, "area")) {
-      if (reconciled.area) q.set("area", reconciled.area);
+      var recArea = valid("area", reconciled.area);
+      if (recArea) q.set("area", recArea);
       else q.delete("area");
     }
     var out = q.toString();
     return out ? "?" + out : "";
   }
-  function clearPlaceFromSearch(search) {
-    var q = new URLSearchParams(search || "");
-    q.delete("spot");
-    q.delete("kind");
-    var out = q.toString();
-    return out ? "?" + out : "";
+  function clearPlaceFromSearch(search, dropArea) {
+    return sanitizeSearch(search, { dropKeys: ["spot", "kind"], dropArea: dropArea });
   }
   function pinEligibility(pin, filterState) {
     var f = filters(filterState && filterState.activity, filterState && filterState.water, filterState && filterState.access);
@@ -179,7 +257,7 @@
     delete p.water; delete p.access;
     Object.assign(p, filters(activity, choice && choice.water, choice && choice.access));
     activity = p.access || p.activity;
-    if (activity === "shore") p.mode = p.mode === "pier" ? "pier" : "shore";
+    if (activity === "shore") p.mode = (p.mode === "pier" && p.water !== "fresh") ? "pier" : "shore";
     else if (activity === "boat") p.mode = "boat";
     else if (activity === "clam") p.mode = "clam-beach";
     else delete p.mode;
@@ -192,18 +270,15 @@
       if (v) p[k] = v;
     });
     // The planning day is a Washington calendar label. Never set the live clock.
-    // Reject mixed date/month context rather than silently choosing one.
-    var day = once(q, "date");
-    if (day && /^20\d\d-\d\d-\d\d$/.test(day)) {
-      var d = new Date(day + "T00:00:00Z"), month = allowed.month.split(" ")[d.getUTCMonth()];
-      if (Number.isFinite(+d) && d.toISOString().slice(0, 10) === day) {
-        if (p.month && p.month !== month) {
-          delete p.month;
-        } else {
-          p.date = day;
-          p.month = month;
-        }
-      }
+    // Invalid, empty, duplicate, or month-conflicting dates stay visibly unverified.
+    var dateInfo = parseDateQuery(q);
+    if (dateInfo.state === "valid") {
+      p.date = dateInfo.date;
+      p.month = dateInfo.month;
+    } else if (dateInfo.state === "unverified") {
+      delete p.date;
+      delete p.month;
+      p.dateStatus = "unverified";
     }
     // Reject mixed freshwater + shellfish activity context.
     if (p.water === "fresh" && (p.activity === "crab" || p.activity === "clam")) {
@@ -212,6 +287,8 @@
     }
     var at = validForecast(once(q, "at"));
     if (at) p.at = at;
+    if (once(q, "overview") === "wa") p.overview = "wa";
+    if (once(q, "raster") === "1") p.raster = "1";
     p.view = p.view || "live";
     var activity = p.activity || valid("activity", once(q, "mode"));
     if (activity || p.water || p.access) return activityPlan(p, activity, p);
@@ -276,29 +353,75 @@
       source:camera ? "back" : r ? "spot" : p.area ? "area" : "none"});
   }
   function create() {
-    var revision = 0, now, selected = null;
+    var revision = 0, now, selected = null, activePlace = null;
     function advance(fields) {
       now = Object.freeze(Object.assign({}, fields, {revision:++revision}));
       return now;
     }
     function current(t) { return t === now; }
     function allowedDepth(p) { return p.activity !== "clam" && p.activity !== "rivers"; }
+    function normalizeActivePlace(placeCtx, pubRef) {
+      if (!placeCtx || typeof placeCtx !== "object") return null;
+      var kind = placeCtx.kind === "area" ? "area" : (pubRef && pubRef.kind) || null;
+      var id = placeCtx.kind === "area" ? valid("area", placeCtx.area || placeCtx.id) : (pubRef && pubRef.id) || null;
+      if (!kind || !id) return null;
+      var water = valid("water", placeCtx.water);
+      var access = Array.isArray(placeCtx.access)
+        ? Object.freeze(placeCtx.access.map(function (v) { return valid("activity", v); }).filter(Boolean))
+        : null;
+      var area = valid("area", placeCtx.area) || (kind === "area" ? id : null);
+      return Object.freeze({ kind: kind, id: id, area: area, water: water, access: access, reference: !!placeCtx.reference });
+    }
     function begin(search, opts) {
       var t = parse(search, opts);
       selected = null;
+      activePlace = null;
       return advance(Object.assign({}, t, {depth:allowedDepth(t.plan), species:null}));
+    }
+    function clearPlace(opts) {
+      selected = null;
+      activePlace = null;
+      var p = now.plan;
+      var dropArea = opts && typeof opts.area === "string" ? valid("area", opts.area) : null;
+      if (dropArea && p.area === dropArea) {
+        var nextPlan = Object.assign({}, p);
+        delete nextPlan.area;
+        p = Object.freeze(nextPlan);
+      }
+      return advance(Object.assign({}, now, { plan: p, source: p.area ? "area" : "none", request: null, camera: null }));
     }
     function activity(value, choice) {
       var a = valid("activity", value);
       if (!a) return null;
       var p = activityPlan(now.plan, a, choice || (a === now.plan.activity && now.plan));
+      var keepPlace = !!(activePlace && pinEligibility(activePlace, p).visible &&
+        (activePlace.kind === "area" || selected));
+      if (keepPlace) {
+        if (activePlace.kind === "area") {
+          selected = null;
+          return advance({ plan: p, source: p.area ? "area" : "none", request: null, camera: null, depth: allowedDepth(p), species: null });
+        }
+        return advance({ plan: p, source: "spot", request: selected, camera: null, depth: allowedDepth(p), species: null });
+      }
       selected = null;
+      var dropArea = activePlace && activePlace.kind === "area" ? activePlace.area : null;
+      activePlace = null;
+      if (p.area) {
+        var isFreshArea = freshAreas.includes(p.area);
+        var effW = p.water || (p.activity === "rivers" ? "fresh" : (p.activity === "crab" || p.activity === "clam") ? "salt" : null);
+        if ((dropArea && p.area === dropArea) || (effW === "salt" && isFreshArea) || (effW === "fresh" && !isFreshArea)) {
+          var cleanP = Object.assign({}, p);
+          delete cleanP.area;
+          p = Object.freeze(cleanP);
+        }
+      }
       return advance({plan:p, source:"none", request:null, camera:null, depth:allowedDepth(p), species:null});
     }
     function select(v) {
       var r = ref(v);
       if (!r) return null;
       selected = null;
+      activePlace = null;
       return advance({plan:now.plan, source:"spot", request:r, camera:null, depth:now.depth, species:null});
     }
     function syncPlace(placeCtx) {
@@ -310,26 +433,32 @@
       if (next.water) p.water = next.water;
       if (next.access) p.access = next.access;
       var method = p.access || p.activity;
-      if (method === "shore") p.mode = now.plan.mode === "pier" ? "pier" : "shore";
+      if (method === "shore") p.mode = (now.plan.mode === "pier" && p.water !== "fresh") ? "pier" : "shore";
       else if (method === "boat") p.mode = "boat";
       else if (method === "clam") p.mode = "clam-beach";
       if (Object.hasOwn(next, "area")) {
         if (next.area) p.area = next.area;
         else delete p.area;
       }
-      var nextSelected = selected;
+      var nextSelected = null, nextRequest = null, nextSource = p.area ? "area" : "none";
       if (placeCtx.kind === "area") {
-        nextSelected = null;
+        activePlace = normalizeActivePlace(placeCtx, null);
       } else if (placeCtx.id) {
         var pubRef = request(placeCtx.kind || null, placeCtx.id);
         if (pubRef && pubRef.kind) {
           nextSelected = pubRef;
-          if (!Object.hasOwn(next, "area")) delete p.area;
+          nextRequest = pubRef;
+          activePlace = normalizeActivePlace(placeCtx, pubRef);
+          nextSource = "spot";
+        } else {
+          activePlace = null;
         }
+      } else {
+        activePlace = null;
       }
       selected = nextSelected;
       var nextPlan = Object.freeze(p);
-      return advance(Object.assign({}, now, { plan: nextPlan, request: nextSelected || now.request, depth: allowedDepth(nextPlan) }));
+      return advance(Object.assign({}, now, { plan: nextPlan, source: nextSource, request: nextRequest, depth: allowedDepth(nextPlan) }));
     }
     // Resolve only against the complete public inventory. An untyped ID must be unique across kinds.
     function resolve(t, publicRefs) {
@@ -362,13 +491,17 @@
       var q = new URLSearchParams();
       Object.keys(allowed).forEach(function (k) { if (now.plan[k]) q.set(k, now.plan[k]); });
       if (now.plan.date) q.set("date", now.plan.date);
+      else if (now.plan.dateStatus === "unverified") q.set("date_status", "unverified");
       if (now.plan.at) q.set("at", now.plan.at);
+      if (now.plan.overview === "wa") q.set("overview", "wa");
+      if (now.plan.raster === "1") q.set("raster", "1");
       if (selected) { q.set("kind", selected.kind); q.set("spot", selected.id); }
       return "?" + q.toString();
     }
     begin("");
-    return {begin:begin, current:current, read:function () { return now; }, activity:activity, select:select, syncPlace:syncPlace,
+    return {begin:begin, current:current, read:function () { return now; }, activePlace:function () { return activePlace; },
+      activity:activity, select:select, syncPlace:syncPlace, clearPlace:clearPlace,
       clear:function () { return begin(""); }, resolve:resolve, contours:contours, target:target, highlight:highlight, query:query};
   }
-  return Object.freeze({parse:parse, create:create, filters:filters, reconcileContext:reconcileContext, reconcileSearch:reconcileSearch, clearPlaceFromSearch:clearPlaceFromSearch, pinEligibility:pinEligibility});
+  return Object.freeze({parse:parse, create:create, filters:filters, parseDateQuery:parseDateQuery, sanitizeSearch:sanitizeSearch, reconcileContext:reconcileContext, reconcileSearch:reconcileSearch, clearPlaceFromSearch:clearPlaceFromSearch, pinEligibility:pinEligibility});
 });

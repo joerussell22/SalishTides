@@ -385,6 +385,53 @@
     });
     return out.slice(0, 4);
   }
+  function isExplicitBoat() {
+    if (window.SalishModes && typeof window.SalishModes.get === "function") {
+      var m = window.SalishModes.get();
+      return !!(m && (m.access === "boat" || m.activity === "boat"));
+    }
+    if (window.SalishPlan && typeof window.SalishPlan.get === "function") {
+      var p = window.SalishPlan.get();
+      return !!(p && (p.access === "boat" || p.activity === "boat"));
+    }
+    return false;
+  }
+
+  function hasUnverifiedDateContext() {
+    if (window.SalishPlan && typeof window.SalishPlan.get === "function") {
+      var p = window.SalishPlan.get();
+      if (p && p.dateStatus === "unverified") return true;
+    }
+    if (window.SalishIntent && typeof window.SalishIntent.read === "function") {
+      var ir = window.SalishIntent.read();
+      if (ir && ir.plan && ir.plan.dateStatus === "unverified") return true;
+    }
+    try {
+      var search = typeof location !== "undefined" && location && typeof location.search === "string" ? location.search : "";
+      if (!search) return false;
+      if (window.SalishMapIntent && typeof window.SalishMapIntent.parseDateQuery === "function") {
+        return window.SalishMapIntent.parseDateQuery(search).state === "unverified";
+      }
+      var q = new URLSearchParams(search);
+      if (q.getAll("date_status").indexOf("unverified") >= 0) return true;
+      var allDates = q.getAll("date");
+      if (allDates.length > 1) return true;
+      if (allDates.length === 1) {
+        var raw = allDates[0];
+        if (!/^20\d\d-\d\d-\d\d$/.test(raw)) return true;
+        var d = new Date(raw + "T12:00:00Z");
+        if (!Number.isFinite(+d) || d.toISOString().slice(0, 10) !== raw) return true;
+        var allMonths = q.getAll("month");
+        if (allMonths.length > 1) return true;
+        if (allMonths.length === 1 && allMonths[0] !== "") {
+          var expected = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"][Number(raw.slice(5, 7)) - 1];
+          if (allMonths[0] !== expected) return true;
+        }
+      }
+    } catch (e) { /* ignore */ }
+    return false;
+  }
+
   // These are generic habitat illustrations. Keep the actual mapped outline
   // separate so a chart boundary can never be composited over a painting.
   function readingFor(spec) {
@@ -392,16 +439,18 @@
     if (isInland(kind, spec)) {
       var river = [kind, spec.waterType, spec.water_type].some(function (t) { return /^river$/i.test(t); });
       return river
-        ? { art: "seam", chapter: "rivers", title: "Reading river seams" }
-        : { art: "lake", chapter: "lakes", title: "A lake in layers" };
+        ? { art: "seam", chapter: "rivers", baseChapter: "rivers", title: "Reading river seams" }
+        : { art: "lake", chapter: "lakes", baseChapter: "lakes", title: "A lake in layers" };
     }
     // Pacific coast and the Strait. Canadian banks have no Washington MA code.
     var coast = /^[1-7](?:-\d+)?$/.test(String(spec.marineArea || "")) || canadianBank(spec);
     var art = kind === "pier" ? "pier" : kind === "beach" ? "tide" :
       kind === "launch" ? "charter" : coast ? "offshore" : "charter";
-    return coast
-      ? { art: art, chapter: "coast", title: "Coast & Strait" }
-      : { art: art, chapter: "salt", title: "Puget Sound salt" };
+    if (coast) return { art: art, chapter: "coast", baseChapter: "coast", title: "Coast & Strait" };
+    if ((kind === "hole" || kind === "launch") && isExplicitBoat()) {
+      return { art: art, chapter: "coast", baseChapter: "salt", title: "Coast & Strait" };
+    }
+    return { art: art, chapter: "salt", baseChapter: "salt", title: "Puget Sound salt" };
   }
 
   function canadianBank(spec) {
@@ -437,7 +486,7 @@
   function readingLink(reading) {
     var dest = "./read.html?from_map=1#ch-" + reading.chapter;
     var href = window.SalishPlan && window.SalishPlan.url ? window.SalishPlan.url(dest) || dest : dest;
-    return '<a class="rb-reading" data-rb-chapter="' + reading.chapter + '" href="' + esc(href) + '">' +
+    return '<a class="rb-reading" data-rb-base-chapter="' + esc(reading.baseChapter || reading.chapter) + '" data-rb-chapter="' + reading.chapter + '" href="' + esc(href) + '">' +
       '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">' +
       '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg>' +
       '<span>Field Book</span><strong>' + esc(reading.title) + '</strong><span aria-hidden="true">→</span></a>';
@@ -1160,9 +1209,20 @@
     if (emerg && emerg.suppressOpen && answer && suppressOpen) {
       answer = emerg.label;
     }
+    var offline = isOffline();
     var emergHtml = window.SalishEmergency && window.SalishEmergency.renderBannerHTML
       ? '<div data-rb-emergency-host>' + window.SalishEmergency.renderBannerHTML(emerg) + "</div>"
       : "";
+    var rulesWarnFallback = "";
+    if (!emergHtml) {
+      if (offline) {
+        rulesWarnFallback = '<div class="rb-banner closed" role="status"><b>Offline</b>Emergency rules cannot be verified offline. Check WDFW Emergency Rules before fishing.</div>';
+      } else if (hasUnverifiedDateContext()) {
+        rulesWarnFallback = '<div class="rb-banner" data-rb-emergency="unverified" role="status"><b>Emergency rules</b>Trip date is invalid or unverified — rules could not be checked for that day. <a class="rb-link" href="' + WDFW_EMERG + '" target="_blank" rel="noopener noreferrer">Emergency rules unverified — check WDFW ↗</a></div>';
+      } else if (emerg && !emerg.verified) {
+        rulesWarnFallback = '<div class="rb-banner" data-rb-emergency="unverified" role="status"><b>Emergency rules</b><a class="rb-link" href="' + WDFW_EMERG + '" target="_blank" rel="noopener noreferrer">Emergency rules unverified — check WDFW ↗</a></div>';
+      }
+    }
     var restricted = inland && (spec.answerTone === "closed" || (spec.when && spec.when.banner && spec.when.banner.closed) || !!(emerg && emerg.status === "active_rule"));
     if (inland && (saltRow(answer) || /^in now\b/i.test(answer) || restricted)) {
       answer = restricted ? "Restriction noted. Verify this reach with WDFW." : "Check local WDFW rules before fishing.";
@@ -1334,8 +1394,8 @@
     var camping = kind === "lake" && window.SalishLakeTrips && window.SalishLakeTrips.camping
       ? window.SalishLakeTrips.camping(String(spec.id || "").replace(/^water:/, "")) : "";
     var body = inland
-      ? checks + emergHtml + (bannerHtml ? slotWhen : "") + actions + slotNow + tier1 + slotRecon + slotStocked + readingLink(reading) + slotFish + camping + (bannerHtml ? "" : slotWhen)
-      : tier1 + slotFish + checks + emergHtml + actions + slotNow + readingLink(reading) + slotRecon + slotStocked + slotWhen;
+      ? checks + emergHtml + rulesWarnFallback + (bannerHtml ? slotWhen : "") + actions + slotNow + tier1 + slotRecon + slotStocked + readingLink(reading) + slotFish + camping + (bannerHtml ? "" : slotWhen)
+      : tier1 + slotFish + checks + emergHtml + rulesWarnFallback + actions + slotNow + readingLink(reading) + slotRecon + slotStocked + slotWhen;
     return '<div class="rb-card" data-recon-brief="' + esc(kind) + '" data-rb-place-id="' + esc(placeId) +
       '" role="region" aria-label="Recon Card · ' + esc(spec.name) + '">' + header +
       '<div class="rb-body">' + body + slotSources + safety + "</div></div>";
@@ -1463,7 +1523,9 @@
 
   function hydrateLive(cardEl, root, spec, placeId, token) {
     function isStillCurrent() {
+      var isOpen = !cardEl.hidden && (cardEl.id !== "card" || !cardEl.classList || typeof cardEl.classList.contains !== "function" || cardEl.classList.contains("open"));
       return !!(
+        isOpen &&
         cardEl.isConnected &&
         root.isConnected &&
         cardEl.contains(root) &&

@@ -117,26 +117,32 @@
     if (typeof pred === "function") return pred(record.pin, filterState());
     return { visible: true, match: record.pin?.reference ? "reference" : "access" };
   }
+  function placeCtxFor(record) {
+    return {
+      kind: "area",
+      id: record.id,
+      area: record.id,
+      water: "fresh",
+      access: Array.isArray(record.pin?.access) && record.pin.access.length ? record.pin.access.slice() : ["boat", "shore"],
+      reference: !!(record.pin && record.pin.reference),
+      forceWater: true
+    };
+  }
   function open(id, opts) {
     const row = catalog.get(id);
     if (!row || !active) return false;
     const {map, show} = active, p = row.point;
-    const placeCtx = {
-      kind: "area",
-      id: row.record.id,
-      area: row.record.id,
-      water: "fresh",
-      access: row.record.pin?.access || ["boat", "shore"],
-      forceWater: true
-    };
+    const placeCtx = placeCtxFor(row.record);
     root.SalishIntent?.select?.({ kind: "water", id: row.record.id });
     if (!(opts && opts.fromPop)) {
       if (root.SalishModes?.syncPlace) root.SalishModes.syncPlace(placeCtx);
       else root.__stPendingPlaceCtx = placeCtx;
+    } else if (root.SalishIntent?.syncPlace) {
+      root.SalishIntent.syncPlace(placeCtx);
     }
     if (!opts?.preserveCamera) map.jumpTo({center:[p.lon,p.lat], zoom:row.record.zoom});
     root.dispatchEvent(new CustomEvent("salish:lake-trip",{detail:p}));
-    show(render(row),p);
+    show(render(row), p, { placeCtx, fromPop: !!(opts && opts.fromPop) });
     return true;
   }
   function select(event) {

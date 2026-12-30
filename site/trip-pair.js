@@ -26,14 +26,46 @@
   function validTime(ms) {
     return Number.isSafeInteger(ms) && ms >= Date.UTC(2000, 0) && ms < Date.UTC(2100, 0);
   }
+  function parseDateQueryLocal(search) {
+    const intent = (root && root.SalishMapIntent) || (typeof globalThis !== "undefined" ? globalThis.SalishMapIntent : null);
+    if (intent && typeof intent.parseDateQuery === "function") {
+      try { return intent.parseDateQuery(search); } catch (_) {}
+    }
+    if (!search || typeof search !== "string" || typeof URLSearchParams !== "function") return { state: "absent", date: null };
+    let q;
+    try { q = new URLSearchParams(search); } catch (_) { return { state: "absent", date: null }; }
+    const hasDate = q.has("date");
+    const hasUnverified = q.getAll("date_status").includes("unverified");
+    if (!hasDate) {
+      return hasUnverified ? { state: "unverified", reason: "invalid_date", date: null } : { state: "absent", date: null };
+    }
+    const allDates = q.getAll("date");
+    if (allDates.length !== 1) return { state: "unverified", reason: "invalid_date", date: null };
+    const rawDate = allDates[0];
+    if (rawDate === "") return { state: "unverified", reason: "missing_date", date: null };
+    if (hasUnverified || !validDay(rawDate)) return { state: "unverified", reason: "invalid_date", date: null };
+    const m = months[Number(rawDate.slice(5, 7)) - 1];
+    const allMonths = q.getAll("month");
+    if (allMonths.length > 1 || (allMonths.length === 1 && allMonths[0] !== m)) {
+      return { state: "unverified", reason: "invalid_date", date: null };
+    }
+    return { state: "valid", date: rawDate, month: m };
+  }
   function timing(plan, scrub, clock, now) {
     // The chart clock owns the selection. A cached slider snapshot may predate Back or Live.
     const target = clock ? (clock.live() ? null : clock.now()) :
       scrub && !scrub.isNow ? scrub.targetMs : null;
     const selected = validTime(target) ? target : null;
-    const day = validDay(plan.date) ? plan.date : selected ? dayPT(selected) : null;
+    const p = plan && typeof plan === "object" ? plan : {};
+    const urlDate = parseDateQueryLocal(root && root.location && typeof root.location.search === "string" ? root.location.search : "");
+    const planConflict = p.date != null && validDay(p.date) && p.month != null && p.month !== "" &&
+      (!months.includes(p.month) || p.month !== months[Number(p.date.slice(5, 7)) - 1]);
+    if (p.dateStatus === "unverified" || (p.date != null && !validDay(p.date)) || planConflict || urlDate.state === "unverified") {
+      return { day: null, month: null, forecast: selected, dateStatus: "unverified" };
+    }
+    const day = validDay(p.date) ? p.date : selected ? dayPT(selected) : null;
     // A month-only plan has no chosen calendar day.
-    const month = !day && months.includes(plan.month) ? plan.month : null;
+    const month = !day && months.includes(p.month) ? p.month : null;
     return { day: day || (month ? null : dayPT(now)), month, forecast: selected };
   }
   // Keep the chart selection separate from item.access, the verified entry address.
@@ -111,7 +143,7 @@
     return spot;
   }
   function clean(item) {
-    if (!item || item.private || item.public === false || !publicKey(item.kind, item.id) ||
+    if (!item || item.private || item.public === false || item.dateStatus === "unverified" || !publicKey(item.kind, item.id) ||
         !safe(item.name) || typeof item.lesson !== "string" || !Object.hasOwn(lessons, item.lesson) ||
         !(validDay(item.day) || (item.day == null && months.includes(item.month))) ||
         !(item.forecast == null || validTime(item.forecast))) return null;
@@ -295,7 +327,11 @@
     if (res.scheduled && res.scheduled.length) {
       return { text: "Scheduled WDFW rule change (" + item.day + " PT): " + res.scheduled[0].title, url: res.scheduled[0].link || E.SOURCE_URL };
     }
-    if (res.status === "clear" && !res.coverageWarning) return null;
+    if (res.status === "clear" && !res.coverageWarning && res.verified === true && !(res.explicitClosures && res.explicitClosures.length)) return null;
+    if (res.explicitClosures && res.explicitClosures.length) {
+      const cl = res.explicitClosures[0];
+      return { text: (cl.rule_text || "WDFW closure in effect") + " (" + item.day + " PT)", url: cl.source_url || res.source_url || E.SOURCE_URL };
+    }
     return { text: (res.coverageWarning || res.label || E.UNVERIFIED_COPY) + " (" + item.day + " PT)", url: res.source_url || E.SOURCE_URL };
   }
 
@@ -336,7 +372,11 @@
     return null;
   }
   function snapshot() {
-    const plan = root.SalishPlan?.get?.() || root.SalishIntent?.read?.().plan || {};
+    const navPlan = root.SalishPlan?.get?.();
+    const intentPlan = root.SalishIntent?.read?.()?.plan;
+    const basePlan = navPlan || intentPlan || {};
+    const plan = (navPlan?.dateStatus === "unverified" || intentPlan?.dateStatus === "unverified")
+      ? { ...basePlan, dateStatus: "unverified" } : basePlan;
     // Read the visible strip at click time, before any catalog request.
     const modes = root.SalishModes?.get?.() || plan;
     const choice = root.SalishMapIntent?.filters?.(modes.activity || modes.mode, modes.water, modes.access) || modes;
@@ -365,7 +405,12 @@
         button.disabled = true;
         status.textContent = "Saving…";
         try {
-          const selection = snapshot(), data = await catalog(ref.kind), spot = resolve(ref, data);
+          const selection = snapshot();
+          if (selection.dateStatus === "unverified") {
+            status.textContent = "Trip date is unverified. Choose a valid date before saving this trip.";
+            return;
+          }
+          const data = await catalog(ref.kind), spot = resolve(ref, data);
           if (request !== serial[slot]) return;
           if (!spot) { status.textContent = "Couldn’t confirm this place in the public guide."; return; }
           const safeFilters = reconcileFilters(selection.filters, placeContextFor(ref, data));
@@ -442,10 +487,25 @@
     }
     section.hidden = false;
   }
+  function refreshRules(reconnect) {
+    if (root.SalishEmergency && typeof root.SalishEmergency.loadFeed === "function") {
+      root.SalishEmergency.loadFeed(null, reconnect ? { fromReconnect: true } : undefined)
+        .then(() => showPair())
+        .catch(() => showPair());
+    }
+  }
   root.addEventListener("storage", event => { if (event.key === key || event.key === null) showPair(); });
   root.addEventListener("pageshow", showPair);
-  if (root.SalishEmergency && typeof root.SalishEmergency.loadFeed === "function") {
-    root.SalishEmergency.loadFeed().then(() => showPair()).catch(() => {});
-  }
+  root.addEventListener("offline", () => {
+    if (root.SalishEmergency && typeof root.SalishEmergency.setFeed === "function") {
+      root.SalishEmergency.setFeed(null);
+    }
+    showPair();
+  });
+  root.addEventListener("online", () => {
+    showPair();
+    refreshRules(true);
+  });
+  refreshRules(false);
   showPair();
 })(typeof window !== "undefined" ? window : null);
