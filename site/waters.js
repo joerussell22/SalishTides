@@ -818,7 +818,10 @@
     panel.classList.remove("open");
     if (!document.querySelector("#runs.open")) document.body.classList.remove("rc-on");
     setTimeout(function () { if (!panel.classList.contains("open")) panel.hidden = true; }, 380);
-    if (lastFocus && lastFocus.focus && document.body.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+    var ret = (lastFocus && lastFocus.focus && document.body.contains(lastFocus) && lastFocus.offsetParent !== null)
+      ? lastFocus
+      : (document.getElementById("layersBtn") || document.getElementById("runsBtn"));
+    if (ret && ret.focus) ret.focus({ preventScroll: true });
   }
   // Escape closes the sheet, then the panel, before runs.js sees it.
   document.addEventListener("keydown", function (e) {
@@ -885,7 +888,7 @@
       if (gen === showGen) openCard(w);
     }, 200);
   }
-  var HUD_SEL = ".maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right,.stnav,#stModes,#sheet,#layers:not([hidden]),#card.open";
+  var HUD_SEL = ".maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right > .maplibregl-ctrl,.stnav,#stModes,#sheet,#layers:not([hidden]),#card.open,#shellWarning:not([hidden]),#gpsBar:not([hidden]),.zdock,#stAreaPill:not([hidden]),#mapStatus:not([hidden]),#stRegionJump,#mapToolsMenu:not([hidden])";
   var clearanceRaf = 0, clearanceWired = false, clearanceTimer = 0;
   function pillDotCutoff() {
     var isPhone = typeof window.innerWidth === "number" && window.innerWidth < 900;
@@ -930,7 +933,7 @@
     // Water labels are left-anchored DOM buttons, outside MapLibre's collision
     // index. Measure them together and reserve a 6px gap from right to left.
     // When labels collide keep the real tap target and its accessible name.
-    var pills = [], occupied = [], compact = [], pad = 6;
+    var pills = [], occupied = [], hidden = [], pad = 6;
     markers.forEach(function (marker) {
       var el = marker.getElement();
       if (!el || (el.style && el.style.display === "none") || typeof el.getBoundingClientRect !== "function") return;
@@ -944,15 +947,16 @@
       var r = p.rect;
       var clipsEdge = vw > 0 && (r.left < pad || r.right > vw - pad);
       var shrink = hitsAnyHud(r, huds) || clipsEdge || hitsAnyHud(r, occupied);
+      var occ = r, hide = false;
       if (shrink) {
         p.el.classList.add("hud-dot");
-        compact.push(p.el);
+        occ = p.el.getBoundingClientRect();
+        hide = !!(occ && occ.width > 0 && occ.height > 0 && hitsAnyHud(occ, huds));
+        if (hide) hidden.push(p.el);
       }
-      occupied.push({ left: r.left - pad, top: r.top - pad, right: r.right + pad, bottom: r.bottom + pad });
-    });
-    var hidden = compact.filter(function (el) {
-      var r = el.getBoundingClientRect();
-      return r && r.width > 0 && r.height > 0 && hitsAnyHud(r, huds);
+      if (!hide && occ && occ.width > 0 && occ.height > 0) {
+        occupied.push({ left: occ.left - pad, top: occ.top - pad, right: occ.right + pad, bottom: occ.bottom + pad });
+      }
     });
     hidden.forEach(function (el) { el.classList.add("hud-hide"); });
   }
@@ -1001,17 +1005,24 @@
   function wireClearanceEvents() {
     if (clearanceWired) return;
     clearanceWired = true;
+    var resync = function () { schedulePillClearance(); scheduleClearanceSoon(); };
     window.addEventListener("resize", function () { syncZoomDots(); schedulePillClearance(); });
     window.addEventListener("salish:activity", function () {
       var layer = document.getElementById("wLayer");
       if (layer) setLayer(layer.checked);
     });
+    ["salish:card", "salish:card-close", "salish:card-resize", "salish:panel-resize", "salish:controls"].forEach(function (ev) {
+      window.addEventListener(ev, resync);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e && e.key === "Escape") resync();
+    }, true);
     document.addEventListener("transitionend", function (e) {
       var t = e && e.target;
       if (t && (t.id === "sheet" || t.id === "card" || t.id === "layers")) schedulePillClearance();
     }, true);
     document.addEventListener("click", function (e) {
-      var t = e && e.target && e.target.closest && e.target.closest("#layersBtn,#layers,#card,#sheet,#stModes,.stnav");
+      var t = e && e.target && e.target.closest && e.target.closest("#layersBtn,#layers,#card,#sheet,#stModes,.stnav,#gpsBtn,#gpsBar,#mapToolsMenu,#stRegionJump");
       if (t) scheduleClearanceSoon();
     }, true);
   }
@@ -1090,7 +1101,8 @@
     });
     document.getElementById("wListBtn").addEventListener("click", function () {
       var lb = document.getElementById("layersBtn");
-      lp.hidden = true; if (lb) lb.setAttribute("aria-expanded", "false");
+      if (window.SalishLayers && typeof window.SalishLayers.setOpen === "function") window.SalishLayers.setOpen(false, false);
+      else { lp.hidden = true; if (lb) lb.setAttribute("aria-expanded", "false"); }
       if (window.SalishFetch) window.SalishFetch.needDetails();
       ready.then(function () { open(); });
     });

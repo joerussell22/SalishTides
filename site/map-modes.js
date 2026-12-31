@@ -52,80 +52,33 @@ function boot() {
   if (id("stModes")) return;
   const intent = W.SalishIntent, clock = W.SalishTime, scrub = W.SalishTimeScrubber;
   const emit = (n,d) => { try { W.dispatchEvent(new CustomEvent(n,{detail:d})); } catch {} };
-  let state = {activity:"all",view:"live"}, pnd = {}, qd = false, rst = false;
-  const rd = k => { try { return localStorage.getItem(k); } catch {} };
-  const fUrl = () => readState(L.search,rd(ACT_KEY),{water:rd("st_water"),access:rd("st_access")});
-  function save() {
-    try { for (const k of keys) state[k] ? localStorage.setItem("st_"+k,state[k]) : localStorage.removeItem?.("st_"+k); } catch {}
-  }
-  function flush() {
-    const st = W.SalishStocking;
-    if ("stLayer" in pnd && st?.setDesired) {
-      const w = pnd.stLayer; delete pnd.stLayer; st.setDesired(w); st.syncControl?.(id("stLayer"));
-    }
-    id("layers")?.querySelectorAll('input[type="checkbox"]').forEach(c => {
-      const k = c.id || c.getAttribute("data-layer") || c.getAttribute("data-place");
-      if (!Object.hasOwn(pnd,k)) return;
-      const w = pnd[k]; delete pnd[k];
-      if (!c.disabled && c.checked !== w) { c.checked = w; c.dispatchEvent(new Event("change",{bubbles:true})); }
+  let state={activity:"all",view:"live"},pnd={},pndD=false,qd=false,rst=false;
+  const rd=k=>{try{return localStorage.getItem(k)}catch{}},rdL=()=>{try{const s=JSON.parse(rd("st-layers-v1"));return s&&typeof s==="object"&&!Array.isArray(s)?s:null}catch{return null}};
+  const fUrl=()=>readState(L.search,rd(ACT_KEY),{water:rd("st_water"),access:rd("st_access")});
+  function save(){try{for(const k of keys)state[k]?localStorage.setItem("st_"+k,state[k]):localStorage.removeItem?.("st_"+k)}catch{}}
+  function flush(){
+    const st=W.SalishStocking;W.__stMA=1;try{
+    if("stLayer" in pnd&&st?.setDesired){const w=pnd.stLayer;delete pnd.stLayer;st.setDesired(w,pndD?{onlyIfSaved:true}:{fromPreset:true});st.syncControl?.(id("stLayer"));}
+    id("layers")?.querySelectorAll('input[type="checkbox"]').forEach(c=>{
+      const k=c.id||c.getAttribute("data-layer")||c.getAttribute("data-place");
+      if(!Object.hasOwn(pnd,k))return;
+      const w=pnd[k];delete pnd[k];
+      if(!c.disabled&&c.checked!==w){c.checked=w;c.dispatchEvent(new Event("change",{bubbles:true}));}
     });
+    }finally{W.__stMA=0;}
   }
-  const lyr = () => layersFor(state.activity,state.water,state.access), apply = () => { pnd = lyr(); if (!pnd.depth) pnd.bands = false; flush(); };
-  const rOpen = () => id("runsBtn")?.getAttribute("aria-expanded") === "true", pln = () => clock && !clock.live();
-  function sRuns(saved) {
-    const want = state.view === "seasons" && !(saved?.closed && pln()), r = W.SalishRuns;
-    if (r && want !== rOpen()) want ? r.open() : r.close();
-    qd = want && !rOpen();
-  }
-  on(D,"salishruns:ready",() => { if (qd) sRuns(); });
-  function rfl(e) {
-    if (rst) return;
-    const v = rOpen() || pln() ? "seasons" : "live";
-    if (e?.detail?.restored) { state.view=v; paint(); rem(); return; }
-    if (v !== state.view) setView(v,"sync"); else if (v === "seasons") rem();
-  }
-  function snap() {
-    const at = pln() ? clock.now() : null;
-    return {...state,at,forecast:!!at && at === scrub?.getState?.().targetMs,closed:!rOpen() && !qd};
-  }
-  const entry = () => { try { return H.state; } catch {} };
-  function rep(ns,extra) {
-    const np = L.pathname + ns, cur = entry() || {}, nh = {...cur,...extra};
-    if (cur.stMapCamera) nh.stMapCamera = {...cur.stMapCamera,path:np};
-    try { H.replaceState(nh,"",np + (/^#wp=/i.test(L.hash) ? "" : L.hash || "")); } catch {}
-  }
-  function rem() {
-    const stModes = snap(), cur = entry(), old = cur?.stModes;
-    if (old && [...keys,"view","at","forecast","closed"].every(k => old[k] === stModes[k])) return;
-    try { H.replaceState({...cur,stModes},""); } catch {}
-  }
-  function push(reset) {
-    const {search,hash="",pathname} = L, q = qs(search), dk = [...keys,"mode"];
-    const next = reset ? (pl?.sanitizeSearch ? pl.sanitizeSearch(search,{dropKeys:dk}) : (dk.forEach(k => q.delete(k)), qy(q))) : writeSearch(intent?.query() ?? search,state);
-    if (next === search) return;
-    const url = pathname + next + (!/^#wp=/i.test(hash) && (reset || /^#(search|fish|water|rigs)$/.test(hash)) ? hash : ""), stModes = snap();
-    const cur = entry() || {}, ip = intent?.read?.(), hs = {stModes};
-    if (!reset) {
-      if (ip?.request && cur.stMapCard) hs.stMapCard = cur.stMapCard;
-      if (cur.stLakeTrip && ip?.plan?.area === cur.stLakeTrip) hs.stLakeTrip = cur.stLakeTrip;
-    }
-    try { reset ? H.replaceState({...cur,stModes},"",url) : H.pushState(hs,"",url); } catch {}
-  }
-  function setView(view,how,saved) {
-    const v = normView(view);
-    if (!v) return;
-    state.view = v;
-    if (how !== "sync") {
-      rst = true;
-      const at = v !== "live" && Number.isFinite(saved?.at) ? saved.at : null;
-      try {
-        if (at && scrub) scrub.history(at,saved.forecast);
-        else if (v === "live" || saved) clock?.set(at);
-      } finally { rst = false; }
-      sRuns(saved);
-    }
-    paint(); if (how !== "pop") push(); emit("salish:view",{view:v});
-  }
+  const lyr=()=>layersFor(state.activity,state.water,state.access),eff=r=>{const l=lyr();if(!r&&state.activity==="all"&&!state.access){const sv=rdL();if(sv)for(const k of Object.keys(sv))if(sv[k]===false&&Object.hasOwn(l,k))l[k]=false;}if(!l.depth)l.bands=false;if(!l.shoreAccess)l.launch=l.pier=l.beach=false;return l;};
+  const apply=(d,r)=>{const o=eff(r);pnd={...o};pndD=!!d;flush();return o;};
+const rOpen=()=>id("runsBtn")?.getAttribute("aria-expanded")==="true",pln=()=>clock&&!clock.live();
+function sRuns(saved){const want=state.view==="seasons"&&!(saved?.closed&&pln()),r=W.SalishRuns;if(r&&want!==rOpen())want?r.open():r.close();qd=want&&!rOpen();}
+on(D,"salishruns:ready",()=>{if(qd)sRuns();});
+function rfl(e){if(rst)return;const v=rOpen()||pln()?"seasons":"live";if(e?.detail?.restored){state.view=v;paint();rem();return;}if(v!==state.view)setView(v,"sync");else if(v==="seasons")rem();}
+function snap(){const at=pln()?clock.now():null;return{...state,at,forecast:!!at&&at===scrub?.getState?.().targetMs,closed:!rOpen()&&!qd};}
+const entry=()=>{try{return H.state;}catch{}};
+function rep(ns,extra){const np=L.pathname+ns,cur=entry()||{},nh={...cur,...extra};if(cur.stMapCamera)nh.stMapCamera={...cur.stMapCamera,path:np};try{H.replaceState(nh,"",np+(/^#wp=/i.test(L.hash)?"":L.hash||""));}catch{}}
+function rem(){const stModes=snap(),cur=entry(),old=cur?.stModes;if(old&&[...keys,"view","at","forecast","closed"].every(k=>old[k]===stModes[k]))return;try{H.replaceState({...cur,stModes},"");}catch{}}
+function push(reset){const{search,hash="",pathname}=L,q=qs(search),dk=[...keys,"mode"];const next=reset?(pl?.sanitizeSearch?pl.sanitizeSearch(search,{dropKeys:dk}):(dk.forEach(k=>q.delete(k)),qy(q))):writeSearch(intent?.query()??search,state);if(next===search)return;const url=pathname+next+(!/^#wp=/i.test(hash)&&(reset||/^#(search|fish|water|rigs)$/.test(hash))?hash:""),stModes=snap();const cur=entry()||{},ip=intent?.read?.(),hs={stModes};if(!reset){if(ip?.request&&cur.stMapCard)hs.stMapCard=cur.stMapCard;if(cur.stLakeTrip&&ip?.plan?.area===cur.stLakeTrip)hs.stLakeTrip=cur.stLakeTrip;}try{reset?H.replaceState({...cur,stModes},"",url):H.pushState(hs,"",url);}catch{}}
+function setView(view,how,saved){const v=normView(view);if(!v)return;state.view=v;if(how!=="sync"){rst=true;const at=v!=="live"&&Number.isFinite(saved?.at)?saved.at:null;try{if(at&&scrub)scrub.history(at,saved.forecast);else if(v==="live"||saved)clock?.set(at);}finally{rst=false;}sRuns(saved);}paint();if(how!=="pop")push();emit("salish:view",{view:v});}
   const water = () => state.water || (state.activity === "rivers" ? "fresh" : "any");
   const mth = () => state.access || (state.activity === "rivers" ? "all" : state.activity);
   const shf = a => a === "crab" || a === "clam";
@@ -134,20 +87,19 @@ function boot() {
     if (how === "pop" && !c) return;
     if (how !== "pop" && (how !== "reset" || c)) intent?.activity(pick.activity,pick);
     state = {...pick,view:state.view}; save(); paint();
-    if (how !== "pop") push(how === "reset");
-    apply(); emit("salish:activity",{...state,layers:lyr()});
+    if(how!=="pop")push(how==="reset");
+    const dl=how!=="pop",ls=apply(dl,how==="reset");emit("salish:activity",{...state,layers:ls,deliberate:dl});
   }
-  function syncPlace(ctx) {
-    if (!ctx || typeof ctx !== "object") return;
-    const q0 = qs(L.search).getAll("area"), a0 = q0.length === 1 ? q0[0] : intent?.read?.().plan?.area;
-    const rec = pl?.reconcileContext?.({...state,area:a0},ctx) || chs(state);
-    const pick = chs(rec), c = dif(state,pick), hasA = Object.hasOwn(rec,"area"), nxt = {...pick,view:state.view};
-    const ns = pl?.reconcileSearch?.(L.search,nxt,rec,ctx) ?? writeSearch(L.search,nxt);
+  function syncPlace(ctx){
+    if(!ctx||typeof ctx!=="object")return;
+    const q0=qs(L.search).getAll("area"),a0=q0.length===1?q0[0]:intent?.read?.().plan?.area;
+    const rec=pl?.reconcileContext?.({...state,area:a0},ctx)||chs(state);
+    const pick=chs(rec),c=dif(state,pick),hasA=Object.hasOwn(rec,"area"),nxt={...pick,view:state.view};
+    const ns=pl?.reconcileSearch?.(L.search,nxt,rec,ctx)??writeSearch(L.search,nxt);
     intent?.syncPlace?.(ctx);
-    if (!c && !hasA && ns === L.search) return;
-    state = nxt; save(); paint(); rep(ns,{stModes:snap()});
-    if (c) apply();
-    emit("salish:activity",{...state,...(hasA ? {area:rec.area} : {}),layers:lyr(),place:ctx});
+    if(!c&&!hasA&&ns===L.search)return;
+    state=nxt;save();paint();rep(ns,{stModes:snap()});
+    emit("salish:activity",{...state,...(hasA?{area:rec.area}:{}),...(c?{layers:apply(false)}:{}),place:ctx,deliberate:false});
   }
   const cW = w => ch(w === "fresh" && shf(mth()) ? "all" : mth(),w), cA = a => ch(a,shf(a) ? "salt" : water());
   const pW = w => item(WATERS,w) && change(cW(w)), pA = a => a === "rivers" ? pW("fresh") : normActivity(a) && change(cA(a));
@@ -225,7 +177,7 @@ function boot() {
     const s = fUrl(), rev = entry()?.stModes;
     state = chs(!s.fromUrl && rev || s); build(); setView(s.view,"pop",rev);
     if (rev || s.fromUrl) save(); rem();
-    if (!rev && (s.fromUrl || (normActivity(rd(ACT_KEY)) && !rd("st-layers-v1")))) {
+    if (s.fromUrl || state.activity !== "all" || state.water || state.access || (!rev && normActivity(rd(ACT_KEY)) && !rdL())) {
       save(); apply(); let f = pnd;
       on(id("layers"),"change",e => { if (e.isTrusted) f = null; });
       if (D.readyState !== "complete") on(W,"load",() => pnd === f && apply());

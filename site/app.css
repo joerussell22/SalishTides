@@ -1547,8 +1547,11 @@ html[data-theme="light"] body .nowcard{background:transparent;border-color:rgba(
 html[data-theme="light"] body .slackbox.tidewin{background:rgba(29,111,179,.1);border-color:rgba(29,111,179,.35)}
 html[data-theme="light"] body .slackbox.tidewin b{color:var(--teal)}
 html[data-theme="light"] body .chip:is(.flood,.ebb){color:var(--st-inv-ink)}
-html[data-theme="light"] body .cr-sp button[aria-pressed="true"]:not([style]){color:var(--st-inv-ink)}
-html[data-theme="light"] body .card-ctrls .card-max[aria-pressed="true"]{color:#F8F3E6}
+html[data-theme="light"] body .cr-sp button[aria-pressed="true"]:not([style]){background:var(--st-inv-bg);border-color:var(--st-inv-bg);color:var(--st-inv-ink)}
+html[data-theme="light"] body .cr-sp button[style]{border-left-color:color-mix(in srgb,var(--c) 50%,var(--ink))}
+html[data-theme="light"] body .cr-sp button[style][aria-pressed="true"]{background:var(--st-inv-bg);border-color:var(--st-inv-bg);border-left-width:5px;border-left-color:var(--c);color:var(--st-inv-ink);font-weight:700}
+html[data-theme="light"] body .cr-sp button[style][aria-pressed="true"]::after{content:" \2713";font-weight:700}
+html[data-theme="light"] body .card-ctrls .card-max[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#F8F3E6}
 html[data-theme="light"] body .st-ago.fresh,html[data-theme="light"] body .rg-lv-beginner{color:#185434}
 html[data-theme="light"] body .rg-lv-intermediate{color:#6E4403}
 html[data-theme="light"] body .rg-lv-pro{color:#8E2914}

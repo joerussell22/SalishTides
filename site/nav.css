@@ -119,3 +119,29 @@ html{scroll-padding-top:calc(var(--safe-t,env(safe-area-inset-top)) + 48px)}
 }
 .stnav .stnav-theme button::after{top:-7px;bottom:-7px}
 @media (max-width:360px){:root{--zdock-h:47px}.zdock{padding-top:1px;padding-bottom:calc(var(--safe-b,env(safe-area-inset-bottom,0px)) + 1px)}.zdock a,.zdock button{padding:2px}}
+@media (max-width:390px){
+  :root:has(#map){--zdock-h:44px}
+  .stnav.is-fixed{box-sizing:border-box;height:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 44px);border-bottom:0}
+  html body .stnav.is-fixed .stnav-brand{gap:4px;padding:0 4px 0 2px}
+  html body .stnav.is-fixed .stnav-brand img{width:24px;height:24px}
+  html body .stnav.is-fixed .stnav-brand span{font-size:16px;letter-spacing:-.03em}
+  html body .stnav.is-fixed .btn{min-width:44px;height:44px;padding:0}
+  html body .stnav.is-fixed .stnav-theme{height:38px;margin-left:0;padding:0;border:0;box-shadow:inset 0 0 0 1px var(--st-nav-line)}
+  html body .stnav.is-fixed .stnav-theme button{width:44px;min-width:44px;padding:0;justify-content:center}
+  html body .stnav.is-fixed .stnav-theme button::after{top:-6px;bottom:-6px}
+  html[data-theme] body .stnav.is-fixed .btn:focus-visible{outline:2px solid var(--st-nav-accent);outline-offset:-2px;box-shadow:none}
+  html:has(#map) body .zdock{box-sizing:border-box;min-height:calc(44px + var(--safe-b,env(safe-area-inset-bottom,0px)));padding-top:0;padding-bottom:var(--safe-b,env(safe-area-inset-bottom,0px));border-top:0;box-shadow:inset 0 1px 0 var(--st-nav-line),var(--shadow)}
+  html:has(#map) body .zdock a,html:has(#map) body .zdock button{box-sizing:border-box;height:44px;min-height:44px;padding:2px}
+}
+@media (max-width:360px){
+  html body .stnav.is-fixed{padding-inline:2px;gap:0}
+  html body .stnav.is-fixed .stnav-brand{gap:2px;padding:0 2px 0 0}
+  html body .stnav.is-fixed .stnav-brand img{width:20px;height:20px}
+  html body .stnav.is-fixed .stnav-brand span{font-size:16px;letter-spacing:-.04em}
+  html body .stnav.is-fixed .stnav-tools{gap:0}
+}
+@media (max-width:335px){
+  html body .stnav.is-fixed .stnav-brand{padding:0}
+  html body .stnav.is-fixed .stnav-brand img{width:18px;height:18px}
+  html body .stnav.is-fixed .stnav-brand span{font-size:13px;letter-spacing:-.03em}
+}

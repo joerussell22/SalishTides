@@ -1820,7 +1820,8 @@
     themeBtn = null;
   };
   map.addControl(new maplibregl.NavigationControl({ showCompass: true }), "bottom-right");
-  map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true }), "bottom-right");
+  var geolocateCtrl = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true });
+  map.addControl(geolocateCtrl, "bottom-right");
   // Keep a working fallback if the shared navigation did not mount.
   document.addEventListener("DOMContentLoaded", function () {
     if (!document.querySelector(".stnav-theme")) map.addControl(new ThemeControl(), "bottom-right");
@@ -2516,6 +2517,7 @@
     } catch (e) { /* safe feature detect */ }
   }
   // Compact 1-tap Regions & Freshwater jump control (no intrusive blocking banner).
+  var regionJumpApi = null;
   function mountRegionJump() {
     if (document.getElementById("stRegionJump")) return;
     var wrap = document.createElement("div");
@@ -2545,14 +2547,45 @@
       }));
       menu.innerHTML = items.join("");
     }
-    function setOpen(on) {
+    function regionItems() {
+      return Array.prototype.slice.call(menu.querySelectorAll('button[role="menuitem"]:not([disabled])'));
+    }
+    function focusRegionReturn() {
+      if (trigger.offsetParent !== null) { trigger.focus({ preventScroll: true }); return; }
+      var mt = document.getElementById("mapToolsBtn");
+      if (mt && mt.offsetParent !== null) mt.focus({ preventScroll: true });
+    }
+    function setOpen(on, focusOpt) {
+      on = !!on;
       if (on) buildMenu();
       menu.hidden = !on;
-      trigger.setAttribute("aria-expanded", String(!!on));
+      wrap.classList.toggle("is-open", on);
+      trigger.setAttribute("aria-expanded", String(on));
+      try { window.dispatchEvent(new Event("salish:controls")); } catch (e) {}
+      if (on && focusOpt) {
+        var items = regionItems(), idx = focusOpt === "last" ? items.length - 1 : 0;
+        if (items[idx]) items[idx].focus({ preventScroll: true });
+      }
     }
     trigger.addEventListener("click", function (ev) {
       ev.stopPropagation();
-      setOpen(menu.hidden);
+      setOpen(menu.hidden, false);
+    });
+    trigger.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowDown") { ev.preventDefault(); setOpen(true, "first"); }
+      else if (ev.key === "ArrowUp") { ev.preventDefault(); setOpen(true, "last"); }
+      else if (ev.key === "Escape" && !menu.hidden) { ev.preventDefault(); ev.stopPropagation(); setOpen(false); focusRegionReturn(); }
+    });
+    menu.addEventListener("keydown", function (ev) {
+      var items = regionItems();
+      if (!items.length) return;
+      var idx = items.indexOf(document.activeElement);
+      if (ev.key === "ArrowDown") { ev.preventDefault(); items[(idx + 1 + items.length) % items.length].focus({ preventScroll: true }); }
+      else if (ev.key === "ArrowUp") { ev.preventDefault(); items[(idx <= 0 ? items.length : idx) - 1].focus({ preventScroll: true }); }
+      else if (ev.key === "Home") { ev.preventDefault(); items[0].focus({ preventScroll: true }); }
+      else if (ev.key === "End") { ev.preventDefault(); items[items.length - 1].focus({ preventScroll: true }); }
+      else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); setOpen(false); focusRegionReturn(); }
+      else if (ev.key === "Tab") { setOpen(false); focusRegionReturn(); }
     });
     menu.addEventListener("click", function (ev) {
       var b = ev.target.closest("button");
@@ -2572,7 +2605,7 @@
       } else if (regId && window.SalishOverview && typeof window.SalishOverview.pickRegion === "function") {
         window.SalishOverview.pickRegion(regId);
       }
-      trigger.focus({ preventScroll: true });
+      focusRegionReturn();
     });
     document.addEventListener("click", function (ev) {
       if (!menu.hidden && !wrap.contains(ev.target)) setOpen(false);
@@ -2580,13 +2613,258 @@
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape" && !menu.hidden) {
         setOpen(false);
-        trigger.focus({ preventScroll: true });
+        ev.stopPropagation();
+        focusRegionReturn();
       }
     });
     wrap.appendChild(trigger);
     wrap.appendChild(menu);
     document.body.appendChild(wrap);
+    regionJumpApi = {
+      open: function (focusOpt) { setOpen(true, focusOpt === false ? false : (focusOpt || "first")); },
+      close: function () { if (!menu.hidden) setOpen(false); },
+      isOpen: function () { return !menu.hidden; }
+    };
   }
+  // Variant 2A compact phone header Map Tools menu (<=390px only; desktop >=900px controls stay untouched).
+  var mapToolsMounted = false;
+  function mountMapTools() {
+    if (mapToolsMounted) return;
+    var toolsBtn = document.getElementById("mapToolsBtn");
+    if (!toolsBtn) return;
+    var toolsMenu = document.getElementById("mapToolsMenu");
+    if (!toolsMenu) {
+      toolsMenu = document.createElement("div");
+      toolsMenu.id = "mapToolsMenu";
+      toolsMenu.className = "st-mtools";
+      toolsMenu.setAttribute("role", "menu");
+      toolsMenu.setAttribute("aria-label", "Map tools");
+      toolsMenu.hidden = true;
+      var hdr = document.querySelector("header.stnav");
+      if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(toolsMenu, hdr.nextSibling);
+      else document.body.appendChild(toolsMenu);
+    }
+    if (!toolsMenu.querySelector("[data-map-tool]")) {
+      toolsMenu.innerHTML =
+        '<button type="button" role="menuitem" data-map-tool="locate">Locate me</button>' +
+        '<button type="button" role="menuitem" data-map-tool="zoom-in">Zoom in</button>' +
+        '<button type="button" role="menuitem" data-map-tool="zoom-out">Zoom out</button>' +
+        '<button type="button" role="menuitem" data-map-tool="info" aria-expanded="false">Map info &amp; attribution</button>' +
+        '<button type="button" role="menuitem" data-map-tool="regions">Regions</button>';
+    }
+    mapToolsMounted = true;
+    function prefersReducedMotion() {
+      return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
+    function menuItems() {
+      return Array.prototype.slice.call(toolsMenu.querySelectorAll('[role="menuitem"]:not([disabled]):not([hidden])'));
+    }
+    function attribEl() {
+      var c = map && typeof map.getContainer === "function" ? map.getContainer() : null;
+      return c ? c.querySelector(".maplibregl-ctrl-attrib") : null;
+    }
+    function isAttribOpen() {
+      var el = attribEl();
+      return !!(el && (el.classList.contains("maplibregl-compact-show") || el.hasAttribute("open")));
+    }
+    function syncAttribState(open) {
+      var on = !!open;
+      document.body.classList.toggle("map-attrib-open", on);
+      var infoItem = toolsMenu.querySelector('[data-map-tool="info"]');
+      if (infoItem) infoItem.setAttribute("aria-expanded", String(on));
+      var el = attribEl();
+      var ab = el ? el.querySelector(".maplibregl-ctrl-attrib-button") : null;
+      if (ab) ab.setAttribute("aria-expanded", String(on));
+      try { window.dispatchEvent(new Event("salish:controls")); } catch (e) {}
+    }
+    function bindAttribToggle() {
+      var el = attribEl();
+      if (!el || el._stMtAttribBound) return;
+      el._stMtAttribBound = true;
+      el.addEventListener("toggle", function () {
+        if (!el.hasAttribute("open") && (el.classList.contains("maplibregl-compact-show") || document.body.classList.contains("map-attrib-open"))) {
+          setAttribOpen(false, true);
+        } else {
+          syncAttribState(isAttribOpen());
+        }
+      });
+    }
+    function setAttribOpen(open, restoreFocus) {
+      var el = attribEl();
+      if (!el) return;
+      bindAttribToggle();
+      var on = !!open;
+      el.classList.toggle("maplibregl-compact-show", on);
+      if (on) el.setAttribute("open", ""); else el.removeAttribute("open");
+      syncAttribState(on);
+      if (on) {
+        var target = el.querySelector(".maplibregl-ctrl-attrib-button") || el.querySelector("a,button");
+        if (target && typeof target.focus === "function") target.focus({ preventScroll: true });
+      } else if (restoreFocus && toolsBtn.offsetParent !== null) {
+        toolsBtn.focus({ preventScroll: true });
+      }
+    }
+    function closeOtherSurfaces() {
+      if (regionJumpApi && regionJumpApi.isOpen()) regionJumpApi.close();
+      if (document.body.classList.contains("map-attrib-open")) setAttribOpen(false, false);
+      var lp = document.getElementById("layers");
+      if (lp && !lp.hidden) {
+        if (window.SalishLayers && typeof window.SalishLayers.setOpen === "function") window.SalishLayers.setOpen(false, false);
+        else if (typeof setLayersOpen === "function") setLayersOpen(false, false);
+      }
+      var wp = document.getElementById("wxPanel"), ws = document.getElementById("wxStrip");
+      if (wp && !wp.hidden) {
+        if (ws) ws.click(); else wp.hidden = true;
+      }
+      var cd = document.getElementById("card");
+      if (cd && !cd.hidden && typeof closeCard === "function") closeCard({ preserveFocus: true });
+      if (phone()) {
+        var sh = document.getElementById("sheet");
+        if (sh && typeof sheetMode === "function" && sheetMode() !== "peek" && typeof setSheet === "function") setSheet("peek");
+        var rb = document.getElementById("runsBtn");
+        if (rb && rb.getAttribute("aria-expanded") === "true" && window.SalishRuns && typeof window.SalishRuns.close === "function") window.SalishRuns.close();
+      }
+    }
+    function setToolsOpen(open, opts) {
+      open = !!open;
+      opts = opts || {};
+      if (open) {
+        closeOtherSurfaces();
+        syncAttribState(isAttribOpen());
+      }
+      var wasOpen = !toolsMenu.hidden;
+      toolsMenu.hidden = !open;
+      toolsBtn.setAttribute("aria-expanded", String(open));
+      toolsBtn.classList.toggle("open", open);
+      if (open !== wasOpen) { try { window.dispatchEvent(new Event("salish:controls")); } catch (e) {} }
+      if (open && opts.focus) {
+        var items = menuItems();
+        var idx = opts.focus === "last" ? items.length - 1 : 0;
+        if (items[idx]) items[idx].focus({ preventScroll: true });
+      } else if (!open && opts.restoreFocus && toolsBtn.offsetParent !== null) {
+        toolsBtn.focus({ preventScroll: true });
+      }
+    }
+    function runTool(action) {
+      if (action === "locate") {
+        setToolsOpen(false, { restoreFocus: true });
+        if (geolocateCtrl && typeof geolocateCtrl.trigger === "function") {
+          try { geolocateCtrl.trigger(); return; } catch (e) {}
+        }
+        var gb = map && typeof map.getContainer === "function" ? map.getContainer().querySelector(".maplibregl-ctrl-geolocate") : null;
+        if (gb) gb.click();
+      } else if (action === "zoom-in") {
+        setToolsOpen(false, { restoreFocus: true });
+        if (map && typeof map.zoomIn === "function") map.zoomIn({ duration: prefersReducedMotion() ? 0 : 200 });
+      } else if (action === "zoom-out") {
+        setToolsOpen(false, { restoreFocus: true });
+        if (map && typeof map.zoomOut === "function") map.zoomOut({ duration: prefersReducedMotion() ? 0 : 200 });
+      } else if (action === "info") {
+        var nextOpen = !isAttribOpen();
+        setToolsOpen(false, { restoreFocus: !nextOpen });
+        setAttribOpen(nextOpen, !nextOpen);
+      } else if (action === "regions") {
+        setToolsOpen(false, { restoreFocus: false });
+        mountRegionJump();
+        if (regionJumpApi) regionJumpApi.open("first");
+      }
+    }
+    toolsBtn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      setToolsOpen(toolsMenu.hidden, { focus: false });
+    });
+    toolsBtn.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowDown") { ev.preventDefault(); setToolsOpen(true, { focus: "first" }); }
+      else if (ev.key === "ArrowUp") { ev.preventDefault(); setToolsOpen(true, { focus: "last" }); }
+      else if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        if (toolsMenu.hidden) setToolsOpen(true, { focus: "first" });
+        else setToolsOpen(false, { restoreFocus: true });
+      } else if (ev.key === "Escape" && !toolsMenu.hidden) {
+        ev.preventDefault(); ev.stopPropagation(); setToolsOpen(false, { restoreFocus: true });
+      }
+    });
+    toolsMenu.addEventListener("click", function (ev) {
+      var item = ev.target.closest("[data-map-tool]");
+      if (!item) return;
+      ev.stopPropagation();
+      runTool(item.getAttribute("data-map-tool"));
+    });
+    toolsMenu.addEventListener("keydown", function (ev) {
+      var items = menuItems();
+      if (!items.length) return;
+      var idx = items.indexOf(document.activeElement);
+      if (ev.key === "ArrowDown") { ev.preventDefault(); items[(idx + 1 + items.length) % items.length].focus({ preventScroll: true }); }
+      else if (ev.key === "ArrowUp") { ev.preventDefault(); items[(idx <= 0 ? items.length : idx) - 1].focus({ preventScroll: true }); }
+      else if (ev.key === "Home") { ev.preventDefault(); items[0].focus({ preventScroll: true }); }
+      else if (ev.key === "End") { ev.preventDefault(); items[items.length - 1].focus({ preventScroll: true }); }
+      else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); setToolsOpen(false, { restoreFocus: true }); }
+      else if (ev.key === "Tab") { setToolsOpen(false, { restoreFocus: true }); }
+    });
+    document.addEventListener("click", function (ev) {
+      if (!toolsMenu.hidden && !toolsMenu.contains(ev.target) && !toolsBtn.contains(ev.target)) {
+        setToolsOpen(false, { restoreFocus: false });
+      }
+      if (document.body.classList.contains("map-attrib-open")) {
+        var ae = attribEl();
+        if (ae && !ae.contains(ev.target) && !toolsBtn.contains(ev.target) && !toolsMenu.contains(ev.target)) setAttribOpen(false, false);
+      }
+      if (ev.target.closest && ev.target.closest(".maplibregl-ctrl-attrib-button")) {
+        var wasAttribOpen = document.body.classList.contains("map-attrib-open");
+        setTimeout(function () {
+          var ae = attribEl();
+          if (!ae) return;
+          var stillOpen = ae.tagName === "DETAILS"
+            ? (ae.hasAttribute("open") && ae.classList.contains("maplibregl-compact-show"))
+            : ae.classList.contains("maplibregl-compact-show");
+          if (wasAttribOpen && !stillOpen) { if (isAttribOpen() || document.body.classList.contains("map-attrib-open")) setAttribOpen(false, true); return; }
+          syncAttribState(isAttribOpen());
+        }, 0);
+      }
+    });
+    document.addEventListener("click", function (ev) {
+      if (!toolsMenu.hidden && ev.target.closest && ev.target.closest("#layersBtn,#wxStrip,#sheetGrip,#runsBtn,#searchBtn,#gpsBtn,.zdock button,#phoneDock button")) {
+        setToolsOpen(false, { restoreFocus: false });
+      }
+    }, true);
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Escape") return;
+      if (!toolsMenu.hidden) { ev.preventDefault(); ev.stopPropagation(); setToolsOpen(false, { restoreFocus: true }); }
+      else if (document.body.classList.contains("map-attrib-open")) { ev.preventDefault(); ev.stopPropagation(); setAttribOpen(false, true); }
+    });
+    window.addEventListener("salish:card", function () {
+      if (!toolsMenu.hidden) setToolsOpen(false, { restoreFocus: false });
+      if (document.body.classList.contains("map-attrib-open")) setAttribOpen(false, false);
+    });
+    window.addEventListener("resize", function () {
+      var wide = window.innerWidth > 390 || toolsBtn.offsetParent === null;
+      if (wide && !toolsMenu.hidden) setToolsOpen(false, { restoreFocus: false });
+      if (wide && document.body.classList.contains("map-attrib-open")) syncAttribState(isAttribOpen());
+    });
+    if (window.MutationObserver) {
+      var closeIfOtherOpened = function () {
+        if (toolsMenu.hidden) return;
+        var lp = document.getElementById("layers"), wp = document.getElementById("wxPanel"), cd = document.getElementById("card"), sh = document.getElementById("sheet");
+        var otherOpen = (lp && !lp.hidden) || (wp && !wp.hidden) || (cd && cd.classList.contains("open")) || (phone() && sh && (sh.classList.contains("half") || sh.classList.contains("open")));
+        if (otherOpen) setToolsOpen(false, { restoreFocus: false });
+      };
+      var watchSurface = function (id) {
+        var el = document.getElementById(id);
+        if (el && !el._stMtWatched) { el._stMtWatched = true; new MutationObserver(closeIfOtherOpened).observe(el, { attributes: true, attributeFilter: ["hidden", "class"] }); }
+      };
+      ["layers", "wxPanel", "card", "sheet"].forEach(watchSurface);
+      window.addEventListener("salish:ready", function () { ["layers", "wxPanel", "card", "sheet"].forEach(watchSurface); });
+    }
+    bindAttribToggle();
+    window.SalishMapTools = {
+      open: function (focus) { setToolsOpen(true, { focus: focus || false }); },
+      close: function (restoreFocus) { setToolsOpen(false, { restoreFocus: !!restoreFocus }); },
+      toggle: function () { setToolsOpen(toolsMenu.hidden, { focus: false }); },
+      isOpen: function () { return !toolsMenu.hidden; }
+    };
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountMapTools);
+  else setTimeout(mountMapTools, 0);
   window.SalishChart = {
     CORE_PUGET_BOUNDS: CORE_PUGET_BOUNDS,
     CORE_PUGET_MIN_ZOOM: CORE_PUGET_MIN_ZOOM,
@@ -2653,6 +2931,7 @@
     syncWaterMask();
     applyUnifiedMarkerStyles(true);
     mountRegionJump();
+    mountMapTools();
     mountTimeScrubber();
     renderDepthLegend();
     map.on("sourcedata", function (e) {
@@ -2716,16 +2995,36 @@
   function lsGetSafe(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSetSafe(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
   function layerKeyOf(el) { return el.id || el.getAttribute("data-layer") || el.getAttribute("data-place") || ""; }
-  function saveLayerToggles() {
-    if (restoringLayers || !panel) return;
-    // Keep preferences for add-ons whose switches have not mounted yet.
+  function saveLayerToggles(changedEl) {
+    if (restoringLayers || window.__stMA || !panel) return;
+    // Keep preferences for add-ons whose switches have not mounted yet,
+    // and merge only the changed control so preset states are never snapshotted.
     var state = savedLayers() || {};
-    panel.querySelectorAll('input[type="checkbox"]').forEach(function (c) {
-      var k = layerKeyOf(c);
-      if (k && !c.disabled) state[k] = !!c.checked;
-    });
-    var sat = panel.querySelector('input[name="base"][value="sat"]');
-    state._base = sat && sat.checked ? "sat" : "map";
+    if (changedEl) {
+      if (changedEl.tagName !== "INPUT" || changedEl.disabled) return;
+      if (changedEl.type === "checkbox") {
+        var ck = layerKeyOf(changedEl);
+        if (!ck) return;
+        state[ck] = !!changedEl.checked;
+      } else if (changedEl.name === "base") {
+        state._base = changedEl.value === "sat" && changedEl.checked ? "sat" : "map";
+      } else {
+        return;
+      }
+    } else {
+      panel.querySelectorAll('input[type="checkbox"]').forEach(function (c) {
+        var k = layerKeyOf(c);
+        if (k && !c.disabled) state[k] = !!c.checked;
+      });
+      var sat = panel.querySelector('input[name="base"][value="sat"]');
+      state._base = sat && sat.checked ? "sat" : "map";
+    }
+    if (!(Object.prototype.hasOwnProperty.call(state, "stLayer") && typeof state.stLayer === "boolean") &&
+      window.SalishStocking && window.SalishStocking.hasExplicitIntent &&
+      window.SalishStocking.hasExplicitIntent() && window.SalishStocking.getAvailability) {
+      var stEl = document.getElementById("stLayer"), stInfo = window.SalishStocking.getAvailability();
+      if (stEl && stEl.disabled && stInfo && stInfo.desired === false && stInfo.state !== "pending" && stInfo.deliberate !== false) state.stLayer = false;
+    }
     lsSetSafe(LAYERS_STATE_KEY, JSON.stringify(state));
   }
   function savedLayers() {
@@ -2736,16 +3035,21 @@
   }
   function restoreLayerToggles() {
     if (!panel) return;
+    var scope = arguments[0], root = scope && scope.querySelectorAll ? scope : panel;
     var state = savedLayers();
     if (!state) return;
+    var mode = window.SalishModes && window.SalishModes.get ? window.SalishModes.get() : null;
+    var preset = mode && (mode.activity !== "all" || mode.water || mode.access) && window.SalishModes.layersFor
+      ? window.SalishModes.layersFor(mode.activity, mode.water, mode.access) : null;
     restoringLayers = true;
     try {
-      if (state._base === "sat" || state._base === "map") {
+      if (!scope && Object.prototype.hasOwnProperty.call(state, "_base") && (state._base === "sat" || state._base === "map")) {
         var r = panel.querySelector('input[name="base"][value="' + state._base + '"]');
         if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
       }
-      panel.querySelectorAll('input[type="checkbox"]').forEach(function (c) {
+      root.querySelectorAll('input[type="checkbox"]').forEach(function (c) {
         var k = layerKeyOf(c);
+        if (preset && (Object.prototype.hasOwnProperty.call(preset, k) || (k === "bands" && !preset.depth))) return;
         if (k === "stLayer" && window.SalishStocking && window.SalishStocking.syncControl) {
           var keepExplicit = !!(window.SalishStocking.hasExplicitIntent && window.SalishStocking.hasExplicitIntent());
           if (!keepExplicit && Object.prototype.hasOwnProperty.call(state, k) && typeof state[k] === "boolean" && window.SalishStocking.setDesired) {
@@ -2755,8 +3059,8 @@
           return;
         }
         if (c.disabled) return;
-        if (k && Object.prototype.hasOwnProperty.call(state, k) && c.checked !== !!state[k]) {
-          c.checked = !!state[k];
+        if (k && Object.prototype.hasOwnProperty.call(state, k) && typeof state[k] === "boolean" && c.checked !== state[k]) {
+          c.checked = state[k];
           c.dispatchEvent(new Event("change", { bubbles: true }));
         }
       });
@@ -2860,7 +3164,7 @@
     var ws = document.getElementById("wxStrip");
     if (ws) ws.click();
   });
-  panel.addEventListener("change", function () { saveLayerToggles(); updateLayersBadge(); });
+  panel.addEventListener("change", function (e) { saveLayerToggles(e && e.target); updateLayersBadge(); });
   window.addEventListener("load", function () {
     restoreLayerToggles();
     updateLayersBadge();
@@ -2884,10 +3188,10 @@
       var id = c.getAttribute("data-layer");
       if (id === "bands") { if (window.SalishDepth) window.SalishDepth.setVisible(c.checked); syncWaterMask(); renderDepthLegend(); return; }
       if (id === "depth") { if (window.SalishDepth && window.SalishDepth.setDepth) window.SalishDepth.setDepth(c.checked); syncWaterMask(); renderDepthLegend(); return; }
-      if (id === "roads") { setRoadsVisible(c.checked, true); return; }
+      if (id === "roads") { setRoadsVisible(c.checked, !restoringLayers && !window.__stMA); return; }
       if (id === "placeNames") { setPlaceNamesVisible(c.checked); return; }
-      if (id === "shoreAccess") { setShoreAccessVisible(c.checked); return; }
-      if (id === "rasterBase") { setBasemapMode(c.checked ? "raster" : "vector", true); return; }
+      if (id === "shoreAccess") { if (!window.__stMA) setShoreAccessVisible(c.checked); return; }
+      if (id === "rasterBase") { setBasemapMode(c.checked ? "raster" : "vector", !restoringLayers && !window.__stMA); return; }
       if (id === "chart") {
         if (c.checked) ensureChart();
         if (map.getLayer("chart")) map.setLayoutProperty("chart", "visibility", c.checked ? "visible" : "none");
@@ -2903,7 +3207,7 @@
       var target = panel && (panel.querySelector('[data-group="' + groupId + '"] .ly-list') ||
         (aliasMap[groupId] && panel.querySelector('[data-group="' + aliasMap[groupId] + '"] .ly-list')) ||
         panel.querySelector('[data-group="advanced"] .ly-list'));
-      if (target && el) { target.appendChild(el); restoreLayerToggles(); updateLayersBadge(); return true; }
+      if (target && el) { target.appendChild(el); restoreLayerToggles(el); updateLayersBadge(); return true; }
       return false;
     },
     setOpen: setLayersOpen,

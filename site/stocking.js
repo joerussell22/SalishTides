@@ -18,7 +18,7 @@
   var data = null, list = null, range = 7, county = "all", lastFocus = null;
   var availability = "pending", availabilityReason = "loading";
   var desiredLayer = readSavedLayerIntent();
-  var explicitIntent = false;
+  var explicitIntent = false, deliberateIntent = false;
   var retryRow = null, retryBtn = null, statusEl = null, retrying = false, hadUnavailable = false;
   var tapLayers = window.SalishTapLayers = window.SalishTapLayers || [];
 
@@ -37,21 +37,22 @@
       var raw = localStorage.getItem(LAYERS_STATE_KEY);
       if (!raw) return true;
       var s = JSON.parse(raw);
-      if (s && typeof s === "object" && !Array.isArray(s) && typeof s.stLayer === "boolean") return s.stLayer;
+      if (s && typeof s === "object" && !Array.isArray(s) && Object.prototype.hasOwnProperty.call(s, "stLayer") && typeof s.stLayer === "boolean") return s.stLayer;
     } catch (e) { /* private mode, denied storage, or invalid JSON */ }
     return true;
   }
-  function persistLayerIntent(want) {
+  function persistLayerIntent(want, onlyIfSaved) {
+    if (onlyIfSaved && (want || availability !== "unavailable")) return;
     try {
       if (typeof localStorage === "undefined" || !localStorage) return;
-      var state = {};
-      try {
-        var raw = localStorage.getItem(LAYERS_STATE_KEY);
-        if (raw) {
+      var state = {}, raw = localStorage.getItem(LAYERS_STATE_KEY);
+      if (raw) {
+        try {
           var parsed = JSON.parse(raw);
           if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) state = parsed;
-        }
-      } catch (e) { state = {}; }
+        } catch (e) { state = {}; }
+      }
+      if (onlyIfSaved && (!Object.prototype.hasOwnProperty.call(state, "stLayer") || state.stLayer !== true)) return;
       state.stLayer = !!want;
       localStorage.setItem(LAYERS_STATE_KEY, JSON.stringify(state));
     } catch (e) { /* private mode, quota, or denied localStorage */ }
@@ -485,7 +486,7 @@
       stLayerEl.addEventListener("change", function (e) {
         var want = !!e.target.checked;
         if (availability === "available" && data) {
-          explicitIntent = true;
+          explicitIntent = true; deliberateIntent = true;
           desiredLayer = want;
           persistLayerIntent(desiredLayer);
           if (!want) { setVisible(false); return; }
@@ -494,7 +495,7 @@
           return;
         }
         if (availability === "pending") {
-          explicitIntent = true;
+          explicitIntent = true; deliberateIntent = true;
           desiredLayer = want;
           persistLayerIntent(desiredLayer);
         }
@@ -583,10 +584,13 @@
   function openList() {
     if (availability !== "available" || !data) return false;
     if (!list) buildList();
-    var p = document.getElementById("layers"), lb = document.getElementById("layersBtn");
-    if (p && !p.hidden) { p.hidden = true; if (lb) lb.setAttribute("aria-expanded", "false"); }
-    if (window.SalishCloseCard) { var c = document.getElementById("card"); if (c && !c.hidden) window.SalishCloseCard(); }
     lastFocus = document.activeElement;
+    var p = document.getElementById("layers"), lb = document.getElementById("layersBtn");
+    if (p && !p.hidden) {
+      if (window.SalishLayers && typeof window.SalishLayers.setOpen === "function") window.SalishLayers.setOpen(false, false);
+      else { p.hidden = true; if (lb) lb.setAttribute("aria-expanded", "false"); }
+    }
+    if (window.SalishCloseCard) { var c = document.getElementById("card"); if (c && !c.hidden) window.SalishCloseCard(); }
     paintList();
     list.hidden = false;
     requestAnimationFrame(function () { requestAnimationFrame(function () { list.classList.add("open"); }); });
@@ -597,7 +601,10 @@
     if (!list || list.hidden) return;
     list.classList.remove("open");
     setTimeout(function () { if (!list.classList.contains("open")) list.hidden = true; }, 260);
-    if (lastFocus && lastFocus.focus && document.body.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+    var ret = (lastFocus && lastFocus.focus && document.body.contains(lastFocus) && lastFocus.offsetParent !== null)
+      ? lastFocus
+      : document.getElementById("layersBtn");
+    if (ret && ret.focus) ret.focus({ preventScroll: true });
   }
 
   // ---- start ----
@@ -726,9 +733,9 @@
   if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(start);
   else if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
   window.addEventListener("salish:activity", function (e) {
-    var layers = e && e.detail && e.detail.layers;
+    var d = e && e.detail, layers = d && d.layers;
     if (!layers || typeof layers.stLayer !== "boolean") return;
-    stockingApi.setDesired(layers.stLayer);
+    stockingApi.setDesired(layers.stLayer, d.deliberate === false ? { fromPreset: true } : { onlyIfSaved: true });
   });
   // Time machine: "days ago" and the 14-day glow follow the viewed day.
   if (window.SalishTime) window.SalishTime.onChange(function () {
@@ -756,11 +763,13 @@
     isAvailable: function () { return availability === "available" && !!data; },
     getData: function () { return availability === "available" && data ? data : null; },
     getAvailability: function () {
-      return { state: availability, available: availability === "available" && !!data, reason: availabilityReason, desired: desiredLayer };
+      return { state: availability, available: availability === "available" && !!data, reason: availabilityReason, desired: desiredLayer, deliberate: deliberateIntent };
     },
     hasExplicitIntent: function () { return explicitIntent; },
     setDesired: function (want, opts) {
       var fromRestore = !!(opts && opts.fromRestore === true);
+      var fromPreset = !!(opts && opts.fromPreset === true);
+      var onlyIfSaved = !!(opts && opts.onlyIfSaved === true);
       if (fromRestore && explicitIntent) {
         syncControls();
         return availability === "available" && !!data && desiredLayer;
@@ -768,7 +777,8 @@
       desiredLayer = !!want;
       if (!fromRestore) {
         explicitIntent = true;
-        persistLayerIntent(desiredLayer);
+        deliberateIntent = !fromPreset && !onlyIfSaved;
+        if (!fromPreset) persistLayerIntent(desiredLayer, onlyIfSaved);
       }
       syncControls();
       if (desiredLayer && availability === "pending" && !loading) loadStocking();
@@ -789,7 +799,7 @@
     close: closeList,
     show: function (on) {
       var want = on !== false;
-      explicitIntent = true;
+      explicitIntent = true; deliberateIntent = true;
       desiredLayer = want;
       persistLayerIntent(desiredLayer);
       if (availability === "unavailable") {

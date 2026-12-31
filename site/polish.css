@@ -713,7 +713,7 @@ html[data-theme="light"] body .x:focus-visible{
   html body .bd-tools{flex-wrap:wrap}
   html body .card{bottom:calc(var(--zdock-h,53px) + var(--safe-b));max-height:calc(100dvh - var(--below-wx,112px) - var(--zdock-h,53px) - var(--safe-b));
     background:var(--st-board-elevated,#0F1622);border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14))}
-  html body .cr-list,html body .st-list{bottom:calc(var(--zdock-h,53px) + var(--safe-b,env(safe-area-inset-bottom,0px)));max-height:calc(100dvh - var(--below-wx,100px) - var(--zdock-h,53px) - var(--safe-b,env(safe-area-inset-bottom,0px)));padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px);scroll-padding-bottom:24px}
+  html body .cr-list,html body .st-list{bottom:calc(53px + var(--safe-b,env(safe-area-inset-bottom,0px)));max-height:calc(100dvh - var(--below-wx,100px) - 53px - var(--safe-b,env(safe-area-inset-bottom,0px)));padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px);scroll-padding-bottom:24px}
   html body .cr-fine a,html body .st-fine a{display:inline-flex;align-items:center;min-height:44px;padding:2px 0}
   html body .card .body{padding-left:max(16px,var(--safe-l));padding-right:max(16px,var(--safe-r))}
   html body .wxpanel{top:var(--below-wx,calc(var(--wx-top) + 52px));left:max(8px,var(--safe-l));max-width:calc(100vw - 16px - var(--safe-l) - var(--safe-r));
@@ -747,7 +747,7 @@ html[data-theme="light"] body .x:focus-visible{
     html body .phone-dock button{flex-direction:row;gap:6px;min-height:44px}
     html body .sheet{bottom:calc(var(--zdock-h,49px) + var(--safe-b));height:calc(100dvh - var(--below-wx,56px) - var(--zdock-h,49px) - var(--safe-b))}
     html body .panel,html body .card{bottom:calc(var(--zdock-h,49px) + var(--safe-b));max-height:calc(100dvh - var(--below-wx,56px) - var(--zdock-h,49px) - var(--safe-b))}
-    html body .cr-list,html body .st-list{bottom:calc(var(--zdock-h,49px) + var(--safe-b,env(safe-area-inset-bottom,0px)));max-height:calc(100dvh - var(--below-wx,56px) - var(--zdock-h,49px) - var(--safe-b,env(safe-area-inset-bottom,0px)))}
+    html body .cr-list,html body .st-list{bottom:calc(49px + var(--safe-b,env(safe-area-inset-bottom,0px)));max-height:calc(100dvh - var(--below-wx,56px) - 49px - var(--safe-b,env(safe-area-inset-bottom,0px)))}
     html body .wxpanel{top:var(--below-wx,56px);max-height:calc(100dvh - var(--below-wx,56px) - 52px - var(--safe-b))}
     /* Lay map controls horizontally so Theme/Locate/Zoom never clip off the top of 375-390 px landscape screens */
     html body .maplibregl-ctrl-bottom-right{display:flex;flex-direction:row-reverse;align-items:flex-end;gap:6px}
@@ -993,4 +993,28 @@ html body .rc-bar::before{top:50%;left:50%;right:auto;width:max(100%,44px);heigh
 @media (max-width:360px){
   html body #stRegionJump{left:4px}
   html body #stRegionJump .st-region-btn{padding:0 10px}
+  html body .cr-list,html body .st-list{bottom:calc(var(--zdock-h,47px) + var(--safe-b,env(safe-area-inset-bottom,0px)));max-height:calc(100dvh - var(--below-wx,100px) - var(--zdock-h,47px) - var(--safe-b,env(safe-area-inset-bottom,0px)))}
+}
+/* Variant 2A Rev 2 (§3): phone <=390px geometry, grouped secondary tools & stationary Sources (0px shift with Dock trim) */
+@media (max-width:390px){
+  html:root:has(#map){--zdock-h:44px}
+  html body .cr-list,html body .st-list{bottom:calc(var(--zdock-h,44px) + var(--safe-b,env(safe-area-inset-bottom,0px)));max-height:calc(100dvh - var(--below-wx,92px) - var(--zdock-h,44px) - var(--safe-b,env(safe-area-inset-bottom,0px)))}
+  html body .wxpanel{top:var(--below-wx,calc(var(--safe-t,0px) + 92px));max-height:calc(100dvh - var(--below-wx,calc(var(--safe-t,0px) + 92px)) - var(--zdock-h,44px) - var(--safe-b,0px) - 4px)}
+  html body .stnav.is-fixed .btn:focus-visible,
+  html[data-theme="light"] body .stnav.is-fixed .btn:focus-visible{outline:2px solid var(--st-nav-accent);outline-offset:-2px;box-shadow:none}
+  html body #map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group:has(.maplibregl-ctrl-zoom-in),
+  html body #map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group:has(.maplibregl-ctrl-geolocate),
+  html body #map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib:not(.maplibregl-compact-show):not([open]),
+  html body #stRegionJump:not(.is-open),
+  html body #stRegionJump .st-region-btn{display:none}
+  html body #stRegionJump.is-open{top:calc(var(--safe-t,0px) + 44px);left:auto;right:max(8px,var(--safe-r,0px));align-items:flex-end;z-index:12}
+}
+@media (max-width:390px) and (min-height:501px){
+  html:root:has(#map){--below-wx:calc(var(--safe-t,0px) + 92px)}
+  html body:not(.card-open):has(#sheet:not(.half):not(.open)) #map .maplibregl-ctrl-bottom-left{transform:translateY(calc(-1 * (53px + 44px + var(--safe-b,0px))))}
+  html body:not(.card-open):has(#sheet:not(.half):not(.open)) #map .maplibregl-ctrl-bottom-right{transform:translateY(calc(-1 * (var(--zdock-h,44px) + 44px + var(--safe-b,0px))))}
+  html body .maplibregl-ctrl-bottom-right{gap:4px;margin-bottom:4px;margin-right:max(4px,var(--safe-r,0px));padding-right:0}
+}
+@media (max-width:360px) and (min-height:501px){
+  html body:not(.card-open):has(#sheet:not(.half):not(.open)) #map .maplibregl-ctrl-bottom-left{transform:translateY(calc(-1 * (47px + 44px + var(--safe-b,0px))))}
 }

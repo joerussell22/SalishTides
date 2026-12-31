@@ -1,13 +1,8 @@
-/* MAP-1a (#207) / #220 v2 (AO-034 §0): ONE control strip, full width, right under the 48 px top bar, 44 px tall.
-   [activity pills | dropdown]  [● Live Now | ◈ Species & Seasons]  [?]  ...  [wind/alert pill]
-   Light: #3A4C46 moss-slate (--st-panel-moss). Dark: #0F1622 chalkboard (--st-board-elevated).
-   Every target is >= 44 px (min-height:44px; min-width:44px); the visible pill is drawn inside the target. */
 .stm-bar{position:fixed;z-index:4;top:calc(var(--safe-t,0px) + 48px);left:0;right:0;height:44px;box-sizing:border-box;
   display:flex;align-items:center;gap:4px;padding:0 max(8px,var(--safe-r,0px)) 0 max(8px,var(--safe-l,0px));
   background:var(--st-board-elevated,#0F1622);color:var(--st-ink-chalk,#F1F5F9);border-bottom:1px solid var(--st-divider-passive,rgba(241,245,249,.12));
   font:600 13px/1 var(--st-font-sans,Inter,system-ui,sans-serif)}
 html[data-theme="light"] .stm-bar{background:var(--st-panel-moss,#3A4C46);color:var(--st-ink-on-pine,#F8F3E6);border-bottom-color:var(--st-nav-line,rgba(248,243,230,.18))}
-/* Everything that floated under the old stacked rows now starts under this one strip. */
 html:root{--wx-top:calc(var(--safe-t,0px) + 48px);--wx-h:44px}
 @media (max-height:500px){html:root{--wx-top:calc(var(--safe-t,0px) + 48px);--below-wx:calc(var(--safe-t,0px) + 100px)}}
 
@@ -32,7 +27,6 @@ html[data-theme="light"] .stm-pill:hover::before,html[data-theme="light"] .stm-h
 .stm-views .stm-pill[aria-checked="false"] .stm-glyph{opacity:.7}
 .stm-s{display:none}
 
-/* A single native menu lets small screens change either axis independently. */
 .stm-sel{display:none;flex:none;height:44px;min-height:44px;min-width:44px;max-width:150px;margin:0;padding:0 26px 0 10px;box-sizing:border-box;
   border:0;border-radius:var(--st-radius-pill,9999px);color:inherit;font:600 14px/1 var(--st-font-sans,Inter,system-ui,sans-serif);cursor:pointer;
   -webkit-appearance:none;appearance:none;field-sizing:content;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%2394A3B8' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center/14px 14px;
@@ -40,7 +34,6 @@ html[data-theme="light"] .stm-pill:hover::before,html[data-theme="light"] .stm-h
 .stm-sel option{color:var(--st-ink-chalk,#F1F5F9);background:var(--st-board-elevated,#0F1622)}
 html[data-theme="light"] .stm-sel option{color:#12202B;background:#F5F2E8}
 
-/* "?" help: the "New here? 6 things" tour lives here now. The dot shows until the tour has been seen. */
 .stm-help{flex:none;padding:0}
 .stm-help::before{inset:6px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.75}
 .stm-help-q{font-size:16px;font-weight:700}
@@ -48,7 +41,6 @@ html[data-theme="light"] .stm-sel option{color:#12202B;background:#F5F2E8}
 .stm-help-dot[hidden]{display:none}
 html body .welcome-pill{display:none}
 
-/* The ONE wind/alert pill: weather.js's #wxStrip (wind readout + any advisory), right-aligned in the strip. */
 .stm-wx{margin-left:auto;flex:0 1 auto;min-width:0;display:flex;justify-content:flex-end}
 html body #stModes .wxstrip{position:relative;top:auto;left:auto;right:auto;z-index:auto;isolation:isolate;flex:0 1 auto;width:auto;min-width:44px;max-width:min(600px,100%);
   height:44px;min-height:44px;margin:0;padding:0 12px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;gap:6px;
@@ -65,28 +57,20 @@ html body #stModes .wxstrip .wx-advt,html body #stModes .wxstrip .wx-place{flex:
 html body #stModes .wxstrip .wx-w,html body #stModes .wxstrip .wx-obs,html body #stModes .wxstrip .wchev,html body #stModes .wxstrip .wx-adv{flex:none}
 html body #stModes .wxstrip .wx-lie{display:none}
 
-/* Wind exactly once: the bottom slack line drops its own wind copy (the pill above is the readout). */
 #verdictWind{display:none}
 
-/* Gating (AO-034 §0 item 4). The salmon species chips live in Species & Seasons only, and never for Crab or Clam. */
 html[data-st-view="live"] #sheet .spm,html[data-st-activity="crab"] #sheet .spm,html[data-st-activity="clam"] #sheet .spm{display:none}
-/* Never a hidden filter: while a fish is picked (All not pressed) the chips stay up so the pick can be seen and cleared. */
 @supports selector(:has(a)){html body #sheet .spm:has(.sp-tab[data-id="all"][aria-pressed="false"]){display:block}}
-/* Rivers & Lakes: no saltwater slack line, MLLW tide curve or tide/slack rows ("Slack unavailable" never shows on fresh water).
-   Marine Area lines and current arrows are switched off by the activity's layer table (map-modes.js LAYERS.rivers). */
 html[data-st-activity="rivers"] #verdict,html[data-st-activity="rivers"] #sheet .st-salt{display:none}
 
-/* Species & Seasons opens the Run calendar (runs.js): it docks under the strip, so the view switch stays in reach. */
 html body #runs.rc{top:calc(var(--safe-t,0px) + 92px)}
 @media (min-width:900px){html body #runs.rc{top:calc(var(--safe-t,0px) + 100px)}}
 
-/* Mid widths: the activity pills fold into the dropdown. */
 @media (max-width:1180px){
   .stm-acts,.stm-waters{display:none}
   .stm-sel{display:block}
 }
 @media (max-width:899px){html body #stModes .wxstrip .wx-place,html body #stModes .wxstrip .wx-r{display:none}}
-/* Phone: one compact row. The chosen view shows its short word, the other view its glyph only. */
 @media (max-width:640px){
   .stm-bar{gap:2px;padding:0 max(4px,var(--safe-r,0px)) 0 max(4px,var(--safe-l,0px))}
   .stm-sep{display:none}
@@ -96,7 +80,6 @@ html body #runs.rc{top:calc(var(--safe-t,0px) + 92px)}
   .stm-views .stm-pill[aria-checked="true"] .stm-s{display:inline}
   .stm-views .stm-pill[aria-checked="false"]{padding:0}
 }
-/* Narrow: the pill keeps the advisory dot and the wind; the rest is one tap away in its panel. */
 @media (max-width:760px){
   html body #stModes .wxstrip .wx-advt,html body #stModes .wxstrip .wx-place,html body #stModes .wxstrip .wx-r,
   html body #stModes .wxstrip .wxi,html body #stModes .wxstrip .wx-t,html body #stModes .wxstrip .wx-sep-wx,html body #stModes .wxstrip .wx-age{display:none}
@@ -106,7 +89,6 @@ html body #runs.rc{top:calc(var(--safe-t,0px) + 92px)}
   html body #stModes .wxstrip{padding:0 8px}
   html body #stModes .wxstrip .wchev,html body #stModes .wxstrip .wx-sep-lead,html body #stModes .wxstrip .warr{display:none}
 }
-/* Smallest phones: both views show their glyph only (the chosen one stays highlighted; names stay full). */
 @media (max-width:370px){
   .stm-sel{max-width:112px}
   .stm-views .stm-pill[aria-checked="true"]{padding:0}
@@ -115,7 +97,6 @@ html body #runs.rc{top:calc(var(--safe-t,0px) + 92px)}
 @media (prefers-reduced-motion:reduce){.stm-pill::before,.stm-help::before{transition:none}}
 @media print{.stm-bar{display:none}}
 
-/* AO-037 keeps the map visible and the active layer count readable. */
 html body .stnav.is-fixed #layersBtn{display:inline-flex;flex-direction:row;gap:3px;align-items:center;
   padding:0 10px;height:44px;background:var(--st-nav-line);color:var(--st-nav-ink)}
 html body .stnav.is-fixed #layersBtn>span{display:inline;color:inherit;font-size:13px}
@@ -148,15 +129,11 @@ html body .stnav.is-fixed #layersBtn>span{display:inline;color:inherit;font-size
   html body .stnav.is-fixed,html body .stm-bar{
     max-width:2160px;overflow-x:clip;margin-inline:auto;box-sizing:border-box;padding-inline:8px
   }
-  /* Align native controls to the same rails. Open Layers and Runs have their
-     own more specific panel offsets in polish.css. Keep the map full bleed. */
-  html body .maplibregl-ctrl-bottom-left{left:calc(var(--safe-l) + var(--s2,8px))}
+    html body .maplibregl-ctrl-bottom-left{left:calc(var(--safe-l) + var(--s2,8px))}
   html body .maplibregl-ctrl-bottom-right{right:var(--safe-r)}
   html body.card-open .maplibregl-ctrl-bottom-right{right:calc(var(--safe-r) + var(--card-w,var(--layers-w)) + 16px)}
 }
 .wpill.water-grouped{display:none}
-/* On the smallest screens the sheet starts as one labeled grip. Its half and
-   full positions still expose all readings, links and the run calendar. */
 @media (max-width:500px) and (min-height:501px){
   html body #sheet:not(.half):not(.open){max-width:104px;padding-inline:8px}
   html body #sheet:is(.half,.open) #sheetGrip{width:100%;margin-inline:0}
@@ -168,14 +145,13 @@ html body .stnav.is-fixed #layersBtn>span{display:inline;color:inherit;font-size
   html body #sheet:not(.half):not(.open) #sheetGrip::after{content:attr(aria-label)}
 }
 @media (max-width:500px){
-  html body #stModes .wxstrip{padding-inline:3px;gap:2px}
-  html body #stModes .wxstrip .st-skel-wx{min-width:0;max-width:100%;flex:0 1 auto}
-  html body #stModes .wxstrip .wx-warn-short{display:block;white-space:normal;line-height:1.1;font-size:12px}
-  html body #stModes .wxstrip :is(.wx-warn-off,.wx-warn-ok){min-width:0;flex:0 1 auto}
-  /* The offline warning or advisory status and wind observation can arrive together: stack cleanly inside the 44 px pill so wind never clips at 320 px. */
-  html body #stModes .wxstrip:has(.wx-warn-off):has(.wx-obs,.wx-w){flex-direction:column;justify-content:center;gap:0}
-  html body #stModes .wxstrip:has(.wx-warn-ok):has(.wx-obs,.wx-w){flex-direction:column;justify-content:center;gap:0}
-  html body #stModes .wxstrip:has(.wx-warn-off,.wx-warn-ok)>:is(.wx-warn-off,.wx-warn-ok,.wx-obs,.wx-w){max-width:100%;font-size:12px;line-height:1.1}
+html body #stModes .wxstrip{padding-inline:3px;gap:2px}
+html body #stModes .wxstrip .st-skel-wx{min-width:0;max-width:100%;flex:0 1 auto}
+html body #stModes .wxstrip .wx-warn-short{display:block;white-space:normal;line-height:1.1;font-size:12px}
+html body #stModes .wxstrip :is(.wx-warn-off,.wx-warn-ok){min-width:0;flex:0 1 auto}
+html body #stModes .wxstrip:has(.wx-warn-off):has(.wx-obs,.wx-w){flex-direction:column;justify-content:center;gap:0}
+html body #stModes .wxstrip:has(.wx-warn-ok):has(.wx-obs,.wx-w){flex-direction:column;justify-content:center;gap:0}
+html body #stModes .wxstrip:has(.wx-warn-off,.wx-warn-ok)>:is(.wx-warn-off,.wx-warn-ok,.wx-obs,.wx-w){max-width:100%;font-size:12px;line-height:1.1}
 }
 #card .rb-beach-checks a,#runs a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 #runs [data-mon]{min-height:44px;min-width:44px}
@@ -191,3 +167,28 @@ html body .stnav.is-fixed #layersBtn>span{display:inline;color:inherit;font-size
   width:max-content;text-wrap:balance;overflow-wrap:anywhere}
 body.layers-open #stAreaPill,body:has(#runs.open,.ds.show,#wxPanel:not([hidden])) #stAreaPill{display:none}
 @media (min-width:900px) and (max-width:1220px){#stAreaPill{max-width:calc(100vw - 740px)}}
+#mapToolsBtn,.st-mtools[hidden]{display:none}
+.st-mtools{position:fixed;z-index:12;top:calc(var(--safe-t,0px) + 44px);right:max(8px,var(--safe-r,0px));display:flex;flex-direction:column;gap:2px;min-width:208px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 100px);overflow-y:auto;padding:6px;border-radius:var(--st-radius-panel);border:1px solid var(--st-border-interactive);background:var(--st-board-elevated);color:var(--st-chalk-primary);box-shadow:var(--lift-lg)}
+.st-mtools button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:inherit;font:600 14px/1.2 var(--st-font-sans);text-align:left;cursor:pointer}
+.st-mtools button:hover{background:rgba(201,164,65,.16)}
+.st-mtools button:focus-visible{outline:2px solid var(--st-focus-ring);outline-offset:-2px}
+html[data-theme="light"] .st-mtools{background:#F8F3E6;color:#1B2B27;border-color:#44564F}
+@media (max-width:390px){
+html body .stnav.is-fixed #mapToolsBtn{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;padding:0}
+html body .stnav.is-fixed #mapToolsBtn>span{display:none}
+html[data-theme] body .stnav.is-fixed #mapToolsBtn:focus-visible{outline:2px solid var(--st-nav-accent);outline-offset:-2px;box-shadow:none}
+html body #stModes.stm-bar{top:calc(var(--safe-t,0px) + 44px);padding-inline:4px;gap:2px}
+html body #stModes .stm-sel{display:block;min-width:120px;max-width:130px;height:44px;padding:0 18px 0 8px;font-size:16px;background-position:right 4px center}
+html body #stModes .stm-views .stm-pill{min-width:44px;padding:0 4px}
+html body #stModes .stm-views .stm-pill[aria-checked] .stm-s{display:inline}
+html body #stModes .stm-help{width:44px;min-width:44px;padding:0}
+html body #stModes .stm-wx{min-width:44px}
+html[data-theme] body #stModes .wxstrip,html[data-theme] body #stModes .wxstrip :is(.wx-w,.wx-w b,.wx-obs,.wx-advt,.wx-warn-short,.wx-warn-off,.wx-warn-ok){font-size:16px;line-height:1.15}
+html body #runs.rc{top:calc(var(--safe-t,0px) + 88px)}
+}
+@media (max-width:360px){
+html body #stModes.stm-bar{padding-inline:clamp(4px,50vw - 164px,9px);gap:0}
+html body #stModes .stm-sel{width:120px;padding:0 16px 0 6px;letter-spacing:-.02em;background-size:12px 12px;background-position:right 2px center}
+html body #stModes .stm-views .stm-pill{padding:0 1px;letter-spacing:-.03em}
+html body #stModes .stm-wx .wxstrip{padding:0 2px;letter-spacing:-.02em}
+}

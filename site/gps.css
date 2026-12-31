@@ -30,3 +30,12 @@
   body.layers-open .gps-bar{--gps-r:calc(min(var(--layers-w),calc(50vw - 16px)) + 104px)}
   body.card-open .gps-bar{--gps-r:calc(min(var(--card-w,var(--layers-w)),calc(50vw - 16px)) + 104px)}
 }
+@media (max-width:390px){
+  #map .maplibregl-ctrl-group:has(> #gpsBtn){border:0;height:44px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 3px 12px rgba(16,45,35,.25)}
+  #map #gpsBtn.gps-ctrl-btn{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;flex-direction:column;gap:1px;padding:0!important;line-height:1;letter-spacing:.02em;border-radius:12px}
+  #map #gpsBtn.gps-ctrl-btn svg{width:16px;height:16px}
+  #map #gpsBtn.gps-ctrl-btn[aria-pressed="true"]{background:var(--st-cta-bg,#D9B44A);color:var(--st-cta-ink,#1C1505)}
+  #map #gpsBtn.gps-ctrl-btn:focus-visible{outline:2px solid var(--st-nav-accent,#D9B44A);outline-offset:-2px}
+  #map #gpsBtn.gps-ctrl-btn[aria-pressed="true"]:focus-visible{outline:2px solid var(--st-cta-ink,#1C1505);outline-offset:-3px}
+  .gps-bar{right:calc(60px + env(safe-area-inset-right,0px))}
+}
