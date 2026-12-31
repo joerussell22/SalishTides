@@ -132,6 +132,7 @@ html[data-theme=dark] .chart-key i:nth-child(1){border-color:#1e5c5c}html[data-t
 #shellWarning:not([hidden]){position:fixed;z-index:10;top:calc(var(--below-wx,100px) + 4px);left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:0;width:max-content;max-width:min(calc(100vw - 16px),425px);padding:4px 12px;background:#fff0cb;color:#352511;border:1px solid #855e24;border-radius:9px;box-shadow:0 3px 10px #0002;font:600 14px/1.25 system-ui,sans-serif}
 #shellWarning a{display:inline-flex;align-items:center;min-height:44px;color:#125145;text-decoration:underline}
 #shellWarning a:focus-visible{outline:2px solid #125145;outline-offset:2px}
+@media(min-width:900px){#shellWarning:not([hidden]){top:calc(var(--safe-t,0px) + 136px);max-width:min(calc(100vw - 32px),560px);padding:0 14px;min-height:44px}}
 @media(max-width:899px){
   html body #shellWarning:not([hidden]) ~ :is(#layers,#card){max-height:calc(100dvh - var(--below-wx,100px) - 140px - var(--safe-b,0px))}
   html body #shellWarning:not([hidden]) ~ #card.open[data-snap="peek"]{transform:translateY(calc(100% - 112px))}
