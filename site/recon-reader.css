@@ -1015,9 +1015,9 @@ html[data-st-recon-a="1"] #stCondPill {
   align-items: stretch;
   gap: 0;
   min-height: 44px;
-  width: min(424px, calc(100vw - 24px - var(--safe-l, 0px) - var(--safe-r, 0px)));
-  padding: 0 0 0 0.45rem;
-  border-radius: 24px;
+  width: min(476px, calc(100vw - 24px - var(--safe-l, 0px) - var(--safe-r, 0px)));
+  padding: 2px 0 2px 0.45rem;
+  border-radius: 22px;
   background: var(--rb-a-pill-bg);
   border: 1px solid var(--rb-a-pill-border);
   box-shadow: var(--rb-a-shadow-pill);
@@ -1044,11 +1044,12 @@ html[data-st-recon-a="1"] #stCondPill :is(.st-cond-chunk, .chunk) {
   justify-items: center;
   gap: 0.1rem;
   min-width: 0;
-  padding: 0.25rem 0.3rem;
-  line-height: 1.08;
-  font-size: 0.875rem;
+  padding: 0.2rem 0.28rem;
+  line-height: 1.15;
+  font-size: 1rem;
   color: var(--rb-a-ink);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 html[data-st-recon-a="1"] #stCondPill :is(.st-cond-chunk, .chunk) + :is(.st-cond-chunk, .chunk) {
@@ -1056,13 +1057,14 @@ html[data-st-recon-a="1"] #stCondPill :is(.st-cond-chunk, .chunk) + :is(.st-cond
 }
 
 html[data-st-recon-a="1"] #stCondPill :is(.st-cond-chunk, .chunk) small {
-  font-size: 0.72rem;
-  font-weight: 550;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--rb-a-muted);
 }
 
 html[data-st-recon-a="1"] #stCondPill :is(.st-cond-chunk, .chunk) b,
 html[data-st-recon-a="1"] #stCondPill :is(.st-cond-chunk, .chunk) strong {
+  font-size: 1rem;
   font-weight: 680;
   color: var(--rb-a-ink);
   font-variant-numeric: tabular-nums;
@@ -1083,21 +1085,24 @@ html[data-st-recon-a="1"] #stCondPill[aria-expanded="true"] :is(.st-cond-chev, s
 
 html[data-st-recon-a="1"] #stCondAnchor {
   pointer-events: auto;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 0.25rem;
   overflow-wrap: break-word;
   word-break: normal;
-  min-height: 32px;
+  min-height: 44px;
+  min-width: 44px;
   max-width: 100%;
-  padding: 0.25rem 0.7rem;
-  border-radius: 9999px;
+  padding: 0.3rem 0.75rem;
+  border-radius: 22px;
   background: var(--rb-a-pill-bg);
   border: 1px solid var(--rb-a-line);
   box-shadow: var(--rb-a-shadow-pill);
   color: var(--rb-a-ink);
-  font-size: 0.8rem;
+  font-size: 1rem;
   font-weight: 600;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
+  line-height: 1.18;
 }
 
 html[data-st-recon-a="1"] #stCondAnchor :is(b, strong) {
@@ -1119,9 +1124,9 @@ html[data-st-recon-a="1"] #stCondCenterBtn {
   border: 1px solid var(--rb-a-line-strong);
   box-shadow: var(--rb-a-shadow-pill);
   color: var(--rb-a-ink);
-  font-size: 0.82rem;
+  font-size: 1rem;
   font-weight: 650;
-  line-height: 1.2;
+  line-height: 1.15;
   cursor: pointer;
   transition: background-color 0.16s ease, border-color 0.16s ease;
 }
@@ -1145,12 +1150,16 @@ html[data-st-recon-a="1"] #stCondCenterBtn:focus-visible {
 
 /* Keep collapsed left sheet & region button clear below the Conditions pill on desktop */
 @media (min-width: 900px) and (min-height: 580px) {
+  html[data-st-recon-a="1"] body > :is(#stCondHud, #stCondBar, #stCondDock, .st-cond-hud, .st-cond-bar, .st-cond-wrap),
+  html[data-st-recon-a="1"] body > div:has(> #stCondPill) {
+    max-width: min(476px, calc(100vw - 24px - var(--safe-l, 0px) - var(--safe-r, 0px)));
+  }
   html[data-st-recon-a="1"] body #sheet.desk-collapsed:not([hidden]) {
-    top: calc(var(--below-wx, 100px) + 114px);
-    max-height: calc(100dvh - var(--below-wx, 100px) - 130px);
+    top: calc(var(--below-wx, 100px) + 184px);
+    max-height: calc(100dvh - var(--below-wx, 100px) - 200px);
   }
   html[data-st-recon-a="1"] body #stRegionJump {
-    top: calc(var(--below-wx, 100px) + 114px);
+    top: calc(var(--below-wx, 100px) + 184px);
   }
 }
 
@@ -1704,27 +1713,101 @@ html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-sources, .st-cond-foot) a {
     display: none;
   }
 
+  html[data-st-recon-a="1"] body > :is(#stCondHud, #stCondBar, #stCondDock, .st-cond-hud, .st-cond-bar, .st-cond-wrap),
+  html[data-st-recon-a="1"] body > div:has(> #stCondPill) {
+    top: calc(var(--below-wx, 92px) + 2px);
+    left: max(6px, var(--safe-l, 0px));
+    gap: 4px;
+    max-width: calc(100vw - 12px - var(--safe-l, 0px) - var(--safe-r, 0px));
+    width: calc(100vw - 12px - var(--safe-l, 0px) - var(--safe-r, 0px));
+  }
+
   html[data-st-recon-a="1"] #stCondPill {
-    width: calc(100vw - 18px - var(--safe-l, 0px) - var(--safe-r, 0px));
-    grid-template-columns: repeat(3, minmax(0, 1fr)) 32px;
-    padding-left: 0.3rem;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 26px;
+    padding: 2px 2px 2px 0.25rem;
+    border-radius: 18px;
   }
 
   html[data-st-recon-a="1"] #stCondPill :is(.st-cond-chunk, .chunk) {
-    font-size: 0.82rem;
-    padding: 0.2rem 0.2rem;
+    font-size: 1rem;
+    line-height: 1.12;
+    padding: 0.15rem 0.16rem;
+  }
+
+  html[data-st-recon-a="1"] body.card-open .st-cond-anchor-row,
+  html[data-st-recon-a="1"] body.card-open > div:has(> #stCondPill) > :has(> #stCondAnchor) {
+    width: 100%;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  html[data-st-recon-a="1"] body.card-open #stCondAnchor {
+    max-width: calc(50% - 24px);
+    font-size: 1rem;
+    line-height: 1.12;
+    padding: 4px 8px;
+    border-radius: 14px;
+  }
+
+  html[data-st-recon-a="1"] body.card-open #stCondCenterBtn {
+    max-width: calc(50% - 24px);
+    font-size: 1rem;
+    line-height: 1.1;
+    padding: 4px 8px;
+    border-radius: 14px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 390px) {
+  html[data-st-recon-a="1"] body #stModes {
+    padding-inline: 2px;
+    gap: 1px;
+  }
+
+  html[data-st-recon-a="1"] body #stModes .stm-views .stm-pill {
+    padding-inline: 4px;
+  }
+
+  html[data-st-recon-a="1"] body #stModes .wxstrip {
+    flex: 1 0 auto;
+    min-width: 82px;
+    padding: 2px 5px;
+    height: auto;
+    min-height: 44px;
+    overflow: visible;
+  }
+
+  html[data-st-recon-a="1"] body #stModes .wxstrip::before {
+    inset: 1px 0;
+    border-radius: 12px;
+  }
+
+  html[data-st-recon-a="1"] body #stModes .wxstrip .wx-warn-off,
+  html[data-st-recon-a="1"] body #stModes .wxstrip .wx-warn-short {
+    font-size: 16px;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
   }
 }
 
 @media (max-width: 360px) {
   html[data-st-recon-a="1"] #stCondPill {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) 26px;
-    padding-left: 0.2rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 22px;
+    padding: 2px 1px 2px 0.15rem;
   }
 
   html[data-st-recon-a="1"] #stCondPill :is(.st-cond-chunk, .chunk) {
-    font-size: 0.78rem;
-    padding: 0.18rem 0.12rem;
+    font-size: 1rem;
+    line-height: 1.1;
+    padding: 0.12rem 0.1rem;
+    letter-spacing: -0.02em;
   }
 }
 
@@ -1789,20 +1872,21 @@ html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-sources, .st-cond-foot) a {
   }
 }
 
-/* COUNTY-31: Recon A clickable county labels (below real fishing markers) & >=16px readings/core facts */
+/* COUNTY-31 / WEATHER-31: Recon A clickable county labels (>=44x44px hit box, below real fishing markers) & >=16px readings/core facts */
 html[data-st-recon-a="1"] #map .st-county-label {
   z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 28px;
-  padding: 2px 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
   border-radius: 999px;
   border: 1px solid rgba(27, 43, 39, 0.32);
-  background: rgba(248, 243, 230, 0.86);
+  background: rgba(248, 243, 230, 0.88);
   color: #1B2B27;
-  font: 700 12px/1.1 var(--sans, system-ui, sans-serif);
-  letter-spacing: 0.04em;
+  font: 700 16px/1.1 var(--sans, system-ui, sans-serif);
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   cursor: pointer;
   white-space: nowrap;
@@ -1852,9 +1936,9 @@ html[data-st-recon-a="1"] .st-county-src {
   color: var(--rb-a-muted);
 }
 
-/* COUNTY-31: >=16px computed minimum on Recon A readings and core facts */
-html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-a-fact-v, .rb-facts-grid dd, .rb-fact span, .rb-a-answer, .rb-a-access p, .rb-access-note, .rb-banner),
-html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-val, .st-cond-reading, .st-cond-big, td, .st-cond-daylight-info, .st-cond-fresh-note, .st-cond-alert) {
+/* COUNTY-31 / WEATHER-31: >=16px computed minimum on Recon A readings, advisories, and core facts */
+html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-a-fact-v, .rb-facts-grid dd, .rb-fact span, .rb-a-answer, .rb-a-access p, .rb-access-note, .rb-banner, .rb-meta, .rb-live-chips, .rb-a-signal, .rb-a-alerts, .rb-em, .wxnote, .wx-stale-banner),
+html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-val, .st-cond-reading, .st-cond-big, td, .st-cond-daylight-info, .st-cond-fresh-note, .st-cond-alert, .wxnote, .wx-stale-banner) {
   font-size: 1rem;
   line-height: 1.4;
 }
