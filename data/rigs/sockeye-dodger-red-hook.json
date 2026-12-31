@@ -34,7 +34,7 @@
     },
     {
       "name": "Bare red hook(s)",
-      "note": "Size 1 to 4/0, one hook or two in tandem."
+      "note": "Size 1 to 4/0. Use a single factory-barbless hook or two in tandem where both hooks are permitted."
     }
   ],
   "diagram": "rigs/sockeye-dodger-red-hook.svg",
@@ -78,8 +78,8 @@
       "source": 3
     },
     {
-      "text": "Rules differ by water: Lake Wenatchee rules have allowed up to three barbless hooks and no bait or scent.",
-      "source": 1
+      "text": "Check the rules for your water and species before choosing hooks or bait.",
+      "source": 4
     },
     {
       "text": "Sockeye seasons open by emergency rule. Check WDFW rules before every trip.",

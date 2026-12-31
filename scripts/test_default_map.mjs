@@ -18,7 +18,9 @@ test("Default map layers: simple contours, WDFW Marine Areas, live currents, sou
   assert.doesNotMatch(html, /data-layer="bands"[^>]*checked/, "Depth bands default OFF");
   assert.doesNotMatch(html, /data-layer="chart"[^>]*checked/, "Nautical chart default OFF");
   assert.doesNotMatch(html, /name="base"\s+value="sat"[^>]*checked/, "Satellite default OFF");
-  assert.doesNotMatch(depth, /type:\s*"fill"|id:\s*"bands"/, "Depth shading absent even with target highlighting on");
+  assert.match(depth, /source-layer":\s*"bands"/, "True PMTiles bands fills enabled in depth.js");
+  assert.match(depth, /id:\s*"depth-bands"/, "depth-bands fill layer mounted");
+  assert.match(depth, /id:\s*"depth-target"/, "warm-brass target band highlight mounted");
 
   // WDFW Marine Area boundary lines ON (shared-edge LineStrings only, fail closed), Shellfish closures OFF
   assert.match(overlays, /want\s*=\s*\{\s*sh:\s*false,\s*ma:\s*true\s*\}/, "Marine areas default ON, shellfish OFF");

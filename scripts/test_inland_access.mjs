@@ -15,7 +15,12 @@ function makePage() {
   }}};
   const document={head:{appendChild(){}},createElement:()=>({}),addEventListener(){},getElementById:()=>null};
   const localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)};
-  const ctx=vm.createContext({window,document,localStorage,URL,navigator:{onLine:true}});
+  const writes=[];
+  document.currentScript={src:"https://preview.invalid/SalishTides/public-share.js"};
+  window.location={origin:"https://preview.invalid"};
+  const ctx=vm.createContext({window,document,localStorage,URL,
+    navigator:{onLine:true,clipboard:{async writeText(text){writes.push(text);}}}});
+  vm.runInContext(read('site/public-share.js'),ctx);
   vm.runInContext(recon,ctx);
   const R=window.SalishRecon;
   function toggle(spec){
@@ -24,31 +29,58 @@ function makePage() {
     R.wire({querySelector:()=>root,setAttribute(){}},spec);
     click({target:{closest:s=>s==='[data-rb-wp]'?{classList:{toggle(){}},setAttribute(){}}:null}});
   }
-  return {window,ctx,R,routes,toggle,store};
+  function publicCopy(spec) {
+    const node=()=>({attrs:{},setAttribute(k,v){this.attrs[k]=v;},getAttribute(k){return this.attrs[k];}});
+    const root=node(),host=node(),button=node();
+    let click;
+    root.querySelector=s=>s==='[data-rb-ddm]'?button:null;
+    root.addEventListener=(type,fn)=>{if(type==='click') click=fn;};
+    host.querySelector=()=>root;
+    R.wire(host,spec);
+    assert.equal(button.disabled,false,'public marker enables Copy');
+    const before=writes.length;
+    click({target:{closest:s=>s==='[data-rb-ddm]'?button:null}});
+    assert.equal(writes.length,before+1);
+    assert.equal(button.getAttribute('aria-label'),'Copy public coordinates '+writes.at(-1));
+    return writes.at(-1);
+  }
+  return {window,ctx,R,routes,toggle,store,publicCopy};
 }
-test('47 freshwater locations are water markers, six are list-only, none are access coordinates',()=>{
-  const {R,routes}=makePage();
+test('48 freshwater markers, six list-only waters and one address-only pier never supply driving coordinates',()=>{
+  const {R,routes,window,publicCopy}=makePage();
   const counts={};
-  for(const w of json('site/data/waters.json').waters){
+  const {waters}=json('site/data/waters.json');
+  window.SalishWaters={waters:()=>waters};
+  for(const w of waters){
     const type=w.coords?.point||'none';
     counts[type]=(counts[type]||0)+1;
-    const html=R.render({name:w.name,kind:w.type,lat:w.lat??NaN,lon:w.lon??NaN,coords:w.coords});
+    const spec={id:'water:'+w.id,name:w.name,kind:w.type,lat:w.lat??NaN,lon:w.lon??NaN,coords:w.coords,accessPoint:w.accessPoint};
+    const html=R.render(spec);
     assert.doesNotMatch(html,/google\.com\/maps\/dir|>Directions/,w.id);
     if(w.lat!=null){
       assert.match(html,/data-rb-wp=/);
-      assert.match(html,/data-rb-ddm=/);
-      assert.match(html,/No public access point is verified/);
-    }
+      assert.match(html,/data-rb-ddm="1" aria-label="Copy public coordinates" disabled/);
+      assert.equal(publicCopy(spec),R.formatDDM(w.lat,w.lon),w.id);
+      if(w.id==='ballinger-lake'){
+        assert.equal(w.coords.point,'lake center');
+        assert.match(html,/23600 Lakeview Drive/);
+        assert.match(html,/Fishing pier on the northeast shore/);
+        assert.match(html,/Driving entrance coordinates unverified/);
+        assert.doesNotMatch(html,/23000 Lakeview Drive|No public access point is verified/);
+      } else assert.match(html,/No public access point is verified/);
+    } else assert.doesNotMatch(html,/data-rb-ddm=/);
   }
-  assert.deepEqual(counts,{'stream mouth':33,'lake point':14,none:6});
+  assert.deepEqual(counts,{'stream mouth':33,'lake point':14,'lake center':1,none:6});
   assert.deepEqual(routes,[]);
 });
 for (const kind of ['river','lake']) test(kind+' only routes to an explicitly sourced access point',()=>{
-  const {R,routes,toggle}=makePage();
+  const {R,routes,toggle,window,publicCopy}=makePage();
   const marker={kind,name:'Marker',lat:47,lon:-122,id:'water:test',when:{banner:{title:'Notice',text:'Access limited'}}};
+  window.SalishWaters={waters:()=>[{id:'test',type:kind,lat:47,lon:-122,name:marker.name}]};
   const entry={lat:47.125,lon:-122.25,source:{title:'Landing & ramp',url:'https://example.org/entry'}};
   for(const accessPoint of [null,{}, {lat:47.1,lon:-122.2}, {...entry,lat:null}, {...entry,lon:-190},
-      {...entry,source:{title:'Record',url:'javascript:invalid'}}]){
+    {...entry,lat:marker.lat,lon:marker.lon},{...entry,type:'address',address:'Example facility'},
+    {...entry,source:{title:'Record',url:'javascript:invalid'}}]){
     const h=R.render({...marker,accessPoint});
     assert.doesNotMatch(h,/maps\/dir/);
     assert.ok(h.indexOf('Access limited')>0 && h.indexOf('Access limited')<h.indexOf('data-rb-wp='));
@@ -59,7 +91,7 @@ for (const kind of ['river','lake']) test(kind+' only routes to an explicitly so
   assert.match(h,/destination=47.125,-122.25/);
   assert.match(h,/Landing &amp; ramp/);
   assert.ok(h.indexOf('Access limited')<h.indexOf('maps/dir'));
-  assert.match(h,/data-rb-ddm="47° 00\.000/);
+  assert.equal(publicCopy(sourced),"47° 00.000' N, 122° 00.000' W");
   toggle(sourced);
   assert.deepEqual([R.waypoints()[0].lat,R.waypoints()[0].lon],[47,-122]);
 });

@@ -56,15 +56,25 @@ test("polish.css .st-state-error and .st-state-offline composite over opaque car
   assert.match(titleMatch[1], /var\(--st-status-biotoxin-deep\)/, "Light .st-state-title must use --st-status-biotoxin-deep for >=4.5:1 contrast");
 });
 
+function resolveToken(block, name, depth = 0) {
+  if (depth > 8) throw new Error(`cyclic CSS token ${name}`);
+  const m = block.match(new RegExp(`${name}:\\s*([^;]+);`));
+  assert.ok(m, `${name} must exist in tokens.css`);
+  const val = m[1].trim();
+  const vm = val.match(/^var\((--[a-zA-Z0-9-]+)\)$/);
+  return vm ? resolveToken(block, vm[1], depth + 1) : val;
+}
+
 test("composited Light & Dark error state boxes clear WCAG 2.2 AA (>= 4.5:1) for both title and body text", () => {
-  // Verify token values from tokens.css
+  // Verify token values from tokens.css (resolving var(...) aliases to true Paper/Cover values)
   const lightBlock = tokensCss.split('html[data-theme="light"]')[1];
   assert.ok(lightBlock, "Light theme block must exist in tokens.css");
-  const cardLight = hexToRgb(lightBlock.match(/--st-board-elevated:\s*(#[0-9A-Fa-f]{6})/)[1]);
-  const warnDeepLight = hexToRgb(lightBlock.match(/--st-status-biotoxin-deep:\s*(#[0-9A-Fa-f]{6})/)[1]);
-  const mutedLight = hexToRgb(lightBlock.match(/--st-ink-secondary-light:\s*(#[0-9A-Fa-f]{6})/)[1]);
-  const softLightM = lightBlock.match(/--st-signal-warn-soft:\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/);
-  assert.ok(softLightM, "--st-signal-warn-soft rgba must exist in Light theme");
+  const cardLight = hexToRgb(resolveToken(lightBlock, "--st-board-elevated"));
+  const warnDeepLight = hexToRgb(resolveToken(lightBlock, "--st-status-biotoxin-deep"));
+  const mutedLight = hexToRgb(resolveToken(lightBlock, "--st-ink-secondary-light"));
+  const softLightVal = resolveToken(lightBlock, "--st-signal-warn-soft");
+  const softLightM = softLightVal.match(/rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/);
+  assert.ok(softLightM, `--st-signal-warn-soft rgba must exist in Light theme (got ${softLightVal})`);
   const softLight = [+softLightM[1], +softLightM[2], +softLightM[3], +softLightM[4]];
   const lightBg = blend(softLight, cardLight);
 
@@ -74,10 +84,11 @@ test("composited Light & Dark error state boxes clear WCAG 2.2 AA (>= 4.5:1) for
   assert.ok(lightBodyRatio >= 4.5, `Light error body contrast ${lightBodyRatio.toFixed(2)}:1 must be >= 4.5:1`);
 
   const darkBlock = tokensCss.split('html[data-theme="light"]')[0];
-  const cardDark = hexToRgb(darkBlock.match(/--st-board-elevated:\s*(#[0-9A-Fa-f]{6})/)[1]);
-  const warnDark = hexToRgb(darkBlock.match(/--st-status-biotoxin:\s*(#[0-9A-Fa-f]{6})/)[1]);
-  const mutedDark = hexToRgb(darkBlock.match(/--st-ink-muted:\s*(#[0-9A-Fa-f]{6})/)[1]);
-  const softDarkM = darkBlock.match(/--st-signal-warn-soft:\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/);
+  const cardDark = hexToRgb(resolveToken(darkBlock, "--st-board-elevated"));
+  const warnDark = hexToRgb(resolveToken(darkBlock, "--st-status-biotoxin"));
+  const mutedDark = hexToRgb(resolveToken(darkBlock, "--st-ink-muted"));
+  const softDarkVal = resolveToken(darkBlock, "--st-signal-warn-soft");
+  const softDarkM = softDarkVal.match(/rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/);
   const softDark = [+softDarkM[1], +softDarkM[2], +softDarkM[3], +softDarkM[4]];
   const darkBg = blend(softDark, cardDark);
 

@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "notes": "Public Washington State Register (WSR) emergency-rule repealers and separately evaluated successor clauses. Advisory/gating reference only; never establishes permission to fish.",
+  "records": [
+    {
+      "wsr_number": "26-21-018",
+      "order_id": "26-224",
+      "filed_date": "2026-10-09",
+      "effective_date": "2026-10-10",
+      "adopts_wac": "WAC 220-330-04000Z",
+      "amends_wac": "WAC 220-330-040",
+      "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2026/21/26-21-018.htm",
+      "repealers": [
+        {
+          "wac": "WAC 220-330-04000Y",
+          "order_id": "26-208",
+          "effective_date": "2026-10-10"
+        }
+      ],
+      "clauses": [
+        {
+          "id": "wsr-26-21-018-s1-allow",
+          "title": "WSR 26-21-018 (Order 26-224 / WAC 220-330-04000Z) winter recreational crab season",
+          "action": "allow",
+          "species": ["crab", "dungeness"],
+          "effective_start": "2026-10-10",
+          "effective_end": "2026-12-31",
+          "scope": {
+            "unit_ids": ["ma:4/east-of-bonilla-tatoosh", "ma:5", "ma:6", "ma:7", "ma:8-1", "ma:8-2", "ma:9", "ma:12/north-ayock"],
+            "sub_area_ids": ["ma:4/east-of-bonilla-tatoosh", "ma:12/north-ayock"],
+            "marine_area_codes": ["5", "6", "7", "8-1", "8-2", "9"],
+            "partial_areas": [],
+            "wsr_numbers": ["26-21-018"],
+            "location_source": "explicit_field",
+            "unresolved": false
+          }
+        },
+        {
+          "id": "wsr-26-21-018-s4-closed",
+          "title": "WSR 26-21-018 (WAC 220-330-04000Z) crab closed until further notice",
+          "action": "closure",
+          "species": ["crab", "dungeness"],
+          "effective_start": "2026-10-10",
+          "effective_end": "2026-12-31",
+          "until_further_notice": true,
+          "rule_text": "Closed until further notice under WSR 26-21-018 (WAC 220-330-04000Z).",
+          "scope": {
+            "unit_ids": ["ma:10", "ma:11", "ma:12/south-ayock", "ma:13"],
+            "sub_area_ids": ["ma:12/south-ayock"],
+            "marine_area_codes": ["10", "11", "13"],
+            "partial_areas": [],
+            "wsr_numbers": ["26-21-018"],
+            "location_source": "explicit_field",
+            "unresolved": false
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -88,7 +88,7 @@ class Tables(unittest.TestCase):
 APP_JS = """(function () {
   "use strict";
   var HOUR = 3600000;
-  var map = new maplibregl.Map({ center: [-122.48, 47.78] });
+  var map = new maplibregl.Map({ center: [-122.46, 47.80] });
   var bootStale = false;
   var BOOT_MAX_AGE = 2 * 3600000;
   function currentState(st, now) {
@@ -107,7 +107,8 @@ WIND_RANGE = cm.MIRRORS[-1]
 
 class Values(unittest.TestCase):
     def setUp(self):
-        self.t = Tree().put("site/app.js", APP_JS).put("scripts/fetch_boot.py", "HOME_CENTRE = (47.78, -122.48)\n")
+        self.t = Tree().put("site/app.js", APP_JS).put("scripts/fetch_boot.py", "HOME_CENTRE = (47.80, -122.46)\n")
+        self.t.put("site/map-start.js", "return { center: [-122.46, 47.80] };\n")
         self.home(*HOME)
         self.wind_range(15)
 
@@ -129,8 +130,12 @@ class Values(unittest.TestCase):
 
     def test_the_centre_is_compared_as_lat_lon_whichever_way_each_file_writes_it(self):
         self.assertEqual(cm.compare(self.t.dir, CENTRE), [])
-        self.t.put("scripts/fetch_boot.py", "HOME_CENTRE = (-122.48, 47.78)\n")
-        self.assertRegex(cm.compare(self.t.dir, CENTRE)[0], r"site/app\.js says \(47\.78, -122\.48\) but scripts/fetch_boot\.py says \(-122\.48, 47\.78\)")
+        self.t.put("scripts/fetch_boot.py", "HOME_CENTRE = (-122.46, 47.80)\n")
+        self.assertRegex(cm.compare(self.t.dir, CENTRE)[0], r"site/app\.js says \(47\.8, -122\.46\) but scripts/fetch_boot\.py says \(-122\.46, 47\.8\)")
+
+    def test_the_preview_cannot_drift_from_the_interactive_chart(self):
+        self.t.put("site/map-start.js", "return { center: [-122.48, 47.78] };\n")
+        self.assertIn("site/map-start.js", cm.compare(self.t.dir, CENTRE)[0])
 
     def test_boot_s_freshness_window_is_the_same_on_the_map_and_on_home(self):
         self.assertEqual(cm.compare(self.t.dir, WINDOW), [])

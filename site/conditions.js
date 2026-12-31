@@ -83,24 +83,24 @@
   var css = document.createElement("style");
   css.id = "conditions-css";
   css.textContent = [
-    ".cx{margin:12px 0 0;padding:10px 12px;border-radius:12px;border:1px solid var(--st-chalk-line,rgba(241,245,249,.12));background:var(--st-board-elevated,#0F1622)}",
-    ".cx-k{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--st-chalk-muted,#94A3B8)}",
+    ".cx{margin:12px 0 0;padding:10px 12px;border-radius:var(--st-radius-card,12px);border:1px solid var(--st-divider-passive,var(--st-chalk-line,rgba(27,43,39,.14)));background:var(--st-board-elevated,#F8F3E6)}",
+    ".cx-k{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--st-chalk-muted,var(--st-ink-muted,#4E5F5A))}",
     ".cx-k span{font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     ".cx-v{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;font-size:14px}",
     ".cx-v b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}",
-    ".cx-v small{font-size:14px;color:var(--st-chalk-muted,#94A3B8)}",
+    ".cx-v small{font-size:14px;color:var(--st-chalk-muted,var(--st-ink-muted,#4E5F5A))}",
     ".cx-m{white-space:nowrap}",
-    ".cx-sub{margin:0 0 4px;font-size:14px;color:var(--st-chalk-muted,#94A3B8)}",
+    ".cx-sub{margin:0 0 4px;font-size:14px;color:var(--st-chalk-muted,var(--st-ink-muted,#4E5F5A))}",
     ".cx-tr{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:650}",
-    ".cx-tr.rising{color:var(--st-signal-active,#22D3EE)}.cx-tr.falling{color:var(--st-signal-warn,#F59E0B)}.cx-tr.steady{color:var(--st-chalk-muted,#94A3B8)}",
+    ".cx-tr.rising{color:var(--st-signal-active,#1F7F78)}.cx-tr.falling{color:var(--st-amber-ink,var(--st-signal-warn,#92400E))}.cx-tr.steady{color:var(--st-chalk-muted,var(--st-ink-muted,#4E5F5A))}",
     ".cx-tr svg{width:14px;height:14px}",
-    ".cx-f{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--st-chalk-muted,#94A3B8)}",
-    ".cx-f a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;white-space:nowrap;color:var(--st-signal-active,#22D3EE)}",
-    ".cx-old{color:var(--st-signal-warn,#F59E0B)}",
-    ".cx-reaches{margin:10px 0 0;padding:8px 0 0;border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.12))}",
-    ".cx-reach{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;padding:4px 0;font-size:12px;color:var(--st-chalk-muted,#94A3B8)}",
-    ".cx-reach b{color:var(--st-chalk-primary,#F1F5F9);font-weight:650;font-variant-numeric:tabular-nums}",
-    ".cx-reach a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--st-signal-active,#22D3EE);white-space:nowrap}",
+    ".cx-f{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--st-chalk-muted,var(--st-ink-muted,#4E5F5A))}",
+    ".cx-f a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;white-space:nowrap;color:var(--st-signal-active,#1F7F78)}",
+    ".cx-old{color:var(--st-amber-ink,var(--st-signal-warn,#92400E))}",
+    ".cx-reaches{margin:10px 0 0;padding:8px 0 0;border-top:1px solid var(--st-chalk-line,rgba(27,43,39,.14))}",
+    ".cx-reach{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;padding:4px 0;font-size:12px;color:var(--st-chalk-muted,var(--st-ink-muted,#4E5F5A))}",
+    ".cx-reach b{color:var(--st-chalk-primary,var(--st-ink-chalk,#1B2B27));font-weight:650;font-variant-numeric:tabular-nums}",
+    ".cx-reach a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--st-signal-active,#1F7F78);white-space:nowrap}",
     ".cx-list{list-style:none;margin:0;padding:0}",
     ".cx-list li{display:flex;align-items:baseline;gap:8px;padding:3px 0;font-size:14px}",
     ".cx-list li b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}",
@@ -109,17 +109,17 @@
     ".cx-sea{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:14px;line-height:1.35}",
     ".cx-sea svg{flex:none;width:18px;height:18px}",
     ".cx-sea small{display:block;font-size:12px;color:var(--muted)}.cx-sea a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;white-space:nowrap;color:var(--teal)}",
-    ".cx-lake .lk-now{margin:0;font:500 14px/1.35 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--st-chalk-primary,#F1F5F9)}.cx-lake .lk-now b{font-weight:700}",
+    ".cx-lake .lk-now{margin:0;font:500 14px/1.35 var(--st-font-sans,Inter,system-ui,sans-serif);font-variant-numeric:tabular-nums;color:var(--st-chalk-primary,var(--st-ink-chalk,#1B2B27))}.cx-lake .lk-now b{font-weight:700}",
     ".cx-lake details.lk-fold{margin:4px 0 0}",
-    ".cx-lake .lk-date{font-size:12px;color:var(--st-chalk-muted,#94A3B8);font-variant-numeric:tabular-nums}",
-    ".cx-lake summary.lk-more{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;font:600 14px/1.2 Inter,system-ui,sans-serif;color:var(--st-chalk-primary,#F1F5F9);border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14))}",
+    ".cx-lake .lk-date{font-size:12px;color:var(--st-chalk-muted,var(--st-ink-muted,#4E5F5A));font-variant-numeric:tabular-nums}",
+    ".cx-lake summary.lk-more{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;font:600 14px/1.2 var(--st-font-sans,Inter,system-ui,sans-serif);color:var(--st-chalk-primary,var(--st-ink-chalk,#1B2B27));border-top:1px solid var(--st-chalk-line,rgba(27,43,39,.14))}",
     ".cx-lake summary.lk-more::-webkit-details-marker{display:none}",
-    ".cx-lake summary.lk-more:focus-visible{outline:2px solid var(--st-signal-active,#22D3EE);outline-offset:2px}",
-    ".cx-lake summary.lk-more::after{content:'▾';font-size:14px;color:var(--st-chalk-muted,#94A3B8);margin-left:8px}.cx-lake details[open] summary.lk-more::after{transform:rotate(180deg)}",
+    ".cx-lake summary.lk-more:focus-visible{outline:2px solid var(--st-focus-ring,var(--st-signal-active,#C9A441));outline-offset:2px}",
+    ".cx-lake summary.lk-more::after{content:'▾';font-size:14px;color:var(--st-chalk-muted,var(--st-ink-muted,#4E5F5A));margin-left:8px}.cx-lake details[open] summary.lk-more::after{transform:rotate(180deg)}",
     ".cx-lake svg.st-chalk-plate .lk-line{stroke-width:1.5;stroke-dasharray:4 3}.cx-lake svg.st-chalk-plate .lk-end{text-anchor:end}",
-    ".cx-lake .lk-cap{margin:0;font-size:12px;line-height:1.4;color:var(--st-chalk-muted,#94A3B8)}",
-    ".cx-lake .lk-facts p{margin:4px 0 0;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;color:var(--st-chalk-primary,#F1F5F9)}",
-    ".cx-lake a.lk-src{display:inline-flex;align-items:center;min-height:44px;margin:2px 0 0;padding:0 14px;border:1px solid var(--st-chalk-guide,rgba(241,245,249,.26));border-radius:999px;font:600 14px/1 Inter,system-ui,sans-serif;color:var(--st-chalk-primary,#F1F5F9);text-decoration:none}"
+    ".cx-lake .lk-cap{margin:0;font-size:12px;line-height:1.4;color:var(--st-chalk-muted,var(--st-ink-muted,#4E5F5A))}",
+    ".cx-lake .lk-facts p{margin:4px 0 0;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;color:var(--st-chalk-primary,var(--st-ink-chalk,#1B2B27))}",
+    ".cx-lake a.lk-src{display:inline-flex;align-items:center;min-height:44px;margin:2px 0 0;padding:0 14px;border:1px solid var(--st-chalk-guide,rgba(27,43,39,.26));border-radius:999px;font:600 14px/1 var(--st-font-sans,Inter,system-ui,sans-serif);color:var(--st-chalk-primary,var(--st-ink-chalk,#1B2B27));text-decoration:none}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -209,9 +209,11 @@
     if (!v.length) {
       return '<div class="cx cx-river">' + head + '<p class="cx-f">' + USGS_GAP + '. <a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></p>' + extraBlock + "</div>";
     }
+    var riverScrubNote = (window.SalishTime && window.SalishTime.live && !window.SalishTime.live())
+      ? " · current observation only — not extrapolated" : "";
     return '<div class="cx cx-river">' + head + '<div class="cx-v">' + v.join("") + "</div>" +
       (tidalGauge(g, primaryId) ? '<p class="cx-f">' + TIDAL_NOTE + "</p>" : "") +
-      '<p class="cx-f">USGS · provisional · ' +
+      '<p class="cx-f">USGS · provisional' + esc(riverScrubNote) + ' · ' +
       '<a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></p>' + extraBlock + "</div>";
   }
 
@@ -500,10 +502,14 @@
     return best;
   }
   var THERMO = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#9FD3C7" stroke-width="2" stroke-linecap="round"><path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0Z"/><path d="M3 20c2-1.3 3.5-1.3 5 0" opacity=".7"/></svg>';
+  // The card element is reused for every location, even during a pending load.
+  var cardGeneration = 0;
   function onCard(e) {
+    var visit = ++cardGeneration;
     var d = e.detail || {}, el = d.el;
-    if (!el) return;
+    if (!el || d.isMarine === false) return;
     ready.then(function () {
+      if (visit !== cardGeneration || el.hidden || el.isConnected === false) return;
       var body = el.querySelector(".body");
       // Fresh-water cards (rivers, lakes, stocked lakes) get the river row instead.
       if (!body || body.querySelector(".cx-sea") || el.querySelector(".wpin,.st-pin,.wc,.cx-slot")) return;
@@ -528,6 +534,7 @@
     });
   }
   window.addEventListener("salish:card", onCard);
+  window.addEventListener("salish:card-close", function () { ++cardGeneration; });
 
   // ---- load ----
   var readyResolve;
@@ -557,6 +564,7 @@
   window.addEventListener("offline", fillSlots);
   window.addEventListener("online", reloadIfCached);
   window.addEventListener("salish:online", reloadIfCached);
+  window.addEventListener("salish:timechange", fillSlots);
   if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(loadConditions);
   else loadConditions();
 

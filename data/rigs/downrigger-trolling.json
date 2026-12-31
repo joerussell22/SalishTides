@@ -14,8 +14,8 @@
   "one_line": "A heavy ball on a cable takes your lure down, and a clip lets go when a fish bites.",
   "parts": [
     {
-      "name": "Downrigger + wire cable",
-      "note": "The counter measures cable out. Check ball depth on the sounder."
+      "name": "Cable and snubber",
+      "note": "The cable runs through a snubber to the ball’s top eye."
     },
     {
       "name": "Cannonball",
@@ -23,7 +23,7 @@
     },
     {
       "name": "Release clip",
-      "note": "Holds your fishing line just above the ball and pops open when a fish bites."
+      "note": "A short tether joins the clip to the rear fin eye. The clip holds the rod line."
     },
     {
       "name": "Rod + mainline",
@@ -51,12 +51,12 @@
     },
     {
       "n": 2,
-      "text": "Pinch the fishing line into the release clip, which sits on the cable just above the ball.",
+      "text": "Place the fishing line in the release clip on the short tether from the ball’s rear fin eye.",
       "svg": "rigs/downrigger-trolling-2.svg"
     },
     {
       "n": 3,
-      "text": "Lower the ball and check its depth on the sounder. Put the rod in the holder and reel up slack so the line is tight to the clip.",
+      "text": "Lower the ball and check its depth on sonar. The counter measures cable paid out. Put the rod in the holder and reel up slack until the line is tight to the clip.",
       "svg": "rigs/downrigger-trolling-3.svg"
     },
     {
@@ -83,7 +83,7 @@
       "source": 1
     },
     {
-      "text": "Cable drag means your gear runs a few feet above the counter reading. A release made for stacking has two clips so you can fish one bait deep and one shallow.",
+      "text": "Cable drag can leave the ball shallower than the length of cable paid out. Check depth on sonar.",
       "source": 3
     },
     {
@@ -95,7 +95,7 @@
       "source": 2
     },
     {
-      "text": "Hook rules (barbless, number of hooks) differ by marine area. Check the WDFW rules before you go.",
+      "text": "Check the rules for your water and species before choosing hooks or bait.",
       "source": 4
     }
   ],

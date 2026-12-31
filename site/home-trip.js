@@ -37,8 +37,8 @@
       var run = water.runs.find(function (r) { return r.species === target && season(r, m); });
       if (run) matches.push(water.name + " · " + timing(run, m));
     });
-    return "The selected place is on Puget Sound. " + (matches.length
-      ? "Typical freshwater patterns elsewhere in Washington include " + matches.slice(0, 2).join(" and ") + "."
+    return "Choose a specific lake or river on the chart. " + (matches.length
+      ? "Typical freshwater patterns in Washington include " + matches.slice(0, 2).join(" and ") + "."
       : "No matching freshwater runs listed this month.");
   }
   var byId = function (id) { return document.getElementById(id); };
@@ -60,12 +60,15 @@
   function paint(open) {
     var seq = ++generation, target = byId("planTarget").value, mode = byId("planMode").value;
     var m = byId("planMonth").selectedIndex + 1, area = byId("planArea").value;
+    var halibut = target === "halibut";
     var fresh = ["steelhead", "lake-trout", "walleye"].includes(target);
     var shell = target === "shellfish" || target === "crab";
-    var chapter = fresh ? (target === "steelhead" ? "rivers" : "lakes") : !shell && mode === "boat" ? "rigs" : "salt";
-    var names = { rivers: "Rivers", lakes: "Lakes", rigs: "Trolling rigs", salt: "Puget Sound" };
-    book.href = window.SalishPlan && window.SalishPlan.url ? window.SalishPlan.url("./book.html#ch-" + chapter) :
-      "./book.html?area=" + encodeURIComponent(area) + "#ch-" + chapter;
+    var water = byId("planWater") && byId("planWater").value;
+    if (water === "fresh" && !shell) fresh = true;
+    var chapter = halibut ? "coast" : fresh ? (target === "steelhead" ? "rivers" : "lakes") : !shell && mode === "boat" ? "rigs" : "salt";
+    var names = { coast: "Pacific coast", rivers: "Rivers", lakes: "Lakes", rigs: "Trolling rigs", salt: "Puget Sound" };
+    book.href = window.SalishPlan && window.SalishPlan.url ? window.SalishPlan.url("./read.html#ch-" + chapter) :
+      "./read.html" + (open ? "?area=" + encodeURIComponent(area) : "") + "#ch-" + chapter;
     book.textContent = "Field Book · " + names[chapter];
     result.hidden = !open;
     btn.setAttribute("aria-expanded", String(open));
@@ -74,8 +77,24 @@
     var output = byId("tripTiming"), note = byId("tripNote");
     byId("tripTitle").textContent = label("planTarget") + " in " + months[m - 1] + " · " + label("planArea");
     health.hidden = target !== "shellfish";
+    if (halibut) {
+      var west = area === "westport", day = byId("planDate") && byId("planDate").value;
+      var when = day && Number(day.slice(5,7)) === m ? day : months[m - 1];
+      byId("tripTitle").textContent = "Pacific halibut · " + (west ? "Westport" : "Neah Bay") + " · " + when;
+      output.textContent = west ? "Marine Area 2 · Westport–Ocean Shores" : "Access point for Marine Area 4 · North Coast. Check your exact fishing ground, subarea and current WDFW rules.";
+      note.textContent = "Check the season and emergency rules for your fishing date. A port alone doesn’t identify the fishing grounds.";
+      rules.href = "https://wdfw.wa.gov/fishing/regulations/halibut/" + (west ? "south-coast" : "north-coast");
+      rules.textContent = "Check " + (west ? "South" : "North") + " Coast dates at WDFW ↗";
+      return;
+    }
+    rules.textContent = "Check WDFW rules ↗";
     rules.href = "https://wdfw.wa.gov/fishing/" + (shell
       ? "shellfishing-regulations" + (target === "crab" ? "/crab" : "") : "regulations");
+    if ((water === "fresh" && shell) || (water === "salt" && ["walleye","lake-trout"].includes(target))) {
+      output.textContent = "That target and water type do not match the available calendar.";
+      note.textContent = "Change the water type or target to see matching timing.";
+      return;
+    }
     if (shell) {
       output.textContent = target === "crab" ? "Check the crab area and exact date on the WDFW calendar."
         : "Check your specific beach and date with WDFW and the state health department.";

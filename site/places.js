@@ -12,7 +12,7 @@
     beach: { label: "Beaches", chip: "BEACH", color: "#F2D16B", noun: "Beach", on: false }
   };
   // WDFW's own Marine Area names (data/marine_areas.csv); check_mirrors.py keeps this copy.
-  var AREA = { "9": "Admiralty Inlet", "10": "Seattle-Bremerton Area", "11": "Tacoma-Vashon Island", "12": "Hood Canal", "13": "South Puget Sound" };
+  var AREA = { "8-2": "Ports Susan and Gardner", "9": "Admiralty Inlet", "10": "Seattle-Bremerton Area", "11": "Tacoma-Vashon Island", "12": "Hood Canal", "13": "South Puget Sound" };
   var ECY_PAGE = "https://apps.ecology.wa.gov/coastalatlas/tools/PublicAccess.aspx";
   var WDFW_PAGE = "https://wdfw.wa.gov/places-to-go/water-access-sites";
 
@@ -311,7 +311,7 @@
       ' · <span data-dose-note="park">' + esc(notes.park) + '</span></p>' : "";
     return '<div class="rb-slot rb-beach-checks">' + preserveHtml + '<p>' + season + '</p><p>' + link(DOH_BEACH, "WA DOH") +
       ' · <span data-rb-biotoxin>Biotoxin status unknown. Check WA DOH today.</span></p>' +
-      park + '<p>' + esc(minusTide(tide, t)) + '</p></div>';
+      park + '<p data-rb-minus-tide>' + esc(minusTide(tide, t)) + '</p></div>';
   }
 
   function placeReconSpec(p, lng, lat) {
@@ -420,7 +420,8 @@
     var lim = typeof d.low_tide_limit_ft === "number" ? d.low_tide_limit_ft : null;
     var tInfo = nearestLocalTide(lat, lng, area, nowMs);
     var nowLines = [];
-    if (lim != null && tInfo) {
+    var hasHeight = !!(tInfo && !tInfo.unknown && !tInfo.stale && Number.isFinite(tInfo.h));
+    if (lim != null && hasHeight) {
       var ok = tInfo.h >= lim;
       nowLines.push({ text: "Tide · " + tInfo.name + " " + ft(tInfo.h) + " · " + (ok ? "above" : "below") + " " + ft(lim) + " limit", tone: ok ? "active" : "warn" });
     } else if (tInfo) {
@@ -435,11 +436,14 @@
     } else if (restricted) {
       answer = "Access restricted or unverified — verify entry before launching.";
       tone = "warn";
-    } else if (!stale && lim != null && tInfo) {
+    } else if (!stale && lim != null && hasHeight) {
       answer = (tInfo.h >= lim ? "Above " : "Below ") + ft(lim) + " low-tide limit";
       tone = tInfo.h >= lim ? "active" : "warn";
     } else if (d.status === "caution" || stale) {
       answer = "Check status before launching";
+      tone = "warn";
+    } else if (lim != null && !hasHeight) {
+      answer = "No verified tide height. Check the launch limit before going.";
       tone = "warn";
     } else {
       var feePart = feeClass === "free" ? "free launch" : feeClass === "paid" ? "fee required" : feeClass === "pass" ? "Discover Pass" : "";
@@ -500,7 +504,7 @@
       });
     }
     var accessUnknown = !!(restricted && d.status !== "closed");
-    var demoteDirections = stale || !!(d.status === "caution" && /road.*closed|launch.*closed/i.test(d.say || ""));
+    var demoteDirections = stale || d.status === "closed" || !!(d.status === "caution" && /road.*closed|launch.*closed/i.test(d.say || ""));
     return {
       id: "launch:" + (d.id || p.name),
       accessSource: accessUnknown ? launchAccessSource(p, srcs) : null,
@@ -519,7 +523,7 @@
       nowLines: nowLines,
       fish: d.nearby_fishing ? { lines: [{ k: "Nearby water", v: d.nearby_fishing }], foldLabel: "Nearby fishing" } : null,
       recon: (lim != null || reconFacts.length || ph) ? {
-        plate: lim != null ? { mode: "ramp", limitFt: lim, tideFt: tInfo ? tInfo.h : null, station: tInfo ? tInfo.name : "" } : null,
+        plate: lim != null ? { mode: "ramp", limitFt: lim, tideFt: hasHeight ? tInfo.h : null, station: tInfo ? tInfo.name : "" } : null,
         facts: reconFacts.slice(0, 3),
         photo: ph ? { url: ph.url, alt: ph.caption_note || "Photo of " + d.name, caption: ph.caption_note, author: ph.author, license: ph.license } : null
       } : null,
@@ -540,14 +544,32 @@
   var launchExpiry;
   var activeLaunchRefresh = null;
   var detailsReload = null;
+  var detailsReloadGen = 0;
   var detailsReconnectPending = false;
+  function clearLaunchRefresh() {
+    if (launchExpiry) { window.clearTimeout(launchExpiry); launchExpiry = null; }
+    activeLaunchRefresh = null;
+  }
+  function cardOpenForLaunch(card, expectedOpenSeq) {
+    if (!card || card.hidden || card.isConnected === false) return false;
+    var state = card.getAttribute ? card.getAttribute("data-card-state") : "";
+    if (state) {
+      if (state !== "opening" && state !== "open") return false;
+      if (expectedOpenSeq && card.getAttribute("data-card-open-seq") !== expectedOpenSeq) return false;
+      return true;
+    }
+    return !document.body || !document.body.classList || document.body.classList.contains("card-open");
+  }
   function reloadLaunchDetails() {
     if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) {
+      detailsReloadGen++;
+      detailsReload = null;
       if (typeof activeLaunchRefresh === "function") activeLaunchRefresh();
       return Promise.resolve(null);
     }
     if (!activeLaunchRefresh && DETAILS_META.missing) return Promise.resolve(null);
     if (detailsReload) return detailsReload;
+    var gen = ++detailsReloadGen;
     var req = typeof fetch === "function"
       ? fetch("./data/launch_details.json", { cache: "no-store" }).then(function (r) {
           if (!r || !r.ok || r.redirected) throw new Error("HTTP " + (r ? r.status : 0));
@@ -556,6 +578,7 @@
         })
       : getJSON("./data/launch_details.json");
     detailsReload = req.then(function (doc) {
+      if (gen !== detailsReloadGen) return null;
       DETAILS_META.fromCache = !!(doc && doc.__fromCache);
       indexDetails(doc);
       if (placesFC && allFeatures.length) {
@@ -574,6 +597,7 @@
       if (typeof activeLaunchRefresh === "function") activeLaunchRefresh();
       return doc;
     }).catch(function () {
+      if (gen !== detailsReloadGen) return null;
       DETAILS_META.fromCache = true;
       detailsReload = null;
       if (typeof activeLaunchRefresh === "function") activeLaunchRefresh();
@@ -586,6 +610,8 @@
     detailsReconnectPending = true;
     Promise.resolve().then(function () { detailsReconnectPending = false; });
     if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) {
+      detailsReloadGen++;
+      detailsReload = null;
       if (typeof activeLaunchRefresh === "function") activeLaunchRefresh();
       return;
     }
@@ -594,7 +620,11 @@
   window.addEventListener("online", onLaunchReconnect);
   window.addEventListener("salish:online", onLaunchReconnect);
   window.addEventListener("pageshow", onLaunchReconnect);
+  window.addEventListener("salish:card", clearLaunchRefresh);
+  window.addEventListener("salish:card-close", clearLaunchRefresh);
   window.addEventListener("offline", function () {
+    detailsReloadGen++;
+    detailsReload = null;
     if (typeof activeLaunchRefresh === "function") activeLaunchRefresh();
   });
   document.addEventListener("visibilitychange", function () {
@@ -605,17 +635,21 @@
     var card = document.getElementById("card");
     var shown = card && card.querySelector('[data-recon-brief="launch"]');
     if (!shown) return;
+    var openSeq = card && card.getAttribute ? (card.getAttribute("data-card-open-seq") || "") : "";
+    var hadDetail = !!detailFor(p.name, lat, lng);
+    clearLaunchRefresh();
     function scheduleExpiry() {
-      if (launchExpiry) window.clearTimeout(launchExpiry);
+      if (launchExpiry) { window.clearTimeout(launchExpiry); launchExpiry = null; }
       if (!detailsAreStale()) launchExpiry = window.setTimeout(refresh, Math.min(STALE_MS, DETAILS_META.expires - Date.now()));
     }
     function refresh() {
-      if (!shown.isConnected || card.hidden ||
-          !document.body.classList.contains("card-open") || card.querySelector("[data-recon-brief]") !== shown) {
-        if (activeLaunchRefresh === refresh) activeLaunchRefresh = null;
+      if (!shown.isConnected || !cardOpenForLaunch(card, openSeq) || card.querySelector("[data-recon-brief]") !== shown) {
+        if (activeLaunchRefresh === refresh) clearLaunchRefresh();
         return;
       }
-      if (!detailFor(p.name, lat, lng)) return;
+      var det = detailFor(p.name, lat, lng);
+      if (!det && !hadDetail) return;
+      hadDetail = !!det;
       var spec = placeReconSpec(p, lng, lat);
       var active = shown.contains(document.activeElement) ? document.activeElement : null;
       var template = document.createElement("template");
@@ -628,8 +662,14 @@
       next.querySelectorAll("details > summary").forEach(function (el) {
         if (expanded.indexOf(el.textContent) !== -1) el.parentNode.open = true;
       });
+      var weather = shown.querySelector && shown.querySelector("[data-rb-alerts]");
+      if (weather) {
+        var now = next.querySelector('[data-slot="now"]');
+        if (now) now.parentNode.insertBefore(weather, now);
+      }
       shown.replaceWith(next);
       shown = next;
+      shown._tideSite = { p: p, lng: lng, lat: lat, openSeq: openSeq };
       window.SalishRecon.wire(card, spec);
       if (active) {
         var same = Array.from(next.querySelectorAll("a,button,summary")).find(function (el) {
@@ -643,7 +683,7 @@
     }
     activeLaunchRefresh = refresh;
     if (!placesFC || DETAILS_META.missing) loadPlaces().then(refresh);
-    else if (detailFor(p.name, lat, lng)) scheduleExpiry();
+    else if (hadDetail) scheduleExpiry();
   }
   function placePublicId(p) {
     return p.kind + ":" + p.name;
@@ -651,9 +691,18 @@
   function openPlace(p, lng, lat, openCard, preserveCamera) {
     cancelLookup();
     // Use the place inventory key, not the detail feed's coordinate-based ID.
-    var opts = { ref: { kind: "place", id: placePublicId(p) }, preserveCamera: preserveCamera === true };
+    var pAccess = p.kind === "launch" ? ["boat", "crab"] : p.kind === "pier" ? ["shore", "crab"] : p.kind === "beach" ? ["shore", "clam"] : null;
+    var opts = {
+      ref: { kind: "place", id: placePublicId(p) },
+      placeCtx: { kind: "place", id: placePublicId(p), water: "salt", access: pAccess },
+      preserveCamera: preserveCamera === true
+    };
     if (window.SalishRecon) {
       window.SalishRecon.open(placeReconSpec(p, lng, lat), [lng, lat], opts);
+      var card = document.getElementById("card");
+      var brief = card && card.querySelector("[data-recon-brief]");
+      var openSeq = card && card.getAttribute ? (card.getAttribute("data-card-open-seq") || "") : "";
+      if (brief) brief._tideSite = { p: p, lng: lng, lat: lat, openSeq: openSeq };
       if (p.kind === "launch") updateLaunchWhenReady(p, lng, lat);
     } else {
       openCard(placeCard(p, lng, lat), [lng, lat], opts);
@@ -765,7 +814,37 @@
     return when + "<b>" + ft(info.h) + "</b> — " + (info.h >= limit ? "above" : "below") + " the launch limit" + station;
   }
   function refreshTide() {
+    // Recompute only the time-dependent content of the open Recon card.
+    // Keep the wired actions, wind, advisory host and biotoxin status in place.
+    var card = document.getElementById("card");
+    var cardState = card && card.getAttribute ? card.getAttribute("data-card-state") : "";
+    var cardLive = card && !card.hidden && card.isConnected !== false &&
+      (!cardState || cardState === "opening" || cardState === "open");
+    var brief = cardLive && card.querySelector("[data-recon-brief]");
+    var site = brief && brief._tideSite;
+    if (site && site.openSeq && cardState && card.getAttribute("data-card-open-seq") !== site.openSeq) site = null;
+    if (site && window.SalishRecon) {
+      var template = document.createElement("template");
+      template.innerHTML = window.SalishRecon.render(placeReconSpec(site.p, site.lng, site.lat));
+      var next = template.content.firstElementChild;
+      ["[data-rb-answer]", ".rb-plate", "[data-rb-minus-tide]"].forEach(function (selector) {
+        var before = brief.querySelector(selector), after = next.querySelector(selector);
+        if (before && after) before.replaceWith(after);
+      });
+      var list = brief.querySelector("[data-rb-now]"), nextList = next.querySelector("[data-rb-now]");
+      if (list && nextList) {
+        var wind = list.querySelector("[data-rb-wind]");
+        if (wind) nextList.appendChild(wind);
+        list.replaceWith(nextList);
+        nextList.parentNode.hidden = !nextList.children.length;
+      }
+    }
     document.querySelectorAll(".ld-tide[data-limit] .now").forEach(function (el) {
+      var hostCard = el.closest && el.closest("#card");
+      if (hostCard) {
+        var hs = hostCard.getAttribute ? hostCard.getAttribute("data-card-state") : "";
+        if (hostCard.hidden || (hs && hs !== "opening" && hs !== "open")) return;
+      }
       var p = el.parentNode;
       var html = tideNowHTML(+p.getAttribute("data-limit"), +p.getAttribute("data-lat"), +p.getAttribute("data-lon"), p.getAttribute("data-area") || "");
       el.innerHTML = html; el.hidden = !html;
@@ -844,33 +923,6 @@
       '<p class="src">Researched from the sources listed; check posted rules and conditions on site. Picture above: USGS imagery.</p></div>';
   }
 
-  // Map icons drawn on a canvas (no sprite files to fetch).
-  function drawIcon(kind, muted) {
-    var r = 2, s = 30 * r, c = document.createElement("canvas");
-    c.width = c.height = s;
-    var g = c.getContext("2d");
-    if (muted) g.globalAlpha = 0.7; // closed launch: grey, softer, same shape
-    g.fillStyle = muted ? "#6E7884" : KINDS[kind].color;
-    g.strokeStyle = muted ? "#C9D1D9" : "#fff";
-    g.lineWidth = 2.5 * r;
-    g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 2 * r, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.strokeStyle = "#0F141A"; g.fillStyle = "#0F141A"; g.lineWidth = 2.2 * r; g.lineCap = "round"; g.lineJoin = "round";
-    g.save(); g.translate(s / 2, s / 2); g.scale(r, r);
-    g.beginPath();
-    if (kind === "launch") { // boat on a ramp
-      g.moveTo(-8, 1); g.lineTo(8, 1); g.lineTo(5, 5); g.lineTo(-5, 5); g.closePath(); g.fill();
-      g.moveTo(0, 1); g.lineTo(0, -7); g.lineTo(5, -1); g.closePath(); g.fill();
-    } else if (kind === "pier") { // deck on pilings over a wave
-      g.moveTo(-8, -3); g.lineTo(8, -3); g.moveTo(-5, -3); g.lineTo(-5, 3); g.moveTo(0, -3); g.lineTo(0, 3); g.moveTo(5, -3); g.lineTo(5, 3); g.stroke();
-      g.beginPath(); g.moveTo(-8, 6.5); g.quadraticCurveTo(-4, 4, 0, 6.5); g.quadraticCurveTo(4, 9, 8, 6.5); g.stroke();
-    } else { // beach umbrella over sand
-      g.moveTo(-7, -1); g.quadraticCurveTo(0, -11, 7, -1); g.closePath(); g.fill();
-      g.beginPath(); g.moveTo(0, -1); g.lineTo(0, 6); g.moveTo(-8, 6.5); g.lineTo(8, 6.5); g.stroke();
-    }
-    g.restore();
-    return { width: s, height: s, data: g.getImageData(0, 0, s, s).data };
-  }
-
   var tapLayers = window.SalishTapLayers = window.SalishTapLayers || [];
   var placesP = null, placesFC = null, mounted = {};
 
@@ -908,18 +960,23 @@
     return placesP;
   }
 
-  function setKindVisible(map, openCard, kind, on) {
+  var placeLayers = ["-cl", "-cn", "-hit", "-pt", "-st-dot", "-lab"];
+  function setKindVisible(map, kind, on) {
     var id = "pl-" + kind;
+    function show(vis) {
+      placeLayers.forEach(function (s) {
+        if (map.getLayer(id + s)) map.setLayoutProperty(id + s, "visibility", vis);
+      });
+    }
     if (!on) {
-      if (mounted[kind]) ["-cl", "-cn", "-hit", "-pt", "-lab"].forEach(function (s) { if (map.getLayer(id + s)) map.setLayoutProperty(id + s, "visibility", "none"); });
+      if (mounted[kind]) show("none");
       return;
     }
     loadPlaces().then(function (fc) {
       if (!fc) return;
-      if (!mounted[kind]) addKind(map, openCard, kind, fc);
+      if (!mounted[kind]) addKind(map, kind, fc);
       var box = document.querySelector('input[data-place="' + kind + '"]');
-      var vis = (!box || box.checked) ? "visible" : "none";
-      ["-cl", "-cn", "-hit", "-pt", "-lab"].forEach(function (s) { if (map.getLayer(id + s)) map.setLayoutProperty(id + s, "visibility", vis); });
+      show((!box || box.checked) ? "visible" : "none");
     });
   }
 
@@ -936,63 +993,98 @@
   }
 
   function setup(map, openCard) {
+    // One pick across all three sources. Separate delegated layer handlers can
+    // open two cards and start a cluster zoom from the very same tap.
+    var accessHits = Object.keys(KINDS).map(function (kind) { return "pl-" + kind + "-hit"; });
+    var priorityHits = ["hs-hit", "hs-sub-hit", "hs-cl", "st-hit", "bd-hit"];
+    var pick = 0;
+    function supersede() { pick++; }
+    window.addEventListener("salish:card", supersede);
+    window.addEventListener("salish:card-close", supersede);
+    window.addEventListener("salish:activity", function (e) { if (!(e && e.detail && e.detail.place)) supersede(); });
+    window.addEventListener("popstate", supersede);
+    window.addEventListener("pointerdown", supersede, true);
+    window.addEventListener("keydown", function (e) { if (e.key === "Escape") supersede(); }, true);
+    map.on("click", function (e) {
+      var request = ++pick;
+      var target = e.originalEvent && e.originalEvent.target;
+      if (e.defaultPrevented || (target && target.closest && target.closest(".maplibregl-marker, .maplibregl-ctrl"))) return;
+      var layers = accessHits.concat(priorityHits).filter(function (id) {
+        return map.getLayer(id) && map.getLayoutProperty(id, "visibility") !== "none";
+      });
+      if (!layers.some(function (id) { return accessHits.indexOf(id) >= 0; })) return;
+      var hits = map.queryRenderedFeatures(e.point, { layers: layers });
+      var best = null, distance = Infinity;
+      for (var i = 0; i < hits.length; i++) {
+        var f = hits[i];
+        if (priorityHits.indexOf(f.layer.id) >= 0) return;
+        var pt = map.project(f.geometry.coordinates);
+        var d = Math.hypot(pt.x - e.point.x, pt.y - e.point.y);
+        if (d < distance) { best = f; distance = d; }
+      }
+      if (!best) return;
+      var c = best.geometry.coordinates;
+      if (best.properties.cluster_id == null) {
+        openPlace(best.properties, c[0], c[1], openCard);
+        return;
+      }
+      var src = map.getSource(best.layer.source), layer = best.layer.id;
+      Promise.resolve(src.getClusterExpansionZoom(best.properties.cluster_id)).then(function (z) {
+        if (request !== pick || !map.getLayer(layer) || map.getLayoutProperty(layer, "visibility") === "none") return;
+        map.easeTo({ center: c, zoom: Math.min(z + 0.3, 16), duration: 450 });
+      }).catch(function () {});
+    });
     Object.keys(KINDS).forEach(function (kind) {
       var box = document.querySelector('input[data-place="' + kind + '"]');
       if (box) {
-        if (box.checked) setKindVisible(map, openCard, kind, true);
-        box.addEventListener("change", function () { setKindVisible(map, openCard, kind, box.checked); });
+        if (box.checked) setKindVisible(map, kind, true);
+        box.addEventListener("change", function () { setKindVisible(map, kind, box.checked); });
       }
     });
   }
 
-  function addKind(map, openCard, kind, fc) {
+  function addKind(map, kind, fc) {
     if (mounted[kind] || map.getSource("pl-" + kind)) return;
     mounted[kind] = true;
-    var k = KINDS[kind], id = "pl-" + kind;
+    var id = "pl-" + kind;
     var vis = "visible";
-    map.addImage(id + "-icon", drawIcon(kind), { pixelRatio: 2 });
-    map.addImage(id + "-icon-muted", drawIcon(kind, true), { pixelRatio: 2 });
+    var surface = isLight() ? "#F8F3E6" : "#0A1A17";
+    var closed = ["==", ["get", "closed"], true];
     map.addSource(id, {
-      type: "geojson", cluster: true, clusterRadius: 40, clusterMaxZoom: 10,
+      type: "geojson", cluster: true, clusterRadius: 40, clusterMaxZoom: 8,
       data: { type: "FeatureCollection", features: fc.features.filter(function (f) { return f.properties.kind === kind; }) },
       attribution: "Places: WA Dept. of Ecology Coastal Atlas, WDFW"
     });
     map.addLayer({ id: id + "-cl", type: "circle", source: id, filter: ["has", "point_count"], layout: { visibility: vis },
-      paint: { "circle-color": k.color, "circle-opacity": 0.92, "circle-stroke-color": "#fff", "circle-stroke-width": 2,
-        "circle-radius": ["step", ["get", "point_count"], 17, 10, 21, 40, 25] } });
+      paint: { "circle-color": isLight() ? "#5B6B65" : "#244740", "circle-stroke-color": surface, "circle-stroke-width": 1,
+        "circle-radius": ["step", ["get", "point_count"], 8, 10, 10, 100, 12] } });
     map.addLayer({ id: id + "-cn", type: "symbol", source: id, filter: ["has", "point_count"],
-      layout: { visibility: vis, "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 13, "text-allow-overlap": true },
-      paint: { "text-color": "#0F141A" } });
-    // Invisible 20 px-radius circle under each icon: a 40 px touch target.
-    map.addLayer({ id: id + "-hit", type: "circle", source: id, filter: ["!", ["has", "point_count"]], layout: { visibility: vis },
+      layout: { visibility: vis, "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-padding": 1 },
+      paint: { "text-color": "#FFFEF6" } });
+    // Both clusters and individual access dots retain a 40px touch target.
+    map.addLayer({ id: id + "-hit", type: "circle", source: id, layout: { visibility: vis },
       paint: { "circle-radius": 20, "circle-color": "#000", "circle-opacity": 0.01 } });
-    map.addLayer({ id: id + "-pt", type: "symbol", source: id, filter: ["!", ["has", "point_count"]],
-      layout: { visibility: vis, "icon-image": ["case", ["==", ["get", "closed"], true], id + "-icon-muted", id + "-icon"], "icon-size": 1, "icon-allow-overlap": true, "icon-ignore-placement": true } });
+    if (!map.getLayer(id + "-st-dot")) {
+      map.addLayer({ id: id + "-st-dot", type: "circle", source: id, filter: ["!", ["has", "point_count"]],
+        layout: { visibility: vis },
+        paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 2, 13, 3],
+          "circle-color": isLight() ? "#5B6B65" : "#8FA39E", "circle-opacity": ["case", closed, 0, 0.95],
+          "circle-stroke-color": surface, "circle-stroke-width": 1 } });
+    }
+    // The old pin layer now marks closures only. Preserve the explicit status
+    // in the label and card so it never depends on a color difference.
+    map.addLayer({ id: id + "-pt", type: "symbol", source: id, filter: closed,
+      layout: { visibility: vis, "text-field": "×", "text-font": ["Noto Sans Bold"], "text-size": 16,
+        "text-allow-overlap": true, "text-ignore-placement": true },
+      paint: { "icon-opacity": 0, "text-color": "#783528", "text-halo-color": "#F8F3E6", "text-halo-width": 1.5 } });
     // Readable launch/pier/beach names at close zoom (z11.5+), strictly non-overlapping.
     map.addLayer({ id: id + "-lab", type: "symbol", source: id, minzoom: 11.5, filter: ["!", ["has", "point_count"]],
-      layout: { visibility: vis, "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 12,
-        "text-anchor": "top", "text-offset": [0, 1.4], "text-max-width": 9, "text-padding": 6, "text-allow-overlap": false },
+      layout: { visibility: vis, "text-field": ["case", closed, ["concat", "Closed · ", ["get", "name"]], ["get", "name"]], "text-font": ["Noto Sans Bold"], "text-size": 12,
+        "text-anchor": "top", "text-offset": [0, 0.75], "text-max-width": 9, "text-padding": 6, "text-allow-overlap": false },
       paint: { "text-color": isLight() ? "#102030" : "#F1F5F9", "text-halo-color": isLight() ? "rgba(248,250,252,.94)" : "rgba(11,14,19,.92)", "text-halo-width": 1.6 } });
-    tapLayers.push(id + "-cl", id + "-hit");
-
-    map.on("click", id + "-hit", function (e) {
-      var f = e.features && e.features[0];
-      if (!f) return;
-      var c = f.geometry.coordinates;
-      openPlace(f.properties, c[0], c[1], openCard);
-    });
-    map.on("click", id + "-cl", function (e) {
-      var f = e.features && e.features[0];
-      if (!f) return;
-      var src = map.getSource(id), c = f.geometry.coordinates;
-      Promise.resolve(src.getClusterExpansionZoom(f.properties.cluster_id)).then(function (z) {
-        map.easeTo({ center: c, zoom: Math.min(z + 0.3, 16), duration: 600 });
-      }).catch(function () {});
-    });
-    [id + "-hit", id + "-cl"].forEach(function (l) {
-      map.on("mouseenter", l, function () { map.getCanvas().style.cursor = "pointer"; });
-      map.on("mouseleave", l, function () { map.getCanvas().style.cursor = ""; });
-    });
+    tapLayers.push(id + "-hit");
+    map.on("mouseenter", id + "-hit", function () { map.getCanvas().style.cursor = "pointer"; });
+    map.on("mouseleave", id + "-hit", function () { map.getCanvas().style.cursor = ""; });
   }
 
   var allFeatures = [];
@@ -1013,11 +1105,11 @@
     var matches = allFeatures.filter(function (f) { return f && f.properties && placePublicId(f.properties) === id; });
     return matches.length === 1 ? matches[0] : null;
   }
-  function openFound(f, wanted) {
+  function openFound(f, wanted, preserveCamera) {
     if (wanted && !wanted()) return null;
     if (!f || !window.SalishOpenCard) return null;
     var c = f.geometry.coordinates;
-    openPlace(f.properties, c[0], c[1], window.SalishOpenCard, !!wanted);
+    openPlace(f.properties, c[0], c[1], window.SalishOpenCard, !!(preserveCamera || wanted));
     return f.properties.name;
   }
   // A lookup can be waiting on the same inventory. A new
@@ -1025,25 +1117,29 @@
   var pendingLookup = null;
   function cancelLookup() { pendingLookup = null; }
   window.addEventListener("salish:card", cancelLookup);
+  window.addEventListener("salish:card-close", cancelLookup);
+  window.addEventListener("salish:activity", function (e) { if (!(e && e.detail && e.detail.place)) cancelLookup(); });
+  window.addEventListener("popstate", cancelLookup);
   window.addEventListener("pagehide", cancelLookup);
   window.addEventListener("pointerdown", cancelLookup, true);
   window.addEventListener("keydown", function (e) { if (e.key === "Escape") cancelLookup(); }, true);
-  function lookup(find, key, wanted) {
-    if (allFeatures.length) return openFound(find(key), wanted);
+  function lookup(find, key, wanted, preserveCamera) {
+    if (allFeatures.length) return openFound(find(key), wanted, preserveCamera);
     var request = pendingLookup = {};
     return loadPlaces().then(function () {
       if (pendingLookup !== request) return null;
       cancelLookup();
-      return openFound(find(key), wanted);
+      return openFound(find(key), wanted, preserveCamera);
     });
   }
   window.SalishPlaces = {
-    openById: function (id) { return lookup(findById, id); },
+    openById: function (id, preserveCamera) { return Promise.resolve(lookup(findById, id, null, preserveCamera === true)); },
     openFirst: function (kind) { return lookup(findFirst, kind); },
     openByName: function (sub) { return lookup(findByName, sub); },
     openFeature: function (f) { return openFound(f); },
     classifyLaunchFee: classifyLaunchFee
   };
+  try { window.dispatchEvent(new CustomEvent("salish:places-ready")); } catch (e) {}
   function afterMapPaint() {
     if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(start);
     else start();

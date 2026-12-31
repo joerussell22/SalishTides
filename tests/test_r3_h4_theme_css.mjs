@@ -170,8 +170,8 @@ test("H4-3: zero hardcoded #fff focus rings; before/after contrast >= 3.0:1 acro
   };
   const lightDarkestExtremes = {
     darkestButton: "#0A0E13",
-    darkestPineCanvas: tokens.light("--st-canvas-obsidian"),
-    mapWater: tokens.light("--st-map-water"),
+    darkestCoverHeader: "#12362F",
+    deepDepthBand: "#255755",
   };
 
   const before = { dark: {}, lightOnLightest: {}, lightOnDarkest: {} };
@@ -279,7 +279,7 @@ test("H4-4: deterministic theme resolution via single theme.js source (no duplic
   ];
 
   for (const c of cases) {
-    const expectedMeta = c.expected === "light" ? "#1C343A" : "#0B0E13";
+    const expectedMeta = c.expected === "light" ? "#12362F" : "#0A1A17";
 
     // 1. theme.js standalone
     const envThemeOnly = makeEnv(c.store);

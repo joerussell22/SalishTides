@@ -284,13 +284,58 @@
         return { title: L.title + " ↗", sub: "Official WDFW · " + (L.sub ? L.sub.replace(/^WDFW\s+/i, "") : "Check current rules"), icon: "fish", action: function () { openOfficial(L.url); } };
       });
   } });
+  // A station's speed, predicted slack and planning interval are separate facts.
+  function currentSummary(st, station) {
+    if (!st || st.phase === "none" || !station || station.status !== "ok") return "Current unavailable";
+    var speed = st.speed, line = "Current unavailable";
+    if (Number.isFinite(speed)) {
+      var kt = Math.abs(speed).toFixed(1);
+      if (kt === "0.0") line = "Predicted current near zero · 0.0 kt";
+      else if (!st.unknown && st.phase === "slack") line = "Estimated weak current · " + kt + " kt predicted";
+      else if (!st.unknown && (st.phase === "flood" || st.phase === "ebb")) line = (speed > 0 ? "Flooding" : "Ebbing") + " · " + kt + " kt predicted";
+    }
+    var now = NOW(), e = currentTurn(station, now, st);
+    if (e) {
+      line += " · Predicted slack " + pt(e.time_utc);
+      var w = fishingWindow(e);
+      if (w) line += " · Slack fishing window " + pt(w[0]) + "–" + pt(w[1]);
+    }
+    return line;
+  }
+  function fishingWindow(e) {
+    var S = window.SalishSlack;
+    return S && typeof S.fishingWindow === "function" ? S.fishingWindow(e) : null;
+  }
+  function currentTurn(station, now, state) {
+    var active = null, next = null;
+    var events = Array.isArray(station.events) ? station.events : [];
+    events.concat(state ? [state.activeSlack, state.nextSlack] : []).forEach(function (e) {
+      if (!e || e.type !== "slack" || typeof e.time_utc !== "string") return;
+      var t = Date.parse(e.time_utc);
+      if (!Number.isFinite(t)) return;
+      var w = fishingWindow(e);
+      if (w && now >= w[0] && now <= w[1] && (!active || Math.abs(t - now) < Math.abs(Date.parse(active.time_utc) - now))) active = e;
+      if (t >= now && (!next || t < Date.parse(next.time_utc))) next = e;
+    });
+    return active || next;
+  }
   register({ name: "Current stations", rank: 10, search: function (q) {
     var P = window.SalishPredictions, cur = (P && P.currents) || {};
-    var list = Object.keys(cur).filter(function (id) { return cur[id].status === "ok" && cur[id].lat != null; }).map(function (id) { var s = cur[id]; s.__id = id; return s; });
-    return top(list, q, function (s) { return s.spot; }, function (s) { return s.station_name + " current slack tide"; }, 8).map(function (s) {
-      var st = window.SalishCurrentState && window.SalishCurrentState(s.__id), sub = "Current station · NOAA predictions";
-      if (st && st.phase !== "none") sub = "Current station · " + (st.phase === "slack" ? "Estimated weak current" : st.phase === "flood" ? "Flooding" : "Ebbing") + (st.nextSlack ? " · next slack " + pt(st.nextSlack.time_utc) : "");
+    var list = Object.keys(cur).filter(function (id) {
+      var st = cur[id];
+      return st && st.status === "ok" && st.private !== true && st.public !== false && Number.isFinite(st.lat) && Number.isFinite(st.lon);
+    }).map(function (id) { var s = cur[id]; s.__id = id; return s; });
+    return top(list, q, function (s) { return s.spot; }, function (s) { return s.__id + " " + s.station_name + " current slack tide"; }, 8, function (s) { return [s.__id]; }).map(function (s) {
+      var st = window.SalishCurrentState && window.SalishCurrentState(s.__id);
+      var sub = "Current station · " + currentSummary(st, s);
       return { title: s.spot, sub: sub, icon: "current", action: function () { window.SalishOpenCurrent && window.SalishOpenCurrent(s.__id); } };
+    });
+  } });
+  register({ name: "Lake trips", rank: 18, search: function (q) {
+    var start = window.SalishStart;
+    if (!start || !start.open || !start.search) return [];
+    return start.search(q).filter(function (r) { return r[2] === "lake-trip"; }).map(function (r) {
+      return { title:r[1], sub:r[3], icon:"lake", action:function () { start.open(r); } };
     });
   } });
   register({ name: "Washington towns", rank: 19, search: function (q) {
@@ -324,7 +369,10 @@
       if (w.region) parts.push(w.region);
       if (sp) parts.push(sp);
       return { title: w.name, sub: parts.join(" · "), icon: w.type === "lake" ? "lake" : "river",
-        action: function () { W.openWater(w.id); } };
+        action: function () {
+          if (W.openCard && Number.isFinite(w.lat) && Number.isFinite(w.lon)) W.openCard(w.id);
+          else W.openWater(w.id);
+        } };
     });
   } });
   register({ name: "Stocked waters", rank: 35, search: function (q) {
@@ -447,7 +495,12 @@
         if (pick) { e.preventDefault(); pick.click(); }
       }
     });
-    el.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); closeSearch(); } });
+    el.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || e.isComposing || !ui || ui.el !== el) return;
+      e.preventDefault();
+      e.stopPropagation();
+      closeSearch();
+    });
     el.addEventListener("click", function (e) {
       var c = e.target.closest("[data-q]");
       if (c) { ui.input.value = c.getAttribute("data-q"); expanded = {}; syncClear(); render(); ui.input.focus(); return; }
@@ -458,7 +511,11 @@
     });
     render();
     rotate();
-    requestAnimationFrame(function () { el.classList.add("show"); ui && ui.input.focus(); });
+    requestAnimationFrame(function () {
+      if (!ui || ui.el !== el) return;
+      el.classList.add("show");
+      ui.input.focus();
+    });
     brandState(true);
   }
   function rotate() {
@@ -471,6 +528,8 @@
     if (!ui) return;
     var u = ui; ui = null;
     clearInterval(rot);
+    // Stop trapping clicks and keyboard focus while the old panel fades out.
+    u.el.inert = true;
     u.el.classList.remove("show");
     setTimeout(function () { u.el.remove(); }, 220);
     brandState(false);
@@ -579,28 +638,39 @@
     var P = window.SalishPredictions, st = P && P.currents && P.currents.PUG1509, now = NOW();
     var W = 300, H = 132, mid = 68, pts = [];
     if (st && st.status === "ok" && Array.isArray(st.series_kt) && st.series_kt.length > 3) {
-      st.series_kt.forEach(function (p) { var t = Date.parse(p[0]); if (t >= now - 3 * HOUR && t <= now + 12 * HOUR) pts.push([t, p[1]]); });
+      st.series_kt.forEach(function (p) {
+        if (!Array.isArray(p) || !Number.isFinite(p[1])) return;
+        var t = Date.parse(p[0]);
+        if (t >= now - 3 * HOUR && t <= now + 12 * HOUR) pts.push([t, p[1]]);
+      });
     }
     if (pts.length <= 3) return bbEmpty("NO DATA", "NOAA current unavailable");
     var max = Math.max(0.5, Math.max.apply(null, pts.map(function (p) { return Math.abs(p[1]); })));
     var x = function (t) { return 18 + (t - (now - 3 * HOUR)) / (15 * HOUR) * (W - 36); }, y = function (v) { return mid - v / max * 36; };
     var path = pts.map(function (p, i) { return (i ? "L" : "M") + x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1); }).join("");
-    var nv = null, nowXY = null, slX = null;
+    var start = now - 3 * HOUR, end = now + 12 * HOUR;
+    var S = window.SalishSlack, day = S && typeof S.daylight === "function" ? S.daylight(st, start, end) : null;
+    var bg = day && typeof S.backdrop === "function" ? S.backdrop(day, start, end, 18, W - 18, 26, 110) : "";
+    var turn = currentTurn(st, now), t = turn && Date.parse(turn.time_utc);
+    var slX = turn && t >= pts[0][0] && t <= pts[pts.length - 1][0] ? x(t) : null;
+    var w = turn && fishingWindow(turn), band = "";
+    if (w && slX != null) {
+      var left = x(Math.max(w[0], start)), right = x(Math.min(w[1], end));
+      band = '<rect x="' + left.toFixed(1) + '" y="26" width="' + (right - left).toFixed(1) + '" height="84" rx="2" class="chalk-cyan" stroke-dasharray="4 3"/>';
+    }
+    var nv = null, nowXY = null;
     for (var i = 1; i < pts.length; i++) {
-      if (pts[i - 1][0] <= now && pts[i][0] >= now) nv = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * (now - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]);
-      if (slX == null && pts[i][0] > now && ((pts[i - 1][1] <= 0 && pts[i][1] >= 0) || (pts[i - 1][1] >= 0 && pts[i][1] <= 0))) {
-        var tz = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * Math.abs(pts[i - 1][1]) / (Math.abs(pts[i - 1][1]) + Math.abs(pts[i][1]) || 1);
-        slX = Math.max(58, Math.min(252, x(tz)));
-      }
+      if (pts[i - 1][0] <= now && pts[i][0] >= now && pts[i][0] > pts[i - 1][0]) nv = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * (now - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]);
     }
     if (nv != null) nowXY = [x(now), y(nv)];
     var slLabX = slX != null ? Math.max(124, Math.min(252, slX)) : null;
-    var area = path + "L" + (W - 18) + " " + mid + "L18 " + mid + "Z";
-    return '<svg class="st-chalk-plate" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true">' +
+    var area = path + "L" + x(pts[pts.length - 1][0]).toFixed(1) + " " + mid + "L" + x(pts[0][0]).toFixed(1) + " " + mid + "Z";
+    var description = "Jefferson Head predicted current" + (day && day.label ? " · " + day.label : "");
+    return '<svg class="st-chalk-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(description) + '">' +
       '<defs><pattern id="st-dw-c" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="7" class="pencil-hatch-cyan"/></pattern></defs>' +
-      bbFrame(W, H) +
+      bbFrame(W, H) + bg +
       '<path d="' + area + '" class="pencil-water"/><path d="' + area + '" fill="url(#st-dw-c)" opacity="0.55"/>' +
-      (slX != null ? '<rect x="' + (slX - 20).toFixed(1) + '" y="26" width="40" height="84" rx="4" class="chalk-cyan" stroke-dasharray="4 3"/>' : "") +
+      band +
       '<line x1="18" x2="' + (W - 18) + '" y1="' + mid + '" y2="' + mid + '" class="chalk-leader"/>' +
       '<path d="' + path + '" class="chalk-cyan-line"/>' +
       (slX != null ? '<circle cx="' + slX.toFixed(1) + '" cy="' + mid + '" r="3.5" class="bb-bg" stroke="#22D3EE" stroke-width="1.5"/>' +
@@ -735,14 +805,14 @@
   }
   function countText(n, one, many) { return n + " " + (n === 1 ? one : many); }
   function cards() {
-    var P = window.SalishPredictions, nSt = P && P.currents ? Object.keys(P.currents).filter(function (k) { return P.currents[k].status === "ok"; }).length : 0;
-    var live = "", st = window.SalishCurrentState && window.SalishCurrentState("PUG1509");
-    if (st && st.phase !== "none") live = "Jefferson Head now: <b>" + (st.phase === "slack" ? "slack" : st.phase === "flood" ? "flooding" : "ebbing") + "</b>" + (st.nextSlack ? ' · next slack <span class="dw-time">' + esc(pt(st.nextSlack.time_utc)) + "</span>" : "");
+    var P = window.SalishPredictions, station = P && P.currents && P.currents.PUG1509;
+    var st = window.SalishCurrentState && window.SalishCurrentState("PUG1509");
+    var live = "Jefferson Head · " + esc(currentSummary(st, station));
     var nRuns = window.SalishRuns && window.SalishRuns.runs ? window.SalishRuns.runs().length : 0;
     var nWaters = window.SalishWaters && window.SalishWaters.waters ? window.SalishWaters.waters().length : 0;
     var nRigs = (lists.rigs && lists.rigs.length) || 0;
     var H = window.SalishHotspots, out = [];
-    out.push({ t: "Slack and current, right now", p: "NOAA predictions for " + (nSt || "12") + " current stations: which way it runs, how hard, the next slack and how long the current stays weak around it (NOAA).", live: live, pv: previewCurrent(),
+    out.push({ t: "Slack and current", p: "NOAA predicts when the horizontal current will be near zero. Plan for 30 minutes before and after that time. The estimated weak-current interval varies by station and actual flow can differ.", live: live, pv: previewCurrent(),
       go: function () { window.SalishOpenCurrent && window.SalishOpenCurrent("PUG1509"); } });
     out.push({ t: "Depth contours on NOAA survey data", p: "Simple 30 ft MLLW contour lines from NOAA BlueTopo surveys across Puget Sound, the Strait and the San Juans. Optional depth bands sit in Layers.", pv: previewDepth(),
       go: function () { setBox('input[data-layer="depth"]', true); var m = map(); if (m) m.flyTo({ center: [-122.45, 47.80], zoom: 11, duration: 1000 }); } });
@@ -878,16 +948,51 @@
   }
 
   // ---------- private waypoints ----------
-  function readWps() { try { var a = JSON.parse(lsGet(WP_KEY) || "[]"); return Array.isArray(a) ? a.filter(function (w) { return w && isFinite(w.lat) && isFinite(w.lon); }) : []; } catch (e) { return []; } }
+  function isValidWp(w, now) {
+    if (!w || typeof w !== "object" || Array.isArray(w)) return false;
+    if (typeof w.id !== "string" || !w.id) return false;
+    if (!Number.isFinite(w.lat) || !Number.isFinite(w.lon)) return false;
+    if (Math.abs(w.lat) > 85.051129 || Math.abs(w.lon) > 180) return false;
+    var exp = w.expires_utc != null ? Date.parse(w.expires_utc) : (typeof w.expiresAt === "number" ? w.expiresAt : (w.expiresAt != null ? Number(w.expiresAt) : NaN));
+    if (Number.isFinite(exp) && exp <= now) return false;
+    return true;
+  }
+  function readWps() { try { var a = JSON.parse(lsGet(WP_KEY) || "[]"), now = Date.now(); return Array.isArray(a) ? a.filter(function (w) { return isValidWp(w, now); }) : []; } catch (e) { return []; } }
   var wps = readWps();
   var pins = {}, tempPin = null, pinsOn = true;
-  function saveWps() { lsSet(WP_KEY, JSON.stringify(wps)); countWp(); }
+  function saveWps(next, card) {
+    try {
+      var json = JSON.stringify(next);
+      localStorage.setItem(WP_KEY, json);
+      if (localStorage.getItem(WP_KEY) !== json) throw Error("write not verified");
+    } catch (e) {
+      var feedback = card.querySelector(".wp-ok");
+      if (feedback) {
+        clearTimeout(feedback._t);
+        feedback.textContent = "Could not confirm this change. Check device storage and retry.";
+        feedback.setAttribute("role","alert");
+        feedback.classList.remove("gone");
+        feedback.hidden = false;
+      }
+      return false;
+    }
+    wps = next;
+    countWp();
+    return true;
+  }
   // Spot cards (recon.js) and My Water write the same list. Take their change at once, or the next save here would erase it.
   function syncWps() {
     var had = wps;
     wps = readWps().map(function (w) { return Object.assign(had.filter(function (x) { return x.id === w.id; })[0] || {}, w); });
     Object.keys(pins).forEach(function (id) { if (!wps.some(function (w) { return w.id === id; })) { pins[id].remove(); delete pins[id]; } });
-    wps.forEach(addPin); countWp();
+    wps.forEach(function (w) {
+      if (pins[w.id]) {
+        if (pins[w.id].setLngLat) pins[w.id].setLngLat([w.lon, w.lat]);
+        var el = pins[w.id].getElement && pins[w.id].getElement();
+        if (el) el.setAttribute("aria-label", "My waypoint: " + w.name);
+      } else addPin(w);
+    });
+    countWp();
   }
   window.addEventListener("salish:waypoints", syncWps);
   window.addEventListener("storage", function (e) { if (e.key === WP_KEY || e.key === null) syncWps(); });
@@ -933,7 +1038,7 @@
     var P = window.SalishPredictions, cur = (P && P.currents) || {}, best = null;
     Object.keys(cur).forEach(function (id) {
       var s = cur[id];
-      if (s.status !== "ok" || s.lat == null) return;
+      if (!s || s.status !== "ok" || !Number.isFinite(s.lat) || !Number.isFinite(s.lon)) return;
       var d = nm(lat, lon, s.lat, s.lon);
       if (!best || d < best.d) best = { id: id, s: s, d: d };
     });
@@ -952,7 +1057,7 @@
     if (near) {
       var st = window.SalishCurrentState && window.SalishCurrentState(near.id);
       cur = '<div class="sub">Nearest current station: <button type="button" class="wp-st" data-st="' + esc(near.id) + '">' + esc(near.s.spot) + " ▸</button> · " + near.d.toFixed(1) + " nm" +
-        (st && st.nextSlack ? " · next slack " + esc(pt(st.nextSlack.time_utc)) + " (" + esc(st.nextSlack.label) + ")" : "") + "</div>";
+        " · " + esc(currentSummary(st, near.s)) + "</div>";
     }
     var name = saved ? saved.name : "Waypoint " + (wps.length + 1);
     return '<div class="wp-top"><button class="x" aria-label="Close">×</button><span class="chip wp">' + (saved ? "MY WAYPOINT" : "DROPPED PIN") + "</span><h3>" + esc(name) + "</h3></div>" +
@@ -990,9 +1095,9 @@
     var el = document.createElement("button");
     el.type = "button";
     el.className = "wp-pin";
-    el.setAttribute("aria-label", "My waypoint: " + w.name);
     el.addEventListener("click", function (e) { e.stopPropagation(); showWaypoint(w.lat, w.lon, w); });
     pins[w.id] = new maplibregl.Marker({ element: el }).setLngLat([w.lon, w.lat]).addTo(m);
+    el.setAttribute("aria-label", "My waypoint: " + w.name);
     if (!pinsOn) el.style.display = "none";
   }
   function pinsVisible(on) { pinsOn = on; Object.keys(pins).forEach(function (k) { pins[k].getElement().style.display = on ? "" : "none"; }); }
@@ -1013,13 +1118,23 @@
     function nameNow() { return (input && input.value.trim()) || (cur ? cur.name : "Waypoint"); }
     if (input) input.addEventListener("input", function () {
       if (h3) h3.textContent = nameNow();
-      if (cur) { cur.name = nameNow(); saveWps(); var p = pins[cur.id]; if (p) p.getElement().setAttribute("aria-label", "My waypoint: " + cur.name); }
+      if (cur) {
+        var edit = Object.assign({}, cur, {name:nameNow()});
+        if (!saveWps(wps.map(function (w) { return w.id === edit.id ? edit : w; }), card)) {
+          if (h3) h3.textContent = cur.name;
+          return;
+        }
+        cur.name = edit.name;
+        var p = pins[cur.id];
+        if (p) p.getElement().setAttribute("aria-label", "My waypoint: " + cur.name);
+      }
     });
     var body = card.querySelector(".body");
     if (body) body.addEventListener("click", function (e) { // .body is rebuilt with each card, so no stale listeners
       if (e.target.closest(".wp-save")) {
         cur = { id: "w" + Date.now().toString(36), name: nameNow(), lat: +lat.toFixed(6), lon: +lon.toFixed(6), t: new Date().toISOString() };
-        wps.push(cur); saveWps(); clearTemp(); addPin(cur);
+        if (!saveWps(wps.concat([cur]), card)) { cur = null; return; }
+        clearTemp(); addPin(cur);
         e.target.closest(".wp-save").remove();
         card.querySelector(".wp-top .chip").textContent = "MY WAYPOINT";
         flash(card, "Saved on this device");
@@ -1027,7 +1142,7 @@
         gpx({ name: nameNow(), lat: lat, lon: lon });
         flash(card, "GPX file ready: open it in your plotter's app or copy it to its card");
       } else if (e.target.closest(".wp-del") && cur) {
-        wps = wps.filter(function (w) { return w.id !== cur.id; }); saveWps();
+        if (!saveWps(wps.filter(function (w) { return w.id !== cur.id; }), card)) return;
         if (pins[cur.id]) { pins[cur.id].remove(); delete pins[cur.id]; }
         if (window.SalishCloseCard) window.SalishCloseCard();
       } else if (e.target.closest(".wp-st")) {
@@ -1130,7 +1245,10 @@
         if (d === "currents") setBox('input[data-layer="currents"]', true);
         else if (d === "bands") setBox('input[data-layer="bands"]', true);
         else if (d === "zoom" && m) m.easeTo({ zoom: Math.max(7.5, m.getZoom() - 1.5), duration: 600 });
-        else if (d === "home" && m) m.flyTo({ center: [-122.48, 47.78], zoom: 9.2, duration: 900 });
+        else if (d === "home" && m) {
+          var view = pugetHome();
+          m.flyTo({ center: view.center, zoom: view.zoom, duration: 900 });
+        }
         else if (d === "search") openSearch();
         emptySoon();
       });
@@ -1140,7 +1258,8 @@
     var html = "";
     if (n === 0 && (!card || card.hidden)) {
       var picks = pickNames(), bands = document.querySelector('input[data-layer="bands"]'), m = map();
-      var home = m && (m.getZoom() < 7.5 || nm(m.getCenter().lat, m.getCenter().lng, 47.78, -122.48) > 60);
+      var center = pugetHome().center;
+      var home = m && (m.getZoom() < 7.5 || nm(m.getCenter().lat, m.getCenter().lng, center[1], center[0]) > 60);
       if (!on.length) html = "<span>The map is clear. Turn on currents for slack times.</span><button type=\"button\" data-do=\"currents\">Turn on currents</button>";
       else if (picks.length && bands && !bands.checked && picks[0].range && !home) html = "<span>Nothing marked here. See " + esc(picks[0].name) + " water (" + picks[0].range[0] + "–" + picks[0].range[1] + " ft) on the depth bands.</span><button type=\"button\" data-do=\"bands\">Show depth bands</button>";
       else if (home) html = "<span>Nothing marked out here.</span><button type=\"button\" data-do=\"home\">Back to Puget Sound</button>";
@@ -1148,6 +1267,11 @@
     }
     if (html) { if (hint.innerHTML !== html) hint.innerHTML = html; hint.hidden = false; }
     else hint.hidden = true;
+  }
+
+  function pugetHome() {
+    return window.SalishStart && window.SalishStart.coreCamera ? window.SalishStart.coreCamera(window.innerWidth) :
+      { center: [-122.46, 47.80], zoom: window.innerWidth < 900 ? 8.6 : 9.25 };
   }
 
   // ---------- declutter ----------
@@ -1192,6 +1316,7 @@
     // Show the local pin only if the visitor has stayed on its opening view.
     var id = window.SalishOpeningWaypoint;
     if (id) {
+      window.SalishOpeningWaypoint = null;
       var w = wps.find(function (p) { return p.id === id; }), center = m.getCenter();
       if (w && !m.isMoving() && Math.abs(center.lng - w.lon) < 0.00001 &&
           Math.abs(center.lat - w.lat) < 0.00001 && m.getZoom() === 12) {

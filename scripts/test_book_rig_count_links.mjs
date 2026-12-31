@@ -17,7 +17,8 @@ test("Field Book copy carries no hardcoded rig/knot count", () => {
   assert.ok(Array.isArray(items) && items.length > 0, "rigs.json has items");
   for (const f of bookFiles) {
     const s = read(f).replace(/&amp;/g, "&");
-    const m = s.match(/\b\d+\s+(?:sourced\s+)?(?:blackboard\s+)?(?:rigs?|knots?)\b/i);
+    // A decimal current speed such as "0.5 knot" is not an inventory count.
+    const m = s.match(/(?<!\d\.)\b\d+\s+(?:sourced\s+)?(?:blackboard\s+)?(?:rigs?|knots?)\b/i);
     assert.equal(m, null, `${f}: hardcoded count "${m && m[0]}" (rigs.json has ${items.length}); drop the number or fill it from the data`);
   }
   assert.match(read("site/book.html"), /<p class="bk-coord">Sourced Rigs &amp; Knots · Step-by-Step<\/p>/);

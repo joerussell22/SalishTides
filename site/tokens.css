@@ -1,99 +1,171 @@
-/* SalishTides Two-Theme Design Tokens (Blueprint §3 Dark + §3B Light, WCAG 2.2 AA).
-   Self-hosted SIL OFL 1.1 fonts: Fraunces (display serif), Inter (UI sans), JetBrains Mono (tabular telemetry). */
+/* Salish Tides Unified Field Guide Tokens — Paper (Light) & Cover (Dark), WCAG 2.2 AA.
+   Light = cream field-guide paper (#F8F3E6 / #EFE6D0), cover-green masthead (#12362F), ink (#1B2B27), brass (#C9A441 / #8A6A12).
+   Dark  = the same book under a headlamp (#0A1A17 / #0F2622), parchment ink (#EFE7D3), brass (#D9B44A).
+   Self-hosted SIL OFL 1.1 fonts: Fraunces 700 (display serif in BOTH themes), Inter (UI & tabular data). */
 @font-face { font-family: "Fraunces"; font-style: normal; font-weight: 700; font-display: swap; src: url("./fonts/fraunces-700.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("./fonts/inter-var.woff2") format("woff2"); }
-@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500 700; font-display: swap; src: url("./fonts/jetbrains-mono-var.woff2") format("woff2"); }
 
 :root, html[data-theme="dark"] {
-  --st-map-water: #070D14; --st-map-land: #121A24; --st-map-shore: #26384D;
-  --st-closure-edge: #FDA4AF; --st-closure-case: #070D14;
   color-scheme: dark;
-  --st-canvas-obsidian: #0B0E13; --st-board-elevated: #0F1622; --st-board-bg: var(--st-canvas-obsidian); --st-canvas-water: #070B11; --st-board-pill: #162030;
-  --st-ink-display: #E2E8F0; --st-ink-chalk: #F1F5F9; --st-ink-secondary: #CBD5E1; --st-ink-muted: #B0BFCF; --st-ink-tertiary: #94A3B8;
-  --st-accent-cyan: #22D3EE; --st-divider-passive: rgba(241, 245, 249, 0.12); --st-border-interactive: rgba(241, 245, 249, 0.38);
-  --st-status-biotoxin: #F59E0B; --st-status-biotoxin-deep: #F59E0B; --st-status-closed: #F87171;
-  --st-amber-ink: var(--st-status-biotoxin); --st-amber-tint: rgba(245, 158, 11, 0.16);
-  --st-warn-pill-bg: #451A03; --st-warn-pill-ink: #FDE68A; --st-warn-pill-border: 1px solid #F59E0B;
-  --st-pigment-seafoam: #7ED4C1; --st-pigment-coral: #E58D7A; --st-pigment-ochre: #D4AF6A; --st-pigment-emerald: #6BB388; --st-pigment-sand: #C9B79C;
-  --st-radius-panel: 8px; --st-radius-card: 8px; --st-radius-control: 8px; --st-radius-pill: 9999px;
-  --st-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --st-font-display: var(--st-font-sans);
-  --st-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --st-chalk-primary: var(--st-ink-chalk); --st-chalk-muted: var(--st-ink-muted); --st-chalk-line: var(--st-divider-passive); --st-chalk-guide: var(--st-border-interactive);
-  --st-signal-active: var(--st-accent-cyan); --st-signal-active-soft: rgba(34, 211, 238, 0.14);
-  --st-signal-warn: var(--st-status-biotoxin); --st-signal-warn-soft: rgba(245, 158, 11, 0.15); --st-signal-closed: var(--st-status-closed);
-  --st-inv-bg: var(--st-ink-chalk); --st-inv-ink: var(--st-canvas-obsidian); --st-toggle-on-bg: var(--st-accent-cyan); --st-toggle-on-knob: var(--st-canvas-obsidian);
-  --st-nav-bg: var(--st-canvas-obsidian); --st-nav-ink: var(--st-ink-chalk); --st-nav-muted: var(--st-ink-muted); --st-nav-accent: var(--st-accent-cyan);
-  --st-nav-hover: var(--st-board-pill); --st-nav-active-bg: var(--st-signal-active-soft); --st-nav-line: var(--st-divider-passive);
-  --st-on-canvas: var(--st-ink-chalk); --st-on-canvas-muted: var(--st-ink-muted); --st-on-canvas-accent: var(--st-accent-cyan);
-  --st-focus-ring: var(--st-accent-cyan); --st-focus-gap: 0px; --st-focus-halo: none; /* Dark paints on dark surfaces only: the accent ring alone clears 3:1 on each of them */
-  --st-cta-bg: var(--st-accent-cyan); --st-cta-ink: var(--st-canvas-obsidian); --st-input-bg: var(--st-canvas-obsidian);
-  --bg: var(--st-canvas-obsidian); --card: var(--st-board-elevated); --card-2: var(--st-board-pill); --line: var(--st-divider-passive);
-  --text: var(--st-ink-chalk); --muted: var(--st-ink-muted); --teal: var(--st-accent-cyan); --teal-soft: var(--st-signal-active-soft);
-  --gold: var(--st-status-biotoxin); --gold-soft: var(--st-signal-warn-soft); --flood: var(--st-accent-cyan); --ebb: var(--st-status-biotoxin);
-  --glass: rgba(15, 22, 34, 0.97); --glass-2: var(--st-board-elevated); --glass-line: var(--st-divider-passive); --glass-hi: inset 0 1px 0 rgba(241, 245, 249, 0.06);
-  --lift: 0 8px 24px rgba(0, 0, 0, 0.38); --lift-lg: 0 16px 40px rgba(0, 0, 0, 0.48); --st-marker-ink: var(--st-ink-chalk);
-  --st-sp-ink-mix: 100%; --st-chip-on-ink: #FFFFFF; --st-chip-on-base: transparent; --st-pill-subtle: rgba(255, 255, 255, 0.08);
-  --st-rig-ink: #F2C27F; --st-rig-bg: rgba(242, 179, 91, 0.10); --st-rig-border: rgba(242, 179, 91, 0.45);
-  --st-riglink-ink: #FBBF24; --st-riglink-bg: rgba(251, 191, 36, 0.10); --st-riglink-border: rgba(251, 191, 36, 0.42);
-  --st-live-ink: #7FE0B0; --st-live-bg: rgba(127, 224, 176, 0.16); --st-live-border: rgba(127, 224, 176, 0.45);
-  --st-fresh-ink: #9DF5C4; --st-fresh-bg: rgba(124, 255, 178, 0.16);
-  --st-lv-beg-ink: #9FE0B6; --st-lv-beg-bg: rgba(127, 199, 154, 0.16); --st-lv-int-bg: rgba(242, 179, 91, 0.16);
-  --st-lv-pro-ink: #F0A091; --st-lv-pro-bg: rgba(224, 113, 95, 0.18);
-  --st-accent-link-bg: rgba(34, 211, 238, 0.12); --st-accent-link-line: rgba(34, 211, 238, 0.40);
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --r1: var(--st-radius-control); --r2: var(--st-radius-card);
+  /* ---- Field Guide Identity: Cover (dark) ---- */
+  --paper: #0A1A17; --page: #0F2622; --page-2: #15332D; --rule: rgba(236, 228, 208, 0.14); --rule-soft: rgba(236, 228, 208, 0.08);
+  --ink: #EFE7D3; --ink-2: #C9C3AF; --ink-3: #93A49D; --ink-inv: #1B2B27;
+  --green: #0D211D; --green-2: #143830; --green-ink: #DCE9DF; --green-muted: #9FB9AD;
+  --brass: #D9B44A; --brass-fill: #D9B44A; --brass-ink: #1C1505; --brass-soft: rgba(217, 180, 74, 0.16);
+  --tide: #6CC9BD; --tide-ink: #6CC9BD; --tide-soft: rgba(108, 201, 189, 0.14);
+  --ebb: #93B0CC; --ebb-ink: #93B0CC;
+  --coral: #F08A6C; --coral-ink: #F08A6C; --coral-soft: rgba(240, 138, 108, 0.16);
+  --go: #7BD0A2; --go-soft: rgba(123, 208, 162, 0.14);
+  --caution: #E6A84A; --caution-soft: rgba(230, 168, 74, 0.14);
+  --closed: #F07A70;
+  --surface: var(--page); --surface-2: var(--page-2); --surface-raised: #173530; --surface-ink: var(--ink);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.30), 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.35), 0 24px 60px rgba(0, 0, 0, 0.50);
+  --focus: #6CC9BD;
+
+  /* Map & 8-step NOAA paper-chart depth ramp (shallow light -> deep dark) */
+  --m-water: #0D2833; --m-land: #1E362F; --m-land-2: #0F2019; --m-road: #2A4038;
+  --m-label: #B7C4BC; --m-label-water: #5E9A95; --m-shore: #4F8C85;
+  --m-depth-1: #1E5C5C; --m-depth-2: #1A5153; --m-depth-3: #17464A; --m-depth-4: #133C42;
+  --m-depth-5: #10333A; --m-depth-6: #0C2A31; --m-depth-7: #092329; --m-depth-8: #071C22;
+  --m-contour: rgba(108, 201, 189, 0.42); --m-casing: rgba(10, 26, 23, 0.88);
+  --st-map-water: var(--m-water); --st-map-land: var(--m-land); --st-map-shore: var(--m-shore); --st-map-road: var(--m-road);
+  --st-closure-edge: #F08A6C; --st-closure-case: #0A1A17;
+
+  /* Type scale (7 sizes) & families — Fraunces 700 display in BOTH themes; Inter tabular for data; mono ONLY for copied coords */
+  --serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --st-font-sans: var(--sans);
+  --st-font-display: var(--serif);
+  --st-font-mono: var(--mono);
+  --st-t12: 12px; --st-t14: 14px; --st-t16: 16px; --st-t20: 20px; --st-t28: 28px; --st-t40: 40px; --st-t56: 56px;
+
+  /* Radii — 12px panels/cards/controls in BOTH themes; pills stay round */
+  --r: 12px; --r-sm: 8px; --r-pill: 9999px;
+  --st-radius-panel: 12px; --st-radius-card: 12px; --st-radius-control: 12px; --st-radius-pill: 9999px;
+
+  /* Spacing rhythm */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --r1: var(--st-radius-control); --r2: var(--st-radius-card);
+
+  /* ---- Legacy --st-* & short aliases mapped cleanly to Cover (dark) ---- */
+  --st-canvas-obsidian: var(--paper); --st-board-elevated: var(--page); --st-board-bg: var(--paper);
+  --st-canvas-water: var(--m-water); --st-board-pill: var(--page-2); --st-panel-moss: var(--green-2);
+  --st-ink-display: var(--ink); --st-ink-chalk: var(--ink); --st-ink-secondary: var(--ink-2);
+  --st-ink-muted: var(--ink-3); --st-ink-tertiary: var(--ink-3);
+  --st-ink-on-parchment: var(--ink); --st-ink-on-pine: var(--green-ink); --st-ink-muted-pine: var(--green-muted);
+  --st-accent-cyan: var(--tide); --st-accent-seaglass: var(--tide); --st-accent-seaglass-ink: var(--tide-ink); --st-accent-seaglass-ink-deep: var(--tide-ink);
+  --st-divider-passive: var(--rule); --st-border-interactive: rgba(239, 231, 211, 0.36);
+  --st-status-biotoxin: var(--caution); --st-status-biotoxin-deep: var(--caution); --st-status-closed: var(--closed);
+  --st-amber-ink: var(--caution); --st-amber-tint: var(--caution-soft);
+  --st-warn-pill-bg: #3A250A; --st-warn-pill-ink: #FDE68A; --st-warn-pill-border: 1px solid var(--caution);
+  --st-pigment-seafoam: var(--tide); --st-pigment-coral: var(--coral); --st-pigment-ochre: var(--brass); --st-pigment-emerald: var(--go); --st-pigment-sand: #C9B79C;
+  --st-chalk-primary: var(--ink); --st-chalk-muted: var(--ink-3); --st-chalk-line: var(--rule); --st-chalk-guide: var(--st-border-interactive);
+  --st-signal-active: var(--brass); --st-signal-active-soft: var(--brass-soft);
+  --st-signal-warn: var(--caution); --st-signal-warn-soft: var(--caution-soft); --st-signal-closed: var(--closed);
+  --st-inv-bg: var(--ink); --st-inv-ink: var(--paper); --st-toggle-on-bg: var(--brass-fill); --st-toggle-on-knob: var(--brass-ink);
+  --st-nav-bg: var(--green); --st-nav-ink: var(--green-ink); --st-nav-muted: var(--green-muted); --st-nav-accent: var(--brass);
+  --st-nav-hover: rgba(239, 231, 211, 0.10); --st-nav-active-bg: rgba(217, 180, 74, 0.16); --st-nav-line: rgba(239, 231, 211, 0.16);
+  --st-on-canvas: var(--ink); --st-on-canvas-muted: var(--ink-2); --st-on-canvas-accent: var(--tide);
+  --st-focus-ring: var(--focus); --st-focus-gap: 0px; --st-focus-halo: none;
+  --st-cta-bg: var(--brass-fill); --st-cta-ink: var(--brass-ink); --st-input-bg: var(--paper);
+  --bg: var(--paper); --card: var(--page); --card-2: var(--page-2); --line: var(--rule);
+  --text: var(--ink); --muted: var(--ink-2); --teal: var(--tide); --teal-soft: var(--tide-soft);
+  --gold: var(--brass); --gold-soft: var(--brass-soft); --flood: var(--tide); --ebb: var(--ebb-ink);
+  --glass: rgba(15, 38, 34, 0.96); --glass-2: var(--page); --glass-line: var(--rule); --glass-hi: inset 0 1px 0 rgba(239, 231, 211, 0.08);
+  --lift: var(--shadow); --lift-lg: var(--shadow-lg); --st-marker-ink: var(--ink);
+  --st-sp-ink-mix: 100%; --st-chip-on-ink: var(--brass-ink); --st-chip-on-base: transparent; --st-pill-subtle: rgba(239, 231, 211, 0.08);
+  --st-rig-ink: #E8C772; --st-rig-bg: rgba(217, 180, 74, 0.12); --st-rig-border: rgba(217, 180, 74, 0.45);
+  --st-riglink-ink: var(--brass); --st-riglink-bg: rgba(217, 180, 74, 0.12); --st-riglink-border: rgba(217, 180, 74, 0.45);
+  --st-live-ink: var(--tide); --st-live-bg: var(--tide-soft); --st-live-border: rgba(108, 201, 189, 0.42);
+  --st-fresh-ink: var(--go); --st-fresh-bg: var(--go-soft);
+  --st-lv-beg-ink: var(--go); --st-lv-beg-bg: var(--go-soft); --st-lv-int-bg: var(--brass-soft);
+  --st-lv-pro-ink: var(--coral); --st-lv-pro-bg: var(--coral-soft);
+  --st-accent-link-bg: var(--tide-soft); --st-accent-link-line: rgba(108, 201, 189, 0.40);
+  --st-chip-active-bg: var(--brass-fill); --st-chip-active-ink: var(--brass-ink);
 }
+
 html[data-theme="light"] {
   color-scheme: light;
-  --st-canvas-obsidian: #1C343A; --st-panel-moss: #3A4C46; --st-board-elevated: #F3EFE4; --st-control-ivory: #EFEAD8;
-  --st-ink-on-parchment: #1A2B2A; --st-ink-secondary-light: #475A56; --st-ink-on-pine: #F5F2E8; --st-ink-muted-pine: #C9D3CD;
-  --st-accent-seaglass: #6EC2C4; --st-accent-seaglass-ink: #1D6B6E; --st-accent-seaglass-ink-deep: #14595C;
-  --st-border-interactive-light: #76857F; --st-border-interactive-pine: rgba(245, 242, 232, 0.52);
-  --st-status-biotoxin: #9A5B04; --st-status-biotoxin-deep: #7C4700; --st-status-closed: #B42318;
-  /* Amber text/badge ink on parchment & ivory (AO-029.1 §4.6): #92400E = 6.17:1 on #F3EFE4, 5.91:1 on #EFEAD8, 7.1:1 on #FFF.
-     The ONE source for light amber ink: app.css, species.js and print read var(--st-amber-ink); no literal copies. */
+  /* ---- Field Guide Identity: Paper (light) ---- */
+  --paper: #EFE6D0; --page: #F8F3E6; --page-2: #EDE4CE; --rule: rgba(27, 43, 39, 0.16); --rule-soft: rgba(27, 43, 39, 0.09);
+  --ink: #1B2B27; --ink-2: #44564F; --ink-3: #6E7F78; --ink-inv: #F4EEDD;
+  --green: #12362F; --green-2: #1B4A40; --green-ink: #DCE9DF; --green-muted: #A9C2B6;
+  --brass: #8A6A12; --brass-fill: #C9A441; --brass-ink: #1C1505; --brass-soft: rgba(201, 164, 65, 0.18);
+  --tide: #1F7F78; --tide-ink: #186660; --tide-soft: rgba(31, 127, 120, 0.14);
+  --ebb: #5C7FA3; --ebb-ink: #3D5F82;
+  --coral: #C9573B; --coral-ink: #A63D24; --coral-soft: rgba(201, 87, 59, 0.14);
+  --go: #2F7D52; --go-soft: rgba(47, 125, 82, 0.14);
+  --caution: #9A5B04; --caution-soft: rgba(154, 91, 4, 0.14);
+  --closed: #B3261E;
+  --surface: var(--page); --surface-2: var(--page-2); --surface-raised: #FFFBF0; --surface-ink: var(--ink);
+  --shadow: 0 1px 2px rgba(27, 43, 39, 0.06), 0 10px 30px rgba(27, 43, 39, 0.08);
+  --shadow-lg: 0 2px 4px rgba(27, 43, 39, 0.08), 0 24px 60px rgba(27, 43, 39, 0.16);
+  --focus: var(--tide-ink);
+
+  /* Map & 8-step NOAA paper-chart depth ramp (shallow light -> deep dark) */
+  --m-water: #91B8BF; --m-land: #D5D6B9; --m-land-2: #E3DAC2; --m-road: #C9BFA5;
+  --m-label: #5B6B65; --m-label-water: #4F7A7A; --m-shore: #7FA9A2;
+  --m-depth-1: #B9D3CE; --m-depth-2: #A6C7C2; --m-depth-3: #8FB8B3; --m-depth-4: #76A7A3;
+  --m-depth-5: #5D948F; --m-depth-6: #47807B; --m-depth-7: #356B68; --m-depth-8: #255755;
+  --m-contour: rgba(31, 95, 92, 0.55); --m-casing: rgba(248, 243, 230, 0.90);
+  --st-map-water: var(--m-water); --st-map-land: var(--m-land); --st-map-shore: var(--m-shore); --st-map-road: var(--m-road);
+  --st-closure-edge: #881337; --st-closure-case: #FFFBEB;
+
+  /* Display font stays Fraunces 700; radii stay 12px (pills stay round) */
+  --st-font-display: var(--serif);
+  --st-radius-panel: 12px; --st-radius-card: 12px; --st-radius-control: 12px; --st-radius-pill: 9999px;
+  --st-paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");
+
+  /* ---- Required Light-mode amber tokens (AO-029.1 §4.6 / AO-037 — checked by scripts/check_repo.py) ---- */
   --st-amber-ink: #92400E; --st-amber-tint: rgba(146, 64, 14, 0.16);
   --st-warn-pill-bg: #FEF3C7; --st-warn-pill-ink: #78350F; --st-warn-pill-border: 1.5px solid #B45309;
-  --st-pigment-teal: #5A8790; --st-pigment-sage: #7A947E; --st-pigment-coral: #C9705F; --st-pigment-ochre: #C2A064; --st-pigment-slate: #8DA1A6;
-  --st-map-water: #35636E; --st-map-land: #CECBB8; --st-map-shore: #223F44; --st-map-road: #989C8A;
-  --st-closure-edge: #881337; --st-closure-case: #FFFBEB;
-  --st-board-bg: var(--st-canvas-obsidian); --st-board-pill: var(--st-control-ivory);
-  --st-ink-display: var(--st-ink-on-parchment); --st-ink-chalk: var(--st-ink-on-parchment); --st-ink-secondary: var(--st-ink-secondary-light);
-  --st-ink-muted: var(--st-ink-secondary-light); --st-ink-tertiary: var(--st-ink-secondary-light); --st-accent-cyan: var(--st-accent-seaglass-ink);
-  --st-divider-passive: rgba(26, 43, 42, 0.14); --st-border-interactive: var(--st-border-interactive-light);
-  --st-radius-panel: 20px; --st-radius-card: 16px; --st-radius-control: 12px; --st-radius-pill: 9999px;
-  --st-font-display: "Fraunces", Georgia, "Times New Roman", serif;
-  --st-paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");
-  --st-chalk-primary: var(--st-ink-on-parchment); --st-chalk-muted: var(--st-ink-secondary-light); --st-chalk-line: var(--st-divider-passive); --st-chalk-guide: var(--st-border-interactive-light);
-  --st-signal-active: var(--st-accent-seaglass-ink-deep); --st-signal-active-soft: rgba(29, 107, 110, 0.12);
-  --st-signal-warn: var(--st-status-biotoxin-deep); --st-signal-warn-soft: rgba(154, 91, 4, 0.12); --st-signal-closed: var(--st-status-closed);
-  --st-inv-bg: var(--st-ink-on-parchment); --st-inv-ink: var(--st-board-elevated); --st-toggle-on-bg: var(--st-accent-seaglass-ink-deep); --st-toggle-on-knob: var(--st-board-elevated);
-  --st-nav-bg: var(--st-canvas-obsidian); --st-nav-ink: var(--st-ink-on-pine); --st-nav-muted: var(--st-ink-muted-pine); --st-nav-accent: var(--st-accent-seaglass);
-  --st-nav-hover: rgba(245, 242, 232, 0.10); --st-nav-active-bg: rgba(110, 194, 196, 0.10); --st-nav-line: rgba(245, 242, 232, 0.18);
-  --st-on-canvas: var(--st-ink-on-pine); --st-on-canvas-muted: var(--st-ink-muted-pine); --st-on-canvas-accent: var(--st-accent-seaglass);
-  --st-focus-ring: var(--st-accent-seaglass-ink-deep); --st-focus-gap: 2px; --st-focus-halo: 0 0 0 2px var(--st-ink-on-pine); /* Light paints on parchment cards and on a dark pine canvas at once, and no one ink shows 3:1 on both: the ring is the ink that shows on parchment, the band under it the ink that shows on pine (WCAG technique C40) */
-  --st-cta-bg: var(--st-accent-seaglass); --st-cta-ink: var(--st-ink-on-parchment); --st-input-bg: var(--st-control-ivory);
-  --bg: var(--st-canvas-obsidian); --card: var(--st-board-elevated); --card-2: var(--st-control-ivory); --line: var(--st-divider-passive);
-  --text: var(--st-ink-on-parchment); --muted: var(--st-ink-secondary-light); --teal: var(--st-accent-seaglass-ink-deep); --teal-soft: var(--st-signal-active-soft);
-  --gold: var(--st-status-biotoxin-deep); --gold-soft: var(--st-signal-warn-soft); --flood: var(--st-accent-seaglass-ink); --ebb: var(--st-status-biotoxin-deep);
-  --glass: rgba(243, 239, 228, 0.96); --glass-2: var(--st-board-elevated); --glass-line: rgba(26, 43, 42, 0.16); --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  --lift: 0 8px 24px rgba(10, 20, 22, 0.24); --lift-lg: 0 16px 40px rgba(10, 20, 22, 0.28); --st-marker-ink: var(--st-ink-on-parchment);
-  --st-sp-ink-mix: 22%; --st-chip-on-ink: var(--st-ink-on-parchment); --st-chip-on-base: var(--st-board-elevated); --st-pill-subtle: var(--st-control-ivory);
-  --st-rig-ink: var(--st-signal-warn); --st-rig-bg: var(--st-signal-warn-soft); --st-rig-border: rgba(154, 91, 4, 0.42);
-  --st-riglink-ink: var(--st-signal-warn); --st-riglink-bg: var(--st-signal-warn-soft); --st-riglink-border: rgba(154, 91, 4, 0.42);
-  --st-live-ink: var(--st-signal-active); --st-live-bg: var(--st-signal-active-soft); --st-live-border: rgba(29, 107, 110, 0.38);
-  --st-fresh-ink: var(--st-live-ink); --st-fresh-bg: var(--st-live-bg);
-  --st-lv-beg-ink: var(--st-live-ink); --st-lv-beg-bg: var(--st-live-bg); --st-lv-int-bg: var(--st-signal-warn-soft);
-  --st-lv-pro-ink: var(--st-status-closed); --st-lv-pro-bg: rgba(180, 35, 24, 0.12);
-  --st-accent-link-bg: var(--st-signal-active-soft); --st-accent-link-line: rgba(29, 107, 110, 0.38);
+
+  /* ---- Legacy --st-* & short aliases mapped cleanly to Paper (light) ---- */
+  --st-canvas-obsidian: var(--paper); --st-panel-moss: var(--green); --st-board-elevated: var(--page); --st-control-ivory: var(--page-2);
+  --st-board-bg: var(--green); --st-board-pill: var(--page-2);
+  --st-ink-on-parchment: var(--ink); --st-ink-secondary-light: var(--ink-2);
+  --st-ink-on-pine: var(--green-ink); --st-ink-muted-pine: var(--green-muted);
+  --st-ink-display: var(--ink); --st-ink-chalk: var(--ink); --st-ink-secondary: var(--ink-2);
+  --st-ink-muted: var(--ink-2); --st-ink-tertiary: #52635C;
+  --st-accent-seaglass: var(--brass-fill); --st-accent-seaglass-ink: var(--tide-ink); --st-accent-seaglass-ink-deep: var(--tide-ink);
+  --st-accent-cyan: var(--tide-ink);
+  --st-border-interactive-light: #6E7F78; --st-border-interactive-pine: rgba(220, 233, 223, 0.52);
+  --st-divider-passive: var(--rule); --st-border-interactive: #6E7F78;
+  --st-status-biotoxin: var(--caution); --st-status-biotoxin-deep: #7C4700; --st-status-closed: var(--closed);
+  --st-pigment-teal: var(--tide); --st-pigment-sage: var(--go); --st-pigment-coral: var(--coral); --st-pigment-ochre: var(--brass-fill); --st-pigment-slate: var(--ebb);
+  --st-chalk-primary: var(--ink); --st-chalk-muted: var(--ink-2); --st-chalk-line: var(--rule); --st-chalk-guide: #6E7F78;
+  --st-signal-active: #785B0E; --st-signal-active-soft: var(--brass-soft);
+  --st-signal-warn: var(--st-amber-ink); --st-signal-warn-soft: var(--caution-soft); --st-signal-closed: var(--closed);
+  --st-inv-bg: var(--ink); --st-inv-ink: var(--page); --st-toggle-on-bg: var(--green); --st-toggle-on-knob: var(--page);
+  --st-nav-bg: var(--green); --st-nav-ink: var(--green-ink); --st-nav-muted: var(--green-muted); --st-nav-accent: #D9B44A;
+  --st-nav-hover: rgba(220, 233, 223, 0.12); --st-nav-active-bg: rgba(217, 180, 74, 0.16); --st-nav-line: rgba(220, 233, 223, 0.18);
+  --st-on-canvas: var(--ink); --st-on-canvas-muted: var(--ink-2); --st-on-canvas-accent: var(--tide-ink);
+  --st-focus-ring: var(--focus); --st-focus-gap: 2px; --st-focus-halo: 0 0 0 2px var(--st-ink-on-pine);
+  --st-cta-bg: var(--brass-fill); --st-cta-ink: var(--brass-ink); --st-input-bg: var(--page-2);
+  --bg: var(--paper); --card: var(--page); --card-2: var(--page-2); --line: var(--rule);
+  --text: var(--ink); --muted: var(--ink-2); --teal: var(--tide-ink); --teal-soft: var(--tide-soft);
+  --gold: #785B0E; --gold-soft: var(--brass-soft); --flood: var(--tide-ink); --ebb: var(--ebb-ink);
+  --glass: rgba(248, 243, 230, 0.96); --glass-2: var(--page); --glass-line: var(--rule); --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --lift: var(--shadow); --lift-lg: var(--shadow-lg); --st-marker-ink: var(--ink);
+  --st-sp-ink-mix: 22%; --st-chip-on-ink: var(--ink); --st-chip-on-base: var(--page); --st-pill-subtle: var(--page-2);
+  --st-rig-ink: #785B0E; --st-rig-bg: var(--brass-soft); --st-rig-border: rgba(138, 106, 18, 0.45);
+  --st-riglink-ink: #785B0E; --st-riglink-bg: var(--brass-soft); --st-riglink-border: rgba(138, 106, 18, 0.45);
+  --st-live-ink: var(--tide-ink); --st-live-bg: var(--tide-soft); --st-live-border: rgba(31, 127, 120, 0.38);
+  --st-fresh-ink: var(--go); --st-fresh-bg: var(--go-soft);
+  --st-lv-beg-ink: var(--go); --st-lv-beg-bg: var(--go-soft); --st-lv-int-bg: var(--caution-soft);
+  --st-lv-pro-ink: var(--coral-ink); --st-lv-pro-bg: var(--coral-soft);
+  --st-accent-link-bg: var(--tide-soft); --st-accent-link-line: rgba(31, 127, 120, 0.38);
+  --st-chip-active-bg: var(--brass-fill); --st-chip-active-ink: var(--brass-ink);
 }
+
 html[data-theme="light"] body { background-image: var(--st-paper-grain); }
+.num, .tab { font-variant-numeric: tabular-nums lining-nums; }
 /* Print is always ink on white, whatever the screen theme: the light amber ink. */
 @media print { html, html[data-theme="dark"], html[data-theme="light"] { --st-amber-ink: #92400E; --st-amber-tint: rgba(146, 64, 14, 0.16); } }
 
 /* Selected species and rig filters retain a non-colour indicator. */
-html[data-theme="light"]{--st-chip-active-bg:#6EC2C4;--st-chip-active-ink:#1A2B2A}
-html[data-theme="dark"]{--st-chip-active-bg:#22D3EE;--st-chip-active-ink:#0B0E13}
 html[data-theme] body :is(#sheet,.spm,.sp-guide) .sp-tab:is([aria-pressed=true],[aria-selected=true]),
 html[data-theme] body button.rg-fish[data-fish][aria-pressed=true],
 html[data-theme] body button.sp-tab[data-id]:is([aria-pressed=true],[aria-selected=true]){

@@ -25,6 +25,7 @@ function load(live = true) {
     app.slice(start, end) +
     ["clockMs", "pt", "compass", "slackWin", "ptDay", "spanPT", "slackCopy"].map(fn).join("\n") + "\nthis.slackCopy = slackCopy;";
   const sb = { window: { SalishTime: { live: () => live } }, Date, Math, isFinite };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "site", "slack.js"), "utf8"), sb);
   vm.runInNewContext(code, sb);
   return sb.slackCopy;
 }
@@ -33,46 +34,49 @@ const ST = { spot: "Tacoma Narrows", station_name: "The Narrows, 0.3 miles North
 const SL = { time_utc: "2026-12-25T19:52:00Z", type: "slack", label: "before ebb", weak_min: 28, win_start_utc: "2026-12-25T19:38:00Z", win_end_utc: "2026-12-25T20:06:00Z" };
 const SL2 = { time_utc: "2026-12-25T20:52:00Z", type: "slack", label: "before flood", weak_min: 28, win_start_utc: "2026-12-25T20:38:00Z", win_end_utc: "2026-12-25T21:06:00Z" };
 
-test("active slack: 'Slack water now · [start–end] (~N min ≤X kt)' + 'Exact turn [t] before [ebb] · [Station] (NOAA)'", () => {
+test("the planning hour is independent of the 28-minute weak-current estimate", () => {
   const c = load()(ST, { phase: "slack", activeSlack: SL, nextSlack: SL }, Date.parse("2026-12-25T19:45:00Z"), null, 0.2, 0.5);
-  assert.equal(c.line, "Slack water now · 11:38 AM–12:06 PM (~28 min ≤0.5 kt)");
-  assert.equal(c.sub, "Exact turn 11:52 AM before ebb · Tacoma Narrows (NOAA)");
-  assert.equal(c.pop, "Fishable slack window (≤0.5 kt) calculated from predicted peak current velocity per NOAA Tidal Current Tables Table 4; exact 0.0 kt turn is 11:52 AM.");
+  assert.equal(c.line, "Next slack 11:52 AM before ebb");
+  assert.equal(c.fishing, "Slack fishing window · 11:22 AM–12:22 PM PT");
+  assert.equal(c.weak, "Estimated weak current · 11:38 AM–12:06 PM PT");
+  assert.equal(c.sub, "Tacoma Narrows (NOAA)");
+  assert.match(c.pop, /30 minutes either side.*can still be strong.*NOAA Table 4 \(0\.5 kt column\)/);
+  assert.doesNotMatch(c.pop, /exact 0|safe|fishable/i);
 });
 
-test("upcoming slack: 'Next slack [t] · Window [start–end] (~N min ≤X kt)' + 'Turns to [flood] · Now [ebbing NNE 1.4 kt] · [Station] (NOAA)'", () => {
-  const c = load()(ST, { phase: "ebb", activeSlack: null, nextSlack: SL2 }, Date.parse("2026-12-25T20:20:00Z"), 22, 1.4, 0.5);
-  assert.equal(c.line, "Next slack 12:52 PM · Window 12:38–1:06 PM (~28 min ≤0.5 kt)");
-  assert.equal(c.sub, "Turns to flood · Now ebbing NNE 1.4 kt · Tacoma Narrows (NOAA)");
-  assert.match(c.pop, /exact 0\.0 kt turn is 12:52 PM\.$/);
+test("upcoming slack shows the station and prediction without claiming zero flow", () => {
+  const c = load()(ST, { phase: "ebb", nextSlack: SL2 }, Date.parse("2026-12-25T20:20:00Z"), 22, 1.4, 0.5);
+  assert.equal(c.line, "Next slack 12:52 PM before flood");
+  assert.equal(c.fishing, "Slack fishing window · 12:22–1:22 PM PT");
+  assert.equal(c.weak, "Estimated weak current · 12:38–1:06 PM PT");
+  assert.equal(c.sub, "Tacoma Narrows (NOAA)");
 });
 
-test("missing values are left out, never invented", () => {
-  const f = load();
+test("a confirmed turn without a weak estimate retains only the fishing window", () => {
+  const f = load(), now = Date.parse("2026-12-25T20:20:00Z");
   const bare = { time_utc: SL2.time_utc, type: "slack" };
-  const c = f({ spot: "Tacoma Narrows" }, { phase: "ebb", nextSlack: bare }, Date.parse("2026-12-25T20:20:00Z"), null, null, undefined);
-  assert.equal(c.line, "Next slack 12:52 PM", "no window: no Window part, no (~N min)");
-  assert.equal(c.sub, "Now ebbing · Tacoma Narrows (NOAA)", "no label, no direction, no speed");
-  assert.equal(c.pop, "", "no window: no window popover");
-  const noX = f(ST, { phase: "ebb", nextSlack: SL2 }, Date.parse("2026-12-25T20:20:00Z"), 22, 1.4, undefined);
-  assert.equal(noX.line, "Next slack 12:52 PM · Window 12:38–1:06 PM (~28 min)", "no feed threshold: no ≤X kt");
-  assert.ok(noX.pop.startsWith("Fishable slack window calculated"));
-  const noN = f(ST, { phase: "ebb", nextSlack: Object.assign({}, SL2, { weak_min: undefined }) }, Date.parse("2026-12-25T20:20:00Z"), 22, 1.4, 0.5);
-  assert.equal(noN.line, "Next slack 12:52 PM · Window 12:38–1:06 PM");
-  assert.equal(f(ST, { phase: "flood", nextSlack: null }, Date.now(), 0, 1, 0.5), null);
+  const c = f(ST, { phase: "ebb", nextSlack: bare }, now);
+  assert.equal(c.line, "Next slack 12:52 PM");
+  assert.equal(c.weak, "");
+  assert.ok(c.fishing);
+  assert.doesNotMatch(c.pop, /Table 4|0\.5 kt/);
+  assert.doesNotMatch(f(ST, { nextSlack: SL2 }, now).pop, /0\.5 kt/);
+  for (const nextSlack of [null, { ...bare, type: "high" }, { ...bare, time_utc: "bad" }]) {
+    assert.equal(f(ST, { phase: "flood", nextSlack }, now), null);
+  }
 });
 
-test("a slack on another day carries its weekday; viewing another moment drops 'now'", () => {
-  const c = load()(ST, { phase: "ebb", nextSlack: SL2 }, Date.parse("2026-12-24T20:20:00Z"), 22, 1.4, 0.5);
-  assert.equal(c.line, "Next slack Fri 12:52 PM · Window Fri 12:38–1:06 PM (~28 min ≤0.5 kt)");
-  const away = load(false)(ST, { phase: "slack", activeSlack: SL, nextSlack: SL }, Date.parse("2026-12-25T19:45:00Z"), null, 0.2, 0.5);
-  assert.equal(away.line, "Slack water · 11:38 AM–12:06 PM (~28 min ≤0.5 kt)");
-  const awayUp = load(false)(ST, { phase: "ebb", nextSlack: SL2 }, Date.parse("2026-12-25T20:20:00Z"), 22, 1.4, 0.5);
-  assert.equal(awayUp.sub, "Turns to flood · Ebbing NNE 1.4 kt · Tacoma Narrows (NOAA)");
+test("a post-turn interval spans both Pacific weekdays without claiming live conditions", () => {
+  const event = { type: "slack", time_utc: "2026-12-26T08:05:00Z" };
+  const c = load(false)(ST, { phase: "ebb", activeFishing: event, nextSlack: null }, Date.parse("2026-12-26T08:25:00Z"));
+  assert.equal(c.line, "Predicted slack 12:05 AM");
+  assert.equal(c.fishing, "Slack fishing window · Fri 11:35 PM–Sat 12:35 AM PT");
+  assert.doesNotMatch(c.line + c.fishing, /now/i);
 });
 
 test("the card renders the copy, the (?) source and the sub-line; threshold comes from the feed's slack_window", () => {
   assert.ok(app.includes("slackCopy(st, s, now, dir, kt, predData && predData.slack_window && predData.slack_window.weak_kt)"));
   assert.ok(app.includes('<details class="tkey slk-q"><summary aria-label="Where the slack window comes from">(?)</summary>'));
+  assert.ok(app.includes("esc(sc.fishing)") && app.includes("esc(sc.weak)"));
   assert.equal(/Slack window now \(|Next slack window /.test(app), false, "old card copy gone");
 });

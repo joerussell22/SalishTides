@@ -185,7 +185,8 @@
     if (window.SalishReady && window.SalishMap) mountControl();
     else window.addEventListener("salish:ready", mountControl);
     window.addEventListener("salish:predictions", function () { if (active && lastFix) render(); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && active) stop(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && active && !e.defaultPrevented &&
+        !document.querySelector('dialog[open], [role="dialog"]:not([hidden]), #card:not([hidden]), #layers:not([hidden])')) stop(); });
   }
   window.SalishGPS = { start: start, stop: stop, active: function () { return active; }, lookupMarineArea: lookupMarineArea, nearestStation: nearestStation, formatCoords: formatCoords };
 })();

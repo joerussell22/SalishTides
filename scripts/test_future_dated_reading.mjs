@@ -75,7 +75,8 @@ test("the map's wind marker calls that reading stale", () => {
   const made = [], cards = [];
   const el = () => {
     const e = { classes: [], innerHTML: "", attrs: {}, handlers: {},
-      classList: { add(...c) { e.classes.push(...c); } }, setAttribute(k, v) { e.attrs[k] = v; }, addEventListener(t, fn) { e.handlers[t] = fn; } };
+      classList: { add(...c) { e.classes.push(...c); } }, setAttribute(k, v) { e.attrs[k] = v; },
+      getAttribute(k) { return e.attrs[k] ?? null; }, addEventListener(t, fn) { e.handlers[t] = fn; } };
     made.push(e);
     return e;
   };
@@ -83,7 +84,11 @@ test("the map's wind marker calls that reading stale", () => {
   const ctx = {
     HOUR, Date: FixedDate, Math, Object, isFinite, console,
     document: { createElement: el },
-    maplibregl: { Marker: class { setLngLat(ll) { this.ll = ll; return this; } addTo() { return this; } } },
+    maplibregl: { Marker: class {
+      constructor({element}) { this.element = element; }
+      setLngLat(ll) { this.ll = ll; return this; }
+      addTo() { this.element.setAttribute("aria-label", "Map marker"); return this; }
+    } },
     map: {}, groups,
     arrow: () => "<svg></svg>", compass: (d) => "SSE", phraseHeadline: (p) => p.join(", "), esc: (s) => String(s),
     pt: () => "8:55 PM", hero: () => "", safetyHTML: () => "", openCard(html) { cards.push(html); }
@@ -91,9 +96,13 @@ test("the map's wind marker calls that reading stale", () => {
   vm.runInNewContext(mountWind + "\nthis.mountWind = mountWind;", ctx);
   ctx.mountWind(feed({ ...BREMERTEN, observed_utc: "2026-12-26T09:00:00Z" }, { ...WEST_POINT, observed_utc: "2026-12-26T04:00:00Z" }));
   const [bremerton, westPoint] = made;
+  assert.equal(bremerton.attrs["aria-label"], "Bremerton, WA wind station, live wind unavailable");
+  assert.match(westPoint.attrs["aria-label"], /^West Point WA \(C-MAN\) wind station, from SSE 6 kt, gusts 9 kt$/);
   bremerton.handlers.click({ stopPropagation() {} });
   westPoint.handlers.click({ stopPropagation() {} });
   assert.match(cards[0], /Stale wind reading/, "Bremerton's card");
+  assert.match(cards[0], /Unverified observation time/);
+  assert.doesNotMatch(cards[0], /3 kt|gusts 4 kt/);
   assert.ok(bremerton.classes.includes("none"), "its marker is drawn as an empty one");
   assert.match(bremerton.attrs["aria-label"], /Bremerton, WA wind station, live wind unavailable/);
   assert.doesNotMatch(cards[1], /Stale/);

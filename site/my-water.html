@@ -6,15 +6,19 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="./frame-bust.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B0E13">
-<title>My Water · SalishTides</title>
+<meta name="theme-color" content="#12362F">
+<title>My Water · Salish Tides</title>
 <meta name="description" content="Your Home Water and private waypoints, saved on this device, with a GPX 1.1 export for your plotter.">
-<meta property="og:type" content="website"><meta property="og:site_name" content="SalishTides">
-<meta property="og:title" content="My Water · SalishTides"><meta property="og:url" content="https://joerussell22.github.io/SalishTides/my-water">
+<link rel="canonical" href="https://joerussell22.github.io/SalishTides/my-water.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Salish Tides">
+<meta property="og:title" content="My Water · Salish Tides"><meta property="og:url" content="https://joerussell22.github.io/SalishTides/my-water.html">
 <meta property="og:description" content="Your Home Water and private waypoints, saved on this device, with a GPX 1.1 export for your plotter. Planning only, not navigation.">
-<meta property="og:image" content="https://joerussell22.github.io/SalishTides/assets/plates/dark/p10-catch-release-1280.webp"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="Four steps to release a salmon: keep it in the water in the net, slip the barbless hook with wet hands, cradle the belly and support the tail, and face it into the current.">
+<meta property="og:image" content="https://joerussell22.github.io/SalishTides/og/default.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Salish Tides — My Water">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="My Water · Salish Tides">
+<meta name="twitter:description" content="Your Home Water and private waypoints, saved on this device, with a GPX 1.1 export for your plotter. Planning only, not navigation.">
+<meta name="twitter:image" content="https://joerussell22.github.io/SalishTides/og/default.png">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <script src="./theme.js"></script>
 <link rel="preload" href="./fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,47 +26,74 @@
 <link rel="stylesheet" href="./directory.css">
 <link rel="stylesheet" href="./nav.css">
 <link rel="stylesheet" href="./my-water.css">
+<link rel="stylesheet" href="./trip-pair.css">
 <script src="./nav.js" defer></script>
+<script src="./emergency.js" defer></script>
 <script src="./my-water.js" defer></script>
-<link rel="stylesheet" href="./field-banner.css">
+<script src="./trip-pair.js" defer></script>
 </head>
 <body>
 <header class="stnav">
-  <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span></a>
+  <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>Salish Tides</span></a>
   <button class="stnav-menu" id="stnavBtn" type="button" aria-expanded="false" aria-controls="stnavMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <nav aria-label="Site"><ul class="stnav-list" id="stnavMenu">
-    <li><a href="./">Home</a></li><li><a href="./map">Live map</a></li><li><a href="./book.html">Field Book</a></li>
-    <li><a href="./coming-soon.html">Gear</a></li><li><a href="./charters.html">Charters</a></li><li><a href="./my-water" aria-current="page">My water</a></li>
+    <li><a href="./map">Chart</a></li><li><a href="./book.html">Book</a></li>
+    <li><a href="./community.html">Dock</a></li><li><a href="./my-water" aria-current="page">My Water</a></li>
   </ul></nav>
 </header>
 
 <main class="hold">
-  <section class="hold-spread" aria-labelledby="mwTitle">
-    <p class="eyebrow">Saved on this device</p>
+  <section class="hold-spread mw-intro" aria-labelledby="mwTitle">
+    <div class="mw-copy">
+    <p class="eyebrow">Personal logbook · Saved in this browser</p>
     <h1 id="mwTitle">My Water</h1>
+    <p class="mw-deck">Choose where the chart opens. Keep a note with each spot so you can find your way back to a good day.</p>
     <div class="mw-home">
       <label for="mwHome">Home Water</label>
-      <select id="mwHome" disabled><option value="">Loading NOAA stations</option></select>
-      <a class="cta" href="./map">Open Live Map</a>
+      <select id="mwHome" disabled><option value="">Loading waters…</option></select>
+      <a class="cta" href="./map">Open chart →</a>
     </div>
-    <p class="mw-note" id="mwHomeNote" role="status">The live map opens on your Home Water.</p>
+    <p class="mw-note" id="mwHomeNote" role="status">The live chart opens on your Home Water.</p>
+    <div class="mw-quick">
+      <a href="./read.html">Field Book</a>
+      <a href="./community.html">The Dock</a>
+      <a href="./">Plan a trip</a>
+    </div>
+    </div>
+    <img class="mw-art" width="832" height="466" alt="A silver salmon in a wooden landing net over river stones" src="./assets/field/net.webp">
+  </section>
+  <section id="tripPair" class="hold-spread" aria-labelledby="tripHeading">
+    <h2 id="tripHeading">Next trip</h2>
+    <p class="mw-note">Keep two options in this browser. Each save replaces that choice. Check fresh conditions, access and rules before you go.</p>
+    <div id="tripChoices"></div>
+    <p id="tripNotice" role="status"></p>
+    <noscript>Enable JavaScript to view trips saved in this browser.</noscript>
   </section>
   <section class="hold-spread mw-points" aria-labelledby="mwPoints">
     <div class="hold-head">
-      <h2 id="mwPoints">Private waypoints</h2>
-      <div class="mw-acts">
+      <h2 id="mwPoints">Private waypoints <span id="mwCount" hidden></span></h2>
+      <div class="mw-acts" id="mwActions" hidden>
         <button type="button" class="cta-sec" id="mwUnits" aria-pressed="false">Decimal degrees</button>
-        <button type="button" class="cta" id="mwGpx" disabled>Export GPX 1.1</button>
+        <button type="button" class="cta" id="mwGpx" disabled>Export GPX</button>
       </div>
     </div>
+    <p class="mw-note" id="mwHint" hidden>Notes save when you leave the field. Export a GPX file to keep a copy of your coordinates and notes.</p>
     <table class="mw-table" id="mwTable" hidden>
-      <thead><tr><th scope="col">Name</th><th scope="col">Coordinates</th><th scope="col">Notes</th><th scope="col">Map</th></tr></thead>
+      <thead><tr><th scope="col">Name</th><th scope="col">Coordinates</th><th scope="col">Notes</th><th scope="col">Chart</th></tr></thead>
       <tbody></tbody>
     </table>
-    <p class="mw-note" id="mwEmpty"><img class="field-banner" loading="lazy" decoding="async" width="832" height="466" alt="A salmon in a submerged landing net" src="./assets/field/net.webp">No waypoints yet. On the live map, press and hold the water (right-click on a computer) to save one.</p>
+    <div class="mw-first" id="mwEmpty">
+      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M24 35C18 27 12 21 12 15a12 12 0 1 1 24 0c0 6-6 12-12 20Z"/><circle cx="24" cy="15" r="4"/><path d="M13 30c-12 2-12 10 11 10s23-8 11-10M9 44h30"/></svg>
+      <div>
+        <h3>Mark your first spot</h3>
+        <p>Press and hold the water on the chart, or right-click on a computer. Give the spot a name and save it. Add a note here about the tide, the light or the lure you used.</p>
+      </div>
+      <a class="cta-sec" href="./map">Find a spot →</a>
+    </div>
     <p class="mw-note" id="mwSaid" role="status"></p>
   </section>
-  <footer class="hold-foot"><p>Planning only, not navigation · <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Verify WDFW rules ↗</a> · <a href="./privacy.html">Privacy</a></p></footer>
+  <p class="mw-local">Your trips, home water and waypoints are saved in this browser. Clearing site data removes them.</p>
+  <footer class="hold-foot"><p><a href="./book.html#ch-topics">Sources by topic</a> · Planning only, not navigation · <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Verify WDFW rules ↗</a> · <a href="./privacy.html">Privacy</a></p></footer>
 </main>
 <script defer src="./config.js"></script>
 <script defer src="./analytics.js"></script>

@@ -245,14 +245,16 @@ function isStatewideWaOverviewInit(res) {
 //    saved st_home_water, ?area=edmonds, #wp= private pin, SalishIntent, and Back.
 // ============================================================================
 
-test("1. Explicit old-centre mismatch: plain /map with saved:null enters WA statewide overview rather than legacy Puget [9.2, 47.78, -122.48]", () => {
+test("1. Explicit old-centre mismatch: /map?overview=wa with saved:null enters WA statewide overview rather than legacy Puget [9.2, 47.78, -122.48]", () => {
   const sw = statewideSrc ? loadStatewide() : undefined;
-  const res = openCameraInit("", { saved: null, statewide: sw });
+  const core = openCameraInit("", { saved: null, statewide: sw });
+  assert.deepEqual(core.tuple, [9.25,47.80,-122.46], "default Puget Sound chart");
+  const res = openCameraInit("", { search: "?overview=wa", saved: null, statewide: sw });
   assert.ok(
     !isLegacyPugetTuple(res.tuple) || res.fitBoundsCalls.length > 0 || res.options.bounds,
-    `Expected Plan W statewide WA overview on plain /map with saved:null, NOT legacy Puget fallback ${JSON.stringify(LEGACY_PUGET_FALLBACK)}; got tuple=${JSON.stringify(res.tuple)}, bounds=${JSON.stringify(res.options.bounds)}`
+    `Expected Plan W statewide WA overview on /map?overview=wa with saved:null, NOT legacy Puget fallback ${JSON.stringify(LEGACY_PUGET_FALLBACK)}; got tuple=${JSON.stringify(res.tuple)}, bounds=${JSON.stringify(res.options.bounds)}`
   );
-  assert.ok(isStatewideWaOverviewInit(res), "plain /map with saved:null must initialize into statewide WA overview");
+  assert.ok(isStatewideWaOverviewInit(res), "/map?overview=wa with saved:null must initialize into statewide WA overview");
 });
 
 test("2. All 4 Field Book #map= links are present, distinct, and open their exact coordinates even with saved Home Water", () => {
@@ -341,7 +343,7 @@ test("4. Saved st_home_water, ?area=edmonds, #wp= private pin, SalishIntent defa
 //    plus Light & Dark theme contract.
 // ============================================================================
 
-test("5. Plain /map overview fits WA cleanly across 345px, 390px, 1440px, 5120px, and short screens in both Light & Dark themes", () => {
+test("5. /map?overview=wa overview fits WA cleanly across 345px, 390px, 1440px, 5120px, and short screens in both Light & Dark themes", () => {
   const sw = loadStatewide();
   const viewports = [
     { name: "narrow-phone-345", innerWidth: 345, innerHeight: 700, theme: "light" },
@@ -353,7 +355,7 @@ test("5. Plain /map overview fits WA cleanly across 345px, 390px, 1440px, 5120px
   ];
   for (const vp of viewports) {
     const res = openCameraInit("", {
-      saved: null,
+      saved: null, search: "?overview=wa",
       statewide: sw,
       innerWidth: vp.innerWidth,
       innerHeight: vp.innerHeight,

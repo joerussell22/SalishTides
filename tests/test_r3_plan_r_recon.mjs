@@ -25,6 +25,8 @@ async function flushMicrotasks(turns = 6) {
 }
 
 function matchesSelector(el, sel) {
+  if (sel === "[data-rb-wind-chip]") return el.hasAttribute("data-rb-wind-chip");
+  if (sel === "[data-rb-cond-wind]") return el.hasAttribute("data-rb-cond-wind");
   if (sel === "[data-recon-brief]") return el.hasAttribute("data-recon-brief");
   if (sel === "[data-rb-now]") return el.hasAttribute("data-rb-now");
   if (sel === '[data-slot="now"]') return el.getAttribute("data-slot") === "now";
@@ -166,6 +168,10 @@ function mountRenderedCard(cardEl, html) {
   const wx = makeNode("div", wxHidden ? { class: "wxcard", hidden: "" } : { class: "wxcard" }, body);
 
   body.appendChild(secNow);
+  if (kind === "hole") {
+    body.appendChild(makeNode("span", {"data-rb-wind-chip": ""}));
+    body.appendChild(makeNode("dd", {"data-rb-cond-wind": ""}));
+  }
   body.appendChild(secSrc);
   body.appendChild(wx);
   root.appendChild(body);
@@ -258,6 +264,33 @@ const PLACE_B = {
   lat: 47.305406,
   lon: -122.442623
 };
+
+test("both Jefferson Head forecast slots track +18h without an extra request and clear outside coverage", async () => {
+  let calls = 0, ms = NOW_MS, onChange;
+  const h = createHarness(async () => {
+    calls++;
+    return {hours:[{t:NOW_MS,kt:3},{t:NOW_MS+18*3600000,kt:18}]};
+  });
+  h.win.SalishTime = {now:()=>ms, live:()=>ms===NOW_MS, onChange:fn=>{onChange=fn;}};
+  h.win.SalishRecon.open({...PLACE_A,kind:"hole",id:"hole:jefferson",name:"Jefferson Head"});
+  await flushMicrotasks();
+  const chip = h.mount.root.querySelector("[data-rb-wind-chip]");
+  const cond = h.mount.root.querySelector("[data-rb-cond-wind]");
+  assert.match(chip.innerHTML,/3 kt.*NWS forecast.*Sun.*PT/);
+  assert.match(cond.textContent,/NWS forecast.*Sun.*3 kt/);
+  ms += 18*3600000;
+  onChange();
+  assert.match(chip.innerHTML,/18 kt.*NWS forecast.*Mon.*PT/);
+  assert.match(cond.textContent,/NWS forecast.*Mon.*18 kt/);
+  ms += 3600000;
+  onChange();
+  assert.doesNotMatch(chip.innerHTML,/18 kt/);
+  assert.equal(cond.textContent,"Forecast unavailable");
+  ms = NOW_MS;
+  onChange();
+  assert.match(cond.textContent,/3 kt/);
+  assert.equal(calls,1);
+});
 
 function countUnavailable(mount) {
   if (mount.secNow.hidden) return 0;

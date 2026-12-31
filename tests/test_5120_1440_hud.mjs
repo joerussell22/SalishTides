@@ -56,23 +56,15 @@ test("Coast labels keep nonbreaking plus-space in Field Book chapter #ch-coast",
   const coastHtml = book.slice(coastStart, coastEnd);
   assert.ok(coastEnd > coastStart, "#ch-coast article must close cleanly");
   assert.match(coastHtml, /<h2 id="h-coast">Ocean Coast &amp; Strait<\/h2>/, "#ch-coast must keep Ocean Coast & Strait heading");
-  const studyCaptions = [...coastHtml.matchAll(/<figure class="fb-study">[\s\S]*?<figcaption>([\s\S]*?)<\/figcaption><\/figure>/g)];
-  assert.equal(studyCaptions.length, 2, "#ch-coast must retain both art-free field study figures with captions");
-  for (const [, caption] of studyCaptions) {
-    assert.ok(caption.trim().length > 0, "#ch-coast study figcaption must be non-empty");
-    assert.doesNotMatch(caption, /\s\+$/, "raw trailing breaking space + plus must not appear in figcaption");
-  }
+  // Retired .fb-study chalk/pencil figures replaced by single P01–P12 engraved plate system.
+  assert.doesNotMatch(coastHtml, /<figure class="fb-study">/, "retired .fb-study drawings removed from #ch-coast");
   assert.match(coastHtml, /data-plate="P03"/, "#ch-coast must retain Plate P03 reference");
   assert.match(coastHtml, /data-plate="P04"/, "#ch-coast must retain Plate P04 reference");
   if (coastHtml.includes('class="fb-stay"')) {
     assert.match(coastHtml, /<span class="fb-stay">chart&nbsp;\+<\/span>/, "Coast plate caption must use nonbreaking chart&nbsp;+");
     assert.match(fieldCss, /\.fb-stay\{[^}]*white-space:nowrap/, ".fb-stay must prevent line breaks");
   }
-  assert.match(
-    fieldCss,
-    /\.fb-study figcaption::after\{[^}]*content:"(?:\\00a0\+| \\uff0b| ＋)"/,
-    "field.css must keep the .fb-study figcaption::after plus affordance"
-  );
+  assert.ok(fieldCss.length > 0, "field.css must remain present");
 });
 
 test("Green / Duwamish / Cedar water pills are width-capped with ellipsis for clean non-colliding labels", () => {

@@ -48,38 +48,39 @@
   // ---------- styles (kept here so app.css stays untouched) ----------
   var css = document.createElement("style");
   css.textContent = [
-    ".chip.hs{background:#E8EDF2}",
+    ".chip.hs{background:var(--st-board-pill,#EFE6D0);color:var(--st-ink-chalk,#1B2B27)}",
     ".hs-status{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-size:14px;font-weight:600}",
     ".hs-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--muted)}",
-    ".hs-status.in .hs-dot{background:var(--teal);box-shadow:0 0 0 4px rgba(95,179,163,.25)}",
-    ".hs-status.soon .hs-dot{background:#F2B35B;box-shadow:0 0 0 4px rgba(242,179,91,.22)}",
+    ".hs-status.in .hs-dot{background:var(--st-accent-brass,#C9A441);box-shadow:0 0 0 4px rgba(201,164,65,.22)}",
+    ".hs-status.soon .hs-dot{background:var(--st-amber-ink,#92400E);box-shadow:0 0 0 4px var(--st-amber-tint,rgba(146,64,14,.16))}",
     ".hs-status.off{color:var(--muted)}",
     ".hs-why{font-size:14px;color:var(--muted);margin:0 0 8px}",
     ".hs-sum{margin:8px 0 10px;line-height:1.45}",
-    ".hs-alert{margin:8px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(242,179,91,.35);background:rgba(242,179,91,.08);font-size:14px;line-height:1.4}",
-    ".hs-alert b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#F2B35B;margin-bottom:2px}",
+    ".hs-alert{margin:8px 0;padding:10px 12px;border-radius:var(--st-radius-card,12px);border:1px solid var(--st-amber-ink,#92400E);background:var(--st-amber-tint,rgba(146,64,14,.14));font-size:14px;line-height:1.4}",
+    ".hs-alert b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--st-amber-ink,#92400E);margin-bottom:2px}",
     ".hs-btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}",
-    ".hs-btns button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--text);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}",
-    ".hs-btns button.go{background:var(--teal);border-color:var(--teal);color:#0F141A}",
-    ".hs-ok{font-size:14px;color:var(--teal);transition:opacity .4s}.hs-ok.gone{opacity:0}",
+    ".hs-btns button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--st-border-interactive,rgba(27,43,39,.22));background:var(--st-board-pill,transparent);color:var(--text);font:600 14px/1 var(--st-font-sans,Inter,system-ui,sans-serif);cursor:pointer}",
+    ".hs-btns button:focus-visible,.hs-chips button:focus-visible{outline:2px solid var(--st-focus-ring,var(--st-accent-brass,#C9A441));outline-offset:2px}",
+    ".hs-btns button.go{background:var(--st-cta-bg,#12362F);border-color:var(--st-cta-bg,#12362F);color:var(--st-cta-ink,#F8F3E6)}",
+    ".hs-ok{font-size:14px;color:var(--st-accent-brass-ink,#8A6A12);transition:opacity .4s}.hs-ok.gone{opacity:0}",
     ".hs-dos h4{margin:18px 0 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}",
     ".hs-dos p,.hs-dos li{font-size:14px;line-height:1.45;margin:4px 0}",
     ".hs-dos ul{margin:0;padding-left:18px}",
     ".hs-play{display:grid;gap:8px}",
-    ".hs-play div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}",
-    ".hs-play div.now{border-color:var(--teal);background:rgba(95,179,163,.10)}",
+    ".hs-play div{padding:10px 12px;border-radius:var(--st-radius-card,12px);background:var(--st-board-pill,rgba(27,43,39,.05));border:1px solid var(--st-divider-passive,rgba(27,43,39,.12))}",
+    ".hs-play div.now{border-color:var(--st-accent-brass,#C9A441);background:rgba(201,164,65,.10)}",
     ".hs-play b{display:block;font-size:14px;margin-bottom:2px}",
     ".hs-play .f b{color:var(--flood)}.hs-play .e b{color:var(--ebb)}.hs-play .s b{color:var(--text)}",
     ".hs-months{margin:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}",
     ".hs-months dt{margin:8px 0 2px;font-weight:700}.hs-months dd{margin:0}",
     ".hs-months .tap-link{min-height:44px}.hs-months [aria-current]{text-decoration:underline;text-underline-offset:3px}",
     ".hs-chips{display:flex;flex-wrap:wrap;gap:6px}",
-    ".hs-chips button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:transparent;color:var(--text);font:500 14px/1 inherit;cursor:pointer}",
+    ".hs-chips button{min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--st-border-interactive,rgba(27,43,39,.22));background:transparent;color:var(--text);font:500 14px/1 inherit;cursor:pointer}",
     ".hs-src{font-size:12px;color:var(--muted)}.hs-src a{color:var(--muted)}",
     ".hs-n{font-size:12px;color:var(--muted);vertical-align:super;margin-left:2px}",
-    ".hs-tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.16);color:var(--muted);margin-left:6px;vertical-align:1px}",
+    ".hs-tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--st-border-interactive,rgba(27,43,39,.2));color:var(--muted);margin-left:6px;vertical-align:1px}",
     ".hs-fine{font-size:12px;color:var(--muted);margin-top:14px}",
-    ".hero .pin.hs-pin{background:#E8EDF2;box-shadow:0 0 0 6px rgba(232,237,242,.35),0 0 0 14px rgba(232,237,242,.12)}"
+    ".hero .pin.hs-pin{background:var(--st-accent-brass,#C9A441);box-shadow:0 0 0 6px rgba(201,164,65,.32),0 0 0 14px rgba(201,164,65,.12)}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -125,14 +126,21 @@
     var where = esc(st.spot || st.name) + " current station" + (st.distance_nm >= 0.05 ? ", " + st.distance_nm.toFixed(1) + " nm away" : "");
     if (!s) { out.text = window.SalishPredictions ? "No current prediction for this station" : "Loading the tide…"; out.why = where; return out; }
     if (s.phase === "none") { out.text = "No prediction loaded for this time"; out.why = where; return out; }
+    if (s.unknown || !/^(flood|ebb|slack)$/.test(s.phase)) {
+      out.text = "Current unknown for this time"; out.why = where; return out;
+    }
     var slackIn = s.nextSlack ? Date.parse(s.nextSlack.time_utc) - now : null;
-    var running = s.phase === "flood" ? "flooding" : s.phase === "ebb" ? "ebbing" : "at slack";
+    var running = s.phase === "flood" ? "flooding" : s.phase === "ebb" ? "ebbing" : "in estimated weak current";
     out.why = "Now " + running + " at " + where + (st.distance_nm > 5 ? ". Far from the hole: treat times as a rough guide" : "") + ".";
     if (prime === "slack") {
-      var last = null, ev = stationEvents(st.id) || [];
-      ev.forEach(function (e) { var t = Date.parse(e.time_utc); if (e.type === "slack" && t <= now) last = t; });
-      if ((last && now - last <= HOUR) || (slackIn != null && slackIn <= HOUR)) { out.cls = "in"; out.text = "In phase now · slack window"; }
-      else if (slackIn != null) { out.cls = slackIn <= 2 * HOUR ? "soon" : "off"; out.text = "Off-tide · slack in " + inWords(slackIn) + " (" + pt(Date.parse(s.nextSlack.time_utc)) + ")"; }
+      var turn = s.activeFishing || s.nextSlack;
+      var span = turn && window.SalishSlack && window.SalishSlack.fishingWindow(turn);
+      if (span && now >= span[0] && now <= span[1]) {
+        out.cls = "in"; out.text = "In the slack fishing window · planning only";
+      } else if (slackIn != null) {
+        out.cls = slackIn <= 2 * HOUR ? "soon" : "off";
+        out.text = "Predicted slack in " + inWords(slackIn) + " (" + pt(Date.parse(s.nextSlack.time_utc)) + ")";
+      } else out.text = "No upcoming slack prediction";
       return out;
     }
     if (slackIn != null && slackIn <= SLACK_SOON) {
@@ -142,7 +150,7 @@
     if (!prime) { out.text = "No tide side given for this hole"; return out; }
     if (prime === "either") {
       if (s.phase === "flood" || s.phase === "ebb") { out.cls = "in"; out.text = "In phase now · fishes on both tides"; }
-      else out.text = "Slack now · the tide is turning";
+      else out.text = "Estimated weak current";
       return out;
     }
     if (s.phase === prime) { out.cls = "in"; out.text = "In phase now · " + (prime === "flood" ? "flood" : "ebb") + " is this hole's tide"; return out; }
@@ -453,7 +461,8 @@
     return {
       id: "hole:" + h.spot_id,
       kind: "hole",
-      kindLabel: h.__parent ? "SUB-HOLE" : "HOLE",
+      water_type: "marine",
+      kindLabel: h.__parent ? "Sub-hole" : "Hole",
       name: h.name,
       lat: h.lat,
       lon: h.lon,
@@ -461,6 +470,20 @@
       heroUrl: ah ? ah.url : heroURL(h.lat, h.lon),
       heroSvg: ah ? ah.svg : "",
       meta: meta,
+      summary: sum,
+      primeTidePhase: val(h, "prime_tide_phase") || "",
+      depthBand: b,
+      depthSource: val(h, "depth_source") || "",
+      structureType: STRUCT[val(h, "structure_type")] || "",
+      shoreAccess: val(h, "shore_access") || null,
+      floodPlan: val(h, "flood_plan") || null,
+      ebbPlan: val(h, "ebb_plan") || null,
+      slackPlan: val(h, "slack_plan") || null,
+      rigNotes: val(h, "rig_notes") || null,
+      speciesCalendar: cal,
+      verificationStatus: h.verification_status || "",
+      verificationNotes: val(h, "verification_notes") || "",
+      asOf: h.as_of || (p && p.as_of) || "",
       currentStation: stNear || null,
       fish: fishSpec,
       recon: {
@@ -516,8 +539,18 @@
   function runTargets(run) {
     return (data && data.spots || []).map(function (h) { return runTarget(h, run); }).filter(Boolean);
   }
-  var selectionGeneration = 0;
-  function open(id, wanted, run) {
+  var selectionGeneration = 0, fitOnResize = false;
+  function cancelPendingHole() { ++selectionGeneration; }
+  ["salish:card", "salish:card-close", "pagehide", "popstate", "pointerdown"].forEach(function (type) {
+    window.addEventListener(type, cancelPendingHole, true);
+  });
+  window.addEventListener("salish:activity", function (e) {
+    if (!(e && e.detail && e.detail.place)) cancelPendingHole();
+  }, true);
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") cancelPendingHole();
+  }, true);
+  function open(id, wanted, run, fromMapTap) {
     var generation = ++selectionGeneration;
     return load().then(function () {
       if (generation !== selectionGeneration) return false;
@@ -528,7 +561,15 @@
         if (!target || !map || !window.SalishDepth.showTargetFtMLLW ||
             !window.SalishDepth.showTargetFtMLLW(target.range)) return false;
       }
-      var opts = { ref: { kind: "hole", id: h.spot_id }, preserveCamera: !!wanted };
+      var p = h.__parent || h, vc = h.vessel_class || p.vessel_class, sa = h.shore_access || p.shore_access;
+      var access = (vc === "shore" || sa) ? ["boat", "shore"] : vc ? ["boat"] : null;
+      var opts = {
+        ref: { kind: "hole", id: h.spot_id },
+        placeCtx: { kind: "hole", id: h.spot_id, water: "salt", access: access },
+        preserveCamera: !!wanted,
+        fromMapTap: !!fromMapTap
+      };
+      fitOnResize = !wanted && !fromMapTap && !run;
       if (window.SalishRecon) {
         window.SalishRecon.open(reconSpec(h), [h.lon, h.lat], opts);
       } else {
@@ -542,7 +583,7 @@
         // Minor lines are visible at z11+. Stop the preceding camera animation.
         if (map.stop) map.stop();
         map.easeTo({ center: [h.lon, h.lat], zoom: 12, duration: 0 });
-      } else if (!wanted) fit(h);
+      } else if (fitOnResize) fit(h);
       return true;
     }).catch(function () {});
   }
@@ -627,32 +668,38 @@
   function isLight() { return document.documentElement.dataset.theme === "light"; }
   function applyTheme() {
     if (!map) return;
-    var light = isLight(), line = light ? "#147566" : "#2E9C8A";
+    var light = isLight(), brass = light ? "#8A6A12" : "#D9B44A", brassFill = light ? "#C9A441" : "#D9B44A";
+    var line = light ? "#1F7F78" : "#6CC9BD";
     if (map.getLayer("hs-area")) {
       map.setPaintProperty("hs-area", "line-color", line);
       map.setPaintProperty("hs-area", "line-opacity", ["interpolate", ["linear"], ["zoom"], 11, light ? 0.34 : 0.18, 13, light ? 0.52 : 0.3]);
     }
     ["hs-sel-line", "hs-sel-afp", "hs-sel-approx"].forEach(function (id) {
-      if (map.getLayer(id)) map.setPaintProperty(id, "line-color", line);
+      if (map.getLayer(id)) map.setPaintProperty(id, "line-color", brass);
     });
-    if (map.getLayer("hs-sel-fill")) map.setPaintProperty("hs-sel-fill", "fill-color", light ? "#1D7F70" : "#5FB3A3");
+    if (map.getLayer("hs-sel-fill")) map.setPaintProperty("hs-sel-fill", "fill-color", brassFill);
+    if (map.getLayer("hs-pt")) {
+      map.setPaintProperty("hs-pt", "circle-stroke-color", brassFill);
+      map.setPaintProperty("hs-pt", "circle-color", light ? "rgba(248,243,230,.9)" : "rgba(10,26,23,.88)");
+    }
+    if (map.getLayer("hs-dot")) map.setPaintProperty("hs-dot", "circle-color", brassFill);
   }
   function ensureSel(m) {
     if (m.getSource(SEL)) return;
-    var light = isLight(), line = light ? "#147566" : "#2E9C8A";
+    var light = isLight(), line = light ? "#8A6A12" : "#D9B44A";
     selectedKeys = [];
     m.addSource(SEL, { type: "geojson", promoteId: "spot_id", data: selectionFC() });
     var emphasis = ["coalesce", ["feature-state", "emphasis"], 0];
     function selected(on, context) { return ["match", emphasis, 2, on, 1, context, 0]; }
-    // App teal reads on both the light NOAA chart and the dark basemap; the selected area is stronger, the other parts of the complex stay faint.
+    // Brass target accent on both Paper and Cover themes; the selected area is stronger, the other parts of the complex stay faint.
     m.addLayer({ id: "hs-sel-fill", type: "fill", source: SEL, filter: ["in", ["get", "kind"], ["literal", ["fp", "afp"]]],
-      paint: { "fill-color": light ? "#1D7F70" : "#5FB3A3", "fill-opacity": selected(0.18, 0) } });
+      paint: { "fill-color": light ? "#C9A441" : "#D9B44A", "fill-opacity": selected(0.18, 0) } });
     m.addLayer({ id: "hs-sel-line", type: "line", source: SEL, filter: ["==", ["get", "kind"], "fp"],
-      paint: { "line-color": line, "line-width": selected(1.8, 1), "line-opacity": selected(0.9, 0.5) } });
+      paint: { "line-color": line, "line-width": selected(2.0, 1), "line-opacity": selected(0.95, 0.5) } });
     m.addLayer({ id: "hs-sel-afp", type: "line", source: SEL, filter: ["==", ["get", "kind"], "afp"],
-      paint: { "line-color": line, "line-width": selected(1.8, 1), "line-opacity": selected(0.9, 0.5), "line-dasharray": [2, 2] } });
+      paint: { "line-color": line, "line-width": selected(2.0, 1), "line-opacity": selected(0.95, 0.5), "line-dasharray": [2, 2] } });
     m.addLayer({ id: "hs-sel-approx", type: "line", source: SEL, filter: ["==", ["get", "kind"], "approx"],
-      paint: { "line-color": line, "line-width": selected(1.8, 1.1), "line-opacity": selected(0.9, 0.45), "line-dasharray": [2, 2] } });
+      paint: { "line-color": line, "line-width": selected(2.0, 1.1), "line-opacity": selected(0.95, 0.45), "line-dasharray": [2, 2] } });
   }
   // Every hole's area, for the faint outline layer (Hotspots on, zoom >= 11).
   function areasFC() {
@@ -683,18 +730,20 @@
     var vis = wanted() ? "visible" : "none";
     var light = isLight();
     // Faint area outlines only: no fill, no labels on the water (DESIGN.md).
+    var brassFill = light ? "#C9A441" : "#D9B44A";
+    var tideLine = light ? "#1F7F78" : "#6CC9BD";
     m.addLayer({ id: "hs-area", type: "line", source: AREA, minzoom: 11, filter: ["==", ["get", "sub"], 0], layout: { visibility: vis },
-      paint: { "line-color": light ? "#147566" : "#2E9C8A", "line-width": 1, "line-opacity": ["interpolate", ["linear"], ["zoom"], 11, light ? 0.34 : 0.18, 13, light ? 0.52 : 0.3] } });
+      paint: { "line-color": tideLine, "line-width": 1, "line-opacity": ["interpolate", ["linear"], ["zoom"], 11, light ? 0.34 : 0.18, 13, light ? 0.52 : 0.3] } });
     m.addLayer({ id: "hs-cl", type: "circle", source: SRC, filter: ["has", "point_count"], layout: { visibility: vis },
-      paint: { "circle-color": "rgba(17,23,30,.88)", "circle-stroke-color": "rgba(255,255,255,.85)", "circle-stroke-width": 1.5, "circle-radius": 12 } });
+      paint: { "circle-color": light ? "rgba(18,54,47,.92)" : "rgba(10,26,23,.9)", "circle-stroke-color": brassFill, "circle-stroke-width": 1.8, "circle-radius": 12 } });
     m.addLayer({ id: "hs-cn", type: "symbol", source: SRC, filter: ["has", "point_count"],
-      layout: { visibility: vis, "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-allow-overlap": true }, paint: { "text-color": "#fff" } });
+      layout: { visibility: vis, "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-allow-overlap": true }, paint: { "text-color": light ? "#F8F3E6" : "#EFE7D3" } });
     m.addLayer({ id: "hs-sub-pt", type: "circle", source: SUB, minzoom: 11.5, layout: { visibility: vis },
-      paint: { "circle-color": "rgba(17,23,30,.6)", "circle-stroke-color": "rgba(255,255,255,.8)", "circle-stroke-width": 1.2, "circle-radius": 4 } });
+      paint: { "circle-color": light ? "rgba(248,243,230,.85)" : "rgba(10,26,23,.8)", "circle-stroke-color": brassFill, "circle-stroke-width": 1.6, "circle-radius": 4 } });
     m.addLayer({ id: "hs-pt", type: "circle", source: SRC, filter: ["!", ["has", "point_count"]], layout: { visibility: vis },
-      paint: { "circle-color": "rgba(17,23,30,.88)", "circle-stroke-color": "rgba(255,255,255,.9)", "circle-stroke-width": 1.5, "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 4.5, 12, 6.5] } });
+      paint: { "circle-color": light ? "rgba(248,243,230,.9)" : "rgba(10,26,23,.88)", "circle-stroke-color": brassFill, "circle-stroke-width": 2.2, "circle-radius": 6 } });
     m.addLayer({ id: "hs-dot", type: "circle", source: SRC, filter: ["!", ["has", "point_count"]], layout: { visibility: vis },
-      paint: { "circle-color": "#fff", "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 1.4, 12, 2] } });
+      paint: { "circle-color": brassFill, "circle-radius": 1.6 } });
     // Invisible touch targets (about 40 px).
     m.addLayer({ id: "hs-hit", type: "circle", source: SRC, filter: ["!", ["has", "point_count"]], layout: { visibility: vis }, paint: { "circle-radius": 20, "circle-color": "#000", "circle-opacity": 0.01 } });
     m.addLayer({ id: "hs-sub-hit", type: "circle", source: SUB, minzoom: 11.5, layout: { visibility: vis }, paint: { "circle-radius": 16, "circle-color": "#000", "circle-opacity": 0.01 } });
@@ -704,13 +753,17 @@
       m.on("click", l, function (e) {
         // A sub-hole ring wins over its complex pin when both are under the finger.
         var f = m.queryRenderedFeatures(e.point, { layers: ["hs-sub-hit"].filter(function (x) { return m.getLayer(x); }) })[0] || (e.features && e.features[0]);
-        if (f && f.properties && f.properties.id) open(f.properties.id);
+        if (f && f.properties && f.properties.id) open(f.properties.id, null, null, true);
       });
     });
     m.on("click", "hs-cl", function (e) {
       var f = e.features && e.features[0];
       if (!f) return;
-      Promise.resolve(m.getSource(SRC).getClusterExpansionZoom(f.properties.cluster_id)).then(function (z) { m.easeTo({ center: f.geometry.coordinates, zoom: Math.min(z + 0.5, 14), duration: 600 }); }).catch(function () {});
+      var gen = ++selectionGeneration;
+      Promise.resolve(m.getSource(SRC).getClusterExpansionZoom(f.properties.cluster_id)).then(function (z) {
+        if (gen !== selectionGeneration || !m.getLayer("hs-cl") || m.getLayoutProperty("hs-cl", "visibility") === "none") return;
+        m.easeTo({ center: f.geometry.coordinates, zoom: Math.min(z + 0.5, 14), duration: 600 });
+      }).catch(function () {});
     });
     HIT.forEach(function (l) {
       m.on("mouseenter", l, function () { m.getCanvas().style.cursor = "pointer"; });
@@ -743,7 +796,7 @@
     var lab = document.createElement("label");
     lab.className = "ly-row";
     lab.innerHTML = '<i class="ly-key ly-hole" aria-hidden="true"></i><span class="ly-tx"><b>Named holes</b><small>Local playbooks</small></span><input type="checkbox" id="hsLayer" class="ly-sw">';
-    var placesList = panel.querySelector('[data-group="places"] .ly-list') || panel.querySelector('[data-group="fish"] .ly-list');
+    var placesList = panel.querySelector('[data-group="access"] .ly-list') || panel.querySelector('[data-group="places"] .ly-list') || panel.querySelector('[data-group="fish"] .ly-list');
     if (placesList) placesList.insertBefore(lab, placesList.firstChild);
     else panel.appendChild(lab);
     var box = lab.querySelector("input");
@@ -790,8 +843,10 @@
         // First search: load the list, then re-run the same query once it arrives.
         refreshQ = q;
         load().then(function () {
-          var inp = document.querySelector(".ds input");
-          if (inp && window.SalishSearch && refreshQ != null && inp.value === refreshQ) window.SalishSearch.open(inp.value);
+          var ds = document.querySelector(".ds");
+          var inp = ds && ds.querySelector("input");
+          var dsOpen = !!(ds && ds.classList.contains("show") && !ds.inert && !ds.hasAttribute("inert") && !ds.hidden);
+          if (dsOpen && inp && window.SalishSearch && refreshQ != null && inp.value === refreshQ) window.SalishSearch.open(inp.value);
           refreshQ = null;
         }).catch(function () {});
         return [];
@@ -837,7 +892,7 @@
     if (window.SalishTime) window.SalishTime.onChange(refresh);
     window.addEventListener("salish:predictions", refresh);
     window.addEventListener("salish:card-resize", function () {
-      if (openId && byId[openId] && cardEl && !cardEl.hidden) fit(byId[openId]);
+      if (fitOnResize && openId && byId[openId] && cardEl && !cardEl.hidden) fit(byId[openId]);
     });
     window.addEventListener("salish:theme", applyTheme);
     setInterval(refresh, 60000);

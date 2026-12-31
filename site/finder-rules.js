@@ -5,6 +5,11 @@
   const calendar = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Los_Angeles",
     year: "numeric", month: "2-digit", day: "2-digit" });
   const day = time => calendar.format(time);
+  function validDateStr(str) {
+    if (typeof str !== "string" || !/^20\d\d-\d\d-\d\d$/.test(str)) return false;
+    const d = new Date(str + "T12:00:00Z");
+    return Number.isFinite(+d) && d.toISOString().slice(0, 10) === str;
+  }
   function dates(when, pick, now) {
     const today = day(now), t = Date.parse(today + "T00:00:00Z");
     if (when === "today") return [today];
@@ -13,14 +18,16 @@
       if (!weekday) return [today];
       return [6,7].map(n => new Date(t + (n - weekday) * DAY).toISOString().slice(0,10));
     }
-    const d = new Date(pick + "T00:00:00Z");
-    return when === "pick" && pick >= today && Number.isFinite(+d) && d.toISOString().slice(0,10) === pick ? [pick] : [];
+    return when === "pick" && validDateStr(pick) && pick >= today ? [pick] : [];
   }
   function fresh(iso, now) {
     const t = typeof iso === "string" && /Z$/.test(iso) && Date.parse(iso);
     return Number.isFinite(t) && t <= now && now - t < DAY;
   }
   function current(feed, now) {
+    if (root.SalishEmergency && typeof root.SalishEmergency.isFeedFresh === "function") {
+      return root.SalishEmergency.isFeedFresh(feed, now);
+    }
     return !!feed && feed.status === "ok" && feed.coverage === "advisory_only" &&
       feed.feed_url === "https://wdfw.wa.gov/fishing/regulations/emergency-rules/rss" &&
       fresh(feed.fetched_ok_at, now) && /^sha256:[0-9a-f]{64}$/.test(feed.snapshot_hash) &&
@@ -60,12 +67,24 @@
   function screen(origin, when, mode, limit, places, index, feed, now, drive) {
     const result = {open:[], scheduled:[], verify:[], excluded:0, unlocated:0, unverified:!current(feed,now)};
     const scoped = new Map();
-    function assess(unit, date) {
-      const key = unit + "|" + date;
+    function assess(dest, date) {
+      const targetUnit = dest.sub_area_id || dest.unit || "";
+      const pierUnit = dest.kind === "pier" && dest.pierUnit ? dest.pierUnit : "";
+      const key = targetUnit + "|" + pierUnit + "|" + String(date ?? "");
       if (!scoped.has(key)) {
-        const answer = root.SalishEmergency?.summarizeForFinder?.({unit_id:unit},feed,{now,targetDate:date});
-        if (!answer || answer.status === "unverified") result.unverified = true;
-        scoped.set(key,answer);
+        const target = {};
+        if (pierUnit) {
+          target.unit_id = pierUnit;
+          if (dest.sub_area_id) target.sub_area_id = dest.sub_area_id;
+          else if (targetUnit.startsWith("ma:")) target.marine_area_code = targetUnit.slice(3);
+        } else if (dest.sub_area_id) {
+          target.sub_area_id = dest.sub_area_id;
+        } else if (targetUnit) {
+          target.unit_id = targetUnit;
+        }
+        const answer = root.SalishEmergency?.summarizeForFinder?.(target, feed, { freshnessNow: now, now, targetDate: date, baselineRules: index.rules });
+        if (!answer || answer.status === "unverified" || answer.coverageWarning) result.unverified = true;
+        scoped.set(key, answer);
       }
       return scoped.get(key);
     }
@@ -76,6 +95,7 @@
       byUnit.get(r.unit).push(r);
     }
     const eligible = places.filter(p => {
+      if (p.kind === "water" && (mode === "boat" || mode === "shore")) return !!p.accessLeads?.includes(mode);
       if (mode === "clam") return p.kind === "beach";
       if (mode === "boat") return p.kind === "launch";
       if (mode === "shore") return p.kind === "pier" || p.kind === "beach";
@@ -86,10 +106,19 @@
     for (const dest of eligible) {
       let routed = false;
       for (const date of when) {
-        const route = drive(origin, dest, {date});
+        const validDate = validDateStr(date);
+        const safeDate = validDate ? date : null;
+        const route = drive(origin, dest, {date: safeDate});
         if (!route || !Number.isFinite(route.minutes) || route.minutes < 0) continue;
         routed = true;
         if (route.minutes > limit) continue;
+        const emergency = assess(dest, date);
+        const item = {dest, route, date: safeDate, emergency};
+        if (!validDate) {
+          result.unverified = true;
+          result.verify.push(item);
+          continue;
+        }
         const wd = ["sun","mon","tue","wed","thu","fri","sat"][new Date(date + "T12:00:00Z").getUTCDay()];
         const grouped = new Map();
         for (const r of byUnit.get(dest.unit) || []) {
@@ -97,23 +126,27 @@
           if (!grouped.has(r.species)) grouped.set(r.species, []);
           grouped.get(r.species).push(r);
         }
-        const emergency = assess(dest.unit, date);
-        const item = {dest, route, date, emergency};
-        if (!grouped.size) result.verify.push(item);
+        const hasEmergencyClosure = Array.isArray(emergency?.active) && emergency.active.some(n => n.action === "closure");
+        if (!grouped.size) {
+          if (hasEmergencyClosure) result.excluded++;
+          else result.verify.push(item);
+        }
         for (const rows of grouped.values()) {
           const row = rows[0];
-          if (rows.some(r => r.status !== "open")) { result.excluded++; continue; }
+          if (rows.some(r => r.status !== "open") || hasEmergencyClosure) { result.excluded++; continue; }
           const evidence = emergency?.allowOpen === true && rows.length === 1 &&
             reviewed(index.checks, dest, row, date, feed, now);
+          const unverifiedEmergency = !emergency || emergency.status === "unverified" || emergency.status === "active_rule" ||
+            emergency.ambiguousBoundary === true || (Array.isArray(emergency.unresolved) && emergency.unresolved.length > 0);
           const tier = evidence ? "open" : date > day(now) && rows.length === 1 &&
-            emergency?.status !== "active_rule" ? "scheduled" : "verify";
+            !unverifiedEmergency ? "scheduled" : "verify";
           result[tier].push({...item, row, evidence});
         }
       }
       if (!routed) result.unlocated++;
     }
     for (const key of ["open","scheduled","verify"]) result[key].sort((a,b) =>
-      a.route.minutes - b.route.minutes || a.date.localeCompare(b.date) || a.dest.name.localeCompare(b.dest.name));
+      a.route.minutes - b.route.minutes || (a.date || "").localeCompare(b.date || "") || a.dest.name.localeCompare(b.dest.name));
     return result;
   }
   root.SalishFinderRules = {day, dates, fresh, current, screen, trusted};

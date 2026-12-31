@@ -35,7 +35,10 @@ async function fixture({fail = 0, cached = false} = {}) {
       querySelectorAll:s=>s.includes('button')?[button]:[],
       replaceWith(next){this.isConnected=false; brief=next; scroll.scrollTop=0; document.activeElement=null;}};
   }
+  let selected = now;
+  const timeListeners = [];
   const window = {
+    SalishTime:{now:()=>selected, onChange:fn=>timeListeners.push(fn),live:()=>selected===now},
     addEventListener(){},SalishOpenCard(){},SalishRecon:{
       open(spec){if(brief) brief.isConnected=false; brief=node();brief.spec=spec;},
       render(){renders++;return '';},wire(_,spec){brief.spec=spec;}
@@ -49,7 +52,8 @@ async function fixture({fail = 0, cached = false} = {}) {
   vm.runInContext(read('places.js'),ctx);
   const api = window.SalishPlaces;
   await api.openByName('missing test feature');
-  return {calls, launches, card, scroll, timers, document,
+  return {calls, launches, card, scroll, timers, document, window,
+    scrub(hours){selected=now+hours*hour;timeListeners.forEach(fn=>fn(selected, !hours));},
     get brief(){return brief;}, get renders(){return renders;},
     pick(f){api.openFeature(typeof f==='string'?launches.find(x=>x.properties.name.startsWith(f)):f);return brief.spec;},
     advance(ms,fire=false){
@@ -57,6 +61,29 @@ async function fixture({fail = 0, cached = false} = {}) {
       if(fire)for (const [id,t] of [...timers]) if(t.due<=now){ timers.delete(id); t.fn(); }
     }};
 }
+
+test('An open launch recomputes the ramp plate and limit at +18h and clears a missing height', async () => {
+  const f=await fixture();
+  const start=f.window.SalishTime.now();
+  f.window.SalishTide={at:(_,__,{timeMs})=>({name:'Test tide',h:timeMs===start?20:timeMs===start+18*hour?-8:null})};
+  const launch=f.launches.find(x=>/^Above /.test(f.pick(x).answer));
+  assert.ok(launch);
+  assert.equal(f.brief.spec.recon.plate.tideFt,20);
+  const changed={};
+  f.brief.querySelector=q=>['.rb-plate','[data-rb-answer]'].includes(q)?{replaceWith:n=>{changed[q]=n;}}:null;
+  f.document.querySelectorAll=()=>[];
+  f.window.SalishRecon.render=spec=>spec;
+  f.document.createElement=()=>({content:{},set innerHTML(spec){
+    this.content.firstElementChild={querySelector:q=>q==='.rb-plate'?spec.recon.plate:{text:spec.answer}};
+  }});
+  f.scrub(18);
+  assert.equal(changed['.rb-plate'].tideFt,-8);
+  assert.match(changed['[data-rb-answer]'].text,/^Below /);
+  f.scrub(19);
+  assert.equal(changed['.rb-plate'].tideFt,null);
+  assert.doesNotMatch(changed['[data-rb-answer]'].text,/Above|Below/);
+  assert.equal(f.calls.details,1);
+});
 
 test('All launches expire on open even if a background tab throttles every timer', async () => {
   const f=await fixture();

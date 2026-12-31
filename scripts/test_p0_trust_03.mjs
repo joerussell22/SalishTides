@@ -52,7 +52,7 @@ test("Home: tide/current say predicted; wind says observed, with station · km �
   assert.equal(sb.SalishPulse.observed(w, { lon: -122.389, lat: 47.811 }), "Point Wells · 5.6 km · 11:50 AM PT");
   assert.equal(sb.SalishPulse.observed({ name: "X", observed_utc: w.observed_utc }, null), "X · 11:50 AM PT", "no position: no distance made up");
   const home = read("site/home.js");
-  assert.match(home, /" ft predicted"/); assert.match(home, /c\.kt \+ " kt predicted"/); assert.match(home, /if \(c\.at\) text\(r, " " \+ c\.at\);\s*text\(r, " predicted"\);/);
+  assert.match(home, /" ft predicted"/); assert.match(home, /c\.kt \+ " kt predicted"/); assert.match(home, /if \(c\.slack\) text\(flowEl, " · Predicted slack " \+ c\.slack\);/);
   assert.doesNotMatch(home.match(/function station\(\) \{[\s\S]*?\n  \}/)[0], /predicted/, "the qualifier is not only in the run home.css hides under 1001 px"); assert.match(home, /"Observed " \+ w\.text/);
   assert.match(read("scripts/fetch_boot.py"), /"lat": st\.get\("lat"\), "lon": st\.get\("lon"\), "dir_deg"/, "boot.json carries the wind station's position");
 });
@@ -108,9 +108,12 @@ test("fallback planner: a picked water reaches every map link and the Field Book
   const sel = { "#planMode": select("shore", [opt("shore", true)]), "#planTarget": select("coho", [opt("coho", true)]), "#planMonth": select("dec", [opt("dec", true)]), "#planArea": area };
   const form = { querySelector: (q) => sel[q], querySelectorAll: () => [] };
   const sb = { console, URLSearchParams, URL, location: new URL("https://example.test/"), CustomEvent: class { constructor(n, o) { this.type = n; this.detail = o && o.detail; } },
-    document: { querySelector: (q) => (q === ".plan" ? form : q === "#planArea" ? area : null), querySelectorAll: () => links } };
-  sb.window = sb; sb.addEventListener = (n, f) => { (on[n] = on[n] || []).push(f); }; sb.dispatchEvent = () => {};
+    document: { querySelector: (q) => (q === ".plan" ? form : q === "#planArea" ? area : null), querySelectorAll: q => q === "a[href]" ? links : [],
+      addEventListener(n, f) { (on[n] = on[n] || []).push(f); } } };
+  sb.window = sb; sb.addEventListener = sb.document.addEventListener;
+  sb.dispatchEvent = e => (on[e.type] || []).forEach(f => f(e));
   vm.runInNewContext(read("site/home.js"), sb);
+  sb.dispatchEvent({type:"DOMContentLoaded"});
   const hrefs = () => Object.fromEntries(links.map((a) => [a.id, a.h]));
   area.value = "point-defiance"; area.fire();
   const want = { planMap: "./map?area=point-defiance", planBook: "./book.html?area=point-defiance", peekMap: "./map?area=point-defiance", peekLayers: "./map?area=point-defiance",
