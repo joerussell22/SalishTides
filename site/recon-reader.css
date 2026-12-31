@@ -1936,9 +1936,34 @@ html[data-st-recon-a="1"] .st-county-src {
   color: var(--rb-a-muted);
 }
 
-/* COUNTY-31 / WEATHER-31: >=16px computed minimum on Recon A readings, advisories, and core facts */
+/* COUNTY-31 / WEATHER-31 / CARD-LINK-31: >=16px computed minimum on Recon A readings, advisories, warning links, and core facts */
 html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-a-fact-v, .rb-facts-grid dd, .rb-fact span, .rb-a-answer, .rb-a-access p, .rb-access-note, .rb-banner, .rb-meta, .rb-live-chips, .rb-a-signal, .rb-a-alerts, .rb-em, .wxnote, .wx-stale-banner),
 html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-val, .st-cond-reading, .st-cond-big, td, .st-cond-daylight-info, .st-cond-fresh-note, .st-cond-alert, .wxnote, .wx-stale-banner) {
   font-size: 1rem;
   line-height: 1.4;
+}
+
+html[data-st-recon-a="1"] :is(#card, #waters .wl-sheet) .rb-card.rb-a .rb-banner[data-rb-emergency],
+html[data-st-recon-a="1"] :is(#card, #waters .wl-sheet) .rb-card.rb-a .rb-banner[data-rb-emergency] b {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+html[data-st-recon-a="1"] :is(#card, #waters .wl-sheet) .rb-card.rb-a .rb-banner[data-rb-emergency] a.rb-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
 }
