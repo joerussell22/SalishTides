@@ -793,7 +793,7 @@ html[data-theme="light"] body .x:focus-visible{
 html body .ly-row .ly-tx{flex:1;min-width:0}
 html body .ly-key{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;font-style:normal}
 /* Every swatch matches the real paint drawn on the map */
-html body .ly-depth{height:1px;background:#6B8BA4;box-shadow:0 0 0 2px #070D14}
+html body .ly-depth{height:1px;background:#97BFCA;box-shadow:0 0 0 2px #0D2833}
 html body .ly-bands{height:2px;background:#67E8F9;box-shadow:0 0 0 1px #070D14}
 html body .ly-snd{width:auto;min-width:16px;font:700 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#DCEBF7}
 html body .ly-chart{height:12px;border-radius:3px;border:1.5px solid rgba(241,245,249,.55);background:repeating-linear-gradient(90deg,transparent 0 4px,rgba(241,245,249,.18) 4px 5px)}
@@ -807,7 +807,7 @@ html body .ly-hole{width:14px;height:14px;margin:0 1px;border-radius:50%;border:
 html body .ly-wp{width:10px;height:10px;margin:0 3px;border-radius:50%;background:#fff;border:2px solid #0F141A;box-shadow:0 0 0 1px rgba(255,255,255,.6)}
 html body .ly-ma{height:0;border-top:2px dashed rgba(34,211,238,.65)}
 html body .ly-sh{height:12px;border-radius:3px;border:2px dashed var(--st-closure-edge);box-shadow:0 0 0 1px var(--st-closure-case);background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--st-closure-edge) 18%,transparent) 0 2px,transparent 2px 8px)}
-html[data-theme="light"] body .ly-depth{background:#E2ECEA;box-shadow:0 0 0 2px #35636E}
+html[data-theme="light"] body .ly-depth{background:#102F31;box-shadow:0 0 0 2px #91B8BF}
 html[data-theme="light"] body .ly-bands{height:2.5px;background:#1A2B2A;box-shadow:0 0 0 1px #67E8F9}
 html[data-theme="light"] body .ly-snd{color:#10324A}
 html[data-theme="light"] body .ly-chart{border-color:rgba(18,32,43,.5)}
@@ -914,4 +914,67 @@ html[data-theme="light"] body .st-state-retry,html[data-theme="light"] body .st-
   html body .wxstrip.liefi{
     left:4px;max-width:calc(100vw - 8px - var(--safe-l,0px) - var(--safe-r,0px));padding:0 6px;gap:3px
   }
+}
+
+/* ---- GLM Field Guide Chart-Motion: Regions jump, 3-shape legend, Depth ramp, Advanced layers ---- */
+.st-region-jump{position:fixed;z-index:4;left:max(8px,var(--safe-l,0px));top:var(--below-wx,calc(var(--safe-t,0px) + 100px));display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+@media (min-width:900px){.st-region-jump{left:calc(min(var(--drawer-w,392px),calc(50vw - 16px)) + 16px)}}
+body.hot-open .st-region-jump{left:calc(min(var(--drawer-w,392px),calc(50vw - 16px)) + 16px)}
+@media (max-width:899px){.st-region-jump{top:calc(var(--below-wx,calc(var(--safe-t,0px) + 100px)) + 2px)}}
+.st-region-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:var(--st-radius-pill,9999px);
+  border:1px solid var(--st-border-interactive,rgba(239,231,211,.28));background:var(--st-board-elevated,#0F2622);color:var(--st-chalk-primary,#EFE7D3);
+  font:600 13px/1 var(--st-font-sans,Inter,system-ui,sans-serif);cursor:pointer;box-shadow:var(--lift)}
+html[data-theme="light"] .st-region-btn{background:#F8F3E6;color:#1B2B27;border-color:rgba(27,43,39,.24)}
+.st-region-btn:hover{border-color:var(--st-brass,#C9A441)}
+.st-region-btn:focus-visible{outline:2px solid var(--st-brass,#C9A441);outline-offset:2px}
+.st-region-menu{display:flex;flex-direction:column;min-width:208px;max-width:min(280px,calc(100vw - 24px));padding:6px;border-radius:var(--st-radius-panel,12px);
+  border:1px solid var(--st-chalk-line,rgba(239,231,211,.16));background:var(--st-board-elevated,#0F2622);color:var(--st-chalk-primary,#EFE7D3);box-shadow:var(--lift-lg)}
+html[data-theme="light"] .st-region-menu{background:#F8F3E6;color:#1B2B27;border-color:rgba(27,43,39,.18)}
+.st-region-menu[hidden]{display:none}
+.st-region-menu button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:8px;
+  background:transparent;color:inherit;font:500 13px/1.25 var(--st-font-sans,Inter,system-ui,sans-serif);text-align:left;cursor:pointer}
+.st-region-menu button b{font-weight:700}
+.st-region-menu button small{font-size:12px;color:var(--st-chalk-muted,#9FB3AE)}
+html[data-theme="light"] .st-region-menu button small{color:#4D5F5A}
+.st-region-menu button:hover,.st-region-menu button:focus-visible{background:rgba(201,164,65,.16);outline:none}
+.st-region-menu button:focus-visible{box-shadow:inset 0 0 0 2px var(--st-brass,#C9A441)}
+body.layers-open .st-region-jump,body.card-open .st-region-jump{z-index:3}
+
+/* Unified 3-shape legend & 8-step depth ramp */
+.st-depth-legend{margin:10px 0 4px;padding:10px 12px;border-radius:var(--st-radius-card,12px);border:1px solid var(--st-chalk-line,rgba(239,231,211,.14));background:var(--st-board-bg,rgba(10,26,23,.45));font-size:12px;line-height:1.35}
+html[data-theme="light"] .st-depth-legend{background:#EFE6D0;border-color:rgba(27,43,39,.14)}
+.st-lg-markers{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;color:var(--st-chalk-primary,#EFE7D3)}
+html[data-theme="light"] .st-lg-markers{color:#1B2B27}
+.st-lg-markers span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.lg-hole{width:12px;height:12px;border-radius:50%;border:2.2px solid var(--st-brass,#C9A441);background:var(--st-board-elevated,#0A1A17);display:inline-block}
+.lg-stn{width:12px;height:12px;border-radius:50%;border:2.2px solid var(--st-tide,#6CC9BD);background:transparent;display:inline-block}
+.lg-shore{width:8px;height:8px;border-radius:50%;background:#8FA39E;display:inline-block}
+html[data-theme="light"] .lg-hole{background:#F8F3E6}
+html[data-theme="light"] .lg-stn{border-color:#1F7F78}
+html[data-theme="light"] .lg-shore{background:#5B6B65}
+.st-lg-ramp{margin-top:8px;padding-top:8px;border-top:1px solid var(--st-chalk-line,rgba(239,231,211,.12))}
+.st-lg-ramp b{display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--st-chalk-muted,#9FB3AE);font-variant-numeric:tabular-nums}
+.st-lg-swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.st-lg-step{display:flex;flex-direction:column;gap:2px;font-size:11px;font-variant-numeric:tabular-nums}
+.st-lg-step i{display:block;height:8px;border-radius:2px;border:1px solid rgba(0,0,0,.15)}
+.st-lg-step.is-target i{outline:2px solid var(--st-brass,#C9A441);outline-offset:1px}
+.st-lg-step small{font-size:11px;color:var(--st-chalk-muted,#9FB3AE);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Expandable Advanced layers group inside Layers panel */
+details.ly-advanced{border-top:1px solid var(--st-chalk-line,rgba(239,231,211,.14));padding:10px 0}
+details.ly-advanced > summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 4px;cursor:pointer;list-style:none;
+  font:700 12px/1 var(--st-font-sans,Inter,system-ui,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:var(--st-chalk-muted,#9FB3AE)}
+details.ly-advanced > summary::-webkit-details-marker{display:none}
+details.ly-advanced > summary::after{content:"▸";font-size:14px;transition:transform .15s}
+details.ly-advanced[open] > summary::after{transform:rotate(90deg)}
+details.ly-advanced > summary:focus-visible{outline:2px solid var(--st-brass,#C9A441);outline-offset:-2px;border-radius:8px}
+.st-time-scrubber-slot{margin:10px 0}
+
+/* Panel & sheet radius + 392px desktop / 112px phone peek alignment */
+html body .panel,html body .card,html body .sheet{border-radius:var(--st-radius-panel,12px)}
+@media (max-width:899px){
+  html body .panel,html body .card,html body .sheet{border-radius:var(--st-radius-panel,12px) var(--st-radius-panel,12px) 0 0}
+}
+@media (min-width:900px){
+  :root{--drawer-w:392px;--layers-w:392px;--card-w:392px}
 }

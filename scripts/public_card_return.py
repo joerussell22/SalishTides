@@ -69,12 +69,12 @@ def journey(browser, width, fallback=False):
         }""", POINT)
 
     def visit_book():
-        link = loc('a[href*="book.html?from_map=1"]:visible')
+        link = loc(':is(.stnav,.zdock) a[href*="read.html?from_map=1"]:visible')
         ctx_url = link.get_attribute("href")
         assert not urlsplit(ctx_url).fragment
         assert parse_qs(urlsplit(ctx_url).query) == {k:[v] for k,v in dict(expected, from_map="1").items()}
         hit(link)
-        page.wait_for_url(BASE + "book.html?from_map=1*")
+        page.wait_for_url(BASE + "read.html?from_map=1*")
         expect(loc(".bk-back")).to_be_visible()
         assert parse_qs(urlsplit(page.url).query) == {k:[v] for k,v in dict(expected, from_map="1").items()}
         back = urlsplit(loc(".bk-back").get_attribute("href"))

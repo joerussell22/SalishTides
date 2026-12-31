@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "generated_utc": null,
+  "moderation": "Human-reviewed local approval via scripts/import_dock_report.py --approve",
+  "note": "No verified angler reports have been published yet. General-water reports appear here only after privacy screening and explicit local approval.",
+  "regions": [
+    "Puget Sound",
+    "Coast & Strait",
+    "Rivers",
+    "Lakes"
+  ],
+  "reports": []
+}

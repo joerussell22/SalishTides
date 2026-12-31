@@ -24,14 +24,16 @@ function emitter() {
   };
 }
 
-function boot({ readAgoH, offline = false, zonesAgoH = readAgoH, zonesStatus = "ok" }) {
+function boot({ readAgoH, offline = false, zonesAgoH = readAgoH, zonesStatus = "ok", closed = false, species = "Butter clams", flags = {} }) {
   const now = Date.parse("2026-12-26T18:00:00Z");
   const meta = { status: "ok", source_url: DOH, layer_last_edit_utc: "2026-12-20T00:00:00Z" };
   if (readAgoH != null) meta.generated_utc = new Date(now - readAgoH * HOUR).toISOString();
   const zones = {
     type: "FeatureCollection", status: zonesStatus,
     ...(zonesAgoH != null ? { generated_utc: new Date(now - zonesAgoH * HOUR).toISOString() } : {}),
-    features: [{ type: "Feature", properties: { zone_id: "Z1", name: "Test Beach", biotoxin_closure: false }, geometry: null }],
+    ...flags,
+    features: [{ type: "Feature", properties: { zone_id: "Z1", name: "Test Beach", biotoxin_closure: closed,
+      closed_species: closed ? species : null }, geometry: null }],
   };
   const files = { "./data/shellfish_zones.geojson": zones, "./data/shellfish.json": meta };
 
@@ -93,7 +95,7 @@ function boot({ readAgoH, offline = false, zonesAgoH = readAgoH, zonesStatus = "
   vm.createContext(ctx);
   vm.runInContext(SRC, ctx, { filename: "overlays.js" });
   return {
-    ctx, navigator, setDataStates,
+    ctx, navigator, setDataStates, zones, meta,
     async on() { ctx.SalishOverlays.setShellfish(true); for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r)); },
     tap() { scroll.innerHTML = ""; clickHandler({ point: { x: 1, y: 1 } }); return scroll.innerHTML; },
     openSheetHTML: () => (cardEl.hidden ? "" : scroll.innerHTML),
@@ -125,6 +127,7 @@ test("fresh (2 h) online data may say no biotoxin closure listed", async () => {
   const b = badge(t.tap());
   assert.equal(b.cls, "open");
   assert.equal(b.text, OPEN);
+  assert.match(t.tap(), /Status on a future trip day is unknown/);
 });
 
 test("data read more than 24 h ago (30 h) fails closed", async () => {
@@ -198,4 +201,86 @@ test("a sheet left visible flips to unknown at the 24 h boundary with no tap or 
   t.waitVisible(0.02);
   assertUnknown(t.openSheetHTML());
   assert.deepEqual(t.setDataStates.at(-1), ["unknown"], "map zones go unknown at expiry");
+});
+
+function assertHistory(html, stamp, species = "Butter clams") {
+  assertUnknown(html);
+  assert.match(html, /Previous biotoxin closure/);
+  assert.ok(html.includes(stamp), "the history carries its own dated Pacific read time");
+  assert.ok(html.includes(species), "retains the affected species");
+  assert.match(html, /Do not harvest until/);
+}
+
+test("a closed zone keeps its dated warning offline and after a failed refresh, never a current badge", async () => {
+  const t = boot({ readAgoH: 2, closed: true });
+  await t.on();
+  const fresh = t.tap();
+  assert.equal(badge(fresh).cls, "closed");
+  assert.doesNotMatch(fresh, /Previous biotoxin closure/);
+  t.goOffline();
+  assert.deepEqual(t.setDataStates.at(-1), ["unknown"]);
+  const stamp = "Dec 26, 2026, 8:00 AM PT";
+  assertHistory(t.openSheetHTML(), stamp);
+  assertHistory(t.tap(), stamp);
+  t.navigator.onLine = true;
+  t.ctx.fetchOnce = () => Promise.reject(new Error("offline"));
+  await t.ctx.SalishOverlays.reloadShell();
+  assertHistory(t.openSheetHTML(), stamp);
+  assert.deepEqual(t.setDataStates.at(-1), ["unknown"]);
+});
+
+test("expiry keeps the original warning date, including the year, and escapes DOH text", async () => {
+  const t = boot({ readAgoH: 23, closed: true, species: "Clams & <b>mussels</b>" });
+  await t.on();
+  assert.equal(badge(t.tap()).cls, "closed");
+  t.waitVisible(1);
+  assertHistory(t.openSheetHTML(), "Dec 25, 2026, 11:00 AM PT", "Clams &amp; &lt;b&gt;mussels&lt;/b&gt;");
+  assert.deepEqual(t.setDataStates.at(-1), ["unknown"]);
+});
+
+test("initial stale, offline or cache-marked zones can show history, never stale clearance", async () => {
+  for (const opts of [{ readAgoH: 30 }, { offline: true }, { flags: { stale: true } }, { flags: { __fromCache: true } }]) {
+    const t = boot({ readAgoH: 2, closed: true, ...opts });
+    await t.on();
+    assertHistory(t.tap(), opts.readAgoH ? "Dec 25, 2026, 4:00 AM PT" : "Dec 26, 2026, 8:00 AM PT");
+    t.goOffline();
+    assertHistory(t.openSheetHTML(), opts.readAgoH ? "Dec 25, 2026, 4:00 AM PT" : "Dec 26, 2026, 8:00 AM PT");
+    assert.deepEqual(t.setDataStates.at(-1), ["unknown"]);
+  }
+  const priorClear = boot({ readAgoH: 27 });
+  await priorClear.on();
+  const html = priorClear.tap();
+  assertUnknown(html);
+  assert.doesNotMatch(html, /Previous biotoxin closure|None listed by DOH/);
+});
+
+test("a missing, future, mismatched or unavailable record cannot create a historical closure", async () => {
+  for (const opts of [{ readAgoH: null }, { readAgoH: -2 }, { zonesAgoH: 26 }, { zonesStatus: "unavailable" }]) {
+    const t = boot({ readAgoH: 2, closed: true, ...opts });
+    await t.on();
+    const html = t.tap();
+    assertUnknown(html);
+    assert.doesNotMatch(html, /Previous biotoxin closure|Butter clams/);
+  }
+});
+
+test("an unverified clear cannot erase the warning, and a fresh matching read replaces it", async () => {
+  const t = boot({ readAgoH: 2, closed: true });
+  await t.on();
+  t.tap();
+  const stamp = "Dec 26, 2026, 8:00 AM PT";
+  t.zones.features[0].properties.biotoxin_closure = false;
+  t.zones.features[0].properties.closed_species = null;
+  await t.ctx.SalishOverlays.reloadShell();
+  assertHistory(t.openSheetHTML(), stamp);
+  t.zones.generated_utc = "2026-12-26T17:00:00Z";
+  await t.ctx.SalishOverlays.reloadShell();
+  assertHistory(t.openSheetHTML(), stamp);
+  t.meta.generated_utc = t.zones.generated_utc;
+  await t.ctx.SalishOverlays.reloadShell();
+  assert.equal(badge(t.openSheetHTML()).text, OPEN);
+  assert.doesNotMatch(t.openSheetHTML(), /Previous biotoxin closure|Butter clams/);
+  t.goOffline();
+  assertUnknown(t.openSheetHTML());
+  assert.doesNotMatch(t.openSheetHTML(), /Previous biotoxin closure|Butter clams/);
 });

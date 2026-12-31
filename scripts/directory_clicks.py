@@ -51,7 +51,7 @@ def run(browser, origin, width):
     ctx.route_web_socket("**/*", lambda ws: ws.close())
     page = ctx.new_page()
     page.set_default_timeout(4000)
-    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("pageerror", lambda error: errors.append((getattr(error, "stack", None) or str(error))[:1500]))
     loc = page.locator
 
     def case(name, fn):
@@ -86,6 +86,9 @@ def run(browser, origin, width):
 
     def arrived(path, selector, text=None):
         expect(page).to_have_url(origin + path)
+        # A tap can deliver the map shell before deferred controls mount.
+        if selector == "#map":
+            page.wait_for_load_state("domcontentloaded", timeout=10000)
         expect(loc(selector)).to_be_visible()
         if text:
             expect(loc(selector)).to_contain_text(text)
@@ -108,10 +111,19 @@ def run(browser, origin, width):
             expect(loc("#stnavBtn")).to_have_attribute("aria-expanded", "true")
 
     def nav(name):
-        if menu or (phone and name in ("Charters", "My water")):
+        if phone and name in ("Home", "Gear & Tackle", "Charters"):
             open_menu()
-        scope = ("#zMore" if name in ("Charters", "My water") else ".zdock") if phone else "#stnavMenu"
-        press(loc(scope).get_by_role("link", name=name, exact=True))
+            press(loc("#zMore").get_by_role("link", name=name, exact=True))
+        elif name == "Home":
+            press(".stnav-brand")
+        elif name in ("Gear & Tackle", "Charters"):
+            route = "coming-soon" if name == "Gear & Tackle" else "charters"
+            press('.hold-links a[href="./' + route + '.html"]')
+        else:
+            if menu:
+                open_menu()
+            bar = loc(".zdock" if phone else "#stnavMenu")
+            press(bar.get_by_role("link", name=name, exact=True))
 
     def theme_and_focus():
         go("/")
@@ -135,7 +147,7 @@ def run(browser, origin, width):
 
     def gear():
         go("/")
-        nav("Gear")
+        nav("Gear & Tackle")
         arrived("/coming-soon.html", "#kits", "What to pack")
         expect(loc("html")).to_have_attribute("data-theme", "dark")
         expect(loc("main")).to_contain_text("Nothing is for sale")
@@ -143,7 +155,11 @@ def run(browser, origin, width):
         expect(loc("main article h3")).to_have_text([
             "Possession Point & Shipwreck Trolling Pair", "Puget Sound Shore & Pier", "River Duo"])
         expect(loc("main form, main article a, main article button")).to_have_count(0)
-        press('main a[href*="book.html"]')
+        press('main .cta[href="./book.html#ch-tackle"]')
+        arrived("/book.html#ch-tackle", "#h-tackle", "Tackle & Gear")
+        page.go_back()
+        arrived("/coming-soon.html", "#kits")
+        press('main .cta-sec[href="./book.html#ch-rigs"]')
         arrived("/book.html#ch-rigs", "#h-rigs", "Rigs")
         expect(loc("#h-rigs")).to_be_in_viewport()
         page.go_back()
@@ -159,12 +175,15 @@ def run(browser, origin, width):
 
     def route_book():
         go("/")
-        nav("Book" if phone else "Field Book")
+        nav("Book")
         expect(page).not_to_have_url(origin + "/")
+        arrived("/read.html", "#ch-salt h1", "First light on the pier")
+        public_trip(page.url, "/read.html", {})
+        press(".colophon .reference")
         expect(loc("#h-salt")).to_contain_text("Puget Sound Salt")
         expect(loc("#h-salt")).to_be_visible()
         public_trip(page.url, "/book.html", {})
-        nav("Map" if phone else "Live map")
+        nav("Chart")
         arrived("/map", "#map")
         expect(loc("html")).to_have_attribute("data-st-activity", "all")
 
@@ -179,10 +198,11 @@ def run(browser, origin, width):
             if not loc("#planBook").is_visible():
                 press("#showPlan")
             expect(loc("#planBook")).to_have_attribute("href", re.compile(r"#ch-rigs$"))
-            public_trip(loc("#planBook").get_attribute("href"), "/book.html", plan, "ch-rigs")
+            public_trip(loc("#planBook").get_attribute("href"), "/read.html", plan, "ch-rigs")
             press("#planBook")
-            expect(loc("#h-rigs")).to_be_visible()
-            public_trip(page.url, "/book.html", plan, "ch-rigs")
+            expect(loc("#downrigger-trolling h1")).to_be_visible()
+            expect(loc("#downrigger-trolling h1")).to_have_text("Trolling with a downrigger")
+            public_trip(page.url, "/read.html", plan, "ch-rigs")
             page.go_back()
             expect(loc("#planArea")).to_have_value("point-defiance")
             expect(loc("#planMode")).to_have_value("boat")
@@ -195,8 +215,32 @@ def run(browser, origin, width):
         plan = dict(mode="shore", target="coho", month="mar", area="point-defiance", skill="seasoned", activity="shore")
         path = "/map?" + urlencode(plan) + "&lat=47.12345&lon=-122.98765#wp=private-test"
         go(path)
-        nav("Book" if phone else "Field Book")
+        nav("Book")
         expected = dict(from_map="1", **plan)
+        expect(loc("#returnChart")).to_be_visible()
+        expect(loc("#returnChart")).to_have_accessible_name("Back to Chart")
+        public_trip(page.url, "/read.html", expected)
+        public_trip(loc("#returnChart").get_attribute("href"), "/map", plan)
+        public_trip(loc(".colophon .reference").get_attribute("href"), "/book.html", expected)
+        press("#searchBtn")
+        press('#contents .part a[href="#casting-jig-beach"]')
+        expect(page).to_have_url(re.compile(r"#casting-jig-beach$"))
+        expect(loc("#casting-jig-beach h1")).to_be_in_viewport()
+        public_trip(page.url, "/read.html", expected, "casting-jig-beach")
+        expect(loc("#returnChart")).to_be_in_viewport(ratio=1)
+        assert loc("#returnChart").bounding_box()["height"] >= 44
+        page.go_back()
+        expect(loc("#ch-salt h1")).to_be_visible()
+        page.go_forward()
+        expect(loc("#casting-jig-beach h1")).to_be_visible()
+        press("#returnChart")
+        arrived(path, "#map")
+        page.go_forward()
+        expect(loc("#ch-salt h1")).to_be_visible()
+        public_trip(page.url, "/read.html", expected)
+        # Keep the older chart-to-manual link and its own history journey covered.
+        go(path)
+        go("/book.html?" + urlencode(expected))
         expect(loc(".bk-back")).to_be_visible()
         expect(loc(".bk-back")).to_contain_text("Back to Map")
         public_trip(page.url, "/book.html", expected)
@@ -243,10 +287,11 @@ def run(browser, origin, width):
 
     def route_water():
         go("/")
-        nav("My water")
+        nav("My Water")
         expect(page).not_to_have_url(origin + "/")
         arrived("/my-water", "#mwTitle", "My Water")
-        expect(loc("#mwEmpty")).to_contain_text("No waypoints")
+        expect(loc("#mwEmpty h3")).to_have_text("Mark your first spot")
+        expect(loc("#mwTable")).to_be_hidden()
 
     def route_search():
         go("/privacy.html")
@@ -262,7 +307,7 @@ def run(browser, origin, width):
         expect(loc("#peekMap")).to_have_attribute("aria-label", "Open the live map")
         for selector in ("#planMap", "#peekMap", "#peekLayers"):
             public_trip(loc(selector).get_attribute("href"), "/map", {})
-        nav("Map" if phone else "Live map")
+        nav("Chart")
         arrived("/map", "#map")
         expect(loc("html")).to_have_attribute("data-st-activity", "all")
         expect(loc("#layers [data-place=launch]")).to_be_checked()
@@ -274,7 +319,18 @@ def run(browser, origin, width):
         else:
             expect(loc("#stLayer")).to_be_disabled()
             expect(loc("#stLayer")).not_to_be_checked()
-        # Visitors with no saved water start with the five Washington regions.
+        # The default is now core Puget Sound. The 5-region view has its own route.
+        # Both local terrain plates must actually mount. The canvas and
+        # controls can be present even if the renderer rejected the style.
+        page.wait_for_function("""() => window.SalishMap && window.SalishOverview &&
+            ['relief-wa', 'relief-sound'].every(id => SalishMap.getLayer(id) && SalishMap.getSource(id))""",
+                               timeout=10000)
+        assert not page.evaluate("SalishOverview.isActive()")
+        lon, lat = page.evaluate("SalishMap.getCenter().toArray()")
+        assert -123.0 < lon < -121.9 and 47.35 < lat < 48.25, (lon, lat)
+        assert 7 < page.evaluate("SalishMap.getZoom()") < 11
+        go("/map?overview=wa")
+        arrived("/map?overview=wa", "#map")
         expect(loc("#stOverviewBar")).to_contain_text("Pick a region")
         expect(loc(".st-wa-region-btn")).to_have_count(5)
         assert {label.strip() for label in loc(".st-wa-region-btn").all_text_contents()} == {
@@ -292,7 +348,7 @@ def run(browser, origin, width):
         go("/")
         page.evaluate("localStorage.setItem('st_home_water', JSON.stringify({lat:47.04,lon:-122.9}))")
         try:
-            nav("Map" if phone else "Live map")
+            nav("Chart")
             arrived("/map", "#map")
             expect(loc("html")).to_have_attribute("data-st-activity", "all")
             assert page.evaluate("SalishMap.getCenter().toArray()") == [-122.9, 47.04]
@@ -303,7 +359,7 @@ def run(browser, origin, width):
             select("#planArea", "kingston")
             expect(loc("#peekMap")).to_have_attribute("aria-label", "Open the live map near Kingston")
             plan = {"month":"mar", "area":"kingston"}
-            nav("Map" if phone else "Live map")
+            nav("Chart")
             expect(loc(".st-area-pin")).to_have_text("Kingston")
             public_trip(page.url, "/map", plan)
             expect(loc("html")).to_have_attribute("data-st-activity", "all")
@@ -317,12 +373,12 @@ def run(browser, origin, width):
     def home():
         go("/privacy.html")
         nav("Home")
-        arrived("/", "h1", "Washington Waters")
+        arrived("/", "h1", "A day on the Sound.")
         press("footer a[href='./privacy.html']")
         arrived("/privacy.html", "#detailsHeading", "What we do")
         expect(loc("#countingHeading")).to_be_visible()
         press(".stnav-brand")
-        arrived("/", "h1", "Washington Waters")
+        arrived("/", "h1", "A day on the Sound.")
 
     def guides():
         go("/charters.html?port=Neah-Bay&species=chinook&type=charter")
@@ -389,7 +445,9 @@ def run(browser, origin, width):
         press(ref.locator("summary"))
         expect(ref.locator("table")).to_be_visible()
         chapter_menu()
-        press('#bkTocList a[href="./guides.html"]')
+        press('#bkTocList a[href="./charters.html"]')
+        arrived("/charters.html", "#directoryHeading", "Verified directory")
+        go("/guides.html")
         arrived("/charters.html", "#directoryHeading", "Verified directory")
 
     def zoom():

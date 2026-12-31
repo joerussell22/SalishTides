@@ -8,7 +8,12 @@
     var intent = root.SalishIntent = api.create();
     function resume(back) {
       var opts = {path:root.location.pathname, historyState:root.history.state, back:back};
-      try { opts.storedActivity = root.localStorage.getItem("st_activity"); } catch (e) {}
+      try {
+        var store = root.localStorage || localStorage;
+        opts.storedActivity = store.getItem("st_activity");
+        opts.storedWater = store.getItem("st_water");
+        opts.storedAccess = store.getItem("st_access");
+      } catch (e) {}
       try { if (back) opts.legacy = root.sessionStorage.getItem("st_return_selection"); } catch (e) {}
       intent.begin(root.location.search, opts);
     }
@@ -20,12 +25,14 @@
   "use strict";
   var allowed = {
     activity: "all shore boat rivers crab clam",
+    water: "fresh salt",
+    access: "shore boat",
     view: "live seasons",
     mode: "shore pier boat clam-beach",
-    target: "salmon coho chinook shellfish crab steelhead lake-trout walleye",
+    target: "salmon coho chinook shellfish crab steelhead lake-trout walleye halibut",
     month: "jan feb mar apr may jun jul aug sep oct nov dec",
     skill: "first-day weekend seasoned pro",
-    area: "edmonds kingston poulsbo golden-gardens ballard silverdale alki bremerton des-moines vashon dash-point point-defiance"
+    area: "edmonds kingston poulsbo golden-gardens ballard silverdale alki bremerton des-moines vashon dash-point point-defiance neah-bay westport potholes-reservoir potholes-state-park glen-williams medicare-beach crab-creek-potholes"
   };
   var aliases = { pier:"shore", "clam-beach":"clam", clams:"clam", shellfish:"clam", oyster:"clam",
     "rivers-lakes":"rivers", river:"rivers", lakes:"rivers", lake:"rivers", freshwater:"rivers", crabbing:"crab" };
@@ -38,22 +45,54 @@
     return allowed[key].split(" ").includes(v) ? v : null;
   }
   function once(q, k) { var list = q.getAll(k); return list.length === 1 ? list[0] : null; }
-  function activityPlan(plan, activity) {
-    var p = Object.assign({}, plan, {activity:activity});
+  // The activity remains the layer preset consumed by older clients. An inland
+  // bank or boat preference must never turn the marine layers back on.
+  function filters(activity, water, access) {
+    activity = valid("activity", activity) || "all";
+    water = valid("water", water);
+    access = valid("access", access);
+    if (water && !access) access = valid("access", activity);
+    if (access && !water && activity === "rivers") water = "fresh";
+    if (water === "fresh") activity = "rivers";
+    else if (access) activity = access;
+    else if (water === "salt" && activity === "rivers") activity = "all";
+    var result = {activity:activity};
+    if (water) result.water = water;
+    if (access) result.access = access;
+    return result;
+  }
+  function activityPlan(plan, activity, choice) {
+    var p = Object.assign({}, plan);
+    delete p.water; delete p.access;
+    Object.assign(p, filters(activity, choice && choice.water, choice && choice.access));
+    activity = p.access || p.activity;
     if (activity === "shore") p.mode = p.mode === "pier" ? "pier" : "shore";
     else if (activity === "boat") p.mode = "boat";
     else if (activity === "clam") p.mode = "clam-beach";
     else delete p.mode;
     return Object.freeze(p);
   }
-  function planFrom(q, stored) {
+  function planFrom(q, opts) {
     var p = {};
     Object.keys(allowed).forEach(function (k) {
       var v = valid(k, once(q, k));
       if (v) p[k] = v;
     });
+    // The planning day is a Washington calendar label. Never set the live clock.
+    var day = once(q, "date");
+    if (day && /^20\d\d-\d\d-\d\d$/.test(day)) {
+      var d = new Date(day + "T00:00:00Z"), month = allowed.month.split(" ")[d.getUTCMonth()];
+      if (Number.isFinite(+d) && d.toISOString().slice(0, 10) === day && (!p.month || p.month === month)) {
+        p.date = day;
+        p.month = month;
+      }
+    }
     p.view = p.view || "live";
-    return activityPlan(p, p.activity || valid("activity", once(q, "mode")) || valid("activity", stored) || "all");
+    var activity = p.activity || valid("activity", once(q, "mode"));
+    if (activity || p.water || p.access) return activityPlan(p, activity, p);
+    var restored = opts.back && opts.historyState && opts.historyState.stModes;
+    return restored ? activityPlan(p, restored.activity, restored) :
+      activityPlan(p, opts.storedActivity, {water:opts.storedWater, access:opts.storedAccess});
   }
   // A syntactically valid request is never a publishable ID until resolve() checks the public catalogue.
   function request(kind, id) {
@@ -86,7 +125,7 @@
   function parse(search, opts) {
     opts = opts || {};
     var query = typeof search === "string" ? search.split("#")[0] : "";
-    var q = new URLSearchParams(query), p = planFrom(q, opts.storedActivity);
+    var q = new URLSearchParams(query), p = planFrom(q, opts);
     var h = opts.historyState || {}, path = opts.path && opts.path + query;
     var camera = opts.back === true && path ? entryCamera(h.stMapCamera, path) : null;
     var r = null;
@@ -115,10 +154,10 @@
       selected = null;
       return advance(Object.assign({}, t, {depth:allowedDepth(t.plan), species:null}));
     }
-    function activity(value) {
+    function activity(value, choice) {
       var a = valid("activity", value);
       if (!a) return null;
-      var p = activityPlan(now.plan, a);
+      var p = activityPlan(now.plan, a, choice || (a === now.plan.activity && now.plan));
       selected = null;
       return advance({plan:p, source:"none", request:null, camera:null, depth:allowedDepth(p), species:null});
     }
@@ -158,6 +197,7 @@
     function query() {
       var q = new URLSearchParams();
       Object.keys(allowed).forEach(function (k) { if (now.plan[k]) q.set(k, now.plan[k]); });
+      if (now.plan.date) q.set("date", now.plan.date);
       if (selected) { q.set("kind", selected.kind); q.set("spot", selected.id); }
       return "?" + q.toString();
     }
@@ -165,5 +205,5 @@
     return {begin:begin, current:current, read:function () { return now; }, activity:activity, select:select,
       clear:function () { return begin(""); }, resolve:resolve, contours:contours, target:target, highlight:highlight, query:query};
   }
-  return Object.freeze({parse:parse, create:create});
+  return Object.freeze({parse:parse, create:create, filters:filters});
 });

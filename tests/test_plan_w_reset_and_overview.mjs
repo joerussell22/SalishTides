@@ -334,10 +334,10 @@ function enteredStatewideOverview(res) {
 }
 
 // ============================================================================
-// 1. Reload for each URL-writing default control -> statewide WA overview
+// 1. Reload for each URL-writing default control with and without explicit statewide overview
 // ============================================================================
 
-test("1. Reload with plain /map and default-only URLs (?activity=all, ?view=live, ?activity=all&view=live) enters statewide WA overview when no destination or saved state exists", () => {
+test("1. Reload with plain /map and default-only URLs (?activity=all, ?view=live, ?activity=all&view=live) enters statewide WA overview only with ?overview=wa when no destination or saved state exists", () => {
   const sw = loadStatewide();
   const defaultUrls = [
     "",
@@ -347,15 +347,18 @@ test("1. Reload with plain /map and default-only URLs (?activity=all, ?view=live
     "?view=live&activity=all"
   ];
   for (const search of defaultUrls) {
-    const intent = loadIntent(search);
-    const res = openMapCamera({ search, saved: null, intent, statewide: sw });
+    const core = openMapCamera({search,saved:null,intent:loadIntent(search),statewide:sw});
+    assert.deepEqual(core.tuple,[9.25,47.80,-122.46]);
+    const request = search + (search ? "&" : "?") + "overview=wa";
+    const intent = loadIntent(request);
+    const res = openMapCamera({ search:request, saved: null, intent, statewide: sw });
     assert.ok(
       enteredStatewideOverview(res),
-      `Default-only URL ${JSON.stringify("/map" + search)} with no saved state must enter statewide WA overview (not Puget fallback ${JSON.stringify(res.tuple)})`
+      `Overview URL ${JSON.stringify("/map" + request)} with no saved state must enter statewide WA overview (not Puget fallback ${JSON.stringify(res.tuple)})`
     );
     assert.ok(
       !isLegacyPugetTuple(res.tuple) || res.fitBoundsCalls.length > 0 || res.options.bounds,
-      `Default-only URL ${JSON.stringify("/map" + search)} must NOT fall back to legacy Puget [9.2, 47.78, -122.48]`
+      `Overview URL ${JSON.stringify("/map" + request)} must NOT fall back to legacy Puget [9.2, 47.78, -122.48]`
     );
   }
 });
@@ -580,7 +583,7 @@ test("3. Reset layers restores modified layers (12->11->12) & All activity witho
 
 test("4. Untouched statewide overview pagehide does not hijack reload into Puget Sound", () => {
   const sw = loadStatewide();
-  const visit1 = openMapCamera({ search: "", saved: null, statewide: sw });
+  const visit1 = openMapCamera({ search: "?overview=wa", saved: null, statewide: sw });
   assert.ok(enteredStatewideOverview(visit1), "visit 1 enters statewide WA overview");
 
   // Invoke keepCamera() as pagehide would on an untouched overview
@@ -591,7 +594,7 @@ test("4. Untouched statewide overview pagehide does not hijack reload into Puget
 
   // Reload with whatever history.state pagehide wrote -> MUST remain in statewide WA overview (never Puget fallback!)
   const reloadVisit = openMapCamera({
-    search: "",
+    search: "?overview=wa",
     saved: null,
     historyState: savedStateAfterPagehide,
     statewide: sw
@@ -744,7 +747,7 @@ test("6. Quiet statewide overview hides blank top-left weather box, suppresses r
   assert.ok(farEast.lon > -118.0, `far East anchor expected east of -118.0 (got ${farEast.name} @ ${farEast.lon})`);
 
   for (const vp of [{ w: 345, h: 700 }, { w: 1110, h: 900 }, { w: 1280, h: 800 }, { w: 5120, h: 1440 }]) {
-    const res = openMapCamera({ search: "", saved: null, innerWidth: vp.w, innerHeight: vp.h, statewide: sw });
+    const res = openMapCamera({ search: "?overview=wa", saved: null, innerWidth: vp.w, innerHeight: vp.h, statewide: sw });
     assert.ok(enteredStatewideOverview(res), `${vp.w}x${vp.h} must enter statewide WA overview`);
     const fit = res.fitBoundsCalls[0];
     const bounds = (fit && fit.bounds) || res.options.bounds || WA_BOUNDS;

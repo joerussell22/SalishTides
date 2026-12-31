@@ -1,0 +1,954 @@
+{
+  "checked_on": "2026-12-29",
+  "lakes": {
+    "american-lake": [
+      {
+        "name": "JBLM Lewis Travel Camp and Cabins",
+        "description": "American Lake shore. RV hookups, tent sites and cabins for eligible patrons with base access.",
+        "url": "https://jblm.armymwr.com/programs/travel-camp-and-cabins"
+      },
+      {
+        "name": "Camp Murray Beach and Campground",
+        "description": "Lakeside RV sites only. Military or government eligibility and base access required.",
+        "url": "https://ngaw.org/campground/"
+      },
+      {
+        "name": "Nisqually RV and Commercial Park",
+        "description": "Nearby RV sites on the Nisqually River near Olympia. Daily rates available.",
+        "url": "https://www.nisquallyrvpark.com/"
+      }
+    ],
+    "baker-lake": [
+      {
+        "name": "Panorama Point Campground",
+        "description": "Baker Lake west shore. Tent and RV sites, some at the water’s edge.",
+        "url": "https://www.recreation.gov/camping/campgrounds/232081"
+      },
+      {
+        "name": "Horseshoe Cove Campground",
+        "description": "Lakeside tent and RV sites with a beach and boat ramp.",
+        "url": "https://www.recreation.gov/camping/campgrounds/232059"
+      },
+      {
+        "name": "Bayview Campground",
+        "description": "Lakeside tent and RV sites without electric hookups.",
+        "url": "https://www.recreation.gov/camping/campgrounds/272068"
+      },
+      {
+        "name": "Swift Creek Campground",
+        "description": "Lakeside campground with a beach and boat launch.",
+        "url": "https://www.recreation.gov/camping/campgrounds/233297"
+      },
+      {
+        "name": "Shannon Creek Campground",
+        "description": "Baker Lake west shore. Tent and RV sites without electric hookups.",
+        "url": "https://www.recreation.gov/camping/campgrounds/232096"
+      },
+      {
+        "name": "Kulshan Campground",
+        "description": "Baker Lake shore. Seasonal tent and RV sites without hookups, first come, first served.",
+        "url": "https://www.pse.com/pages/tours-and-recreation/baker-lake-tours"
+      },
+      {
+        "name": "Park Creek Campground",
+        "description": "Nearby tent and RV sites on Park Creek, a short drive from the lake.",
+        "url": "https://www.recreation.gov/camping/campgrounds/232082"
+      }
+    ],
+    "ballinger-lake": [
+      {
+        "name": "Lake Pleasant RV Park",
+        "description": "Nearby full-hookup RV sites at Lake Pleasant in Bothell. Confirm your reservation with the park.",
+        "url": "https://www.lakepleasantrv.com/rates/",
+        "booking": "https://www.lakepleasantrv.com/request-a-stay/"
+      }
+    ],
+    "banks-lake": [
+      {
+        "name": "Steamboat Rock State Park",
+        "description": "Lakeside tents, full-hookup RV sites and cabins at the north end of Banks Lake.",
+        "url": "https://parks.wa.gov/find-parks/state-parks/steamboat-rock-state-park",
+        "booking": "https://washington.goingtocamp.com/"
+      },
+      {
+        "name": "Jones Bay and Osborn Bay",
+        "description": "Primitive lakeside camps in Steamboat Rock State Park. Vault toilets and no water at either bay.",
+        "url": "https://parks.wa.gov/sites/default/files/2024-08/Steamboat%20Rock%20State%20Park%20Brochure.pdf#page=2"
+      },
+      {
+        "name": "Coulee City Community Park",
+        "description": "Lakeside tent and RV camping. Register and pay at the kiosk within an hour of parking.",
+        "url": "https://couleecitywa.org/facilities-and-rates"
+      },
+      {
+        "name": "Ankeny North",
+        "description": "15 designated lakeside campsites beside a gravel boat ramp. No fire rings.",
+        "url": "https://wdfw.wa.gov/places-to-go/water-access-sites/ankeny-n-1559"
+      },
+      {
+        "name": "Million Dollar Mile North",
+        "description": "Dispersed camping at the lakeside ramp with a restroom. Limit 14 days in 30 unless posted.",
+        "url": "https://wdfw.wa.gov/places-to-go/water-access-sites/million-dollar-mile-n-1652"
+      },
+      {
+        "name": "Million Dollar Mile South",
+        "description": "Dispersed camping at the lakeside ramp. No restrooms. Limit 14 days in 30 unless posted.",
+        "url": "https://wdfw.wa.gov/places-to-go/water-access-sites/million-dollar-mile-s-1653"
+      },
+      {
+        "name": "Barker Canyon",
+        "description": "Dispersed camping by the lakeside ramp with a restroom. Limit 14 days in 30 unless posted.",
+        "url": "https://wdfw.wa.gov/places-to-go/water-access-sites/barker-canyon-1562"
+      },
+      {
+        "name": "Coulee Playland Resort",
+        "description": "Lakeside tent and RV sites with a choice of hookups. Campsite water shuts off in winter.",
+        "url": "https://www.couleeplayland.com/"
+      },
+      {
+        "name": "Sunbanks Lake Resort",
+        "description": "Lakeside resort near Grand Coulee with tent sites, RV camping and cabins.",
+        "url": "https://sunbanksresort.com/"
+      }
+    ],
+    "billy-clapp-lake": [
+      {
+        "name": "Billy Clapp Lake Wildlife Area",
+        "description": "Dispersed camping near the lake, 14 days in 30 unless posted. No camping at the boat launch.",
+        "url": "https://wdfw.wa.gov/places-to-go/wildlife-areas/billy-clapp-lake-wildlife-area-unit?search=Billy+Clapp+Lake&searchby=unit"
+      },
+      {
+        "name": "Sun Lakes–Dry Falls State Park",
+        "description": "Nearby state park on Park Lake with tent and RV camping north of Billy Clapp Lake.",
+        "url": "https://parks.wa.gov/find-parks/state-parks/sun-lakes-dry-falls-state-park",
+        "booking": "https://washington.goingtocamp.com/"
+      }
+    ],
+    "bonneville-pool": [
+      {
+        "name": "Home Valley Park & Campground",
+        "description": "County park on the Washington side with river access. Rustic tent and small RV sites without hookups.",
+        "url": "https://www.skamaniacounty.gov/Home/Components/FacilityDirectory/FacilityDirectory/10/258",
+        "booking": "https://www.roverpass.com/c/home-valley-campground-home-valley-wa/"
+      },
+      {
+        "name": "Viento State Park",
+        "description": "Oregon park with river access. Seasonal tent sites and electric sites with water on either side of I-84.",
+        "url": "https://stateparks.oregon.gov/index.cfm?do=park.profile&parkId=123"
+      },
+      {
+        "name": "Memaloose State Park",
+        "description": "Seasonal Oregon campground overlooking the pool. No river access from the park.",
+        "url": "https://stateparks.oregon.gov/index.cfm?do=park.profile&parkid=118"
+      },
+      {
+        "name": "Wyeth Campground",
+        "description": "Nearby Oregon forest campground by Gorton Creek, with access to the Columbia River Highway trail.",
+        "url": "https://www.recreation.gov/camping/campgrounds/122940"
+      },
+      {
+        "name": "Eagle Creek Campground",
+        "description": "Oregon forest campground on a bluff above the pool. Expect road and train noise.",
+        "url": "https://www.recreation.gov/camping/campgrounds/122890"
+      },
+      {
+        "name": "Cascade Locks / Portland East KOA Holiday",
+        "description": "Private seasonal tent, RV and cabin stays near the river in Cascade Locks, Oregon.",
+        "url": "https://koa.com/campgrounds/cascade-locks/general-information/"
+      }
+    ],
+    "brewster-pool": [
+      {
+        "name": "Columbia Cove RV Park",
+        "description": "Brewster city RV campground beside Columbia Cove Park, near its docks and boat launch.",
+        "url": "https://douglaspud.org/environmental-stewardship/parks-and-recreation/"
+      },
+      {
+        "name": "Bridgeport Marina & Conklin Landing",
+        "description": "Two city RV parks on the Columbia with full hookups and launches. Marina Park also has tent sites.",
+        "url": "https://bridgeportwashington.net/rv-parks/"
+      },
+      {
+        "name": "Alta Lake State Park",
+        "description": "Nearby state campground on a separate lake outside Pateros.",
+        "url": "https://parks.wa.gov/find-parks/state-parks/alta-lake-state-park",
+        "booking": "https://washington.goingtocamp.com/"
+      }
+    ],
+    "cle-elum-lake": [
+      {
+        "name": "Wish Poosh Campground",
+        "description": "Tent and RV sites near the southeast shore of Cle Elum Lake.",
+        "url": "https://www.recreation.gov/camping/campgrounds/234709"
+      },
+      {
+        "name": "Cle Elum River Group Site",
+        "description": "Nearby river camping for groups. Reserve the whole site.",
+        "url": "https://www.recreation.gov/camping/campgrounds/233682"
+      },
+      {
+        "name": "Red Mountain Campground",
+        "description": "Nearby single campsites along the Cle Elum River. First come, first served.",
+        "url": "https://www.recreation.gov/camping/campgrounds/10250634"
+      },
+      {
+        "name": "Salmon La Sac Campground",
+        "description": "Nearby tent and RV sites between the Cle Elum and Cooper rivers. Some sites take reservations.",
+        "url": "https://www.recreation.gov/camping/campgrounds/232094"
+      }
+    ],
+    "curlew-lake": [
+      {
+        "name": "Curlew Lake State Park",
+        "description": "Lakeside standard and RV hookup sites. Maximum site length 45 feet. Closed Nov 1 to Apr 6.",
+        "url": "https://parks.wa.gov/find-parks/state-parks/curlew-lake-state-park",
+        "booking": "https://washington.goingtocamp.com/"
+      },
+      {
+        "name": "Tiffany’s Resort",
+        "description": "Lakefront RV sites with full hookups, cabins and a few tent sites.",
+        "url": "https://www.tiffanysresort.com/"
+      },
+      {
+        "name": "Black Beach Resort",
+        "description": "Waterfront RV sites with full hookups and cabins on Curlew Lake.",
+        "url": "https://www.blackbeachresort.com/"
+      },
+      {
+        "name": "Fisherman’s Cove Resort",
+        "description": "Lakeside RV camping and cabins near Republic.",
+        "url": "https://www.fishermanscove.us/"
+      }
+    ],
+    "deer-lake-stevens": [
+      {
+        "name": "Deer Lake Resort",
+        "description": "Tent sites, full-hookup RV spaces and cabins at a lakeside resort on Deer Lake.",
+        "url": "https://www.deerlakeresort.com/",
+        "booking": "https://bookingsus.newbook.cloud/deerlakeresort/index.php"
+      }
+    ],
+    "drano-lake": [
+      {
+        "name": "Home Valley Park & Campground",
+        "description": "Nearby on the Columbia. County sites for tents and small RVs without hookups.",
+        "url": "https://www.skamaniacounty.gov/Home/Components/FacilityDirectory/FacilityDirectory/10/258",
+        "booking": "https://www.roverpass.com/c/home-valley-campground-home-valley-wa/"
+      },
+      {
+        "name": "Moss Creek Campground",
+        "description": "Upstream on the Little White Salmon River. Forest campsites without electricity.",
+        "url": "https://www.recreation.gov/camping/campgrounds/232799"
+      }
+    ],
+    "evergreen-reservoir": [
+      {
+        "name": "Evergreen Reservoir East",
+        "description": "Dispersed camping at the east shore boat ramp. Check posted stay limits.",
+        "url": "https://wdfw.wa.gov/places-to-go/water-access-sites/evergreen-reservoir-e-1604"
+      },
+      {
+        "name": "Evergreen Reservoir North",
+        "description": "Dispersed camping on the north shore. Walk in from October through February. Check posted limits.",
+        "url": "https://wdfw.wa.gov/places-to-go/water-access-sites/evergreen-reservoir-n-1605"
+      },
+      {
+        "name": "Evergreen Reservoir West",
+        "description": "Dispersed camping on the west shore. Walk in from October through February. Check posted limits.",
+        "url": "https://wdfw.wa.gov/places-to-go/water-access-sites/evergreen-reservoir-w-1772"
+      },
+      {
+        "name": "Evergreen Reservoir Southwest",
+        "description": "Dispersed camping on the southwest shore. Walk in from October through February. Check posted limits.",
+        "url": "https://wdfw.wa.gov/places-to-go/water-access-sites/evergreen-reservoir-sw-1606"
+      }
+    ],
+    "hanford-reach": [
+      {
+        "name": "Jackson Creek Fish Camp",
+        "description": "River access below the dam, outside the monument. First-come tent and RV sites. No drinking water.",
+        "url": "https://509river.org/campsites/jackson-creek-fish-camp/"
+      },
+      {
+        "name": "Priest Rapids Recreation Area",
+        "description": "Nearby above the dam at Desert Aire. Tent and RV sites without hookups. Book 48 hours ahead, no refunds.",
+        "url": "https://509river.org/campsites/priest-rapids-recreation-area/",
+        "booking": "https://resnexus.com/resnexus/reservations/book/DC839205-39CE-4CF6-B878-C995F0E76D09"
+      },
+      {
+        "name": "Horn Rapids RV Resort",
+        "description": "Private full-hookup RV park in Richland, near the south end of the reach and outside the monument.",
+        "url": "https://hornrapidsrvpark.com/"
+      }
+    ],
+    "john-day-pool": [
+      {
+        "name": "Crow Butte Park",
+        "description": "Washington riverfront campground with a marina. Check in with the camp host before setting up.",
+        "url": "https://crowbutte.com/"
+      },
+      {
+        "name": "Plymouth Park",
+        "description": "Seasonal tent and RV campground near the Washington shore. No camping in the island day-use park.",
+        "url": "https://www.recreation.gov/camping/campgrounds/233587"
+      },
+      {
+        "name": "Boardman Marina Park",
+        "description": "Oregon riverfront park with paved RV sites and a small tent area by the boat harbor.",
+        "url": "https://www.boardmanorprd.gov/boardman-marina-rv-campground",
+        "booking": "https://www.camplife.com/1268/reservation/step1"
+      },
+      {
+        "name": "LePage Park",
+        "description": "Seasonal electric sites and walk-in tent sites at the John Day River mouth on the Oregon shore.",
+        "url": "https://www.recreation.gov/camping/campgrounds/233536"
+      },
+      {
+        "name": "Philippi, Roosevelt, Sundale & Threemile Canyon",
+        "description": "Seasonal shore sites. Philippi by boat only. Roosevelt tents Fri/Sat only. Check Sundale treaty closures.",
+        "url": "https://www.nwp.usace.army.mil/Missions/Recreation/Columbia-River/"
+      },
+      {
+        "name": "Umatilla Marina & RV Park",
+        "description": "Oregon riverfront tent and RV sites. Three-night minimum for holidays, festivals and special events.",
+        "url": "https://umatillaparksandrec.org/umatilla-marina-rv-park-reservations/"
+      },
+      {
+        "name": "Port of Arlington RV Park",
+        "description": "Oregon marina park with full RV hookups and dry tent camping. Weekly stays require a reservation.",
+        "url": "https://www.portofarlington.com/rv-park.html"
+      },
+      {
+        "name": "Paradise Park",
+        "description": "Washington riverfront group site for up to 60. No electricity. Check in at the Plymouth Park gatehouse.",
+        "url": "https://www.recreation.gov/camping/campsites/100891"
+      }
+    ],
+    "lake-bryan": [
+      {
+        "name": "Boyer Park & Marina / Snake River KOA",
+        "description": "Seasonal riverfront campground with RV sites, tent sites, cabins and a marina.",
+        "url": "https://koa.com/campgrounds/boyer-park/"
+      },
+      {
+        "name": "Illia Landing",
+        "description": "Primitive south-bank tent and RV pads with picnic tables. No wood fires June 10 to Oct 10.",
+        "url": "https://www.nww.usace.army.mil/Locations/District-Locks-and-Dams/Little-Goose-Lock-and-Dam/Illia-Landing/"
+      },
+      {
+        "name": "Lambi Creek",
+        "description": "Primitive tent and RV camping on the south shore near Lower Granite Dam. No wood fires June 10 to Oct 10.",
+        "url": "https://www.nww.usace.army.mil/Locations/District-Locks-and-Dams/Little-Goose-Lock-and-Dam/Lambi-Creek/"
+      },
+      {
+        "name": "Willow Landing",
+        "description": "Primitive south-bank tent and RV camping with picnic tables. No wood fires June 10 to Oct 10.",
+        "url": "https://www.nww.usace.army.mil/Locations/District-Locks-and-Dams/Little-Goose-Lock-and-Dam/Willow-Landing/"
+      },
+      {
+        "name": "Little Goose Landing",
+        "description": "Primitive south-bank tent and RV camping near Little Goose Dam. No wood fires June 10 to Oct 10.",
+        "url": "https://www.nww.usace.army.mil/Locations/District-Locks-and-Dams/Little-Goose-Lock-and-Dam/Little-Goose-Landing/"
+      }
+    ],
+    "lake-chelan": [
+      {
+        "name": "Lake Chelan State Park",
+        "description": "Tent and RV camping on Lake Chelan’s south shore.",
+        "url": "https://parks.wa.gov/find-parks/state-parks/lake-chelan-state-park",
+        "booking": "https://washington.goingtocamp.com/"
+      },
+      {
+        "name": "Twenty-Five Mile Creek State Park",
+        "description": "Lakeside tent and RV camping by the marina. Closed Nov 1 to Apr 1.",
+        "url": "https://parks.wa.gov/find-parks/state-parks/twenty-five-mile-creek-state-park",
+        "booking": "https://washington.goingtocamp.com/"
+      },
+      {
+        "name": "Lakeshore RV Park",
+        "description": "City campground by the lake in Chelan, with full RV hookups and separate tent pads.",
+        "url": "https://www.cityofchelan.gov/194/Lakeshore-RV-Park",
+        "booking": "https://www.campspot.com/park/lakeshore-rv-park-marina-chelan-wa"
+      },
+      {
+        "name": "Lakeview and Purple Point",
+        "description": "Walk-in camps near Stehekin Landing on Lake Chelan. No road into Stehekin. Check service updates.",
+        "url": "https://home.nps.gov/noca/planyourvisit/camping-in-stehekin.htm"
+      },
+      {
+        "name": "Weaver Point, Flick Creek and Manly Wham",
+        "description": "First-come lakeside camps. Reach all three by boat or hike to Weaver Point and Flick Creek.",
+        "url": "https://www.nps.gov/noca/planyourvisit/boat-in-camping.htm"
+      },
+      {
+        "name": "Graham Harbor Campground",
+        "description": "Five boat-in lakeside campsites. Federal dock permit required May through October.",
+        "url": "https://www.recreation.gov/camping/poi/273910"
+      },
+      {
+        "name": "Graham Harbor Creek Campground",
+        "description": "Four shaded campsites near the lake, a quarter-mile walk from Graham Harbor boat-in camp.",
+        "url": "https://www.recreation.gov/camping/poi/273911"
+      },
+      {
+        "name": "Lake Chelan federal boat-in camps and dock permits",
+        "description": "First-come shoreline camping by boat. Federal docks require a permit May through October.",
+        "url": "https://www.recreation.gov/activitypass/AP25911"
+      },
+      {
+        "name": "Wapato Lake Campground",
+        "description": "Nearby Manson campground by Wapato Lake. Separate tent and RV sites, four people per site.",
+        "url": "https://mansonparks.com/directory/wapato-lake-campground/"
+      }
+    ],
+    "lake-cushman": [
+      {
+        "name": "Skokomish Park at Lake Cushman",
+        "description": "Lakeside tent, RV and group camping in a wooded park on Lake Cushman.",
+        "url": "https://www.skokomishtourism.com/skokomish-park"
+      },
+      {
+        "name": "Staircase Campground",
+        "description": "Nearby river campground in Olympic National Park. Park pass required. Seasonal reservations.",
+        "url": "https://www.recreation.gov/camping/campgrounds/247586"
+      },
+      {
+        "name": "Big Creek Campground",
+        "description": "Nearby Forest Service campground in Olympic National Forest. Check access with the forest office.",
+        "url": "https://www.mytpu.org/community-environment-parks/parks-recreation/other-recreational-facilities/"
+      }
+    ],
+    "lake-merwin": [
+      {
+        "name": "Cresap Bay Park and Campground",
+        "description": "Seasonal lakeside campsites and group camping. No RV hookups. Gate closes at 9 p.m.",
+        "url": "https://www.pacificorp.com/community/recreation/washington.html",
+        "booking": "https://www.camplife.com/Cresap%2BBay?newres=y"
+      }
+    ],
+    "lake-roosevelt": [
+      {
+        "name": "Lake Roosevelt drive-in campgrounds",
+        "description": "National Park Service guide to lakeside drive-in sites, from Evans to Spring Canyon. Reservations required.",
+        "url": "https://www.nps.gov/laro/planyourvisit/standard-camping.htm"
+      },
+      {
+        "name": "Lake Roosevelt boat-in campgrounds",
+        "description": "Nine designated boat-in campgrounds on the lake. First come, first served. No drinking water.",
+        "url": "https://www.nps.gov/laro/planyourvisit/boat-camping.htm"
+      },
+      {
+        "name": "Keller Ferry Campground",
+        "description": "Lakeside sites within walking distance of the marina. No hookups. Book with Lake Roosevelt Adventures.",
+        "url": "https://lakerooseveltadventures.com/campground/"
+      },
+      {
+        "name": "Two Rivers Resort",
+        "description": "Lakeside tents, full-hookup RV sites and cabins at the Spokane River mouth. Six people per site.",
+        "url": "https://tworiversresort.com/rv-park"
+      },
+      {
+        "name": "Colville Tribes campgrounds",
+        "description": "Seasonal lakeside camping at Rogers Bar, AA Camp, Wilmont Creek and Barnaby Creek. Check tribal permits.",
+        "url": "https://www.colvilletribes.com/parks-recreation"
+      },
+      {
+        "name": "Lake Roosevelt group campgrounds",
+        "description": "National Park Service guide to group camping around the lake. Book designated group sites in advance.",
+        "url": "https://www.nps.gov/laro/planyourvisit/group-camping.htm"
+      }
+    ],
+    "lake-sacajawea": [
+      {
+        "name": "Charbonneau Park",
+        "description": "Lakeside family campsites with electric hookups. Some sites face the water.",
+        "url": "https://www.recreation.gov/camping/campgrounds/233454"
+      },
+      {
+        "name": "Fishhook Park",
+        "description": "Lakeside family sites and primitive walk-in tent sites, including group sites.",
+        "url": "https://www.recreation.gov/camping/campgrounds/233499"
+      },
+      {
+        "name": "Windust Park",
+        "description": "First-come primitive waterfront sites without hookups. Check seasonal dates before traveling.",
+        "url": "https://www.recreation.gov/camping/poi/233675"
+      },
+      {
+        "name": "Walker Habitat Management Unit",
+        "description": "Limited primitive camping on the south bank. No marked campsites or open fires.",
+        "url": "https://www.nww.usace.army.mil/Locations/District-Locks-and-Dams/Ice-Harbor-Lock-and-Dam/Walker-Habitat-Management-Unit/"
+      },
+      {
+        "name": "Big Flat Habitat Management Unit",
+        "description": "Near the river. Camping limited to the parking lot and the Northwest Discovery Water Trail.",
+        "url": "https://www.nww.usace.army.mil/Locations/District-Locks-and-Dams/Ice-Harbor-Lock-and-Dam/Big-Flat-Habitat-Management-Unit/"
+      }
+    ],
+    "lake-sammamish": [
+      {
+        "name": "Vasa Park Resort",
+        "description": "Lake Sammamish waterfront park with tent, car and RV camping.",
+        "url": "https://vasaparkresort.org/camping"
+      },
+      {
+        "name": "Issaquah Village RV Park",
+        "description": "Nearby RV sites in Issaquah, away from the lakeshore.",
+        "url": "https://ivrvpark.com/"
+      }
+    ],
+    "lake-shannon": [
+      {
+        "name": "Concrete / Grandy Creek KOA Holiday",
+        "description": "Nearby campground in Concrete with RV sites, camping cabins and yurts.",
+        "url": "https://koa.com/campgrounds/concrete/"
+      },
+      {
+        "name": "Rasar State Park",
+        "description": "Nearby camping and cabins along the Skagit River, west of Concrete.",
+        "url": "https://parks.wa.gov/find-parks/state-parks/rasar-state-park",
+        "booking": "https://washington.goingtocamp.com/"
+      },
+      {
+        "name": "Kulshan Campground",
+        "description": "Nearby at Baker Lake. Seasonal tent and RV sites without hookups, first come, first served.",
+        "url": "https://www.pse.com/pages/tours-and-recreation/baker-lake-tours"
+      }
+    ],
+    "lake-stevens": [
+      {
+        "name": "Flowing Lake Park and Campground",
+        "description": "Nearby county campground with campsites and cabins at Flowing Lake, east of Lake Stevens.",
+        "url": "https://www.snohomishcountywa.gov/facilities/facility/details/Flowing-Lake-Park-at-Leckies-Beach-31"
+      }
+    ],
+    "lake-wallula": [
+      {
+        "name": "Hood Park",
+        "description": "Washington lakeshore campground with electric hookups near the mouth of the Snake River.",
+        "url": "https://www.recreation.gov/camping/campgrounds/233514"
+      },
+      {
+        "name": "Sand Station Recreation Area",
+        "description": "Oregon shore group camping by permit only, May through September. Contact the McNary ranger desk.",
+        "url": "https://www.nww.usace.army.mil/Locations/District-Locks-and-Dams/McNary-Lock-and-Dam/Sand-Station-Recreation-Area-Lake-Wallula/"
+      },
+      {
+        "name": "Warehouse Beach Recreation Area",
+        "description": "Oregon shore group camping only. Get a permit for the designated area before visiting.",
+        "url": "https://www.nww.usace.army.mil/Locations/District-Locks-and-Dams/McNary-Lock-and-Dam/Warehouse-Beach-Recreation-Area-Lake-Wallula/"
+      },
+      {
+        "name": "Columbia Sun RV Resort",
+        "description": "Nearby private RV park in Kennewick with full hookups. Holiday stays require at least two nights.",
+        "url": "https://www.columbiasunrvresort.com/"
+      }
+    ],
+    "lake-washington": [
+      {
+        "name": "Trailer Inns RV Park of Bellevue",
+        "description": "Nearby full-hookup RV sites in Bellevue, east of Lake Washington.",
+        "url": "https://www.trailerinnsbellevue.com/rates/",
+        "booking": "https://www.trailerinnsbellevue.com/reservations/"
+      },
+      {
+        "name": "Lake Pleasant RV Park",
+        "description": "Nearby full-hookup RV sites at Lake Pleasant in Bothell, north of Lake Washington.",
+        "url": "https://www.lakepleasantrv.com/rates/",
+        "booking": "https://www.lakepleasantrv.com/request-a-stay/"
+      },
+      {
+        "name": "Vasa Park Resort",
+        "description": "Nearby tent, car and RV camping on Lake Sammamish in Bellevue.",
+        "url": "https://vasaparkresort.org/camping"
+      }
+    ],
+    "lake-wenatchee": [
+      {
+        "name": "Lake Wenatchee State Park",
+        "description": "Lakeside RV hookups in North Campground. South has tents and space for rigs under 20 feet.",
+        "url": "https://parks.wa.gov/find-parks/state-parks/lake-wenatchee-state-park",
+        "booking": "https://washington.goingtocamp.com/"
+      },
+      {
+        "name": "Glacier View Campground",
+        "description": "South shore camping with 16 walk-in lakeside sites. Claim a spot in person, first come, first served.",
+        "url": "https://www.recreation.gov/camping/campgrounds/10250539"
+      },
+      {
+        "name": "Nason Creek Campground",
+        "description": "Nearby forest camping on Nason Creek south of the state park. No electric hookups.",
+        "url": "https://www.recreation.gov/camping/campgrounds/121390?tab=info"
+      }
+    ],
+    "lake-west": [
+      {
+        "name": "Starbuck / Lyons Ferry Marina KOA Holiday",
+        "description": "Tent and RV camping at the Snake River marina. Lyons Ferry State Park is day use only.",
+        "url": "https://koa.com/campgrounds/starbuck/"
+      },
+      {
+        "name": "Devils Bench",
+        "description": "Six primitive campsites on the north shore. First come, first served.",
+        "url": "https://www.nww.usace.army.mil/Locations/District-Locks-and-Dams/Lower-Monumental-Lock-and-Dam/Devils-Bench/"
+      },
+      {
+        "name": "Ayer Boat Basin",
+        "description": "Primitive camping on the south shore with no assigned sites.",
+        "url": "https://www.nww.usace.army.mil/Locations/District-Locks-and-Dams/Lower-Monumental-Lock-and-Dam/Ayer-Boat-Basin/"
+      },
+      {
+        "name": "Riparia Habitat Management Unit",
+        "description": "Primitive tent and RV camping by the Snake River in the grass area.",
+        "url": "https://www.nww.usace.army.mil/Locations/District-Locks-and-Dams/Lower-Monumental-Lock-and-Dam/Riparia-HMU/"
+      },
+      {
+        "name": "Texas Rapids",
+        "description": "Primitive camping on the south shore below Little Goose Dam. Check access with the Corps.",
+        "url": "https://www.nww.usace.army.mil/Portals/28/Lower%20Monumental%20Master%20Plan_508.pdf#page=87"
+      }
+    ],
+    "loon-lake": [
+      {
+        "name": "Granite Point Resort",
+        "description": "Lakeside RV sites, some with water and power. Two-night minimum from mid-June to Labor Day.",
+        "url": "https://www.granitepointresort.com/rv-camping"
+      }
+    ],
+    "lower-granite-lake": [
+      {
+        "name": "Chief Timothy Park",
+        "description": "Island campground on the Snake River with a beach, launch and docks.",
+        "url": "https://vista-rec.com/parks/washington/chief-timothy/chief-timothy-park/"
+      },
+      {
+        "name": "Hells Gate State Park",
+        "description": "Nearby Idaho state campground on the Snake River upstream of Lewiston.",
+        "url": "https://parksandrecreation.idaho.gov/state-park/hells-gate-state-park/"
+      },
+      {
+        "name": "Wawawai County Park",
+        "description": "Nine first-come sites by a river bay. Some pull-through sites for campers.",
+        "url": "https://www.whitmancounty.gov/facilities/facility/details/Wawawai-County-Park-8"
+      },
+      {
+        "name": "Wawawai Landing",
+        "description": "Primitive tent and RV sites on the north bank. No wood fires June 10 to Oct 10.",
+        "url": "https://www.nww.usace.army.mil/Locations/District-Locks-and-Dams/Lower-Granite-Lock-and-Dam/Wawawai-Landing/"
+      },
+      {
+        "name": "Offield Landing",
+        "description": "Primitive tent and RV sites on the south bank near the dam. No wood fires June 10 to Oct 10.",
+        "url": "https://www.nww.usace.army.mil/Locations/District-Locks-and-Dams/Lower-Granite-Lock-and-Dam/Offield-Landing/"
+      },
+      {
+        "name": "Blyton Landing",
+        "description": "Primitive north-bank tent and RV camping by a boat ramp. No wood fires June 10 to Oct 10.",
+        "url": "https://www.nww.usace.army.mil/Locations/District-Locks-and-Dams/Lower-Granite-Lock-and-Dam/Blyton-Landing/"
+      },
+      {
+        "name": "Nisqually John Landing",
+        "description": "Primitive tent and RV camping on the north bank. No wood fires June 10 to Oct 10.",
+        "url": "https://www.nww.usace.army.mil/Locations/District-Locks-and-Dams/Lower-Granite-Lock-and-Dam/Nisqually-John-Landing/"
+      },
+      {
+        "name": "Hells Canyon Resort",
+        "description": "Private RV campground and marina on the Snake River in Clarkston.",
+        "url": "https://hellscanyon.net/"
+      }
+    ],
+    "mayfield-lake": [
+      {
+        "name": "Ike Kinswa State Park",
+        "description": "Lakeside tent and RV camping and cabins. Check winter water restrictions before booking.",
+        "url": "https://parks.wa.gov/find-parks/state-parks/ike-kinswa-state-park",
+        "booking": "https://washington.goingtocamp.com/"
+      },
+      {
+        "name": "Mayfield Lake Park",
+        "description": "Lakeside campsites with water and electricity. Camping season runs April 15 to October 15.",
+        "url": "https://www.mytpu.org/community-environment-parks/parks-recreation/mayfield-lake-park/",
+        "booking": "https://tacomapower.goingtocamp.com/"
+      },
+      {
+        "name": "Lake Mayfield RV Resort & Marina",
+        "description": "Lakeside full-hookup RV sites at the marina.",
+        "url": "https://www.rvinnstyleresorts.com/properties/lake-mayfield/"
+      },
+      {
+        "name": "Harmony Lakeside RV & Cabins Resort",
+        "description": "Lakeside RV sites with full hookups and camping cabins in Silver Creek.",
+        "url": "https://www.rvinnstyleresorts.com/properties/harmony-lakeside-rv-park/"
+      }
+    ],
+    "moses-lake": [
+      {
+        "name": "Cascade Park Campground",
+        "description": "Seasonal lakeside campground with tent sites and RV spaces with water and 30-amp power.",
+        "url": "https://www.cityofml.com/facilities/facility/details/Cascade-Campground-60"
+      },
+      {
+        "name": "Pier 4 Resort",
+        "description": "RV and tent camping on the shore of Moses Lake.",
+        "url": "https://www.sunriseresorts.com/resort-locations/pier-4-resort/"
+      },
+      {
+        "name": "Suncrest Resort",
+        "description": "Nearby RV park in Moses Lake with full hookups.",
+        "url": "https://suncrestrv.com/"
+      }
+    ],
+    "newman-lake": [
+      {
+        "name": "Silverbeard’s Marina tent sites",
+        "description": "Limited lakeside tent sites with a bathroom and shower. No open fires.",
+        "url": "https://silverbeardsmarina.com/tent-camping/"
+      },
+      {
+        "name": "Silverbeard’s Marina RV sites",
+        "description": "Five lakeside RV sites at the marina. Keep pets on a leash.",
+        "url": "https://silverbeardsmarina.com/rv-spots/"
+      }
+    ],
+    "osoyoos-lake": [
+      {
+        "name": "Osoyoos Lake Veteran’s Memorial Park",
+        "description": "Oroville lakeshore camping with standard sites, water and power hookups, and primitive walk-in sites.",
+        "url": "https://oroville-wa.com/departments/parks-department/"
+      }
+    ],
+    "potholes-reservoir": [
+      {
+        "name": "Potholes State Park",
+        "description": "Reservoir camping and cabins. November–February campsites are first come, first served.",
+        "url": "https://parks.wa.gov/find-parks/state-parks/potholes-state-park",
+        "booking": "https://washington.goingtocamp.com/"
+      },
+      {
+        "name": "Private · MarDon Resort",
+        "description": "Private waterfront resort with RV hookups. Confirm tent sites and dock access separately.",
+        "url": "https://www.mardonresort.com/rvcamping.html"
+      }
+    ],
+    "priest-rapids-lake": [
+      {
+        "name": "Priest Rapids Recreation Area",
+        "description": "Shoreline tent and RV sites without hookups. Book 48 hours ahead, no refunds. Walk-ups also accepted.",
+        "url": "https://509river.org/campsites/priest-rapids-recreation-area/",
+        "booking": "https://resnexus.com/resnexus/reservations/book/DC839205-39CE-4CF6-B878-C995F0E76D09"
+      },
+      {
+        "name": "Jackson Creek Fish Camp",
+        "description": "Nearby below the dam on Hanford Reach. First-come tent pads without drinking water or hookups.",
+        "url": "https://509river.org/campsites/jackson-creek-fish-camp/"
+      }
+    ],
+    "riffe-lake": [
+      {
+        "name": "Mossyrock Park",
+        "description": "Lakeside campsites with or without hookups. Closed Dec 20 to Jan 1. Launch depends on lake level.",
+        "url": "https://www.mytpu.org/community-environment-parks/parks-recreation/mossyrock-park/",
+        "booking": "https://tacomapower.goingtocamp.com/"
+      },
+      {
+        "name": "Taidnapam Park",
+        "description": "Lakeside RV hookups and walk-in tents. Closed Dec 20 to Jan 1. Launch depends on lake level.",
+        "url": "https://www.mytpu.org/community-environment-parks/parks-recreation/taidnapam-park/",
+        "booking": "https://tacomapower.goingtocamp.com/"
+      },
+      {
+        "name": "Riffe Lake Campground",
+        "description": "Nearby private tent and RV sites and cabins. Lower park excludes boats, trailers and RVs.",
+        "url": "https://riffelakecampgroundwa.com/"
+      }
+    ],
+    "rimrock-lake": [
+      {
+        "name": "Indian Creek Campground",
+        "description": "Tent and RV camping beside Rimrock Lake.",
+        "url": "https://www.recreation.gov/camping/campgrounds/232892"
+      },
+      {
+        "name": "South Fork Bay",
+        "description": "Campsites on the south shore. Claim a site in person, first come, first served.",
+        "url": "https://www.recreation.gov/camping/campgrounds/10314777"
+      },
+      {
+        "name": "Silver Beach Resort",
+        "description": "Lakeside tent and RV camping. Some waterfront sites lack hookups.",
+        "url": "https://campingatsilverbeach.com/camp-sites"
+      },
+      {
+        "name": "Rimrock Lake Resort",
+        "description": "Lakeside RV sites and cabins by the marina.",
+        "url": "https://rimrocklakeresort.com/"
+      },
+      {
+        "name": "Indian Creek Recreation Area Campground",
+        "description": "Nearby dispersed RV and tent camping between Rimrock and Clear lakes. Claim a site in person.",
+        "url": "https://www.recreation.gov/camping/campgrounds/10314687"
+      },
+      {
+        "name": "South Fork Tieton Dispersed Camping",
+        "description": "Nearby dispersed tent and RV camping along the South Fork Tieton River. No reservations.",
+        "url": "https://www.recreation.gov/camping/poi/274029"
+      },
+      {
+        "name": "South Fork Group Site",
+        "description": "Nearby group camping on the Tieton River. Reserve as a group.",
+        "url": "https://www.recreation.gov/camping/campgrounds/234503"
+      },
+      {
+        "name": "Clear Lake Group Site",
+        "description": "Nearby group camping at Clear Lake. Reserve as a group.",
+        "url": "https://www.recreation.gov/camping/campgrounds/233988"
+      }
+    ],
+    "rufus-woods-lake": [
+      {
+        "name": "Bridgeport State Park",
+        "description": "State campground on Rufus Woods Lake above Chief Joseph Dam.",
+        "url": "https://parks.wa.gov/find-parks/state-parks/bridgeport-state-park",
+        "booking": "https://washington.goingtocamp.com/"
+      },
+      {
+        "name": "Colville Tribes Net Pens",
+        "description": "Lakeside tent and RV sites. Buy a site-specific camping permit on arrival. Tribal use pass required.",
+        "url": "https://www.colvilletribes.com/lake-rufus-woods"
+      },
+      {
+        "name": "Bridgeport Marina & Conklin Landing",
+        "description": "Nearby below Chief Joseph Dam. Both city parks have RV hookups. Marina Park also has tent sites.",
+        "url": "https://bridgeportwashington.net/rv-parks/"
+      },
+      {
+        "name": "Rocky Flats",
+        "description": "The Corps lists this lake-area campground. Confirm overnight access and facilities with the dam office.",
+        "url": "https://www.nws.usace.army.mil/Missions/Civil-Works/Locks-and-Dams/Chief-Joseph-Dam/"
+      }
+    ],
+    "seep-lakes": [
+      {
+        "name": "Corral Lake",
+        "description": "Dispersed camping at the lakeside gravel ramp. Limit 14 days in 30 unless posted.",
+        "url": "https://wdfw.wa.gov/places-to-go/water-access-sites/corral-lake-1586"
+      },
+      {
+        "name": "Lower Goose Lake",
+        "description": "Dispersed camping by the lakeside ramp. No restroom. Limit 14 days in 30 unless posted.",
+        "url": "https://wdfw.wa.gov/places-to-go/water-access-sites/lower-goose-lake-1645"
+      },
+      {
+        "name": "Long Lake",
+        "description": "Dispersed camping by the lakeside ramp with a restroom. Limit 14 days in 30 unless posted.",
+        "url": "https://wdfw.wa.gov/places-to-go/water-access-sites/long-lake-1644"
+      },
+      {
+        "name": "Lyle Lake",
+        "description": "Dispersed camping at the lakeside hand launch. Limit 14 days in 30 unless posted.",
+        "url": "https://wdfw.wa.gov/places-to-go/water-access-sites/lyle-lake-1647"
+      },
+      {
+        "name": "Potholes State Park",
+        "description": "Nearby state park on Potholes Reservoir with tent and RV camping.",
+        "url": "https://parks.wa.gov/find-parks/state-parks/potholes-state-park",
+        "booking": "https://washington.goingtocamp.com/"
+      },
+      {
+        "name": "MarDon Resort",
+        "description": "Nearby resort on Potholes Reservoir with beach tent sites and RV camping.",
+        "url": "https://mardonresort.com/accommodations.html"
+      }
+    ],
+    "silver-lake-spokane": [
+      {
+        "name": "Ruby’s Resort & RV",
+        "description": "Silver Lake shoreline campground with full hookups or water and electric RV sites.",
+        "url": "https://www.rubys.camp/"
+      }
+    ],
+    "spanaway-lake": [
+      {
+        "name": "Washington State Fair RV Park",
+        "description": "Nearby RV camping at the Puyallup fairgrounds. Advance reservations required.",
+        "url": "https://www.thefair.com/plan-your-visit/rv-camping/"
+      },
+      {
+        "name": "JBLM McChord Holiday Park",
+        "description": "Nearby RV and tent camping at McChord Field for eligible patrons with base access.",
+        "url": "https://jblm.armymwr.com/programs/travel-camp-and-cabins"
+      }
+    ],
+    "sprague-lake": [
+      {
+        "name": "Sprague Lake Resort",
+        "description": "Tent and RV sites on grass, many right on the lakeshore.",
+        "url": "https://spraguelakeresort.com/camping/",
+        "booking": "https://spraguelakeresort.com/reservations/"
+      },
+      {
+        "name": "Sprague Lake Wildlife Area",
+        "description": "Dispersed camping near the lake, 14 days in 30 unless posted. No camping at the boat launch.",
+        "url": "https://wdfw.wa.gov/places-to-go/wildlife-areas/sprague-lake-wildlife-area-unit"
+      }
+    ],
+    "the-dalles-pool": [
+      {
+        "name": "Maryhill State Park",
+        "description": "Washington riverfront state campground. Expect passing trains along the Columbia Gorge.",
+        "url": "https://parks.wa.gov/find-parks/state-parks/maryhill-state-park",
+        "booking": "https://washington.goingtocamp.com/"
+      },
+      {
+        "name": "Columbia Hills Historical State Park",
+        "description": "Tent and RV sites at nearby Horsethief Lake on the Washington side. Expect passing trains.",
+        "url": "https://parks.wa.gov/find-parks/state-parks/columbia-hills-historical-state-park",
+        "booking": "https://washington.goingtocamp.com/"
+      },
+      {
+        "name": "Deschutes River State Recreation Area",
+        "description": "Oregon riverbank campground on the lower Deschutes near its meeting with the Columbia.",
+        "url": "https://stateparks.oregon.gov/index.cfm?do=park.profile&parkId=29"
+      },
+      {
+        "name": "Avery, Celilo, Rufus Landing & Giles French",
+        "description": "Seasonal primitive shore sites. Celilo tents Fri/Sat only. Avery closes for commercial treaty fishing.",
+        "url": "https://www.nwp.usace.army.mil/Missions/Recreation/Columbia-River/"
+      },
+      {
+        "name": "Peach Beach Campground & RV Park",
+        "description": "Private riverfront tent and RV sites near Maryhill. No same-day reservations.",
+        "url": "https://peachbeachcamping.com/"
+      }
+    ],
+    "wanapum-lake": [
+      {
+        "name": "Wanapum Recreation Area",
+        "description": "Lakeside full-hookup and hiker/biker sites near Vantage. Camping closes Nov 1 to Mar 1.",
+        "url": "https://parks.wa.gov/find-parks/state-parks/wanapum-recreation-area",
+        "booking": "https://washington.goingtocamp.com/"
+      },
+      {
+        "name": "Sand Hollow Recreation Area",
+        "description": "Shoreline tent and small RV sites without drinking water or hookups. Book 48 hours ahead, no refunds.",
+        "url": "https://509river.org/campsites/sand-hollow-recreation-area-campsites/",
+        "booking": "https://resnexus.com/resnexus/reservations/book/0B610A76-1A09-4971-AFCF-3162EAA83AB8"
+      },
+      {
+        "name": "Rocky Coulee Recreation Area",
+        "description": "Walk-in tent sites by the river north of Vantage. First come, first served. No drinking water.",
+        "url": "https://509river.org/campsites/rocky-coulee-recreation-area/"
+      },
+      {
+        "name": "Crescent Bar Recreation Area",
+        "description": "Island tent and RV sites with river access. Check space for vehicles and boat trailers before booking.",
+        "url": "https://crescentbarrecreation.com/camping"
+      },
+      {
+        "name": "Vantage Riverstone",
+        "description": "Private tent and full-hookup RV sites in Vantage near the Columbia River.",
+        "url": "https://www.visitvantage.com/"
+      }
+    ]
+  }
+}

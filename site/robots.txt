@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://joerussell22.github.io/SalishTides/sitemap.xml

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import trips from "../site/trip-pair.js";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -11,7 +12,8 @@ const INTENT_SRC = fs.readFileSync(path.join(ROOT, "site", "map-intent.js"), "ut
 
 const LAYER_KEYS = [
   "launch", "pier", "beach", "hsLayer", "wLayer", "stLayer",
-  "wind", "currents", "depth", "maLayer", "shLayer", "bands"
+  "wind", "currents", "depth", "maLayer", "shLayer", "bands",
+  "shoreAccess", "placeNames"
 ];
 
 class FakeEvent {
@@ -151,7 +153,8 @@ function createModesHarness({
   denyStateGetter = false,
   pushErrorFactory = () => new DOMException("The operation is insecure.", "SecurityError"),
   replaceErrorFactory = () => new DOMException("The operation is insecure.", "SecurityError"),
-  withIntent = false
+  withIntent = false,
+  realClockAt = null
 } = {}) {
   const winListeners = new Map();
   const docListeners = new Map();
@@ -363,6 +366,11 @@ function createModesHarness({
     sessionStorage: { getItem: () => null, setItem() {} }
   });
 
+  if (realClockAt != null) {
+    ctx.Date = class extends Date { static now() { return realClockAt; } };
+    docEl.classList = { toggle() {} };
+    vm.runInContext(fs.readFileSync(path.join(ROOT, "site", "time.js"), "utf8"), ctx);
+  }
   if (withIntent) vm.runInContext(INTENT_SRC, ctx);
   vm.runInContext(MODES_SRC, ctx);
 
@@ -438,6 +446,98 @@ function createModesHarness({
 }
 
 function plain(o) { return Object.assign({}, o); }
+
+for (const version of ["current", "untagged", "no-flag"]) test("Back restores forecast controls and save after filter change / " + version, () => {
+  const hour = 3600000, base = Date.parse("2026-12-30T00:00:00.123Z");
+  const h = createModesHarness({ withIntent: true, realClockAt: base });
+  const { SalishTime: clock, SalishTimeScrubber: slider } = h.win;
+  // Only the native range, Now button and label are needed from the generated markup.
+  const controls = { "[data-scrub-label]": makeFakeElement("span"),
+    "[data-scrub-range]": makeFakeElement("input"), "[data-scrub-now]": makeFakeElement("button") };
+  const create = h.doc.createElement;
+  h.doc.createElement = tag => ({ ...create(tag), querySelector: sel => controls[sel] || null });
+  slider.mount(makeFakeElement("div"));
+  h.doc.createElement = create;
+  slider.setOffset(6);
+  h.clickActivity("boat");
+  slider.setOffset(9);
+  const later = slider.getState();
+  assert.equal(later.targetMs, base + 9 * hour);
+  assert.match(controls["[data-scrub-label]"].textContent, /Wed 1:00 AM \(\+9h\)/);
+  const index = h.stackIndex;
+  const previous = h.stack[index - 1].state.stModes;
+  if (version === "untagged") delete previous.forecast;
+  if (version === "no-flag") previous.forecast = false;
+  h.back();
+  const target = base + 6 * hour;
+  assert.equal(h.stackIndex, index - 1);
+  assert.equal(h.history.state.stModes.at, target);
+  assert.equal(clock.now(), target);
+  assert.equal(slider.getState().targetMs, target);
+  assert.equal(controls["[data-scrub-range]"].value, "6");
+  assert.equal(controls["[data-scrub-label]"].textContent, "10:00 PM (+6h)");
+  assert.equal(controls["[data-scrub-now]"].getAttribute("aria-pressed"), "false");
+  const saved = trips.timing({}, slider.getState(), clock, base);
+  assert.equal(saved.forecast, target);
+  assert.equal(saved.day, "2026-12-29", "Pacific day follows the restored time across midnight");
+  assert.equal(trips.timing({}, later, clock, base).forecast, target, "ignore a stale slider snapshot");
+  h.back();
+  assert.equal(clock.live(), true);
+  assert.equal(slider.getState().isNow, true);
+  assert.equal(controls["[data-scrub-label]"].textContent, "Now");
+  assert.equal(controls["[data-scrub-now]"].getAttribute("aria-pressed"), "true");
+  assert.equal(trips.timing({}, later, clock, base).forecast, null);
+});
+
+test("Fresh + Shore or Boat are independent on the toolbar and survive Back and reload", () => {
+  const h = createModesHarness({ withIntent:true, search:"?month=feb&date=2028-02-29" });
+  const choose = key => {
+    const sel = h.getSelect();
+    sel.value = key;
+    sel.dispatchEvent(new FakeEvent("change"));
+  };
+  h.clickActivity("rivers");
+  h.clickActivity("shore");
+  function check(page, water, access) {
+    const plan = page.win.SalishIntent.read().plan;
+    assert.equal(plan.water, water);
+    assert.equal(plan.access, access);
+    const expected = water === "fresh" ? "rivers" : access;
+    assert.equal(plan.activity, expected);
+    const prefs = page.win.SalishModes.get();
+    assert.equal(prefs.water, water);
+    assert.equal(prefs.access, access);
+    assert.equal(page.boxes.wLayer.checked, water === "fresh");
+    assert.equal(page.boxes.stLayer.checked, false, "Stocking alone is not proof of shore or launch access");
+    assert.equal(plan.mode, access, "the Home control should reflect the selected method");
+    assert.equal(page.boxes.depth.checked, water === "salt");
+    assert.equal(page.boxes.launch.checked, water === "salt" && access === "boat");
+    assert.equal(page.boxes.pier.checked, water === "salt" && access === "shore");
+  }
+  check(h,"fresh","shore");
+  assert.equal(h.storage.get("st_water"),"fresh");
+  assert.equal(h.storage.get("st_access"),"shore");
+  assert.equal(h.history.state.stModes.access,"shore");
+  choose("boat");
+  check(h,"fresh","boat");
+  choose("salt");
+  check(h,"salt","boat");
+  choose("shore");
+  check(h,"salt","shore");
+  h.back();
+  check(h,"salt","boat");
+  h.back();
+  check(h,"fresh","boat");
+  assert.equal(new URLSearchParams(h.location.search).get("date"),"2028-02-29");
+  h.back();
+  check(h,"fresh","shore");
+  const reload=createModesHarness({withIntent:true, initialStorage:h.storageObject()});
+  check(reload,"fresh","shore");
+  reload.layersClear.click();
+  assert.equal(reload.storage.has("st_access"),false);
+  assert.equal(reload.storage.has("st_water"),false);
+  assert.equal(reload.win.SalishModes.get().activity,"all");
+});
 
 test("1. Denied pushState/replaceState (SecurityError & QuotaExceededError) on activity change applies shore layers, emits exactly one salish:activity event, and never invents a URL", () => {
   const h = createModesHarness({ denyPush: true, denyReplace: true });

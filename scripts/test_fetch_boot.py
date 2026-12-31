@@ -29,9 +29,9 @@ def station(sid, lat, lon, hours_old, **extra):
     return st
 
 
-# Where NOAA puts the stations around the map's opening centre (47.78, -122.48), as data/*.csv hold them (2026-12-26).
-JEFFERSON_HEAD = (47.744469, -122.468018)   # PUG1509, the current station nearest the centre (2.2 nm)
-WEST_POINT = (47.662071, -122.441681)       # PUG1515, the next one (7.2 nm)
+# Where NOAA puts the stations around the map's opening centre (47.80, -122.46), as data/*.csv hold them (2026-12-26).
+JEFFERSON_HEAD = (47.744469, -122.468018)   # PUG1509, the current station nearest the centre (3.3 nm)
+WEST_POINT = (47.662071, -122.441681)       # PUG1515, the next one (8.3 nm)
 PORT_JEFFERSON = (47.7467, -122.477)        # 9445683, subordinate (high and low only): 0.4 nm from Jefferson Head
 KINGSTON = (47.7967, -122.493)              # 9445639, subordinate: 3.3 nm
 BANGOR = (47.7483, -122.727)                # 9445133, harmonic (30-minute heights): 10.4 nm

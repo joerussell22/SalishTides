@@ -29,8 +29,11 @@ def go(browser,width):
     errors=[]
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.goto(origin+"?lat=48.1234&lng=-123.456&pin=PRIVATE&wp=SECRET")
-    def links(i):
-        return page.locator(".zdock a" if width<640 else ".stnav-list a").nth(i)
+    def destination(name):
+        if name == "Home":
+            return page.locator(".stnav-brand")
+        bar = page.locator(".zdock" if width<640 else ".stnav-list")
+        return bar.get_by_role("link",name=name,exact=True)
     def hit(el): (el.tap if width<640 else el.click)()
     def check(link):
         query=parse_qs(urlsplit(link).query)
@@ -57,20 +60,33 @@ def go(browser,width):
         for s in ["#planMap",".peek","#planArea","#planMode"]:
             b=loc(s).bounding_box()
             assert b["y"]+b["height"]<=660,(s,b)
-    check(links(1).get_attribute("href"))
-    assert page.evaluate("SalishHomePlan.planQuery('?lat=48.12&wp=secret&lon=-122.42', {area:'48.12,-122.42'})")=="" 
+    check(destination("Chart").get_attribute("href"))
+    assert page.evaluate("SalishHomePlan.planQuery('?lat=48.12&wp=secret&lon=-122.42', {area:'48.12,-122.42'})")==""
     check(page.evaluate("SalishPlan.url('./map?private=SECRET#wp=SECRET/48.1234/-123.456')"))
     check(loc("#planBook").get_attribute("href"))
     assert loc("#planBook").get_attribute("href").endswith("#ch-salt")
-    hit(links(1))
+    hit(destination("Chart"))
     expect(loc("html")).to_have_attribute("data-st-activity","shore")
     check(page.url)
     assert page.evaluate("SalishTime.live()")
     # A private fragment on the current page must never be inherited by a destination.
     page.evaluate("history.replaceState(history.state,'',location.pathname+location.search+'#wp=SECRET/48.1234/-123.456')")
-    check(links(2).get_attribute("href"))
-    assert "from_map=1" in links(2).get_attribute("href")
-    hit(links(2))
+    check(destination("Book").get_attribute("href"))
+    assert "from_map=1" in destination("Book").get_attribute("href")
+    hit(destination("Book"))
+    expect(loc("#returnChart")).to_be_visible()
+    assert urlsplit(page.url).path.endswith("/read.html")
+    expect(loc("#ch-salt")).to_be_visible()
+    check(page.url)
+    check(loc("#returnChart").get_attribute("href"))
+    manual=loc(".colophon .reference")
+    check(manual.get_attribute("href"))
+    assert "from_map=1" in manual.get_attribute("href")
+    manual_url=manual.evaluate("a => a.href")
+    hit(manual)
+    expect(page).to_have_url(manual_url)
+    expect(loc("#h-salt")).to_be_visible()
+    assert urlsplit(page.url).path.endswith("/book.html"),page.url
     expect(loc(".bk-back")).to_be_visible()
     page.wait_for_load_state("networkidle")
     check(page.url)
@@ -78,19 +94,19 @@ def go(browser,width):
     expect(loc(".bk-title")).to_contain_text("Shore · Coho · Mar · Kingston · Seasoned")
     assert loc('a[href="./map#map=11/47.63/-122.26"]').count()>0
     assert loc('a[href$="#rigs"]').count()>0
-    check(links(0).get_attribute("href"))
-    hit(links(0))
+    check(destination("Home").get_attribute("href"))
+    hit(destination("Home"))
     expect(loc("#planMonth")).to_have_value("mar")
     page.wait_for_load_state("networkidle")
     expect(loc("#planArea")).to_have_value("kingston")
     expect(loc('[data-skill="seasoned"]')).to_have_attribute("aria-pressed","true")
-    hit(links(1))
+    hit(destination("Chart"))
     expect(loc("html")).to_have_attribute("data-st-activity","shore")
     page.evaluate("SalishModes.setActivity('boat')")
-    assert parse_qs(urlsplit(links(2).get_attribute("href")).query)["mode"]==["boat"]
+    assert parse_qs(urlsplit(destination("Book").get_attribute("href")).query)["mode"]==["boat"]
     page.go_back()
     expect(loc("html")).to_have_attribute("data-st-activity","shore")
-    check(links(2).get_attribute("href"))
+    check(destination("Book").get_attribute("href"))
     assert not errors, errors
     page.wait_for_load_state("networkidle")
     print("TRIP",width,"PASS",flush=True)

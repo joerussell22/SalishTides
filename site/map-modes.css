@@ -6,12 +6,16 @@
   display:flex;align-items:center;gap:4px;padding:0 max(8px,var(--safe-r,0px)) 0 max(8px,var(--safe-l,0px));
   background:var(--st-board-elevated,#0F1622);color:var(--st-ink-chalk,#F1F5F9);border-bottom:1px solid var(--st-divider-passive,rgba(241,245,249,.12));
   font:600 13px/1 var(--st-font-sans,Inter,system-ui,sans-serif)}
-html[data-theme="light"] .stm-bar{background:var(--st-panel-moss,#3A4C46);color:var(--st-ink-on-pine,#F5F2E8);border-bottom-color:var(--st-nav-line,rgba(245,242,232,.18))}
+html[data-theme="light"] .stm-bar{background:var(--st-panel-moss,#3A4C46);color:var(--st-ink-on-pine,#F8F3E6);border-bottom-color:var(--st-nav-line,rgba(248,243,230,.18))}
 /* Everything that floated under the old stacked rows now starts under this one strip. */
 html:root{--wx-top:calc(var(--safe-t,0px) + 48px);--wx-h:44px}
 @media (max-height:500px){html:root{--wx-top:calc(var(--safe-t,0px) + 48px);--below-wx:calc(var(--safe-t,0px) + 100px)}}
 
 .stm-grp{display:flex;align-items:center;gap:0;flex-wrap:nowrap;flex:none}
+.stm-waters{margin-right:4px;padding-right:8px;position:relative}
+.stm-waters::after{content:"";position:absolute;right:0;top:10px;height:24px;width:1px;background:currentColor;opacity:.28}
+.stm-sel optgroup{color:var(--st-ink-chalk,#F1F5F9);background:var(--st-board-elevated,#0F1622)}
+html[data-theme="light"] .stm-sel optgroup{color:#12202B;background:#F5F2E8}
 .stm-sep{width:1px;height:24px;margin:0 4px;flex:none;background:currentColor;opacity:.28}
 .stm-pill,.stm-help{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:6px;
   height:44px;min-height:44px;min-width:44px;padding:0 12px;margin:0;border:0;background:transparent;color:inherit;font:inherit;
@@ -20,15 +24,15 @@ html:root{--wx-top:calc(var(--safe-t,0px) + 48px);--wx-h:44px}
   background:transparent;transition:background-color .15s}
 .stm-pill:hover::before,.stm-help:hover::before{background:var(--st-pill-subtle,rgba(255,255,255,.08))}
 html[data-theme="light"] .stm-pill:hover::before,html[data-theme="light"] .stm-help:hover::before{background:rgba(245,242,232,.12)}
-.stm-pill[aria-checked="true"]{color:var(--st-cta-ink,#0B0E13)}
-.stm-pill[aria-checked="true"]::before{background:var(--st-cta-bg,#22D3EE)}
+.stm-pill[aria-checked="true"]{color:var(--st-cta-ink,#0A1A17)}
+.stm-pill[aria-checked="true"]::before{background:var(--st-brass,var(--st-cta-bg,#C9A441))}
 .stm-pill:focus,.stm-help:focus,.stm-sel:focus{outline:none}
 .stm-pill:focus-visible,.stm-help:focus-visible,.stm-sel:focus-visible,.stm-bar .wxstrip:focus-visible{outline:2px solid var(--st-focus-ring,#22D3EE);outline-offset:-2px;box-shadow:var(--st-focus-halo,none)}
 .stm-glyph{font-size:12px;line-height:1}
 .stm-views .stm-pill[aria-checked="false"] .stm-glyph{opacity:.7}
 .stm-s{display:none}
 
-/* Activity dropdown (narrow screens): the same five choices, kept in step with the pills. */
+/* A single native menu lets small screens change either axis independently. */
 .stm-sel{display:none;flex:none;height:44px;min-height:44px;min-width:44px;max-width:150px;margin:0;padding:0 26px 0 10px;box-sizing:border-box;
   border:0;border-radius:var(--st-radius-pill,9999px);color:inherit;font:600 14px/1 var(--st-font-sans,Inter,system-ui,sans-serif);cursor:pointer;
   -webkit-appearance:none;appearance:none;field-sizing:content;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%2394A3B8' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center/14px 14px;
@@ -78,7 +82,7 @@ html body #runs.rc{top:calc(var(--safe-t,0px) + 92px)}
 
 /* Mid widths: the activity pills fold into the dropdown. */
 @media (max-width:1180px){
-  .stm-acts{display:none}
+  .stm-acts,.stm-waters{display:none}
   .stm-sel{display:block}
 }
 @media (max-width:899px){html body #stModes .wxstrip .wx-place,html body #stModes .wxstrip .wx-r{display:none}}

@@ -339,7 +339,7 @@
   "species_calendar": [],
   "rigs": [],
   "rules_note": {
-    "text": "DFO's Area 121 page lists 'Swiftsure Bank' as closed to all finfish (any gear, year round) and closed to halibut, lingcod and rockfish angling year round. Check DFO before any trip; this can change. See site/data/border.json for crossing and licence rules.",
+    "text": "DFO's Area 121 page lists 'Swiftsure Bank' as closed to all finfish (any gear, year round) and closed to halibut, lingcod and rockfish angling year round. Check DFO before any trip; this can change. Verify crossing requirements and licence rules with the relevant authorities.",
     "src": [
       1
     ]

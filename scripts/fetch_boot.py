@@ -46,7 +46,7 @@ NWS = "https://api.weather.gov"
 UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
 PT = ZoneInfo("America/Los_Angeles")
 # The live map opens on this centre (app.js `center`); the nearest current station is Home's water too.
-HOME_CENTRE = (47.78, -122.48)
+HOME_CENTRE = (47.80, -122.46)
 # Without predictions.json, the tide stations nearest the home water are asked in turn until one answers.
 NOAA_TRIES = 3
 # Hours of curve written before and after generation. The page fails closed at 2 h; the extra half hour keeps an end to interpolate to.
@@ -370,7 +370,7 @@ def pulse_facts(pred, obs, now):
     for sid, tide in tide_stations((pred or {}).get("tides") or {}, anchor["lat"], anchor["lon"]):
         series = curve(tide.get("series_ft"), now, CURVE_BEFORE, CURVE_AFTER)
         if len(series) > 2:
-            out["tide"] = {"status": "ok", "station_id": sid, "name": tide.get("name") or sid, "series": series}
+            out["tide"] = {"status": "ok", "station_id": sid, "name": tide.get("name") or sid, "lat": tide.get("lat"), "lon": tide.get("lon"), "series": series}
             break
     if near:
         sid, st = near

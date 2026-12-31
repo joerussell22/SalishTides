@@ -122,8 +122,8 @@
     if (!map || !map.getLayer(LYR)) return;
     var L = isLight();
     try {
-      map.setPaintProperty(LYR, "text-color", L ? "#10324A" : "#DCEBF7");
-      map.setPaintProperty(LYR, "text-halo-color", L ? "rgba(242,248,252,.92)" : "rgba(9,16,24,.9)");
+      map.setPaintProperty(LYR, "text-color", L ? "#1B2B27" : "#DCEBF7");
+      map.setPaintProperty(LYR, "text-halo-color", L ? "rgba(248,243,230,.92)" : "rgba(10,26,23,.9)");
       map.setPaintProperty(LYR, "text-halo-width", L ? 1.6 : 1.5);
     } catch (e) { /* style not ready */ }
   }
@@ -152,8 +152,8 @@
         "symbol-sort-key": ["get", "ft"]
       },
       paint: {
-        "text-color": isLight() ? "#10324A" : "#DCEBF7",
-        "text-halo-color": isLight() ? "rgba(242,248,252,.92)" : "rgba(9,16,24,.9)",
+        "text-color": isLight() ? "#1B2B27" : "#DCEBF7",
+        "text-halo-color": isLight() ? "rgba(248,243,230,.92)" : "rgba(10,26,23,.9)",
         "text-halo-width": isLight() ? 1.6 : 1.5,
         "text-halo-blur": 0.4
       }

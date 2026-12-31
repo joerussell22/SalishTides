@@ -62,6 +62,29 @@ def fetch_zones():
         offset += len(got)
 
 
+def join_zone_parts(features):
+    """Keep every polygon. A shared DOH identifier is only safe with identical attributes."""
+    unique = {}
+    for f in features:
+        p = f["properties"]
+        key = str(p.get("zone_id") or "").strip().lower()
+        g = f.get("geometry") or {}
+        if not key or g.get("type") not in ("Polygon", "MultiPolygon") or not g.get("coordinates"):
+            raise ValueError("Missing zone identity or footprint")
+        if key not in unique:
+            unique[key] = dict(f)
+            continue
+        previous = unique[key]
+        if p != previous["properties"]:
+            raise ValueError("Conflicting records for a single shellfish zone")
+        def parts(geometry):
+            c = geometry["coordinates"]
+            return c if geometry["type"] == "MultiPolygon" else [c]
+        coords = parts(previous["geometry"]) + parts(g)
+        previous["geometry"] = {"type": "MultiPolygon", "coordinates": coords}
+    return list(unique.values())
+
+
 def main():
     now = dt.datetime.now(dt.timezone.utc)
     meta = {"generated_utc": zulu(now), "status": "ok", "source_url": PUBLIC_MAP, "dataset_url": ITEM,
@@ -90,8 +113,13 @@ def main():
         closed = species.lower() != "none"
         z = {"zone_id": p.get("ZONEID"), "name": p.get("C_ZNAME"), "biotoxin_closure": closed,
              "closed_species": species if closed else None, "doh_text": species}
-        out["zones"].append(z)
         geo["features"].append({"type": "Feature", "properties": z, "geometry": f.get("geometry")})
+    try:
+        geo["features"] = join_zone_parts(geo["features"])
+        out["zones"] = [f["properties"] for f in geo["features"]]
+    except ValueError as exc:
+        geo.update(status="unavailable", error=str(exc), features=[])
+        out.update(status="unavailable", error=str(exc), zones=[])
     out["zones"].sort(key=lambda z: (not z["biotoxin_closure"], z["name"] or ""))
     out["zone_count"] = len(out["zones"])
     out["closed_count"] = sum(1 for z in out["zones"] if z["biotoxin_closure"])

@@ -16,6 +16,7 @@
   var UNAVAILABLE_COPY = "Emergency status unavailable \u2014 check WDFW Emergency Rules \u2197 now";
   var ACTIVE_COPY = "Emergency rule active \u2014 check WDFW \u2197";
   var SCHEDULED_COPY = "Scheduled rule change";
+  var COVERAGE_COPY = "Some WDFW notices have unresolved locations or dates. Verify the rules for this water.";
 
   var MA_ORDER = ["1", "2", "2-1", "2-2", "3", "4", "5", "6", "7", "8-1", "8-2", "9", "10", "11", "12", "13"];
   var MA_INDEX = Object.create(null);
@@ -511,6 +512,9 @@
       source_url: SOURCE_URL,
       active: [],
       scheduled: [],
+      unresolved: [],
+      unmappedCount: 0,
+      coverageWarning: "",
       expiredCount: 0
     };
   }
@@ -545,17 +549,20 @@
 
     var active = [];
     var scheduled = [];
+    var unresolved = [], unmappedCount = 0, ambiguousCount = 0;
     var expiredCount = 0;
 
     for (var i = 0; i < feed.notices.length; i++) {
       var notice = feed.notices[i];
       if (!isNoticeMapped(notice)) {
-        return unverifiedResult("unmapped_feed", targetDatePT, feed);
+        unmappedCount++;
+        continue;
       }
       if (hasAmbiguousParentScope(notice, targetScope)) {
         var ambClass = classifyNoticeDate(notice, targetDatePT);
         if (ambClass !== "expired") {
-          return unverifiedResult("ambiguous_reach", targetDatePT, feed);
+          ambiguousCount++;
+          continue;
         }
         expiredCount++;
         continue;
@@ -563,9 +570,6 @@
       if (!noticeMatchesTarget(notice, targetScope)) continue;
 
       var dateClass = classifyNoticeDate(notice, targetDatePT);
-      if (dateClass === "unverified") {
-        return unverifiedResult("invalid_notice_date", targetDatePT, feed);
-      }
       if (dateClass === "expired") {
         expiredCount++;
         continue;
@@ -582,59 +586,33 @@
         status: dateClass,
         badge: dateClass === "scheduled" ? SCHEDULED_COPY : "Emergency rule"
       };
-      if (dateClass === "scheduled") scheduled.push(entry);
+      if (dateClass === "unverified") {
+        entry.badge = "Dates unverified";
+        unresolved.push(entry);
+      } else if (dateClass === "scheduled") scheduled.push(entry);
       else active.push(entry);
     }
 
-    if (active.length > 0) {
-      return {
-        status: "active_rule",
-        verified: true,
-        suppressOpen: true,
-        reason: "active_emergency_rule",
-        label: ACTIVE_COPY,
-        badge: "Emergency rule",
-        targetDatePT: targetDatePT,
-        fetched_ok_at: feed.fetched_ok_at,
-        snapshot_hash: feed.snapshot_hash,
-        source_url: active[0].link || SOURCE_URL,
-        active: active,
-        scheduled: scheduled,
-        expiredCount: expiredCount
-      };
-    }
-
-    if (scheduled.length > 0) {
-      return {
-        status: "scheduled_change",
-        verified: true,
-        suppressOpen: false,
-        reason: "scheduled_rule_change",
-        label: SCHEDULED_COPY,
-        badge: SCHEDULED_COPY,
-        targetDatePT: targetDatePT,
-        fetched_ok_at: feed.fetched_ok_at,
-        snapshot_hash: feed.snapshot_hash,
-        source_url: scheduled[0].link || SOURCE_URL,
-        active: [],
-        scheduled: scheduled,
-        expiredCount: expiredCount
-      };
-    }
-
+    // A confirmed date range and complete coverage are separate questions.
+    // An unresolved row blocks permissions without erasing other notices.
+    var gap = unresolved.length ? "invalid_notice_date" : ambiguousCount ? "ambiguous_reach" : unmappedCount ? "unmapped_feed" : null;
+    var first = active[0] || scheduled[0];
     return {
-      status: "clear",
-      verified: true,
-      suppressOpen: false,
-      reason: null,
-      label: "",
-      badge: null,
+      status: active.length ? "active_rule" : scheduled.length ? "scheduled_change" : gap ? "unverified" : "clear",
+      verified: !gap,
+      suppressOpen: !!gap || active.length > 0,
+      reason: active.length ? "active_emergency_rule" : scheduled.length ? "scheduled_rule_change" : gap,
+      label: active.length ? ACTIVE_COPY : scheduled.length ? SCHEDULED_COPY : gap ? UNVERIFIED_COPY : "",
+      badge: first ? first.badge : gap ? "Unverified" : null,
       targetDatePT: targetDatePT,
       fetched_ok_at: feed.fetched_ok_at,
       snapshot_hash: feed.snapshot_hash,
-      source_url: SOURCE_URL,
-      active: [],
-      scheduled: [],
+      source_url: first ? first.link : SOURCE_URL,
+      active: active,
+      scheduled: scheduled,
+      unresolved: unresolved,
+      unmappedCount: unmappedCount,
+      coverageWarning: gap ? COVERAGE_COPY : "",
       expiredCount: expiredCount
     };
   }
@@ -655,6 +633,9 @@
       sourceUrl: res.source_url,
       active: res.active,
       scheduled: res.scheduled,
+      unresolved: res.unresolved,
+      unmappedCount: res.unmappedCount,
+      coverageWarning: res.coverageWarning,
       targetDatePT: res.targetDatePT,
       fetched_ok_at: res.fetched_ok_at,
       snapshot_hash: res.snapshot_hash
@@ -702,26 +683,43 @@
         '<a class="rb-link" href="' + esc(safeWdfwUrl(result.source_url)) +
         '" target="_blank" rel="noopener noreferrer">' + esc(UNAVAILABLE_COPY) + "</a></div>";
     }
-    if (result.status === "unverified") {
-      return '<div class="rb-banner" data-rb-emergency="unverified" role="status"><b>Emergency rules</b>' +
-        '<a class="rb-link" href="' + esc(safeWdfwUrl(result.source_url)) +
+    var html = "";
+    function append(rows, kind, heading) {
+      (rows || []).forEach(function (entry) {
+        var range = kind === "unresolved" ? "" : " (" + entry.effective_start + " through " + entry.effective_end + " PT)";
+        html += '<div class="rb-banner' + (kind === "active" ? " closed" : "") + '" data-rb-emergency="' + kind +
+          '" role="status"><b>' + esc(heading) + "</b>" + esc(entry.title + range) +
+          ' <a class="rb-link" href="' + esc(safeWdfwUrl(entry.link)) +
+          '" target="_blank" rel="noopener noreferrer">WDFW notice \u2197</a></div>';
+      });
+    }
+    append(result.active, "active", "Emergency rule active");
+    append(result.scheduled, "scheduled", SCHEDULED_COPY);
+    append(result.unresolved, "unresolved", "WDFW notice · dates unverified");
+    if (result.status === "unverified" || result.coverageWarning) {
+      html += '<div class="rb-banner" data-rb-emergency="unverified" role="status"><b>Emergency rules</b>' +
+        (result.coverageWarning ? esc(result.coverageWarning) + " " : "") +
+        '<a class="rb-link" href="' + SOURCE_URL +
         '" target="_blank" rel="noopener noreferrer">' + esc(UNVERIFIED_COPY) + "</a></div>";
     }
-    if (result.status === "scheduled_change" && result.scheduled && result.scheduled.length > 0) {
-      var s0 = result.scheduled[0];
-      var sWhen = s0.effective_start ? " (effective " + s0.effective_start + " PT)" : "";
-      return '<div class="rb-banner" data-rb-emergency="scheduled" role="status"><b>' + esc(SCHEDULED_COPY) + "</b>" +
-        esc(s0.title + sWhen) + ' <a class="rb-link" href="' + esc(safeWdfwUrl(s0.link)) +
-        '" target="_blank" rel="noopener noreferrer">WDFW notice \u2197</a></div>';
-    }
-    if (result.status === "active_rule" && result.active && result.active.length > 0) {
-      var a0 = result.active[0];
-      var aEnd = a0.effective_end ? " (through " + a0.effective_end + " PT)" : "";
-      return '<div class="rb-banner closed" data-rb-emergency="active" role="status"><b>Emergency rule active</b>' +
-        esc(a0.title + aEnd) + ' <a class="rb-link" href="' + esc(safeWdfwUrl(a0.link)) +
-        '" target="_blank" rel="noopener noreferrer">Check WDFW \u2197</a></div>';
-    }
-    return "";
+    return html;
+  }
+
+  function reconSummary(result, offline) {
+    var res = result || {}, active = res.active || [], scheduled = res.scheduled || [];
+    var chip = offline ? "Offline" : active.length ? "Active" : scheduled.length ? "Scheduled" : "Check";
+    var notes = [];
+    if (active.length) notes.push("WDFW · " + active[0].title);
+    if (scheduled.length) notes.push("Scheduled · " + scheduled[0].title);
+    if (!active.length && !scheduled.length && res.unresolved && res.unresolved.length)
+      notes.push("Dates unverified · " + res.unresolved[0].title);
+    if (res.coverageWarning) notes.push(res.coverageWarning);
+    if (res.status === "unavailable") notes.push("WDFW notices unavailable.");
+    notes.push(offline ? "Offline — check NWS directly" : "Check NWS marine forecast");
+    return {
+      chip: chip, alert: notes.join(" · "),
+      date: res.targetDatePT && (active.length || scheduled.length || res.verified) ? "For " + res.targetDatePT + " PT" : "Check before going"
+    };
   }
 
   function invalidateInflight() {
@@ -937,6 +935,16 @@
     }
     var nextHtml = renderBannerHTML(res);
     if (b.host.innerHTML !== nextHtml) b.host.innerHTML = nextHtml;
+    var summary = reconSummary(res, isOffline);
+    var chip = b.rootEl.querySelector("[data-rb-rules-chip]");
+    var alert = b.rootEl.querySelector("[data-rb-cond-alert]");
+    var date = b.rootEl.querySelector("[data-rb-rules-date]");
+    if (chip) {
+      chip.innerHTML = "<b>Rules</b> " + esc(summary.chip);
+      chip.className = "rb-lchip " + (summary.chip === "Active" ? "alert" : "warn");
+    }
+    if (alert) alert.textContent = summary.alert;
+    if (date) date.textContent = summary.date;
     var ans = b.ans || (b.rootEl.querySelector ? b.rootEl.querySelector("[data-rb-answer]") : null);
     if (ans) {
       b.ans = ans;
@@ -953,10 +961,10 @@
         if (/\b(?:open|clear|no\s+restrictions?)\b/i.test(cur)) {
           if (!b.baseAnswer) b.baseAnswer = cur;
           ans.textContent = res.label;
-        } else if ((cur === UNVERIFIED_COPY || cur === ACTIVE_COPY || cur === UNAVAILABLE_COPY) && b.baseAnswer) {
+        } else if ((cur === UNVERIFIED_COPY || cur === ACTIVE_COPY || cur === UNAVAILABLE_COPY || cur === SCHEDULED_COPY) && b.baseAnswer) {
           ans.textContent = res.label;
         }
-      } else if (b.baseAnswer && (ans.textContent === UNVERIFIED_COPY || ans.textContent === ACTIVE_COPY || ans.textContent === UNAVAILABLE_COPY)) {
+      } else if (b.baseAnswer && (ans.textContent === UNVERIFIED_COPY || ans.textContent === ACTIVE_COPY || ans.textContent === UNAVAILABLE_COPY || ans.textContent === SCHEDULED_COPY)) {
         ans.textContent = b.baseAnswer;
       }
     }
@@ -1068,7 +1076,7 @@
     var ans = rootEl.querySelector("[data-rb-answer]");
     var curAns = (ans && ans.textContent) || "";
     var baseAnswer = "";
-    if (curAns && curAns !== UNVERIFIED_COPY && curAns !== ACTIVE_COPY && curAns !== UNAVAILABLE_COPY) {
+    if (curAns && curAns !== UNVERIFIED_COPY && curAns !== ACTIVE_COPY && curAns !== UNAVAILABLE_COPY && curAns !== SCHEDULED_COPY) {
       baseAnswer = curAns;
     } else if (/\b(?:open|clear|no\s+restrictions?)\b/i.test(String(spec.answer || ""))) {
       baseAnswer = cleanSpecAnswer(spec);
@@ -1121,6 +1129,7 @@
     targetFromReconSpec: targetFromReconSpec,
     evaluateForSpec: evaluateForSpec,
     renderBannerHTML: renderBannerHTML,
+    reconSummary: reconSummary,
     setFeed: setFeed,
     getFeed: getFeed,
     loadFeed: loadFeed,

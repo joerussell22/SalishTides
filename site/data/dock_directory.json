@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "note": "Verified Washington fishing agencies, report archives, forums, clubs, and communities. Member and subscriber counts are intentionally omitted where not directly verified.",
+  "groups": [
+    {
+      "id": "wdfw-rules",
+      "kind": "Agency",
+      "name": "WDFW Sport Fishing Regulations",
+      "url": "https://wdfw.wa.gov/fishing/regulations",
+      "summary": "Official Washington Department of Fish & Wildlife seasons, limits, Marine Area definitions, and gear rules.",
+      "best_for": "Confirming legal seasons, limits, and barbless or mark-selective rules before every trip.",
+      "source_ref": "Repo dataset (hotspots.json)"
+    },
+    {
+      "id": "wdfw-emergency",
+      "kind": "Agency",
+      "name": "WDFW Emergency Rule Changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "summary": "Current emergency rules index covering in-season openings, closures, and quota updates across Washington.",
+      "best_for": "Night-before and ramp-side legal checks that override the printed pamphlet.",
+      "source_ref": "Repo dataset (hotspots.json)"
+    },
+    {
+      "id": "wdfw-north-falcon",
+      "kind": "Agency",
+      "name": "WDFW North of Falcon Meetings",
+      "url": "https://wdfw.wa.gov/fishing/management/north-falcon/public-meetings",
+      "summary": "Public salmon season-setting calendar, forecasts, and regional meetings from February through rule adoption.",
+      "best_for": "Understanding how and when annual salmon seasons are shaped.",
+      "source_ref": "Research appendix Part 2 [V]"
+    },
+    {
+      "id": "wa-doh-shellfish",
+      "kind": "Agency",
+      "name": "WA DOH Shellfish Safety Map",
+      "url": "https://www.doh.wa.gov/community-and-environment/shellfish/shellfish-safety",
+      "summary": "Official Washington Department of Health map for biotoxin and pollution closures affecting beaches and Marine Areas.",
+      "best_for": "Mandatory same-day safety checks before digging clams or harvesting shellfish.",
+      "source_ref": "Research appendix Part 2"
+    },
+    {
+      "id": "noaa-tides",
+      "kind": "Agency",
+      "name": "NOAA Tides & Currents",
+      "url": "https://tidesandcurrents.noaa.gov/",
+      "summary": "Primary U.S. source for tide height predictions, tidal current predictions, and station metadata.",
+      "best_for": "Checking official station predictions and confirming MLLW datum details.",
+      "source_ref": "Research appendix Part 2"
+    },
+    {
+      "id": "nws-sew-marine",
+      "kind": "Agency",
+      "name": "NWS Seattle Marine Weather",
+      "url": "https://www.weather.gov/sew/Marine_SEW",
+      "summary": "National Weather Service marine zone forecasts, Small Craft Advisories, Gale Warnings, and bar forecasts.",
+      "best_for": "Morning-of wind, wave, and bar conditions.",
+      "source_ref": "Research appendix Part 2 [V]"
+    },
+    {
+      "id": "nwfr",
+      "kind": "Reports",
+      "name": "Northwest Fishing Reports",
+      "url": "https://www.northwestfishingreports.com",
+      "summary": "Long-running Washington fishing report archive (formerly WashingtonLakes.com) with articles from working guides.",
+      "best_for": "Reading dated lake, river, and saltwater trip reports. Read it; do not repost other anglers' reports.",
+      "source_ref": "Repo dataset (hotspots.json) & Research appendix Part 3 [V]"
+    },
+    {
+      "id": "piscatorial-pursuits",
+      "kind": "Forum",
+      "name": "Piscatorial Pursuits",
+      "url": "https://www.piscatorialpursuits.com/",
+      "summary": "Pacific Northwest fishing bulletin board focused heavily on Olympic Peninsula salmon and steelhead.",
+      "best_for": "Steelhead timing, coastal river conditions, and traditional forum discussions.",
+      "source_ref": "Research appendix Part 3 [V]"
+    },
+    {
+      "id": "wa-fly-fishing",
+      "kind": "Forum",
+      "name": "Washington Fly Fishing Forum",
+      "url": "https://www.washingtonflyfishing.com/forum/",
+      "summary": "Long-running Washington fly fishing discussion board covering rivers, lakes, Puget Sound beaches, and conservation.",
+      "best_for": "Fly patterns, river access etiquette, and Washington fly-fishing discussions.",
+      "source_ref": "Research appendix Part 3 [V]"
+    },
+    {
+      "id": "ifish",
+      "kind": "Forum",
+      "name": "iFish Forums",
+      "url": "https://www.ifish.net/",
+      "summary": "Oregon and Washington community forum covering salmon, steelhead, sturgeon, crab, and boat gear.",
+      "best_for": "Columbia River, coastal, and cross-border OR/WA threads.",
+      "source_ref": "Research appendix Part 3 [V]"
+    },
+    {
+      "id": "reddit-fishingwa",
+      "kind": "Reddit",
+      "name": "r/FishingWashington",
+      "url": "https://www.reddit.com/r/FishingWashington",
+      "summary": "Washington-specific subreddit for catch questions, beginner help, and regulation links. Member count not shown (unverified).",
+      "best_for": "Reading pinned regulation resources and asking specific Washington questions. Respect Rule 1: no spam or direct self-promotion.",
+      "source_ref": "Brief §5 & Research appendix Part 3"
+    },
+    {
+      "id": "fb-all-wa-fishing",
+      "kind": "Facebook",
+      "name": "All Washington Fishing",
+      "url": "https://www.facebook.com/groups/1457546154556175",
+      "summary": "Statewide Facebook fishing group (requires Facebook account to view). Member count not shown (unverified).",
+      "best_for": "Regional catch conversations. Follow group rules and share honest, general-location reports rather than bare links.",
+      "source_ref": "Brief §5 & Research appendix Part 3"
+    },
+    {
+      "id": "fb-puget-sound-fishing",
+      "kind": "Facebook",
+      "name": "Puget Sound Fishing Group",
+      "url": "https://www.facebook.com/groups/301770714079235",
+      "summary": "Puget Sound-focused Facebook group (requires Facebook account to view). Member count not shown (unverified).",
+      "best_for": "Sound-specific conditions and tide-phase discussions. Check group posting rules first.",
+      "source_ref": "Brief §5 & Research appendix Part 3"
+    },
+    {
+      "id": "salmon-university",
+      "kind": "Education",
+      "name": "Salmon University",
+      "url": "http://salmonuniversity.com/about/staff",
+      "summary": "Long-running teaching archive on Puget Sound salmon techniques and tactics (HTTP legacy link).",
+      "best_for": "Historical Puget Sound instructional reference. Note: always verify current rules on WDFW.",
+      "source_ref": "Brief §5 & Research appendix Part 3"
+    }
+  ]
+}

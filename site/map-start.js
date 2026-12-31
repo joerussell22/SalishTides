@@ -92,13 +92,19 @@
   var data = window.SalishPreview, wait = document.getElementById("searchWait");
   if (!data || !wait || !wait.showPopover) return;
   var rows = data[0], coast = data[1], anchors = data[2], input = wait.querySelector("input");
+  var lakes = window.SalishLakeTrips;
+  var trips = lakes ? lakes.points().map(function (p) {
+    var parent = lakes.find(p.lake);
+    var sub = p.id === p.lake ? "Lake · fishing and camping" : (p.role === "Park entrance" ? "Camping · " : "") + p.role + " · " + parent.name;
+    return Object.freeze([p.id,p.name,"lake-trip",sub,"lake",p.lat,p.lon]);
+  }) : [];
   var towns = (window.SalishTowns || []).map(function (t) {
     return Object.freeze([t[0].toLowerCase(),t[0],"town",null,"town",t[1],t[2]]);
   });
   var status = document.getElementById("searchStatus"), results = document.createElement("div");
   var badge = document.createElement("div"), canvas = document.createElement("canvas");
   var ctx = canvas.getContext("2d"), pending, handoff, failTimer, returnFocus = null, offline = false, ready = false;
-  var active = [], freshUntil = 0, account = window.SalishIntent, engineMap;
+  var active = [], account = window.SalishIntent, engineMap;
   var activity = account ? account.read().plan.activity : "all";
   var pinTypes = {all:null, rivers:["water"], shore:["pier","beach"], clam:["beach"],
     crab:["launch","pier"], boat:["hole","launch"]};
@@ -112,30 +118,21 @@
     if (!engineMap) return active.length > 0;
     var box = document.getElementById("wLayer");
     if (box && box.checked && document.querySelector(".wpill[data-water]")) return true;
+    if (trips.length && document.querySelector(".lt-pin:not([hidden])")) return true;
     return ["hs-hit","pl-launch-hit","pl-beach-hit","pl-pier-hit"].some(function (id) {
       return engineMap.getLayer(id) && engineMap.getLayoutProperty(id, "visibility") !== "none";
     });
   }
+  var CORE_PUGET_BOUNDS = [[-122.98, 47.20], [-122.33, 48.64]];
+  function coreCamera(width) {
+    return { center: [-122.46, 47.80], zoom: width < 900 ? 8.6 : 9.25, bounds: CORE_PUGET_BOUNDS };
+  }
   var WA_BOUNDS_FALLBACK = [[-124.85, 45.54], [-116.91, 49.00]];
   function isPlainWaOverview() {
     try {
-      if (location.hash) return false;
       var q = new URLSearchParams(String(location.search || "").replace(/^\?/, ""));
-      var blocked = ["area", "spot", "kind", "target", "month", "skill"];
-      for (var i = 0; i < blocked.length; i++) { if (q.has(blocked[i])) return false; }
-      var act = q.get("activity") || q.get("mode");
-      if (act && String(act).trim().toLowerCase() !== "all") return false;
-      var vw = q.get("view");
-      if (vw && String(vw).trim().toLowerCase() !== "live") return false;
-      var c = history.state && history.state.stMapCamera;
-      if (c && !c.overview && c.path === location.pathname + location.search && Number.isFinite(c.lon) && Number.isFinite(c.lat)) return false;
-      if (account) {
-        var op = account.read();
-        if (op && (op.source !== "none" || op.request || (op.plan && (op.plan.activity !== "all" || op.plan.view !== "live" || op.plan.area || op.plan.target || op.plan.month || op.plan.skill)))) return false;
-      }
-      var hw = JSON.parse(localStorage.getItem("st_home_water") || "null");
-      if (hw && Number.isFinite(hw.lon) && Number.isFinite(hw.lat)) return false;
-      return true;
+      // First-visit default opens on core Puget Sound holes; Washington overview is explicit (?overview=wa).
+      return q.get("overview") === "wa";
     } catch (e) { return false; }
   }
   var plainOverviewStart = isPlainWaOverview();
@@ -146,8 +143,8 @@
       : pending[1] + " · " + (pending[2] === "town" ? "Map" : pending[2] === "water" ? "Water details" : "Spot details") + " loading";
     else if (offline) {
       text = "Basemap offline";
-      if (hasPins()) text += freshUntil > Date.now() ? " - pins & tide data active" : " - pins active";
-    } else if (!ready) text = plainOverviewStart ? "Washington overview · Pick a region" : "WDFW regional overview · Planning only";
+      if (hasPins()) text += " · pins active";
+    } else if (!ready && plainOverviewStart) text = "Washington overview · Pick a region";
     if (badge.textContent !== text) badge.textContent = text;
     badge.hidden = !text;
   }
@@ -231,6 +228,13 @@
         } else {
           failed();
         }
+        return;
+      }
+      if (row[2] === "lake-trip") {
+        if (!ready) { handoff = setTimeout(attempt, 75); return; }
+        if (!trips.includes(row) || !lakes.open(row[0])) return failed();
+        returnFocus = null;
+        cancel();
         return;
       }
       if (row[2] === "town") {
@@ -320,8 +324,15 @@
   function search(q) {
     var key = q.trim().toLowerCase();
     if (!key) return [];
-    return towns.concat(rows, anchors).filter(function (r) { return r[1].toLowerCase().includes(key); })
-      .sort(function (a, b) { return a[1].toLowerCase().indexOf(key) - b[1].toLowerCase().indexOf(key); });
+    var terms = key.split(/\s+/);
+    function rank(row) {
+      var i = row[1].toLowerCase().indexOf(key);
+      return i === -1 ? Infinity : i;
+    }
+    return towns.concat(rows, anchors, trips).filter(function (r) {
+      var name = (r[1] + (r[2] === "lake-trip" ? " " + r[3] : "")).toLowerCase();
+      return terms.every(function (term) { return name.includes(term); });
+    }).sort(function (a, b) { return rank(a) - rank(b); });
   }
   function openTown(name) {
     var row = towns.find(function (t) { return t[0] === String(name).trim().toLowerCase(); });
@@ -337,7 +348,7 @@
       var b = document.createElement("button");
       b.type = "button";
       b.className = "ds-item";
-      b.textContent = row[1] + (row[2] === "town" ? " · WA" : "");
+      b.textContent = row[1] + (row[2] === "town" ? " · WA" : row[2] === "lake-trip" ? " · " + row[3] : "");
       b.addEventListener("click", function () { open(row); });
       results.appendChild(b);
     });
@@ -382,15 +393,19 @@
       x = function (lon) { return w / 2 + (lon - lonMid) * waScale; };
       y = function (lat) { return h / 2 + 12 - (lat - latMid) * waScale / 0.67; };
     } else {
-      var scale = Math.min(w / 2.8, (h - 175) / 4.7);
-      x = function (lon) { return w / 2 + (lon + 122.65) * scale; };
-      y = function (lat) { return h / 2 + 24 - (lat - 47.85) * scale / .67; };
+      // Project preview pins at MapLibre's world size. Handing the chart
+      // over to WebGL should not move the same hole across the screen.
+      var view = coreCamera(w), world = 512 * Math.pow(2, view.zoom);
+      var northing = function (lat) { return Math.asinh(Math.tan(lat * Math.PI / 180)); };
+      var mid = northing(view.center[1]);
+      x = function (lon) { return w / 2 + (lon - view.center[0]) * world / 360; };
+      y = function (lat) { return h / 2 + (mid - northing(lat)) * world / (2 * Math.PI); };
     }
     var light = document.documentElement.dataset.theme === "light";
-    ctx.fillStyle = light ? "#CECBB8" : "#121A24";
+    ctx.fillStyle = light ? "#EFE6D0" : "#0A1A17";
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = light ? "#35636E" : "#070D14";
-    ctx.strokeStyle = light ? "#223F44" : "#26384D";
+    ctx.fillStyle = light ? "#B9D3CE" : "#10333A";
+    ctx.strokeStyle = light ? "#5D948F" : "#244740";
     polygons.forEach(function (p) {
       ctx.beginPath();
       p.forEach(function (ring) {
@@ -409,13 +424,29 @@
       : rows.concat(anchors);
     previewRows.forEach(function (r) {
       var kinds = plainOverviewStart ? null : pinTypes[activity];
+      if (!plainOverviewStart && account && account.read().plan.water === "salt" && r[2] === "water") return;
       if (kinds && !kinds.includes(r[2] === "place" ? r[4] : r[2])) return;
       if (!Number.isFinite(r[5]) || !Number.isFinite(r[6])) return;
       var a = x(r[6]), b = y(r[5]);
       if (a < 8 || a > w - 8 || b < 96 || b > h - 80) return;
+      var isHole = r[2] === "hole", isPlace = r[2] === "place";
       ctx.beginPath();
-      ctx.fillStyle = light ? "#F8FAFC" : "#46D7C9";
-      ctx.arc(a, b, 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      if (isHole) {
+        ctx.fillStyle = light ? "#F8F3E6" : "#0A1A17";
+        ctx.strokeStyle = light ? "#C9A441" : "#D9B44A";
+        ctx.lineWidth = 2.2;
+        ctx.arc(a, b, 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      } else if (isPlace) {
+        ctx.fillStyle = light ? "#5B6B65" : "#8FA39E";
+        ctx.strokeStyle = light ? "#F8F3E6" : "#0A1A17";
+        ctx.lineWidth = 1;
+        ctx.arc(a, b, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = light ? "#F8F3E6" : "#0A1A17";
+        ctx.strokeStyle = light ? "#1F7F78" : "#6CC9BD";
+        ctx.lineWidth = 2;
+        ctx.arc(a, b, 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      }
       active.push([a,b,r]);
     });
     updateBadge();
@@ -458,18 +489,14 @@
     }
     return state;
   }
-  window.SalishStart = {search:search, open:open, openTown:openTown, engine:engine};
+  window.SalishStart = {search:search, open:open, openTown:openTown, engine:engine, coreCamera:coreCamera};
   if (window.fetchOnce) window.fetchOnce("./data/boot.json").then(function (boot) {
     if (Array.isArray(boot.search) && boot.search.length && boot.search.every(function (r) {
       return Array.isArray(r) && r.length === 7 && typeof r[1] === "string" && ["hole","water"].includes(r[2]);
-    })) rows = boot.search;
-    var t = Date.parse(boot.as_of_iso || boot.as_of_utc || boot.generated_utc);
-    var tide = boot.tide;
-    if (tide && tide.status === "ok" && t <= Date.now() && [tide.next_high,tide.next_low].every(function (e) {
-      return e && Number.isFinite(e.height_ft_mllw) && Date.parse(e.time_utc) > Date.now();
     })) {
-      freshUntil = Math.min(t + 7200000, Date.parse(tide.next_high.time_utc), Date.parse(tide.next_low.time_utc));
-      if (freshUntil > Date.now()) setTimeout(updateBadge, freshUntil - Date.now() + 1);
+      // A cached boot snapshot can predate this build's new public waters.
+      var ids = new Set(boot.search.map(function (r) { return r[2] + ":" + r[0]; }));
+      if (rows.every(function (r) { return ids.has(r[2] + ":" + r[0]); })) rows = boot.search;
     }
     if (!ready) draw();
     if (input.isConnected && input.value) render();
@@ -477,7 +504,7 @@
   }).catch(function () {});
   if (!ctx) return;
   canvas.id = "mapOverview";
-  canvas.setAttribute("aria-label", plainOverviewStart ? "Washington overview. Pick a region or use Search." : "Regional overview. Use Search for the list of public spots and waters.");
+  canvas.setAttribute("aria-label", plainOverviewStart ? "Washington overview. Pick a region or use Search." : "Puget Sound fishing chart. Drag to pan, pinch or scroll to zoom, or use Search.");
   canvas.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:1";
   canvas.addEventListener("click", function (e) {
     var best, dist = 22;

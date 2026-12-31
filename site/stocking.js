@@ -297,12 +297,12 @@
     var r = 2, s = 34 * r, c = document.createElement("canvas");
     c.width = c.height = s;
     var g = c.getContext("2d");
-    g.fillStyle = "#3FBF8A"; g.strokeStyle = "#fff"; g.lineWidth = 2.5 * r;
+    g.fillStyle = "#245c54"; g.strokeStyle = "#fff5d9"; g.lineWidth = 2.5 * r;
     g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 2 * r, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.save(); g.translate(s / 2, s / 2); g.scale(r, r); g.fillStyle = "#0F141A";
+    g.save(); g.translate(s / 2, s / 2); g.scale(r, r); g.fillStyle = "#fff5d9";
     g.beginPath(); g.ellipse(-1.5, 0, 7.5, 4.2, 0, 0, Math.PI * 2); g.fill();          // body
     g.beginPath(); g.moveTo(4.5, 0); g.lineTo(10, -4.5); g.lineTo(10, 4.5); g.closePath(); g.fill(); // tail
-    g.fillStyle = "#3FBF8A"; g.beginPath(); g.arc(-5.5, -1, 1.1, 0, Math.PI * 2); g.fill();          // eye
+    g.fillStyle = "#245c54"; g.beginPath(); g.arc(-5.5, -1, 1.1, 0, Math.PI * 2); g.fill();          // eye
     g.restore();
     return { width: s, height: s, data: g.getImageData(0, 0, s, s).data };
   }
@@ -320,19 +320,19 @@
       data: { type: "FeatureCollection", features: features() }, attribution: "Stocking: WDFW via data.wa.gov" });
     var group = ["has", "point_count"], recent = ["all", ["!", group], ["<=", ["get", "ago"], GLOW_DAYS]];
     map.addLayer({ id: "st-cluster", type: "circle", source: "st-lakes", filter: group, layout: { visibility: vis },
-      paint: { "circle-color": "#3FBF8A", "circle-radius": 13, "circle-stroke-width": 2, "circle-stroke-color": "#fff" } });
+      paint: { "circle-color": "#245c54", "circle-radius": 10, "circle-stroke-width": 1.4, "circle-stroke-color": "#fff5d9" } });
     map.addLayer({ id: "st-count", type: "symbol", source: "st-lakes", filter: group,
       layout: { visibility: vis, "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"],
-        "text-size": 12, "text-allow-overlap": true }, paint: { "text-color": "#0F141A" } });
+        "text-size": 12, "text-allow-overlap": true }, paint: { "text-color": "#fff5d9" } });
     map.addLayer({ id: "st-glow", type: "circle", source: "st-lakes", filter: recent, layout: { visibility: vis },
-      paint: { "circle-color": "#7CFFB2", "circle-opacity": 0.75, "circle-blur": 0.7,
-        "circle-radius": ["interpolate", ["linear"], ["ln", ["max", ["get", "fish"], 1]], 4, 24, 9, 40] } });
+      paint: { "circle-color": "#f9c869", "circle-opacity": 0.5, "circle-blur": 0.7,
+        "circle-radius": ["interpolate", ["linear"], ["ln", ["max", ["get", "fish"], 1]], 4, 10, 9, 18] } });
     map.addLayer({ id: "st-ring", type: "circle", source: "st-lakes", filter: recent, layout: { visibility: vis },
-      paint: { "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": "#7CFFB2", "circle-stroke-width": 2, "circle-stroke-opacity": 0.9,
-        "circle-radius": ["interpolate", ["linear"], ["ln", ["max", ["get", "fish"], 1]], 4, 15, 9, 24] } });
+      paint: { "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": "#f9c869", "circle-stroke-width": 1.4, "circle-stroke-opacity": 0.9,
+        "circle-radius": ["interpolate", ["linear"], ["ln", ["max", ["get", "fish"], 1]], 4, 9, 9, 14] } });
     map.addLayer({ id: "st-hit", type: "circle", source: "st-lakes", layout: { visibility: vis }, paint: { "circle-radius": 22, "circle-color": "#000", "circle-opacity": 0.01 } });
     map.addLayer({ id: "st-pt", type: "symbol", source: "st-lakes", filter: ["!", group], layout: { visibility: vis, "icon-image": "st-fish", "icon-allow-overlap": true, "icon-ignore-placement": true,
-      "icon-size": ["interpolate", ["linear"], ["ln", ["max", ["get", "fish"], 1]], 4, 0.7, 9, 1.25],
+      "icon-size": ["interpolate", ["linear"], ["zoom"], 7, 0.41, 9, ["interpolate", ["linear"], ["ln", ["max", ["get","fish"], 1]], 4, .47, 9, .59], 13, ["interpolate", ["linear"], ["ln", ["max", ["get","fish"], 1]], 4, .65, 9, .98]],
       "symbol-sort-key": ["-", 0, ["get", "ago"]] } });
     tapLayers.push("st-hit");
     map.on("click", "st-hit", function (e) {

@@ -1,6 +1,6 @@
 // Exhaustive unit tests for Lane 4 Recon access language & freshwater evidence:
-// ALL 385 beaches, ALL 54 piers, ALL 91 launches (fresh + stale), ALL 53 waters
-// (17 lakes + 36 rivers), plus synthetic stocked lake & river parity and defense-in-depth guards.
+// ALL 385 beaches, ALL 54 piers, ALL 91 launches (fresh + stale), ALL 54 waters
+// (18 lakes + 36 rivers), plus synthetic stocked lake & river parity and defense-in-depth guards.
 // Run: node --test scripts/test_recon_access_and_freshwater.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -336,10 +336,10 @@ test("All 91 launches (fresh + stale) obey restriction detection, Tier 1 <= 45w,
   assert.ok(maxRestrictedWords <= 45, `max restricted launch Tier 1 words = ${maxRestrictedWords}`);
 });
 
-test("All 53 waters (17 lakes + 36 rivers) enforce freshwater isolation, river/tribal/closure demotion, zero duplicate Directions, and single conditions listener", async () => {
+test("All 54 waters (18 lakes + 36 rivers) enforce freshwater isolation, river/tribal/closure demotion, zero duplicate Directions, and single conditions listener", async () => {
   const lakes = watersDoc.waters.filter(w => w.type === "lake");
   const rivers = watersDoc.waters.filter(w => w.type === "river");
-  assert.equal(lakes.length, 17, "expected 17 lakes in waters.json");
+  assert.equal(lakes.length, 18, "expected 18 lakes in waters.json");
   assert.equal(rivers.length, 36, "expected 36 rivers in waters.json");
 
   let lastSpec = null;
@@ -438,7 +438,13 @@ test("All 53 waters (17 lakes + 36 rivers) enforce freshwater isolation, river/t
       assert.equal(dirs.length, 0, `${w.id}: a water marker cannot provide road access`);
       assert.match(lastHtml, /data-rb-wp=/);
       assert.match(lastHtml, /data-rb-ddm=/);
-      assert.match(lastHtml, /No public access point is verified/);
+      if (w.id === "ballinger-lake") {
+        assert.match(lastHtml, /23600 Lakeview Drive/);
+        assert.match(lastHtml, /Fishing pier on the northeast shore/);
+        assert.match(lastHtml, /Driving entrance coordinates unverified/);
+        assert.match(lastHtml, /cityofmlt\.com\/Facilities\/Facility\/Details\/Ballinger-Park-Boat-and-Fishing-Access-1/);
+        assert.doesNotMatch(lastHtml, /23000 Lakeview|No public access point is verified|Run months \(Typical\)/);
+      } else assert.match(lastHtml, /No public access point is verified/);
       if (w.note) assert.equal(lastSpec.when.banner.text, w.note.trim(), w.id + ": preserve full water note");
     } else {
       assert.equal(dirs.length, 0, `${w.id}: unmapped water must have 0 Directions links`);
@@ -464,10 +470,10 @@ test("All 53 waters (17 lakes + 36 rivers) enforce freshwater isolation, river/t
     }
     if (w.id === "green-river") assert.match(stripTags(lastHtml), /A run being present doesn.*mean fishing is open.*Green River chinook seasons/i);
   }
-  assert.equal(checkedWaters, 53, "must test all 53 waters (47 mapped + 6 unmapped)");
+  assert.equal(checkedWaters, 54, "must test all 54 waters (48 mapped + 6 unmapped)");
 
   const condListenersAfter = (listeners.get("salish:conditions") || []).length;
-  assert.equal(condListenersAfter, 1, "opening all 53 water cards must NOT leak salish:conditions listeners");
+  assert.equal(condListenersAfter, 1, "opening all 54 water cards must NOT leak salish:conditions listeners");
 });
 
 test("waters.js sheet 'Show on map' button calls stopPropagation so showOnMap fires only once", async () => {
@@ -893,5 +899,5 @@ test("recon.js extends auto-height hero/title wrapping to all Recon Cards and ra
   assert.match(injectedCss, /\.rb-head-hero\{position:relative;height:auto;min-height:104px;display:flex;align-items:flex-end;/);
   assert.match(injectedCss, /\.rb-head-hero \.rb-htitle\{position:relative;inset:auto;padding:10px 64px 10px 16px;overflow-wrap:anywhere;/);
   assert.match(injectedCss, /@media\(max-width:899px\)\{\.card-scroll \.rb-card \.rb-head-hero \.rb-htitle\{padding-right:16px\}\.card-scroll \.rb-card \.rb-head-hero\{min-height:84px\}/);
-  assert.match(injectedCss, /html\[data-theme="light"\] \.rb-plate\{background:#EFEAD8;border-color:rgba\(26,43,42,\.42\)\}/);
+  assert.match(injectedCss, /html\[data-theme="light"\] \.rb-plate\{background:var\(--st-board-pill,#EFE6D0\);border-color:rgba\(27,43,39,\.42\)\}/);
 });

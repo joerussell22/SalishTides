@@ -1,31 +1,92 @@
-/* My Water (Master Design 4.8) */
-.hold { max-width: 1360px; margin: 0 auto; padding: 20px 16px 32px; }
-.hold-spread { padding: 24px 32px; border: 1px solid var(--st-divider-passive); border-radius: var(--st-radius-card); background: var(--st-board-elevated); color: var(--st-ink-chalk); }
-html[data-theme="light"] .hold-spread { background-image: var(--st-paper-grain); box-shadow: var(--lift); }
+/* My Water — Salish Tides field guide edition.
+   Paper & Cover tokens from tokens.css; tabular Inter for data; monospace ONLY for copied coordinates (.mw-pos). */
+.hold { max-width: 1180px; margin: 0 auto; padding: 24px 16px 36px; }
+.hold-spread {
+  padding: 24px 28px;
+  border: 1px solid var(--rule);
+  border-radius: var(--st-radius-card);
+  background: var(--page);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+html[data-theme="light"] .hold-spread { background-image: var(--st-paper-grain); }
 .hold-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.hold h1 { margin: 0; font: 700 28px/1.15 var(--st-font-display); letter-spacing: -.02em; color: var(--st-ink-display); }
-.hold-foot { margin-top: 16px; text-align: center; font-size: 12px; color: var(--st-on-canvas-muted); }
-.hold-foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--st-on-canvas-accent); }
-@media (max-width: 520px) { .hold { padding: 12px 12px 24px; } .hold-spread { padding: 16px; } }
-.mw-points { margin-top: 16px; }
-.mw-points h2 { margin: 0; font: 700 20px/1.2 var(--st-font-display); color: var(--st-ink-display); }
-.mw-home { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; font-size: 16px; }
-.mw-home label { font-weight: 600; }
-.mw-home select, .mw-table input { min-height: 44px; min-width: 0; padding: 0 12px; border: 1px solid var(--st-border-interactive); border-radius: var(--st-radius-control); background: var(--st-input-bg, var(--st-board-pill)); color: var(--st-ink-chalk); font: 14px/1.4 var(--st-font-sans); }
-.mw-home select { flex: 0 1 360px; }
-.mw-note { margin: 12px 0 0; font-size: 14px; color: var(--st-ink-secondary); }
+.hold h1 { margin: 0; font: 700 var(--st-t28, 28px)/1.12 var(--st-font-display); letter-spacing: -.02em; color: var(--ink); }
+.hold-foot { margin-top: 20px; text-align: center; font-size: var(--st-t12, 12px); color: var(--st-on-canvas-muted); }
+.hold-foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--st-on-canvas-accent); text-decoration: underline; text-underline-offset: 2px; }
+.mw-points { margin-top: 18px; }
+.mw-points h2 { margin: 0; font: 700 var(--st-t20, 20px)/1.2 var(--st-font-display); color: var(--ink); }
+.mw-home { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; font-size: var(--st-t16, 16px); }
+.mw-home label { font-weight: 600; color: var(--ink); }
+.mw-home select, .mw-table input {
+  min-height: 44px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid var(--st-border-interactive);
+  border-radius: var(--st-radius-control);
+  background: var(--page-2);
+  color: var(--ink);
+  font: var(--st-t14, 14px)/1.4 var(--st-font-sans);
+}
+.mw-home select { flex: 1 1 200px; width: 100%; }
+.mw-quick { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.mw-quick a { display: inline-flex; align-items: center; min-height: 44px; color: var(--tide-ink); font-weight: 600; font-size: var(--st-t14, 14px); text-decoration: underline; text-underline-offset: 2px; }
+html[data-theme="dark"] .mw-quick a { color: var(--tide); }
+.mw-note { margin: 12px 0 0; font-size: var(--st-t14, 14px); color: var(--ink-2); }
 .mw-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .mw-acts button { font-family: inherit; }
-.mw-acts button:disabled { border-color: var(--st-divider-passive); background: transparent; color: var(--st-ink-tertiary); filter: none; cursor: not-allowed; }
-.mw-table { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 14px; }
-.mw-table th, .mw-table td { padding: 8px 12px 8px 0; border-top: 1px solid var(--st-divider-passive); text-align: left; overflow-wrap: anywhere; }
-.mw-table thead th { font-size: 12px; color: var(--st-ink-muted); }
-.mw-table .mw-pos { font-family: var(--st-font-mono); font-variant-numeric: tabular-nums; }
+.mw-acts button:disabled { border-color: var(--rule); background: transparent; color: var(--ink-3); filter: none; cursor: not-allowed; }
+.mw-table { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: var(--st-t14, 14px); font-variant-numeric: tabular-nums lining-nums; }
+.mw-table th, .mw-table td { padding: 8px 12px 8px 0; border-top: 1px solid var(--rule); text-align: left; overflow-wrap: anywhere; }
+.mw-table thead th { font-size: var(--st-t12, 12px); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+/* Monospace is reserved strictly for copied coordinates */
+.mw-table .mw-pos { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .mw-table input { width: 100%; }
-.mw-table a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; white-space: nowrap; color: var(--st-signal-active); }
+.mw-table input::placeholder { color: var(--ink-2); opacity: 1; }
+.mw-table a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; white-space: nowrap; color: var(--tide-ink); }
+html[data-theme="dark"] .mw-table a { color: var(--tide); }
 @media (max-width: 720px) {
   .mw-table thead { display: none; }
-  .mw-table tr { display: block; padding: 8px 0; border-top: 1px solid var(--st-divider-passive); }
+  .mw-table tr { display: block; padding: 8px 0; border-top: 1px solid var(--rule); }
   .mw-table th, .mw-table td { display: block; padding: 4px 0; border: 0; }
 }
-.mw-table input::placeholder { color: var(--st-ink-muted); opacity: 1; }
+@media (max-width: 520px) { .hold { padding: 12px 12px 24px; } .hold-spread { padding: 18px 16px; } }
+
+.hold [hidden] { display: none; }
+.mw-intro { display: grid; grid-template-columns: 1.16fr 1fr; padding: 0; overflow: hidden; }
+.mw-intro .mw-copy { padding: clamp(22px, 3.4vw, 44px); min-width: 0; }
+.mw-intro .eyebrow { color: var(--ink-2); letter-spacing: .12em; }
+.mw-intro h1 { margin: 12px 0; font-size: clamp(40px, 5vw, 66px); line-height: 1.04; letter-spacing: -.04em; }
+.mw-deck { margin: 0; max-width: 49ch; color: var(--ink-2); font-size: 17px; line-height: 1.55; }
+.mw-art { width: 100%; height: 100%; object-fit: cover; min-width: 0; }
+.mw-home { gap: 8px; margin-top: 20px; }
+.mw-home label { width: 100%; font-size: 13px; }
+.mw-home select, .mw-table input { font-size: 16px; }
+.mw-points h2 { font-size: clamp(25px, 3vw, 34px); }
+.mw-quick { gap: 2px 18px; margin-top: 6px; }
+.mw-quick a { text-decoration-color: var(--brass-fill); text-underline-offset: 4px; }
+.mw-quick a:hover { text-decoration-color: currentColor; }
+.mw-first { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; border-top: 1px solid var(--rule); margin: 18px 0 0; padding: 22px 0 0; }
+.mw-first svg, #mwCount { color: var(--brass); }
+.mw-first h3 { font: 700 21px/1.25 var(--st-font-display); margin: 0; }
+.mw-first p { max-width: 65ch; margin: 6px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+.mw-local { color: var(--ink-2); font-size: 14px; margin: 16px auto 0; line-height: 1.5; text-align: center; }
+#mwCount { font: 600 18px/1 var(--st-font-sans); font-variant-numeric: tabular-nums; }
+#mwUnits[aria-pressed="true"] { background: var(--brass-soft); border-color: var(--brass); }
+#mwSaid { overflow-wrap: anywhere; white-space: pre-wrap; }
+#mwSaid:empty { margin: 0; }
+@media (max-width: 820px) {
+  .mw-intro { grid-template-columns: minmax(0, 1fr); padding: 0; }
+  .mw-art { grid-row: 1; height: clamp(126px, 35vw, 230px); }
+  .mw-first { grid-template-columns: auto 1fr; align-items: start; gap: 12px; }
+  .mw-first a { grid-column: 2; justify-self: start; }
+  .mw-first svg { width: 32px; height: 32px; }
+}
+@media (max-width: 520px) {
+  .mw-intro .mw-copy { padding: 18px 16px 12px; }
+  .mw-intro .eyebrow { letter-spacing: .07em; font-size: 11px; }
+  .mw-deck { font-size: 15px; }
+  .mw-home select, .mw-home a { flex-basis: 100%; }
+  .mw-quick { column-gap: 14px; }
+  .mw-acts button { padding-inline: 12px; }
+}

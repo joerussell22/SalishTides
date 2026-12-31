@@ -110,9 +110,9 @@ function projectMercator([lon, lat], center, zoom, vw, vh) {
 }
 
 // ============================================================================
-// 1. Plain /map camera fits whole WA across 345/375x568/390/1440x600/1440/5120
+// 1. /map?overview=wa camera fits whole WA across 345/375x568/390/1440x600/1440/5120
 // ============================================================================
-test("1. app.js camera: plain /map enters statewideOverview and fits full WA_BOUNDS with chrome padding across 345, 375x568, 390, 1440x600, 1440, 5120", () => {
+test("1. app.js camera: /map?overview=wa enters statewideOverview and fits full WA_BOUNDS with chrome padding across 345, 375x568, 390, 1440x600, 1440, 5120", () => {
   const viewports = [
     { name: "345x667 phone", width: 345, height: 667 },
     { name: "375x568 short phone", width: 375, height: 568 },
@@ -122,8 +122,11 @@ test("1. app.js camera: plain /map enters statewideOverview and fits full WA_BOU
     { name: "5120x1440 ultrawide", width: 5120, height: 1440 }
   ];
   for (const vp of viewports) {
-    const out = runCameraInit({ width: vp.width, height: vp.height });
-    assert.equal(out.plainOverview, true, `${vp.name}: plain /map enters plainOverview`);
+    const core = runCameraInit({width:vp.width,height:vp.height});
+    assert.deepEqual([...core.options.center], [-122.46,47.80]);
+    assert.equal(core.options.zoom, vp.width < 900 ? 8.6 : 9.25);
+    const out = runCameraInit({ search:"?overview=wa", width: vp.width, height: vp.height });
+    assert.equal(out.plainOverview, true, `${vp.name}: /map?overview=wa enters plainOverview`);
     assert.equal(out.statewideOverview, true, `${vp.name}: explicit statewideOverview=true`);
     assert.ok(out.options.minZoom <= 4, `${vp.name}: minZoom bounded low enough for narrow phones`);
     assert.ok(out.options.zoom >= out.options.minZoom, `${vp.name}: fit zoom >= minZoom`);
@@ -139,7 +142,7 @@ test("1. app.js camera: plain /map enters statewideOverview and fits full WA_BOU
 // ============================================================================
 test("2. app.js camera: preserves Field Book #map=, malformed #map=, ?area=, ?spot=, SalishIntent, saved st_home_water, #wp=, and low-zoom Back verbatim", () => {
   const home = { lat: 47.51, lon: -122.34 };
-  const fallback = [9.2, 47.78, -122.48];
+  const fallback = [9.25, 47.80, -122.46];
   const vec = (out) => [out.options.zoom, out.options.center[1], out.options.center[0]];
 
   for (const link of BOOK_LINKS) {
@@ -653,15 +656,15 @@ test("4. weather.js: suppresses NWS fetch in statewideOverview and isolates East
 // ============================================================================
 // 5. map-start.js loading canvas + map.html + app.css wiring checks
 // ============================================================================
-test("5. map-start.js aligns loading canvas to WA overview on plain /map and map.html + app.css wire statewide-places & 44px focus tokens", () => {
+test("5. map-start.js aligns loading canvas to WA overview on /map?overview=wa and map.html + app.css wire statewide-places & 44px focus tokens", () => {
   assert.match(MAP_HTML, /<script src="\.\/statewide-places\.js"><\/script>/, "map.html loads statewide-places.js");
   assert.ok(MAP_HTML.indexOf("./statewide-places.js") < MAP_HTML.indexOf("./app.js"), "statewide-places.js loads before app.js");
   assert.match(APP_CSS, /\.st-wa-pin\{[^}]*min-width:44px;min-height:44px/, "app.css enforces >= 44px statewide marker targets");
   assert.match(APP_CSS, /\.st-wa-pin:focus-visible\{[^}]*var\(--st-focus-ring/, "app.css uses existing focus-ring token");
   assert.match(APP_CSS, /html\[data-theme="light"\] \.st-wa-pin:focus-visible\{[^}]*var\(--st-focus-halo/, "app.css uses light focus-halo token");
 
-  // Run map-start.js on plain /map vs saved home water and verify badge, canvas projection, and deferred overview exit until engine ready
-  function bootStart(savedHome) {
+  // Run map-start.js on /map?overview=wa vs saved home water and verify badge, canvas projection, and deferred overview exit until engine ready
+  function bootStart(savedHome, search = "") {
     let badge = null;
     const drawArcs = [];
     const winEm = makeEmitter();
@@ -691,7 +694,7 @@ test("5. map-start.js aligns loading canvas to WA overview on plain /map and map
     const timers = [];
     const ctx = {
       innerWidth: 390, innerHeight: 667,
-      location: { pathname: "/map", search: "", hash: "" },
+      location: { pathname: "/map", search, hash: "" },
       history: { state: {}, replaceState() {} },
       localStorage: { getItem: (k) => (k === "st_home_water" && savedHome ? JSON.stringify(savedHome) : null) },
       document: doc, Date, Promise, console, URLSearchParams,
@@ -730,10 +733,10 @@ test("5. map-start.js aligns loading canvas to WA overview on plain /map and map
     };
   }
 
-  const plain = bootStart(null);
-  assert.match(plain.badge.textContent, /Washington overview · Pick a region/, "plain /map loading badge shows Level 1 WA overview prompt");
-  assert.ok(!/Pick a place or zoom in/.test(plain.badge.textContent), "plain /map loading badge does NOT say Pick a place or zoom in");
-  assert.equal(plain.drawArcs.length, 5, "plain /map loading canvas projects exactly the 5 WA region anchors");
+  const plain = bootStart(null,"?overview=wa");
+  assert.match(plain.badge.textContent, /Washington overview · Pick a region/, "/map?overview=wa loading badge shows Level 1 WA overview prompt");
+  assert.ok(!/Pick a place or zoom in/.test(plain.badge.textContent), "/map?overview=wa loading badge does NOT say Pick a place or zoom in");
+  assert.equal(plain.drawArcs.length, 5, "/map?overview=wa loading canvas projects exactly the 5 WA region anchors");
   plain.ctx.SalishStart.openTown("Spokane");
   assert.equal(plain.overviewExits.length, 0, "overview stays active while engine/search lookup is still pending");
   plain.markReady();
@@ -742,7 +745,9 @@ test("5. map-start.js aligns loading canvas to WA overview on plain /map and map
   assert.equal(plain.overviewExits[0].detail.name, "Spokane");
 
   const withHome = bootStart({ lat: 47.51, lon: -122.34 });
-  assert.match(withHome.badge.textContent, /WDFW regional overview/, "saved home water retains regional loading badge");
+  assert.equal(withHome.badge.hidden,true,"saved home does not show a statewide prompt");
+  assert.equal(withHome.drawArcs.length,0,"far-away Banks Lake cannot be a local preview dot");
+  assert.deepEqual([...withHome.ctx.SalishStart.coreCamera(390).center],[-122.46,47.80]);
 });
 
 // ============================================================================
@@ -1635,12 +1640,15 @@ test("17. RESET-W #1: Reset layers (#layersClear) restores defaults + aria-live 
 });
 
 // ============================================================================
-// 18. RESET-W #1: Default-only URL reloads (?activity=all, ?view=live, ?activity=all&view=live) & untouched pagehide stay statewide
+// 18. RESET-W #1: Default-only URL reloads (?activity=all, ?view=live, ?activity=all&view=live) & untouched pagehide preserve explicit statewide requests
 // ============================================================================
-test("18. RESET-W #1: Default-only URLs enter statewideOverview and untouched overview pagehide does not persist Puget stMapCamera", () => {
+test("18. RESET-W #1: Plain and explicit statewide URLs stay distinct and untouched overview pagehide does not persist Puget stMapCamera", () => {
   for (const search of ["", "?activity=all", "?view=live", "?activity=all&view=live", "?utm_source=test"]) {
     const out = runCameraInit({ search, width: 1280, height: 800 });
-    assert.equal(out.statewideOverview, true, `${search || "/map"} enters statewide WA overview`);
+    assert.equal(out.statewideOverview, false, "default route opens the local chart");
+    assert.deepEqual([...out.options.center], [-122.46,47.80]);
+    const wa = runCameraInit({ search:search + (search ? "&" : "?") + "overview=wa", width:1280,height:800 });
+    assert.equal(wa.statewideOverview, true, `${search || "/map"} enters statewide WA overview`);
   }
   for (const search of ["?activity=boat", "?view=seasons", "?area=edmonds", "?spot=shipwreck"]) {
     const out = runCameraInit({ search, width: 1280, height: 800 });
@@ -1773,7 +1781,7 @@ test("20. RESET-W #3: Quiet overview mutes regional MapLibre cluster layers + DO
 
   // 1110px & 1280px far-West (Hoh River) and far-East (Newman Lake Pier) fit cleanly inside viewport
   for (const vp of [{ w: 1110, h: 760 }, { w: 1280, h: 800 }]) {
-    const out = runCameraInit({ width: vp.w, height: vp.h });
+    const out = runCameraInit({ search:"?overview=wa", width: vp.w, height: vp.h });
     assert.equal(out.statewideOverview, true);
     const hoh = projectMercator([-124.439, 47.750], out.options.center, out.options.zoom, vp.w, vp.h);
     const newman = projectMercator([-117.085, 47.773], out.options.center, out.options.zoom, vp.w, vp.h);
@@ -2240,7 +2248,7 @@ test("26. Atlas #138.1/#143: map-start.js early region tap hands off cleanly to 
     let overviewReady = false;
     const ctx = {
       innerWidth: 1280, innerHeight: 800,
-      location: { pathname: "/map", search: "", hash: "" },
+      location: { pathname: "/map", search: "?overview=wa", hash: "" },
       history: { state: {}, replaceState() {} },
       localStorage: { getItem: () => null },
       document: doc, Date, Promise, console, URLSearchParams,
@@ -2327,9 +2335,9 @@ test("26. Atlas #138.1/#143: map-start.js early region tap hands off cleanly to 
   c.markEngineAndOverviewReady();
   assert.deepEqual(c.pickedRegions, ["puget-basin"], "newer region tap won over earlier region tap");
 
-  // (d) Absent region catalog on plain /map MUST NOT fall back to place rows
+  // (d) Absent region catalog on /map?overview=wa MUST NOT fall back to place rows
   const d = bootMapStart({ withRegions: false });
-  assert.equal(d.drawArcs.length, 0, "when SalishStatewide.REGIONS is absent on plain /map, draw() renders 0 place dots (no place-row fallback)");
+  assert.equal(d.drawArcs.length, 0, "when SalishStatewide.REGIONS is absent on /map?overview=wa, draw() renders 0 place dots (no place-row fallback)");
   assert.equal(d.badge.textContent, "Washington overview · Pick a region");
 });
 

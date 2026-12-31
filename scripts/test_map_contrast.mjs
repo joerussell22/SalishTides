@@ -14,7 +14,7 @@ test("R1-A: current arrows and slack dots use theme token (never hardcoded #fff)
   assert.doesNotMatch(appJs, /function arrow\(deg\)[\s\S]*?fill="#fff"/, "arrow() has no hardcoded #fff");
   assert.match(appJs, /circle cx="12" cy="12" r="5" fill="currentColor"/, "slack dot uses currentColor");
   assert.match(appCss, /--st-marker-ink:var\(--st-chalk-primary\)/, "--st-marker-ink theme token defined");
-  assert.match(appCss, /\.mk\{[^}]*border:2px solid var\(--st-marker-ink\);color:var\(--st-marker-ink\)/, ".mk uses --st-marker-ink");
+  assert.match(appCss, /\.mk\{[^}]*border:2\.5px solid var\(--st-tide,#1F7F78\);color:var\(--st-marker-ink\)/, ".mk uses --st-marker-ink");
   assert.match(appCss, /html body \.mk\.cl\{color:var\(--st-marker-ink\)/, ".mk.cl uses --st-marker-ink");
 });
 
@@ -69,7 +69,7 @@ test("R1-A: roads obey DESIGN.md §25.1 widths and light theme has no orange mot
   assert.doesNotMatch(appJs, /#F2BE63|#B88438|#F8E3AE/, "no orange/amber motorways or highways in light theme");
 });
 
-test("AO-038.6: opaque surveyed lines, no fills, endpoint-inclusive range highlights and theme changes", () => {
+test("AO-038.6: opaque surveyed lines, separate surveyed depth polygons, endpoint-inclusive range highlights and theme changes", () => {
   const layers = new Map(), listeners = {};
   const window = { __pmtilesProtocol: {}, addEventListener: (name, cb) => listeners[name] = cb, requestIdleCallback: cb => cb() };
   const document = { documentElement: { dataset: { theme: "dark" } }, querySelector: () => null };
@@ -82,21 +82,23 @@ test("AO-038.6: opaque surveyed lines, no fills, endpoint-inclusive range highli
   vm.runInNewContext(read("site/depth.js"), {window, document});
   const depth = window.SalishDepth;
   depth.add(map);
-  assert.equal(layers.get("contours-label").minzoom, 9);
+  assert.equal(layers.get("contours-label").minzoom, 11);
   assert.equal(layers.get("contours").minzoom, 8);
   assert.equal(layers.get("contours-minor").minzoom, 11);
   const ranges = [[30, 60], [120, 150]];
   depth.highlightRanges(ranges);
   const hit = ["any", ...ranges.map(([lo,hi]) => ["all", [">=", ["get","depth_ft"],lo], ["<=", ["get","depth_ft"],hi]])];
   for (const [theme,base,target,caseInk,width] of [
-    ["dark","#6B8BA4","#67E8F9","#070D14",2],
-    ["light","#E2ECEA","#1A2B2A","#67E8F9",2]
+    ["dark","#97BFCA","#67E8F9","#070D14",2],
+    ["light",["step",["get","depth_ft"],"#102F31",200,"#FEFCF0"],"#1A2B2A","#67E8F9",2]
   ]) {
     document.documentElement.dataset.theme = theme;
     listeners["salish:theme"]();
     for (const visible of [false,true]) {
       depth.setVisible(visible);
-      assert.ok([...layers.values()].every(l => l.type !== "fill" && l["source-layer"] === "contours"));
+      assert.ok([...layers.values()].filter(l=>l.id.startsWith("contours")).every(l => l.type !== "fill" && l["source-layer"] === "contours"));
+      assert.deepEqual([...layers.values()].filter(l=>l.type==="fill").map(l=>l.id),["depth-bands","depth-target"]);
+      assert.equal(layers.get("depth-bands")["source-layer"],"bands");
       for (const id of ["contours","contours-minor"]) {
         const line = layers.get(id), halo = layers.get(id+"-case");
         assert.equal(halo.minzoom, line.minzoom);
@@ -107,14 +109,14 @@ test("AO-038.6: opaque surveyed lines, no fills, endpoint-inclusive range highli
         assert.equal(halo.paint["line-width"], width+2);
         assert.equal(halo.paint["line-color"], caseInk);
         const paint = structuredClone(line.paint);
-        assert.deepEqual(paint["line-width"], visible ? ["case",hit,width,1] : 1);
+        assert.deepEqual(paint["line-width"], visible ? ["case",hit,width,id==="contours"?1:.7] : (id==="contours"?1:.7));
         assert.deepEqual(paint["line-color"], visible ? ["case",hit,target,base] : base);
         assert.deepEqual(structuredClone(halo.paint["line-opacity"]), visible ? ["case",hit,1,0] : 0);
       }
     }
   }
   depth.setDepth(false);
-  assert.ok([...layers.values()].every(l => l.layout.visibility === "visible"), "highlight on by itself");
+  assert.ok([...layers.values()].every(l => l.layout.visibility === (l.id.startsWith("depth-target") ? "none" : "visible")), "highlight on without a selected target");
   depth.setVisible(false);
   assert.ok([...layers.values()].every(l => l.layout.visibility === "none"), "both switches off");
   assert.ok(read("site/sw.js").includes('const SHELL = "st-shell-__BUILD__";'), "site/sw.js untouched");

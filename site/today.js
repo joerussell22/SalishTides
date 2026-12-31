@@ -56,6 +56,11 @@
   // time and declination series, hour angle at zenith 90.833° (refraction +
   // solar disc), sunrise/sunset UTC minutes = 720 − 4(lon ± ha) − eqtime.
   function sun(ms, lat, lon) {
+    var S = window.SalishSlack;
+    if (S && typeof S.sun === "function") {
+      var times = S.sun(ms, lat, lon);
+      if (times) return times;
+    }
     var p = T.pt(ms), y = p.y, doy = Math.round((Date.UTC(y, p.m - 1, p.d) - Date.UTC(y, 0, 1)) / DAY) + 1;
     var leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
     var g = 2 * Math.PI / (leap ? 366 : 365) * (doy - 1);
@@ -232,20 +237,27 @@
   // ---- hot list ----
   function stations() {
     var P = window.SalishPredictions;
-    return P ? Object.keys(P.currents || {}).filter(function (id) { return P.currents[id].status === "ok"; }).map(function (id) { return { id: id, st: P.currents[id] }; }) : [];
+    return P ? Object.keys(P.currents || {}).filter(function (id) { return P.currents[id] && P.currents[id].status === "ok" && Array.isArray(P.currents[id].events); }).map(function (id) { return { id: id, st: P.currents[id] }; }) : [];
   }
-  // The weak-current window the feed gives each slack (scripts/slack_window.py, NOAA Table 4), or null.
-  function win(e) {
-    var a = Date.parse(e && e.win_start_utc), b = Date.parse(e && e.win_end_utc);
-    return isFinite(a) && isFinite(b) ? [a, b] : null;
+  function fishingWindow(e) {
+    var S = window.SalishSlack;
+    return S && typeof S.fishingWindow === "function" ? S.fishingWindow(e) : null;
   }
-  // The day's daylight slacks per station; "next" = first whose window hasn't closed (no window: the slack itself hasn't passed).
+  // Keep a daylight prediction on the list until its fishing window ends.
   function slacks(view) {
-    var ds = dayStart(view), de = addDays(ds, 1), s = sun(ds + 12 * HOUR, SEA.lat, SEA.lon), out = {};
+    var ds = dayStart(view), de = addDays(ds, 1), out = {};
     stations().forEach(function (x) {
-      var list = x.st.events.filter(function (e) { var t = Date.parse(e.time_utc); return e.type === "slack" && t >= ds && t < de && t >= s.rise && t <= s.set; });
-      var next = list.filter(function (e) { var w = win(e); return (w ? w[1] : Date.parse(e.time_utc)) >= view; })[0];
-      if (next) out[x.id] = { id: x.id, spot: x.st.spot, t: Date.parse(next.time_utc), label: next.label, win: win(next), weak: next.weak_min };
+      if (!Number.isFinite(x.st.lat) || !Number.isFinite(x.st.lon)) return;
+      var s = sun(ds + 12 * HOUR, x.st.lat, x.st.lon);
+      x.st.events.forEach(function (e) {
+        if (!e || e.type !== "slack" || typeof e.time_utc !== "string") return;
+        var t = Date.parse(e.time_utc);
+        if (!(t >= ds && t < de && t >= s.rise && t <= s.set)) return;
+        var w = fishingWindow(e);
+        if ((w ? w[1] : t) < view || (out[x.id] && out[x.id].t <= t)) return;
+        var a = Date.parse(e.win_start_utc), b = Date.parse(e.win_end_utc);
+        out[x.id] = { id: x.id, spot: x.st.spot, t: t, label: e.label, win: w, weak: a <= t && t <= b ? [a, b] : null };
+      });
     });
     return out;
   }
@@ -357,9 +369,11 @@
     var end = start; while (on[(end % 12) + 1] && ((end % 12) + 1) !== start) end = (end % 12) + 1;
     return MON[start - 1] + (end !== start ? "–" + MON[end - 1] : "");
   }
-  function slackText(sl, view) {
-    var live = !!sl.win && view >= sl.win[0] && view <= sl.win[1];
-    return (live ? "in the slack window · daylight slack " : "daylight slack ") + "<strong>" + esc(clock(sl.t)) + "</strong> at " + esc(sl.spot);
+  function slackText(sl, withSpot) {
+    var line = "Predicted slack <strong>" + esc(clock(sl.t)) + "</strong>" + (withSpot ? " at " + esc(sl.spot) : "");
+    if (sl.win) line += "<br>Slack fishing window " + esc(clock(sl.win[0])) + "–" + esc(clock(sl.win[1]));
+    if (sl.weak) line += "<br>Estimated weak current " + esc(clock(sl.weak[0])) + "–" + esc(clock(sl.weak[1]));
+    return line;
   }
 
   // reports.js (optional): WDFW creel samples via SalishReports.hot(days) →
@@ -501,7 +515,7 @@
         k = esc(cap(c.run.species)) + " <em>· " + esc(STRENGTH[c.strength] || "") + "</em>";
         b = esc(c.run.name);
         var mt = monthsText(c.months), at = areasText(c.units, c.where);
-        s = esc(at) + (mt ? " · " + esc(mt) : "") + (c.slack ? "<br>" + cap(slackText(c.slack, view)) : "");
+        s = esc(at) + (mt ? " · " + esc(mt) : "") + (c.slack ? "<br>" + slackText(c.slack, true) : "");
         if (c.waterId) {
           k = esc(cap(c.run.species)) + " <em>· seasonal pattern</em>";
           s += " · Verify WDFW rules for this water.";
@@ -519,9 +533,9 @@
         s = "<strong>" + esc(c.lake.fish.toLocaleString("en-US")) + " " + esc(c.lake.species.join(", ").toLowerCase()) + "</strong> planted in the last week" + (c.lake.county ? " · " + esc(c.lake.county) + " Co." : "");
       } else {
         color = COLORS.slack;
-        k = "Daylight slack <em>· " + esc(c.slack.label) + "</em>";
+        k = "Daylight slack" + (c.slack.label ? " <em>· " + esc(c.slack.label) + "</em>" : "");
         b = esc(c.slack.spot);
-        s = cap(slackText(c.slack, view)).replace(/ at .*$/, "") + (c.slack.win ? " · slack window " + esc(clock(c.slack.win[0])) + "–" + esc(clock(c.slack.win[1])) : "");
+        s = slackText(c.slack, false);
       }
       var foot = src && src.url ? '<div class="hot-foot"><a class="hot-src-link" href="' + esc(src.url) + '" target="_blank" rel="noopener noreferrer">' + esc(src.label) + " ↗</a></div>" : "";
       return '<article class="hot-card" style="--c:' + esc(color) + '"><button type="button" class="hot-main" data-i="' + i + '"><span class="k">' + k + '<span class="hot-go" aria-hidden="true">▸</span></span><b>' + b + "</b><small>" + s + "</small></button>" + foot + "</article>";

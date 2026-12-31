@@ -109,7 +109,7 @@ function sourceGates(){
   },
   mobileAndContrast:{
    safeZone2160:/@media\s*\(min-width:\s*2161px\)/.test(polishCss)&&/--safe-l:\s*calc\(\(100vw - 2160px\) \/ 2\)/.test(polishCss)&&/@media\s*\(min-width:\s*2161px\)/.test(mapModesCss),
-   contourContrastTokens:/#6B8BA4/i.test(polishCss)&&/#E2ECEA/i.test(polishCss)&&/#6B8BA4/i.test(depthJs)&&/#E2ECEA/i.test(depthJs),
+   contourContrastTokens:/#97BFCA/i.test(polishCss)&&/#102F31/i.test(polishCss)&&/#97BFCA/i.test(depthJs)&&/#102F31/i.test(depthJs)&&/#FEFCF0/i.test(depthJs),
    touchTargetsAndReflow:/min-height:\s*44px/.test(appCss)&&/overflow-x:\s*(?:hidden|clip)/.test(mapModesCss+'\n'+polishCss)
   },
   swHardening:{
