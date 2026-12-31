@@ -18,7 +18,7 @@
 .fb-hardback{display:grid;background:#12362F;align-items:center;overflow:hidden}
 .fb-hardback img{width:100%;height:100%;object-fit:cover;display:block}
 .fb-flyleaf{min-width:0;padding:clamp(22px,3vw,38px);display:flex;flex-direction:column;gap:10px}
-.fb-run{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 11px/1.4 Inter,system-ui,sans-serif;color:var(--st-ink-muted);text-transform:uppercase;letter-spacing:.12em;padding-bottom:8px;border-bottom:1px solid var(--st-divider-passive)}
+.fb-run{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 12px/1.4 Inter,system-ui,sans-serif;color:var(--st-ink-muted);text-transform:uppercase;letter-spacing:.12em;padding-bottom:8px;border-bottom:1px solid var(--st-divider-passive)}
 .fb-opening h2{font:700 clamp(30px,3.2vw,44px)/1.05 var(--st-font-display,"Fraunces",Georgia,serif);letter-spacing:-.02em;color:var(--st-ink-display);margin:4px 0 0}
 #fbFind{display:flex;gap:8px;margin-block:4px 6px}
 #fbFind input,#fbFind button,.fb-start a,.fb-turn a,.bk-dir-links a{min-width:0;border-radius:var(--st-radius-pill,999px);font:600 14px/1.3 Inter,system-ui,sans-serif;min-height:44px;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center}
@@ -36,7 +36,7 @@
 #fbMatches{max-height:360px;overflow-y:auto}
 #fbMatches a{display:block;min-height:44px;border-bottom:1px solid var(--st-divider-passive);padding:10px 4px;font-weight:600;color:var(--st-signal-active)}
 .bk-dir-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.bk-dir-links a{min-height:36px;padding:0 12px;font-size:13px;border:1px solid var(--st-border-interactive);background:var(--st-board-pill);color:var(--st-ink-chalk)}
+.bk-dir-links a{min-height:44px;padding:0 12px;font-size:13px;border:1px solid var(--st-border-interactive);background:var(--st-board-pill);color:var(--st-ink-chalk)}
 .bk-dir-links a:hover{border-color:var(--st-signal-active);color:var(--st-signal-active);text-decoration:none}
 .fb-start,.fb-turn{margin-top:12px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .fb-start a:last-child{padding-inline:4px}
@@ -52,6 +52,7 @@
 @media(min-width:1081px){
   .bk-stage .bk-toc{position:sticky;top:48px;z-index:6}
   .bk-stage .bk-toc.is-open{max-height:calc(100vh - 94px);overflow:auto}
+  [id^="sec-"],[id^="ch-"],[id^="topic-"]{scroll-margin-top:124px}
 }
 @media(max-width:880px){
   .fb-opening{grid-template-columns:minmax(0,1fr)}

@@ -32,6 +32,7 @@
   var beachReqGen = 0;
   var beachReconnectPending = false;
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var MONTH_INITIALS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
   var WDFW_REGS = "https://wdfw.wa.gov/fishing/regulations";
   var WDFW_EMERG = "https://wdfw.wa.gov/fishing/regulations/emergency-rules";
@@ -164,17 +165,19 @@
     ".rb-answer.active{color:var(--st-signal-active,#1F7F78)}.rb-answer.warn{color:var(--st-amber-ink,#92400E)}.rb-answer.closed{color:var(--st-signal-closed,#C9573B)}",
     ".rb-live-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}",
     ".rb-lchip{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:2px 10px;border-radius:var(--st-radius-control,12px);border:1px solid var(--st-chalk-line,rgba(27,43,39,.14));background:var(--st-board-pill,#EFE6D0);font:500 12px/1.25 var(--st-font-sans,Inter,system-ui,sans-serif);color:var(--st-chalk-primary,#1B2B27);font-variant-numeric:tabular-nums}",
-    ".rb-lchip b{font-weight:700;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--st-chalk-muted,#4E5F5A)}",
+    ".rb-lchip b{font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--st-chalk-muted,#4E5F5A)}",
     ".rb-lchip.on{border-color:var(--st-accent-brass,#C9A441);background:rgba(201,164,65,.14)}",
     ".rb-lchip.warn{border-color:var(--st-amber-ink,#92400E);background:var(--st-amber-tint,rgba(146,64,14,.16));color:var(--st-amber-ink,#92400E)}",
     ".rb-lchip.alert{border-color:var(--st-signal-closed,#C9573B);background:rgba(201,87,59,.14);color:var(--st-signal-closed,#C9573B)}",
     ".rb-fresh{margin:4px 0 0;font:400 12px/1.35 var(--st-font-sans,Inter,system-ui,sans-serif);color:var(--st-chalk-muted,#4E5F5A);font-variant-numeric:tabular-nums}",
     ".rb-mstrip-wrap{display:grid;gap:8px}",
+    ".rb-mstrip-item{display:grid;gap:3px}",
+    ".rb-mstrip-note{margin:0;font:400 12px/1.35 var(--st-font-sans,Inter,system-ui,sans-serif);color:var(--st-chalk-muted,#4E5F5A)}",
     ".rb-mstrip-row{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:8px}",
     ".rb-mstrip-row b{font:600 13px/1.2 var(--st-font-sans,Inter,system-ui,sans-serif);color:var(--st-chalk-primary,#1B2B27)}",
     ".rb-mstrip-row.now b{color:var(--st-accent-brass-ink,#8A6A12)}",
-    ".rb-months-bar{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}",
-    ".rb-months-bar span{height:22px;border-radius:3px;display:grid;place-items:center;font:600 10px/1 var(--st-font-sans,Inter,system-ui,sans-serif);color:var(--st-chalk-muted,#4E5F5A);background:var(--st-board-pill,#EFE6D0);font-variant-numeric:tabular-nums}",
+    ".rb-months-bar{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}",
+    ".rb-months-bar span{height:24px;min-width:0;border-radius:3px;display:grid;place-items:center;font:600 12px/1 var(--st-font-sans,Inter,system-ui,sans-serif);color:var(--st-chalk-muted,#4E5F5A);background:var(--st-board-pill,#EFE6D0);font-variant-numeric:tabular-nums}",
     ".rb-months-bar span.on{background:var(--st-tide,#1F7F78);color:#F8F3E6}",
     ".rb-months-bar span.cur{outline:2px solid var(--st-accent-brass,#C9A441);outline-offset:-1px;font-weight:700}",
     ".rb-play-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:9999px;background:var(--st-board-pill,#EFE6D0);margin:0 0 10px}",
@@ -184,7 +187,7 @@
     ".rb-play-meta{margin:6px 0 0;font:400 12px/1.35 var(--st-font-sans,Inter,system-ui,sans-serif);color:var(--st-chalk-muted,#4E5F5A)}",
     ".rb-facts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}",
     ".rb-fact{min-width:0}",
-    ".rb-fact b{display:block;font:700 11px/1.2 var(--st-font-sans,Inter,system-ui,sans-serif);letter-spacing:.07em;text-transform:uppercase;color:var(--st-chalk-muted,#4E5F5A);margin-bottom:3px}",
+    ".rb-fact b{display:block;font:700 12px/1.2 var(--st-font-sans,Inter,system-ui,sans-serif);letter-spacing:.07em;text-transform:uppercase;color:var(--st-chalk-muted,#4E5F5A);margin-bottom:3px}",
     ".rb-fact span{font:500 14px/1.3 var(--st-font-sans,Inter,system-ui,sans-serif);color:var(--st-chalk-primary,#1B2B27);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}",
     ".rb-curves{display:grid;gap:10px}",
     ".rb-curve-box{padding:8px 10px;border:1px solid var(--st-chalk-line,rgba(27,43,39,.14));border-radius:var(--st-radius-card,12px);background:var(--st-board-pill,#EFE6D0)}",
@@ -218,7 +221,7 @@
     ".rb-card .cx-f a,.rb-card .cx-reach a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}",
     ".rb-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0}",
     ".rb-pill{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:9999px;border:1px solid var(--st-chalk-guide,rgba(27,43,39,.26));background:transparent;color:var(--st-chalk-primary,#1B2B27);font:600 13px/1 var(--st-font-sans,Inter,system-ui,sans-serif);text-decoration:none;cursor:pointer}",
-    ".rb-pill.now{border-color:var(--st-accent-brass,#C9A441);color:var(--st-accent-brass-ink,#8A6A12)}",
+    ".rb-pill.now{border-color:var(--st-accent-brass,#C9A441);color:var(--brass,#8A6A12)}",
     ".rb-pill.book{background:var(--st-board-pill,#EFE6D0)}",
     ".rb-pill.static{cursor:default}",
     ".rb-card .rb-kind{max-width:100%;flex-wrap:wrap}",
@@ -857,7 +860,7 @@
   function curveSVG(opts) {
     var pts = opts.pts;
     if (!pts || pts.length < 2) return "";
-    var W = 310, H = 92, PL = 30, PR = 8, PT = 10, PB = 20;
+    var W = 310, H = 104, PL = 38, PR = 8, PT = 14, PB = 24;
     var tMin = pts[0][0], tMax = pts[pts.length - 1][0], tSpan = Math.max(1, tMax - tMin);
     var vals = pts.map(function (p) { return p[1]; });
     if (opts.zero) vals.push(0);
@@ -881,17 +884,17 @@
     if (opts.zero) {
       var y0 = yOf(0);
       s += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '" stroke="currentColor" stroke-opacity=".28" stroke-width="1" stroke-dasharray="3 3"/>';
-      s += '<text x="' + (PL - 4) + '" y="' + (y0 + 3).toFixed(1) + '" text-anchor="end" font-size="9" fill="currentColor" opacity=".7">0</text>';
+      s += '<text x="' + (PL - 4) + '" y="' + (y0 + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">0</text>';
     }
-    s += '<text x="' + (PL - 4) + '" y="' + (PT + 6) + '" text-anchor="end" font-size="9" fill="currentColor" opacity=".7">' + esc(vMax.toFixed(1)) + "</text>";
-    s += '<text x="' + (PL - 4) + '" y="' + (H - PB) + '" text-anchor="end" font-size="9" fill="currentColor" opacity=".7">' + esc(vMin.toFixed(1)) + "</text>";
+    s += '<text x="' + (PL - 4) + '" y="' + (PT + 8) + '" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">' + esc(vMax.toFixed(1)) + "</text>";
+    s += '<text x="' + (PL - 4) + '" y="' + (H - PB) + '" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">' + esc(vMin.toFixed(1)) + "</text>";
     s += '<path d="' + d + '" fill="none" stroke="' + esc(opts.color || "#1F7F78") + '" stroke-width="1.8" stroke-linejoin="round"/>';
     if (opts.targetMs >= tMin && opts.targetMs <= tMax) {
       var xm = xOf(opts.targetMs);
       s += '<line x1="' + xm.toFixed(1) + '" x2="' + xm.toFixed(1) + '" y1="' + PT + '" y2="' + (H - PB) + '" stroke="var(--st-accent-brass,#C9A441)" stroke-width="1.5"/>';
     }
-    s += '<text x="' + PL + '" y="' + (H - 5) + '" font-size="9" fill="currentColor" opacity=".7">' + esc(ptTime(tMin)) + "</text>";
-    s += '<text x="' + (W - PR) + '" y="' + (H - 5) + '" text-anchor="end" font-size="9" fill="currentColor" opacity=".7">' + esc(ptTime(tMax)) + "</text>";
+    s += '<text x="' + PL + '" y="' + (H - 5) + '" font-size="12" fill="currentColor" opacity=".7">' + esc(ptTime(tMin)) + "</text>";
+    s += '<text x="' + (W - PR) + '" y="' + (H - 5) + '" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">' + esc(ptTime(tMax)) + "</text>";
     return '<svg class="rb-curve-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opts.ariaLabel + (day && day.label ? ". " + day.label : "")) + '">' + s + "</svg>" +
       (day && day.label ? '<p class="rb-curve-empty" data-rb-daylight>' + esc(day.label) + "</p>" : "");
   }
@@ -903,7 +906,7 @@
       var tName = tideInfo.st.station_name || tideInfo.st.name || tideInfo.id;
       html += '<div class="rb-curve-box" data-curve="tide">' +
         '<div class="rb-curve-head"><b>Tide height (ft MLLW)</b><span>' + esc(tName) + " · " + tideInfo.sample.value.toFixed(1) + " ft " + (tideInfo.sample.rising ? "rising" : "falling") + "</span></div>" +
-        curveSVG({ pts: tideInfo.sample.pts, station: tideInfo.st, zero: false, color: "var(--st-tide,#1F7F78)", targetMs: tNow, ariaLabel: "NOAA predicted tide height in feet MLLW at " + tName }) +
+        curveSVG({ pts: tideInfo.sample.pts, station: tideInfo.st, zero: false, color: "var(--tide,var(--st-tide,#1F7F78))", targetMs: tNow, ariaLabel: "NOAA predicted tide height in feet MLLW at " + tName }) +
         "</div>";
     } else {
       html += '<div class="rb-curve-box" data-curve="tide">' +
@@ -975,17 +978,32 @@
     var cur = ptMonthYear(nowMs());
     if (cal.length) {
       return '<div class="rb-mstrip-wrap">' + cal.map(function (c) {
-        var spName = String(c.species || "").replace(/^./, function (ch) { return ch.toUpperCase(); });
+        var spRaw = String(c.species || "").trim();
+        var spKey = spRaw.toLowerCase();
+        var spName = spRaw.replace(/^./, function (ch) { return ch.toUpperCase(); });
         var odd = /^pink-/.test(c.run || "") || /odd years/i.test(c.note || "");
-        var months = Array.isArray(c.months) ? c.months : [];
+        var months = Array.isArray(c.months)
+          ? c.months.map(Number).filter(function (m) { return Number.isInteger(m) && m >= 1 && m <= 12; })
+          : [];
+        var activeNames = months.map(function (m) { return MONTH_FULL[m - 1]; });
         var inNow = months.indexOf(cur.m) >= 0 && !(odd && cur.y % 2 === 0);
         var cells = MONTH_INITIALS.map(function (init, idx) {
           var m = idx + 1;
+          var full = MONTH_FULL[idx];
           var on = months.indexOf(m) >= 0;
           var isCur = m === cur.m;
-          return '<span class="' + (on ? "on" : "") + (isCur ? " cur" : "") + '"' + (isCur ? ' aria-current="true"' : "") + ">" + init + "</span>";
+          var cls = (on ? "on" : "") + (isCur ? " cur" : "");
+          return '<span' + (cls ? ' class="' + cls.trim() + '"' : "") +
+            ' data-month="' + m + '" data-month-name="' + full + '" data-active="' + (on ? "true" : "false") + '"' +
+            ' title="' + esc(full + (on ? " (typical)" : "")) + '" aria-hidden="true"' +
+            (isCur ? ' aria-current="true"' : "") + ">" + init + "</span>";
         }).join("");
-        return '<div class="rb-mstrip-row' + (inNow ? " now" : "") + '"><b>' + esc(spName + (odd ? " (odd)" : "")) + '</b><div class="rb-months-bar" aria-label="Typical months for ' + esc(spName) + '">' + cells + "</div></div>";
+        var barLabel = spName + " typical months" + (activeNames.length ? ": " + activeNames.join(", ") : ": none listed");
+        var noteHtml = c.note ? '<p class="rb-mstrip-note">' + esc(c.note) + "</p>" : "";
+        return '<div class="rb-mstrip-item" data-species="' + esc(spKey) + '" data-months="' + esc(months.join(",")) + '">' +
+          '<div class="rb-mstrip-row' + (inNow ? " now" : "") + '" data-species="' + esc(spKey) + '" data-months="' + esc(months.join(",")) + '"><b>' +
+          esc(spName + (odd ? " (odd)" : "")) + '</b><div class="rb-months-bar" role="img" aria-label="' + esc(barLabel) + '">' + cells + "</div></div>" +
+          noteHtml + "</div>";
       }).join("") + "</div>";
     }
     // Fallback when only fish.species pills are supplied (keeps Typical framing & species visibility)

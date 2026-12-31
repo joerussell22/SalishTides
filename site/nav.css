@@ -67,6 +67,7 @@ html{scroll-padding-top:calc(var(--safe-t,env(safe-area-inset-top)) + 48px)}
 /* ---- phones, under 900 px: compact 4-destination bottom dock + More sheet ---- */
 .zdock,.zmore{display:none}
 @media (max-width:899px){
+  :root{--zdock-h:53px}
   .stnav-menu,.stnav>nav{display:none}
   html body .stnav-theme button[aria-pressed="true"]{display:inline-flex}
   html body .stnav-theme button{gap:4px;padding:0 7px}
@@ -100,7 +101,7 @@ html{scroll-padding-top:calc(var(--safe-t,env(safe-area-inset-top)) + 48px)}
 .zmore{position:fixed;inset:0;z-index:40}
 .zmore[hidden]{display:none}
 .zmore-bk{position:absolute;inset:0;background:rgba(10,26,23,.58)}
-.zmore-sh{position:absolute;left:0;right:0;bottom:calc(53px + var(--safe-b,env(safe-area-inset-bottom,0px)));
+.zmore-sh{position:absolute;left:0;right:0;bottom:calc(var(--zdock-h,53px) + var(--safe-b,env(safe-area-inset-bottom,0px)));
   padding:8px max(8px,var(--safe-r,env(safe-area-inset-right,0px))) calc(var(--safe-b,env(safe-area-inset-bottom,0px)) + 8px) max(8px,var(--safe-l,env(safe-area-inset-left,0px)));
   border-radius:var(--st-radius-panel,12px) var(--st-radius-panel,12px) 0 0;background:var(--st-nav-bg);border-top:1px solid var(--st-nav-line);box-shadow:var(--shadow-lg)}
 .zmore-sh h2{margin:8px 12px 4px;color:var(--st-nav-muted);font:600 var(--st-t12,12px)/1.2 var(--st-font-sans,Inter,system-ui,sans-serif);text-transform:uppercase;letter-spacing:.08em}
@@ -109,9 +110,12 @@ html{scroll-padding-top:calc(var(--safe-t,env(safe-area-inset-top)) + 48px)}
 .zmore-sh a:hover,.zmore-sh button:hover{background:var(--st-nav-hover)}
 .zmore-sh [aria-current="page"],.zmore-sh [aria-pressed="true"]{color:var(--st-nav-accent)}
 @media (max-width:899px) and (max-height:500px){
+  :root{--zdock-h:49px}
   .zdock{padding-top:2px;padding-bottom:calc(var(--safe-b,env(safe-area-inset-bottom,0px)) + 2px)}
   .zdock a,.zdock button{flex-direction:row;gap:6px}
   html body.zdock-body{padding-bottom:calc(53px + var(--safe-b,env(safe-area-inset-bottom,0px)))}
-  .zmore-sh{bottom:calc(49px + var(--safe-b,env(safe-area-inset-bottom,0px)))}
+  .zmore-sh{bottom:calc(var(--zdock-h,49px) + var(--safe-b,env(safe-area-inset-bottom,0px)))}
   .zmore-sh a,.zmore-sh button{min-height:44px}
 }
+.stnav .stnav-theme button::after{top:-7px;bottom:-7px}
+@media (max-width:360px){:root{--zdock-h:47px}.zdock{padding-top:1px;padding-bottom:calc(var(--safe-b,env(safe-area-inset-bottom,0px)) + 1px)}.zdock a,.zdock button{padding:2px}}

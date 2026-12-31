@@ -133,6 +133,7 @@ figure img { width: 100%; height: auto; display: block; }
 .turn { display: flex; justify-content: space-between; align-items: stretch; gap: 24px; margin-block: 24px; }
 .turn a { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; color: var(--ink); text-decoration: none; max-width: 49%; font: 700 clamp(18px, 2vw, 26px)/1.22 var(--serif); }
 .turn a:hover span { text-decoration: underline; }
+html[data-theme="light"] .turn small { color: #6A500B; }
 #after { margin-left: auto; text-align: right; align-items: flex-end; }
 .colophon { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule); gap: 0 22px; padding-block: 18px 34px; }
 .colophon a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -185,7 +186,7 @@ dialog::backdrop { background: rgb(4 24 21 / .62); }
   .spread + .spread, .method, .closing { margin-top: 0; }
   .frontispiece h1 { font-size: clamp(37px, 10.1vw, 52px); }
   .frontispiece .deck { margin: .65em 0 1em; font-size: 1.04em; }
-  .frontispiece .kicker { font-size: 11px; letter-spacing: .1em; }
+  .frontispiece .kicker { font-size: 12px; letter-spacing: .1em; }
   .painting figcaption { font-size: 15px; }
   .first > p:first-child::first-letter { font-size: 3.8em; }
   #counter, #find { display: none; }
@@ -195,7 +196,7 @@ dialog::backdrop { background: rgb(4 24 21 / .62); }
   #reader:has(.reader-trip) #returnChart span { font-size: 18px; }
   #searchBtn { font-size: 13px; gap: 5px; padding-inline: 6px; }
   .turn { gap: 10px; margin-block: 16px; }
-  .turn small { font-size: 10px; letter-spacing: .08em; }
+  .turn small { font-size: 12px; letter-spacing: .08em; }
   #contents { padding-inline: 18px; }
   #resume { margin: 0 auto; }
 }

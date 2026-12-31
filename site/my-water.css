@@ -84,7 +84,7 @@ html[data-theme="dark"] .mw-table a { color: var(--tide); }
 }
 @media (max-width: 520px) {
   .mw-intro .mw-copy { padding: 18px 16px 12px; }
-  .mw-intro .eyebrow { letter-spacing: .07em; font-size: 11px; }
+  .mw-intro .eyebrow { letter-spacing: .07em; font-size: 12px; }
   .mw-deck { font-size: 15px; }
   .mw-home select, .mw-home a { flex-basis: 100%; }
   .mw-quick { column-gap: 14px; }

@@ -174,6 +174,10 @@
 
   var el = {}, box = document.getElementById("verdict");
   ["when", "dir", "station", "wind", "age"].forEach(function (k) { el[k] = document.getElementById("verdict" + k.charAt(0).toUpperCase() + k.slice(1)); });
+  function isFreshMode() {
+    var d = typeof document !== "undefined" && document.documentElement && document.documentElement.dataset;
+    return !!(d && (d.stWater === "fresh" || d.stActivity === "rivers"));
+  }
   function read() {
     var T = window.SalishTime, now = T && T.now ? T.now() : Date.now();
     var pred = window.SalishPredictions, home = window.SalishHome, W = window.SalishWeather, day = W && W.day ? W.day() : null;
@@ -182,13 +186,18 @@
     var overviewActive = !!(ov && typeof ov.isActive === "function" && ov.isActive());
     var overviewLevel = overviewActive && typeof ov.getLevel === "function" ? ov.getLevel() : null;
     var ovTarget = ov && typeof ov.getTarget === "function" ? ov.getTarget() : null;
+    var freshMode = isFreshMode();
     var freshwater = !overviewActive && (
+      freshMode ||
       (ovTarget && (ovTarget.is_marine === false || /^(river|lake|pond|reservoir|freshwater)$/i.test(String(ovTarget.water_type || "")))) ||
       !!(home && (home.inland === true || /^(river|lake|pond|reservoir|freshwater)$/i.test(String(home.water_type || ""))))
     );
     var st = pred && home && home.id ? pred.currents && pred.currents[home.id] : null;
     var state = st && window.SalishCurrentState ? window.SalishCurrentState(home.id, now) : null;
-    var i = { now: now, prediction: !!st, depth: st && st.depth_ft, live: !T || T.live(), home: home || (ovTarget ? { id: null, name: ovTarget.name || "", inland: ovTarget.is_marine === false } : null), link: !!pred, slack: null, overviewLevel: overviewLevel, windState: "ready", windText: "",
+    var effectiveHome = (freshMode && home && !home.inland)
+      ? { id: null, name: "Rivers & Lakes", inland: true }
+      : (home || (ovTarget ? { id: null, name: ovTarget.name || "", inland: ovTarget.is_marine === false } : null));
+    var i = { now: now, prediction: !!st, depth: st && st.depth_ft, live: !T || T.live(), home: effectiveHome, link: !!pred, slack: null, overviewLevel: overviewLevel, windState: "ready", windText: "",
       windDegraded: false, windAsOf: "", windUpdated: NaN, predAt: NaN, predStale: false,
       offline: typeof navigator !== "undefined" && navigator.onLine === false, predCached: !!(pred && pred.__fromCache) };
     if (overviewActive) i.slack = "overview";
@@ -234,11 +243,13 @@
   }
   function paint() {
     if (!el.when) return;
+    var freshMode = isFreshMode();
+    if (box) box.hidden = freshMode;
     var v = build(read());
     set(el.when, v.when); set(el.dir, v.dir, true); set(el.station, v.station, true); set(el.wind, v.wind); set(el.age, v.age, true);
     if (box) box.setAttribute("aria-label", v.text);
-    if (openBtn && !document.contains(openBtn)) closePop(); // its button was re-rendered
-    layout();
+    if (openBtn && (freshMode || !document.contains(openBtn))) closePop(); // its button was re-rendered or hidden
+    if (!freshMode) layout();
   }
 
   // ---- the `Term ?` badge's one-line popover (§25.9). One shared box on the body, so the sheet's overflow never clips it. ----
@@ -267,7 +278,7 @@
   window.addEventListener("resize", function () { closePop(); layout(); hintPlace(); });
   if (box && window.MutationObserver) new MutationObserver(hintPlace).observe(box.parentNode.parentNode, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] }); // the hint comes and goes
 
-  ["salish:predictions", "salish:predictions-failed", "salish:home", "salish:overview", "salish:weather", "salish:time", "salish:timechange", "salish:online", "online", "offline"].forEach(function (n) { window.addEventListener(n, paint); });
+  ["salish:predictions", "salish:predictions-failed", "salish:home", "salish:activity", "salish:overview", "salish:weather", "salish:time", "salish:timechange", "salish:online", "online", "offline"].forEach(function (n) { window.addEventListener(n, paint); });
   var strip = document.getElementById("wxStrip"); // the weather strip repainting without an event (another day viewed, no forecast)
   if (window.MutationObserver && strip) new MutationObserver(paint).observe(strip, { childList: true, attributes: true, attributeFilter: ["hidden"] });
   if (typeof setInterval === "function") setInterval(paint, 60000); // Refresh the fishing interval when the clock crosses its boundary.

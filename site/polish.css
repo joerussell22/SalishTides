@@ -682,7 +682,7 @@ html[data-theme="light"] body .x:focus-visible{
   html body .welcome-pill{top:var(--below-wx,calc(var(--wx-top) + 52px));left:max(8px,var(--safe-l));background:var(--st-board-elevated,#0F1622);border-color:var(--st-chalk-line,rgba(241,245,249,.14));color:var(--st-chalk-primary,#F1F5F9);font-size:14px}
 
   /* 3-detent bottom sheet (peek / half / full), always below --below-wx so weather warnings stay visible */
-  html body .sheet{bottom:calc(52px + var(--safe-b));height:calc(100dvh - var(--below-wx,112px) - 52px - var(--safe-b));
+  html body .sheet{bottom:calc(var(--zdock-h,53px) + var(--safe-b));height:calc(100dvh - var(--below-wx,112px) - var(--zdock-h,53px) - var(--safe-b));
     transform:translateY(calc(100% - var(--sheet-peek,88px)));
     padding:0 max(16px,var(--safe-r)) 16px max(16px,var(--safe-l));background:var(--st-board-bg,#0B0E13);border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14));border-radius:16px 16px 0 0}
   html body .sheet.half{transform:translateY(48%);overflow-y:auto;touch-action:auto}
@@ -704,24 +704,24 @@ html[data-theme="light"] body .x:focus-visible{
   html[data-theme="light"] body .spm-more{background:linear-gradient(90deg,transparent,var(--glass-2) 40%);color:var(--teal)}
 
   /* Layers, Spot/Recon card & Weather panel stay strictly below --below-wx (Gale Warning stays visible!) */
-  html body .panel{top:auto;left:0;right:0;bottom:calc(52px + var(--safe-b));width:100%;max-width:560px;margin:0 auto;
-    max-height:calc(100dvh - var(--below-wx,112px) - 52px - var(--safe-b));border-radius:16px 16px 0 0;border-bottom:0;
+  html body .panel{top:auto;left:0;right:0;bottom:calc(var(--zdock-h,53px) + var(--safe-b));width:100%;max-width:560px;margin:0 auto;
+    max-height:calc(100dvh - var(--below-wx,112px) - var(--zdock-h,53px) - var(--safe-b));border-radius:16px 16px 0 0;border-bottom:0;
     padding:16px max(16px,var(--safe-r)) 20px max(16px,var(--safe-l));background:var(--st-board-elevated,#0F1622);border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14))}
   html body .panel .dl-head{gap:8px}
   html body .panel .dl-head h2{margin-right:auto}
   html body .panel input{width:24px;height:24px;accent-color:var(--st-signal-active,#22D3EE)}
   html body .bd-tools{flex-wrap:wrap}
-  html body .card{bottom:calc(52px + var(--safe-b));max-height:calc(100dvh - var(--below-wx,112px) - 52px - var(--safe-b));
+  html body .card{bottom:calc(var(--zdock-h,53px) + var(--safe-b));max-height:calc(100dvh - var(--below-wx,112px) - var(--zdock-h,53px) - var(--safe-b));
     background:var(--st-board-elevated,#0F1622);border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14))}
-  html body .cr-list,html body .st-list{bottom:calc(53px + var(--safe-b,env(safe-area-inset-bottom,0px)));max-height:calc(100dvh - var(--below-wx,100px) - 53px - var(--safe-b,env(safe-area-inset-bottom,0px)));padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px);scroll-padding-bottom:24px}
-  html body .cr-fine a,html body .st-fine a{display:inline-flex;align-items:center;min-height:28px;padding:2px 0}
+  html body .cr-list,html body .st-list{bottom:calc(var(--zdock-h,53px) + var(--safe-b,env(safe-area-inset-bottom,0px)));max-height:calc(100dvh - var(--below-wx,100px) - var(--zdock-h,53px) - var(--safe-b,env(safe-area-inset-bottom,0px)));padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px);scroll-padding-bottom:24px}
+  html body .cr-fine a,html body .st-fine a{display:inline-flex;align-items:center;min-height:44px;padding:2px 0}
   html body .card .body{padding-left:max(16px,var(--safe-l));padding-right:max(16px,var(--safe-r))}
   html body .wxpanel{top:var(--below-wx,calc(var(--wx-top) + 52px));left:max(8px,var(--safe-l));max-width:calc(100vw - 16px - var(--safe-l) - var(--safe-r));
     max-height:calc(100dvh - var(--below-wx,112px) - 56px - var(--safe-b));background:var(--st-board-elevated,#0F1622)}
 
   /* Horizontal chip scroll cue + >=24 px touch targets */
   html body .spf .sp-tabs,html body .card .sp-tabs,html body .rc-seg{-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 88%,transparent 100%);mask-image:linear-gradient(90deg,#000 0%,#000 88%,transparent 100%);padding-right:28px}
-  html body .sheet .fine a,html body .sheet-links a{display:inline-flex;align-items:center;min-height:28px;padding:2px 4px}
+  html body .sheet .fine a,html body .sheet-links a{display:inline-flex;align-items:center;min-height:44px;padding:2px 4px}
   html body .rc-chip,html body .rc-seg button,html body .de button{min-height:44px}
   html body .rc-bar{min-height:24px;height:24px}
 
@@ -745,9 +745,9 @@ html[data-theme="light"] body .x:focus-visible{
     html body .wxstrip.alert .wx-advt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     html body .phone-dock{padding:2px max(8px,var(--safe-r)) calc(var(--safe-b) + 2px) max(8px,var(--safe-l))}
     html body .phone-dock button{flex-direction:row;gap:6px;min-height:44px}
-    html body .sheet{bottom:calc(48px + var(--safe-b));height:calc(100dvh - var(--below-wx,56px) - 48px - var(--safe-b))}
-    html body .panel,html body .card{bottom:calc(48px + var(--safe-b));max-height:calc(100dvh - var(--below-wx,56px) - 48px - var(--safe-b))}
-    html body .cr-list,html body .st-list{bottom:calc(49px + var(--safe-b,env(safe-area-inset-bottom,0px)));max-height:calc(100dvh - var(--below-wx,56px) - 49px - var(--safe-b,env(safe-area-inset-bottom,0px)))}
+    html body .sheet{bottom:calc(var(--zdock-h,49px) + var(--safe-b));height:calc(100dvh - var(--below-wx,56px) - var(--zdock-h,49px) - var(--safe-b))}
+    html body .panel,html body .card{bottom:calc(var(--zdock-h,49px) + var(--safe-b));max-height:calc(100dvh - var(--below-wx,56px) - var(--zdock-h,49px) - var(--safe-b))}
+    html body .cr-list,html body .st-list{bottom:calc(var(--zdock-h,49px) + var(--safe-b,env(safe-area-inset-bottom,0px)));max-height:calc(100dvh - var(--below-wx,56px) - var(--zdock-h,49px) - var(--safe-b,env(safe-area-inset-bottom,0px)))}
     html body .wxpanel{top:var(--below-wx,56px);max-height:calc(100dvh - var(--below-wx,56px) - 52px - var(--safe-b))}
     /* Lay map controls horizontally so Theme/Locate/Zoom never clip off the top of 375-390 px landscape screens */
     html body .maplibregl-ctrl-bottom-right{display:flex;flex-direction:row-reverse;align-items:flex-end;gap:6px}
@@ -918,8 +918,7 @@ html[data-theme="light"] body .st-state-retry,html[data-theme="light"] body .st-
 
 /* ---- GLM Field Guide Chart-Motion: Regions jump, 3-shape legend, Depth ramp, Advanced layers ---- */
 .st-region-jump{position:fixed;z-index:4;left:max(8px,var(--safe-l,0px));top:var(--below-wx,calc(var(--safe-t,0px) + 100px));display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-@media (min-width:900px){.st-region-jump{left:calc(min(var(--drawer-w,392px),calc(50vw - 16px)) + 16px)}}
-body.hot-open .st-region-jump{left:calc(min(var(--drawer-w,392px),calc(50vw - 16px)) + 16px)}
+@media (min-width:900px){.st-region-jump,body.hot-open .st-region-jump{left:calc(var(--safe-l,0px) + min(var(--drawer-w,392px),calc(50vw - 16px)) + 16px)}}
 @media (max-width:899px){.st-region-jump{top:calc(var(--below-wx,calc(var(--safe-t,0px) + 100px)) + 2px)}}
 .st-region-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:var(--st-radius-pill,9999px);
   border:1px solid var(--st-border-interactive,rgba(239,231,211,.28));background:var(--st-board-elevated,#0F2622);color:var(--st-chalk-primary,#EFE7D3);
@@ -955,10 +954,10 @@ html[data-theme="light"] .lg-shore{background:#5B6B65}
 .st-lg-ramp{margin-top:8px;padding-top:8px;border-top:1px solid var(--st-chalk-line,rgba(239,231,211,.12))}
 .st-lg-ramp b{display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--st-chalk-muted,#9FB3AE);font-variant-numeric:tabular-nums}
 .st-lg-swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.st-lg-step{display:flex;flex-direction:column;gap:2px;font-size:11px;font-variant-numeric:tabular-nums}
+.st-lg-step{display:flex;flex-direction:column;gap:2px;font-size:12px;font-variant-numeric:tabular-nums}
 .st-lg-step i{display:block;height:8px;border-radius:2px;border:1px solid rgba(0,0,0,.15)}
 .st-lg-step.is-target i{outline:2px solid var(--st-brass,#C9A441);outline-offset:1px}
-.st-lg-step small{font-size:11px;color:var(--st-chalk-muted,#9FB3AE);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-lg-step small{font-size:12px;color:var(--st-chalk-muted,#9FB3AE);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Expandable Advanced layers group inside Layers panel */
 details.ly-advanced{border-top:1px solid var(--st-chalk-line,rgba(239,231,211,.14));padding:10px 0}
@@ -977,4 +976,21 @@ html body .panel,html body .card,html body .sheet{border-radius:var(--st-radius-
 }
 @media (min-width:900px){
   :root{--drawer-w:392px;--layers-w:392px;--card-w:392px}
+}
+/* ST29-587A shared UI contrast, hit-targets & compact phone peek */
+html[data-theme="light"] body{--brass:#8A6A12}
+html[data-theme="light"] :is(.st-region-btn,details.ly-advanced>summary):focus-visible{outline-color:var(--teal)}
+html[data-theme="light"] .st-region-menu button:focus-visible{box-shadow:inset 0 0 0 2px var(--teal)}
+html[data-theme="light"] .st-lg-step.is-target i{outline-color:var(--ink,#1B2B27)}
+html[data-theme="light"] body .tm-pill button:focus-visible{outline-color:var(--teal)}
+html[data-theme="light"] .st-lg-ramp b{color:var(--ink,#1B2B27)}
+html[data-theme="light"] .st-lg-step small{color:var(--muted,#4D5F5A)}
+html body .rc-bar::before{top:50%;left:50%;right:auto;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+@media (max-width:500px) and (min-height:501px){
+  html body #sheet:not(.half):not(.open){--sheet-peek:44px}
+  html body:not(.card-open):has(#sheet:not(.half):not(.open)) #map :is(.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right){transform:translateY(calc(-1 * (var(--zdock-h,53px) + 44px + var(--safe-b,0px))))}
+}
+@media (max-width:360px){
+  html body #stRegionJump{left:4px}
+  html body #stRegionJump .st-region-btn{padding:0 10px}
 }

@@ -35,12 +35,17 @@
       $('button').setAttribute('aria-pressed','false');
     }
   };
+  function isFreshMode(){
+    const d=document.documentElement&&document.documentElement.dataset;
+    return !!(d&&(d.stWater==='fresh'||d.stActivity==='rivers'));
+  }
   function paint(){
     if(!wide.matches)return;
     const h=window.SalishHome||{},p=window.SalishPredictions,api=window.SalishTimeScrubber;
-    const fresh=h.inland||h.marine===false;
+    const freshMode=isFreshMode();
+    const fresh=freshMode||h.inland||h.marine===false;
     title.dataset.inland=String(Boolean(fresh));
-    title.querySelector('strong').textContent=h.name||h.tide||(fresh?'Inland waters':'On the water');
+    title.querySelector('strong').textContent=(freshMode&&!h.inland)?'Rivers & Lakes':(h.name||h.tide||(fresh?'Inland waters':'On the water'));
     title.querySelector('span').textContent=fresh?'Fresh water':h.name?'Current station':'Washington waters';
     const age=Date.now()-Date.parse(p?.generated_utc);
     if(!api||fresh||!p||p.__fromCache||!byId('bootAsOfRow')?.hidden||!Number.isFinite(age)||age< -5*60000||age>24*H)return rangeHidden();
@@ -86,7 +91,7 @@
   let frame=0;function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint()})}
   input.oninput=()=>window.SalishTimeScrubber?.setOffset(Number(input.value),{step:.5});
   $('button').onclick=()=>window.SalishTimeScrubber?.reset();
-  ['salish:home','salish:time','salish:timechange','salish:predictions','salish:predictions-failed','offline','online','pageshow'].forEach(n=>addEventListener(n,schedule));
+  ['salish:home','salish:activity','salish:time','salish:timechange','salish:predictions','salish:predictions-failed','offline','online','pageshow'].forEach(n=>addEventListener(n,schedule));
   new MutationObserver(schedule).observe(byId('tideChart'),{childList:true});
   wide.addEventListener('change',schedule);
   const lid=document.createElement('aside');
@@ -112,9 +117,9 @@
       const z=m.getZoom();document.body.classList.toggle('overview-scale',z<10.5);
       const active=m.getLayer('depth-bands')&&m.getLayoutProperty('depth-bands','visibility')!=='none';
       // The legend describes the overlay. Avoid decoding every polygon on each idle event.
-      lid.hidden=!active||z<8||m.isMoving()||Boolean(window.SalishHome?.inland);
+      lid.hidden=!active||z<8||m.isMoving()||isFreshMode()||Boolean(window.SalishHome?.inland);
     }
-    m.on('movestart',()=>{lid.hidden=true});m.on('moveend',sync);m.on('idle',sync);addEventListener('salish:home',sync);
+    m.on('movestart',()=>{lid.hidden=true});m.on('moveend',sync);m.on('idle',sync);addEventListener('salish:home',sync);addEventListener('salish:activity',sync);
     document.body.classList.toggle('overview-scale',m.getZoom()<10.5);
   }
   addEventListener('salish:ready',mapReady);mapReady();schedule();

@@ -471,21 +471,43 @@
     var id = sectionId();
     if (!id) id = "ch-salt";
     if (!/^(sec|ch|topic)-/.test(id)) return;
-    var el = document.getElementById(id); if (!el) return;
+    var el = typeof document.getElementById === "function" ? document.getElementById(id) : null;
+    if (!el) return;
+    var tocEl = typeof document.querySelector === "function" ? document.querySelector(".bk-toc") : null;
+    var tocBtn = typeof document.getElementById === "function" ? document.getElementById("bkTocBtn") : null;
+    if (tocEl && tocEl.classList && tocEl.classList.contains("is-open")) {
+      tocEl.classList.remove("is-open");
+      if (tocBtn && tocBtn.setAttribute) tocBtn.setAttribute("aria-expanded", "false");
+    }
     if (/^(sec|topic)-/.test(id)) {
-      var d = el.tagName === "DETAILS" ? el : el.closest("details");
+      var d = el.tagName === "DETAILS" ? el : (typeof el.closest === "function" ? el.closest("details") : null);
+      if (d && d.hidden) {
+        d.hidden = false;
+        var filters = typeof document.getElementById === "function" ? document.getElementById("bkTopicFilters") : null;
+        if (filters && typeof filters.querySelectorAll === "function") {
+          filters.querySelectorAll("button[data-filter]").forEach(function (x) {
+            var isAll = x.getAttribute("data-filter") === "all";
+            x.classList.toggle("is-active", isAll);
+            x.setAttribute("aria-pressed", String(isAll));
+          });
+        }
+        var tHost = typeof document.getElementById === "function" ? document.getElementById("bkTopicsList") : null;
+        if (tHost && typeof tHost.querySelectorAll === "function") {
+          tHost.querySelectorAll(".bk-topic-card").forEach(function (card) { card.hidden = false; });
+        }
+      }
       if (d && !d.open) d.open = true;
-      if (quiet === true) return;
+      if (quiet === true) { markChapter(el); return; }
       if (d && id.indexOf("topic-") === 0) {
-        var summary = d.querySelector("summary");
-        if (summary && document.activeElement !== summary) summary.focus({ preventScroll: true });
-        el.scrollIntoView({ block: "start", behavior: "instant" });
-      } else el.scrollIntoView();
+        var summary = typeof d.querySelector === "function" ? d.querySelector("summary") : null;
+        if (summary && document.activeElement !== summary && typeof summary.focus === "function") summary.focus({ preventScroll: true });
+        if (typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "start", behavior: "instant" });
+      } else if (typeof el.scrollIntoView === "function") el.scrollIntoView();
     }
     markChapter(el);
   }
   function markChapter(el) {
-    if (!el) return;
+    if (!el || typeof el.closest !== "function" || typeof document.querySelectorAll !== "function") return;
     var ch = el.closest(".bk-ch");
     if (!ch && el.id !== "sec-a-0") return;
     document.querySelectorAll('.bk-toc-list a[href^="#"]').forEach(function (a) {
@@ -505,6 +527,9 @@
       var state = Object.assign({}, history.state, {
         salishBook: { tables: ids, x: window.scrollX, y: window.scrollY }
       });
+      if (push && state.stMapTrail && Number.isInteger(state.stMapTrail.depth)) {
+        state.stMapTrail = Object.assign({}, state.stMapTrail, { depth: state.stMapTrail.depth + 1 });
+      }
       try {
         if (push) history.pushState(state, "", hash);
         else history.replaceState(state, "", hash || window.location.href);
@@ -538,10 +563,17 @@
     }
     window.addEventListener("popstate", function (e) {
       restoring = null;
+      if (sectionId().indexOf("topic-") === 0) {
+        var saved = e.state && e.state.salishBook;
+        if (saved && Array.isArray(saved.tables)) tables.forEach(function (d) { d.open = saved.tables.indexOf(d.id) >= 0; });
+        openSection();
+        return;
+      }
       restore(e.state && e.state.salishBook);
     });
     window.addEventListener("hashchange", function () {
-      if (!history.state || !history.state.salishBook) openSection();
+      var id = sectionId();
+      if (!history.state || !history.state.salishBook || id.indexOf("topic-") === 0) openSection();
     });
     window.addEventListener("pagehide", function () {
       if (!printState && !restoring) save(false);

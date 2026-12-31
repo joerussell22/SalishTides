@@ -533,6 +533,20 @@
     plan = filter(Object.assign(plan, filter(history.state && history.state.salishHome)));
   }
   applyActivity(plan.activity || activity(plan.mode));
+  var PRIVATE_HASH_RE = /(?:waypoint|(?:^|[-#])(?:wp|private|pin|gps|lat|lon|lng|token|secret)(?:-|$))/i;
+  function allowHash(page, raw) {
+    if (typeof raw !== "string" || !raw || raw.length > 80 || PRIVATE_HASH_RE.test(raw)) return "";
+    if (/^read(?:\.html)?$/.test(page)) {
+      return /^#(?:palomar|uni|albright|snell|ch-[a-z0-9-]+|topic-[a-z0-9-]+|[a-z0-9]+-[a-z0-9-]+)$/.test(raw) ? raw : "";
+    }
+    if (/^book(?:\.html)?$/.test(page)) {
+      return /^#(?:tides-vs-currents|slack-current|salmon-id|topic-[a-z0-9-]+|ch-(?:salt|coast|rivers|lakes|species|rigs|tackle|events|charters|topics)|sec-[a-z0-9-]+)$/.test(raw) ? raw : "";
+    }
+    if (/^map(?:\.html)?$/.test(page)) {
+      return /^#(?:search|water|fish|rigs)$/.test(raw) ? raw : "";
+    }
+    return "";
+  }
   function url(to) {
     var u;
     try { u = new URL(to, root); } catch (e) { return ""; }
@@ -547,7 +561,7 @@
     else if (plan.dateStatus === "unverified") out.set("date_status", "unverified");
     if (plan.at && (trail || /^map/.test(page))) out.set("at", plan.at);
     if (pairSpot && (trail || /^map/.test(page))) out.set("spot", pairSpot);
-    var hash = /^#(?:search|water|fish|rigs|tides-vs-currents|slack-current|salmon-id|ch-(?:salt|coast|rivers|lakes|species|rigs|tackle|events|charters|topics)|sec-[1-6]-[0-9])$/.test(u.hash) ? u.hash : "";
+    var hash = allowHash(page, u.hash);
     return "./" + page + (out.toString() ? "?" + out : "") + hash;
   }
   // Recognize only a canonical local destination, including the planner's
@@ -558,16 +572,17 @@
       if (u.origin !== root.origin || !u.pathname.startsWith(root.pathname)) return false;
       var file = u.pathname.slice(root.pathname.length);
       if (!/^(read|book|community)\.html$/.test(file)) return false;
-      if (u.hash && !/^#(?:ch-[a-z]+|tides-vs-currents|slack-current|salmon-id)$/.test(u.hash)) return false;
+      if (u.hash && !allowHash(file, u.hash)) return false;
       return u.href === new URL(url("./" + file + "?from_map=1" + u.hash), root).href;
     } catch (e) { return false; }
   }
   function sync() {
     if (!Object.keys(plan).length && !fromMap && !map) return;
-    document.querySelectorAll(".stnav a[href], .zdock a[href], footer a[href], .chapter[href], .bk-pill[href], .bk-back, .dock-contrib-item[href], #planBook, #planMap, #peekMap, #peekLayers").forEach(function (a) {
+    document.querySelectorAll(".stnav a[href], .zdock a[href], footer a[href], .chapter[href], .bk-pill[href], .bk-back, .dock-contrib-item[href], #card a.rb-pill.book[href], #planBook, #planMap, #peekMap, #peekLayers").forEach(function (a) {
       var to = a.getAttribute("href");
       if (!to || to[0] === "#" || /^\.\/map#map=/.test(to)) return;
-      var next = url(to);
+      var isCardBook = !!(map && a.classList && a.classList.contains("rb-pill") && a.classList.contains("book"));
+      var next = url(isCardBook && !/[?&]from_map=1(?:&|$)/.test(to) ? to.replace(/^(\.\/book\.html)(?:\?[^#]*)?/, "$1?from_map=1") : to);
       if (next && next !== to) a.setAttribute("href", next);
       if (fromMap && /^\.\/map(?:\.html)?(?:\?|$)/.test(next) && !next.includes("#")) bindMapReturn(a);
     });
@@ -609,8 +624,8 @@
       ? { depth: t.depth, date: t.date, unv: Boolean(t.unv) } : null;
   }
   function readTrailHop() {
-    if (typeof sessionStorage === "undefined" || !sessionStorage) return null;
     try {
+      if (typeof sessionStorage === "undefined" || !sessionStorage) return null;
       var raw = sessionStorage.getItem(TRAIL_KEY);
       sessionStorage.removeItem(TRAIL_KEY);
       if (!raw) return null;
@@ -619,8 +634,9 @@
     } catch (err) { return null; }
   }
   function writeTrailHop(t) {
-    if (!t || typeof sessionStorage === "undefined" || !sessionStorage) return;
+    if (!t) return;
     try {
+      if (typeof sessionStorage === "undefined" || !sessionStorage) return;
       sessionStorage.setItem(TRAIL_KEY, JSON.stringify({
         fromPath: location.pathname, depth: t.depth, date: t.date, unv: t.unv, ts: Date.now()
       }));
@@ -823,9 +839,9 @@
   if (map) window.addEventListener("salish:card", function (e) {
     var card = e.detail && e.detail.el;
     if (!card || !card.querySelectorAll) return;
-    card.querySelectorAll('a.rb-pill.book[href^="./book.html#"]').forEach(function (a) {
+    card.querySelectorAll('a.rb-pill.book[href^="./book.html"]').forEach(function (a) {
       var hash = a.hash;
-      if (/^#(?:ch-rigs|tides-vs-currents|slack-current|salmon-id)$/.test(hash))
+      if (/^#(?:ch-rigs|tides-vs-currents|slack-current|salmon-id|topic-[a-z0-9-]+)$/.test(hash))
         a.setAttribute("href", url("./book.html?from_map=1" + hash));
     });
   });
