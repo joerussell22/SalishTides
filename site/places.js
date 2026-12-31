@@ -18,6 +18,10 @@
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
+  function isReconA() {
+    if (window.SalishReconA && typeof window.SalishReconA.isOn === "function") return !!window.SalishReconA.isOn();
+    return !!window.__ST_RECON_A;
+  }
   var KNOWN_PORTS = [
     "Westport", "Neah Bay", "Ilwaco", "La Push", "Sekiu", "Port Angeles", "Port Townsend",
     "Edmonds", "Shilshole", "Seattle", "Everett", "Anacortes", "Bellingham", "Tacoma",
@@ -469,16 +473,21 @@
       else reconFacts.push({ k: "Caution", v: preserveL.text });
     }
     if (d.boarding_float) reconFacts.push({ k: "Float", v: d.boarding_float });
+    var reconA = isReconA();
+    var offUrl = reconA ? safeURL(d.official_url) : "";
+    var adaVal = d.ada || p.ada;
     var facilities = [
       ["Operator", d.operator || p.owner],
+      reconA ? ["Address", d.address] : null,
       ["Ramp", [lanes ? lanes + (lanes === "1" ? " lane" : " lanes") : "", d.surface].filter(Boolean).join(" · ")],
       ["Fee", d.fee || p.fee],
       ["Payment", d.payment],
       ["Parking", d.parking || p.parking],
       ["Hours", d.hours],
       ["Restrooms", d.restrooms || p.restrooms],
+      reconA ? ["Accessible", adaVal] : null,
       ["Fuel nearby", d.fuel_nearby]
-    ].filter(function (r) { return r[1] != null && r[1] !== ""; }).map(function (r) { return { k: r[0], v: r[1] }; });
+    ].filter(function (r) { return r && r[1] != null && r[1] !== ""; }).map(function (r) { return { k: r[0], v: r[1] }; });
     var srcs = (d.sources || []).map(function (s) { return s ? Object.assign({}, s) : null; }).filter(Boolean);
     var ph = d.photo && safeURL(d.photo.url) ? d.photo : null;
     if (ph) {
@@ -490,6 +499,9 @@
       } else {
         srcs.push({ title: phTitle, url: phUrl });
       }
+    }
+    if (offUrl && !srcs.some(function (s) { return s && safeURL(s.url) === offUrl; })) {
+      srcs.push({ title: (d.operator || p.owner || d.name) + " (Official site)", url: offUrl });
     }
     if (d.source && d.source.url && !srcs.some(function (s) { return s && safeURL(s.url) === safeURL(d.source.url); })) {
       srcs.push(d.source);
@@ -505,7 +517,7 @@
     }
     var accessUnknown = !!(restricted && d.status !== "closed");
     var demoteDirections = stale || d.status === "closed" || !!(d.status === "caution" && /road.*closed|launch.*closed/i.test(d.say || ""));
-    return {
+    var spec = {
       id: "launch:" + (d.id || p.name),
       accessSource: accessUnknown ? launchAccessSource(p, srcs) : null,
       accessUnknown: accessUnknown,
@@ -525,7 +537,18 @@
       recon: (lim != null || reconFacts.length || ph) ? {
         plate: lim != null ? { mode: "ramp", limitFt: lim, tideFt: hasHeight ? tInfo.h : null, station: tInfo ? tInfo.name : "" } : null,
         facts: reconFacts.slice(0, 3),
-        photo: ph ? { url: ph.url, alt: ph.caption_note || "Photo of " + d.name, caption: ph.caption_note, author: ph.author, license: ph.license } : null
+        photo: ph ? {
+          url: ph.url,
+          page_url: safeURL(ph.page_url) || "",
+          alt: ph.caption_note || "Photo of " + d.name,
+          caption: ph.caption_note,
+          caption_note: ph.caption_note || "",
+          author: ph.author,
+          license: ph.license,
+          capture_date: ph.capture_date || "",
+          distance_m: ph.distance_m != null ? ph.distance_m : null,
+          superseded_by_rebuild: !!ph.superseded_by_rebuild
+        } : null
       } : null,
       when: {
         passBadge: (!stale && feeClass === "free" && !restricted && d.status !== "closed")
@@ -536,6 +559,15 @@
       },
       sources: srcs
     };
+    if (reconA) {
+      if (d.address) spec.address = d.address;
+      if (adaVal) spec.ada = adaVal;
+      if (offUrl) {
+        spec.officialUrl = offUrl;
+        spec.when.links = [{ label: "Official site", url: offUrl }];
+      }
+    }
+    return spec;
   }
 
   // Search can know a feature before the launch inventory is ready. Update
@@ -853,10 +885,37 @@
   window.addEventListener("salish:predictions", refreshTide);
   if (window.SalishTime) window.SalishTime.onChange(refreshTide);
 
-  // A photo that fails to load folds away (no broken-image box in the card).
+  // A photo that fails to load falls back cleanly (CLS=0 inside fixed box when Recon-A is active).
   document.addEventListener("error", function (e) {
     var t = e.target;
-    if (t && t.classList && t.classList.contains("ld-img") && t.parentNode) t.parentNode.hidden = true;
+    if (!t || !t.classList || !t.classList.contains("ld-img")) return;
+    var mediaBox = t.closest ? t.closest(".rb-a-media") : null;
+    var fig = (t.closest ? t.closest("figure") : null) || t.parentNode;
+    if (mediaBox || isReconA()) {
+      var box = mediaBox || fig;
+      if (mediaBox && mediaBox.setAttribute) mediaBox.setAttribute("data-media-state", "fallback");
+      if (fig && fig !== mediaBox && fig.setAttribute) fig.setAttribute("data-media-state", "fallback");
+      t.hidden = true;
+      if (t.setAttribute) t.setAttribute("aria-hidden", "true");
+      if (box) {
+        var existing = box.querySelector ? box.querySelector(".rb-a-media-fallback, [data-media-fallback]") : null;
+        if (existing) {
+          existing.hidden = false;
+        } else if (document.createElement) {
+          var fb = document.createElement("div");
+          fb.className = "rb-a-media-fallback";
+          if (fb.setAttribute) {
+            fb.setAttribute("data-media-fallback", "1");
+            fb.setAttribute("role", "note");
+          }
+          fb.textContent = "Reference photo unavailable";
+          if (t.parentNode === box && box.insertBefore) box.insertBefore(fb, t);
+          else if (box.appendChild) box.appendChild(fb);
+        }
+      }
+      return;
+    }
+    if (t.parentNode) t.parentNode.hidden = true;
   }, true);
   function link(u, text) { u = safeURL(u); var s = String(text == null ? "" : text); return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(s) + (s.indexOf("↗") >= 0 ? "" : " ↗") + "</a>" : esc(s); }
   function launchCard(p, d, lng, lat) {

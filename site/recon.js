@@ -70,6 +70,220 @@
   function isOffline() {
     return typeof navigator !== "undefined" && navigator && navigator.onLine === false;
   }
+  function isReconA() {
+    return !!((window.SalishReconA && typeof window.SalishReconA.isOn === "function" && window.SalishReconA.isOn()) ||
+      window.__ST_RECON_A);
+  }
+  var PHOTO_REJECT_RE = /not the\b[^.;]*\b(?:ramp|launch)|historical photo|circa 19|pre[-\s]?rebuild|before.*rebuild|prior to.*rebuild/i;
+  var PHOTO_DIST_RE = /~?\s*(\d+(?:\.\d+)?)\s*m\s+from\s+(?:the\s+)?(?:launch|ramp)/i;
+  function isEligibleFeaturePhoto(photo) {
+    if (!photo || typeof photo !== "object") return false;
+    if (!safeURL(photo.url) || !safeURL(photo.page_url)) return false;
+    if (!String(photo.author || "").trim() || !String(photo.license || "").trim()) return false;
+    if (photo.superseded_by_rebuild) return false;
+    var note = String(photo.caption_note != null ? photo.caption_note : (photo.caption || ""));
+    var alt = String(photo.alt || "");
+    if (PHOTO_REJECT_RE.test(note) || PHOTO_REJECT_RE.test(alt)) return false;
+    if (photo.distance_m != null) {
+      var dist = +photo.distance_m;
+      if (!Number.isFinite(dist) || dist > 50) return false;
+    } else {
+      var dm = PHOTO_DIST_RE.exec(note) || PHOTO_DIST_RE.exec(alt);
+      if (dm) {
+        var parsedDist = +dm[1];
+        if (!Number.isFinite(parsedDist) || parsedDist > 50) return false;
+      }
+    }
+    return true;
+  }
+  var reconADateWired = false;
+  var activeReconADateCards = [];
+  function syncReconADates() {
+    if (!isReconA()) return;
+    var t = nowMs();
+    var text = ptDayLine(t);
+    var unverified = hasUnverifiedDateContext();
+    var seen = [];
+    function applyDate(el) {
+      if (!el || seen.indexOf(el) >= 0) return;
+      seen.push(el);
+      el.textContent = text;
+      if (el.setAttribute && el.removeAttribute) {
+        if (unverified) el.setAttribute("data-date-unverified", "1");
+        else el.removeAttribute("data-date-unverified");
+      }
+    }
+    var kept = [];
+    for (var i = 0; i < activeReconADateCards.length; i++) {
+      var entry = activeReconADateCards[i];
+      if (!entry || !entry.root || (entry.root.isConnected === false)) continue;
+      if (entry.cardEl && entry.cardEl.getAttribute && entry.cardEl.getAttribute("data-rb-token") !== entry.token) continue;
+      kept.push(entry);
+      applyDate(entry.dateEl);
+    }
+    activeReconADateCards = kept;
+    if (typeof document !== "undefined" && document && typeof document.querySelectorAll === "function") {
+      var nodes = document.querySelectorAll(".rb-card.rb-a [data-rb-a-date]");
+      for (var j = 0; j < nodes.length; j++) applyDate(nodes[j]);
+    }
+  }
+  function registerReconADate(cardEl, root, token) {
+    if (!isReconA()) return;
+    var dateEl = root && root.querySelector ? root.querySelector("[data-rb-a-date]") : null;
+    if (dateEl) {
+      activeReconADateCards = activeReconADateCards.filter(function (e) { return e.root !== root; });
+      activeReconADateCards.push({ cardEl: cardEl, root: root, dateEl: dateEl, token: token });
+    }
+    if (reconADateWired) return;
+    reconADateWired = true;
+    if (window.SalishTime && typeof window.SalishTime.onChange === "function") {
+      window.SalishTime.onChange(syncReconADates);
+    }
+    if (typeof window !== "undefined" && window.addEventListener) {
+      window.addEventListener("salish:time", syncReconADates);
+      window.addEventListener("salish:timechange", syncReconADates);
+    }
+  }
+  function ptDayLine(tMs) {
+    if (hasUnverifiedDateContext()) return "Date unverified · verify rules for your trip day";
+    var clock = window.SalishTime;
+    var planDay = clock && typeof clock.planningDay === "function" ? clock.planningDay() : "";
+    if (planDay) return "Pacific day: " + planDay + " · " + ptTime(tMs) + " PT";
+    var dayStr = new Date(tMs).toLocaleDateString("en-US", {
+      timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric"
+    });
+    return dayStr + " · " + ptTime(tMs) + " PT";
+  }
+  function buildAnchorCtx(spec, placeId) {
+    var kind = (spec && spec.kind) || "place";
+    var inland = isInland(kind, spec);
+    var wt = "salt";
+    if (inland) {
+      var rawType = String((spec && (spec.water_type || spec.waterType)) || kind || "").toLowerCase();
+      wt = rawType === "river" ? "river" : "lake";
+    }
+    var isPriv = !!(spec && (spec.private || spec.public === false || spec.isPrivate));
+    var lat = spec && spec.lat != null && isFinite(+spec.lat) ? +spec.lat : null;
+    var lon = spec && spec.lon != null && isFinite(+spec.lon) ? +spec.lon : null;
+    var rawId = String(placeId || (spec && spec.id) || (kind + ":" + ((spec && spec.name) || "")));
+    var cleanId = inland ? rawId.replace(/^water:/, "") : rawId;
+    return {
+      kind: inland ? "water" : kind,
+      id: cleanId,
+      name: isPriv ? "Private waypoint" : String((spec && spec.name) || ""),
+      waterType: wt,
+      marineArea: (!inland && spec && spec.marineArea) ? String(spec.marineArea) : "",
+      lat: isPriv ? null : lat,
+      lon: isPriv ? null : lon,
+      unmapped: lat == null || lon == null,
+      isPrivate: isPriv,
+      currentStation: (!inland && spec && spec.currentStation) ? spec.currentStation : null
+    };
+  }
+  function renderHeadingA(spec, label, tMs, numbered) {
+    var kind = spec.kind || "place";
+    var inland = isInland(kind, spec);
+    var area = !inland && spec.marineArea ? " · MA " + spec.marineArea : "";
+    if (canadianBank(spec)) area = " · Canada";
+    var subParts = [];
+    if (spec.accessLabel) subParts.push(String(spec.accessLabel));
+    else if (spec.hand_carry_only) subParts.push("Hand-carry only");
+    else if (spec.accessUnknown) subParts.push("Access unverified");
+    var subRest = subParts.length ? '<span class="rb-a-sub-extra"> · ' + esc(subParts.join(" · ")) + "</span>" : "";
+    var unverified = hasUnverifiedDateContext();
+    return '<div class="rb-head-hero rb-a-head"' + (numbered ? ' data-slot="header" data-slot-num="1"' : "") + ">" +
+      '<button type="button" class="x" aria-label="Close">×</button>' +
+      '<div class="rb-htitle">' +
+      '<span class="rb-a-eyebrow">Recon</span>' +
+      "<h3>" + esc(spec.name) + "</h3>" +
+      '<p class="rb-a-sub"><span class="rb-kind ' + esc(kind) + '">' + esc(label + area) + "</span>" + subRest + "</p>" +
+      '<p class="rb-a-day rb-a-date" data-rb-a-date' + (unverified ? ' data-date-unverified="1"' : "") + ">" + esc(ptDayLine(tMs)) + "</p>" +
+      "</div></div>";
+  }
+  function renderReconAMedia(spec, kindLabel, ddm) {
+    var photo = (spec && spec.recon && spec.recon.photo) || (spec && spec.photo) || null;
+    var kind = (spec && spec.kind) || "place";
+    var inland = isInland(kind, spec);
+    var locatorTag = !inland && spec.marineArea ? "Marine Area " + spec.marineArea : (inland ? "Inland " + kindLabel : kindLabel);
+    var isPriv = !!(spec && (spec.private || spec.public === false || spec.isPrivate));
+    var locParts = [];
+    if (spec && spec.address) locParts.push(String(spec.address));
+    else if (!isPriv && ddm) locParts.push(ddm);
+    if (spec && spec.meta) {
+      var shortM = shortMetaRest(spec.meta);
+      if (shortM && locParts.join(" ").indexOf(shortM) < 0) locParts.push(shortM);
+    }
+    var locatorSummary = locParts.filter(Boolean).slice(0, 2).join(" · ") || "Reference facts below";
+    if (isEligibleFeaturePhoto(photo)) {
+      var note = String(photo.caption_note != null ? photo.caption_note : (photo.caption || "")).trim();
+      var alt = String(photo.alt || note || ("Reference photo of " + (spec.name || kindLabel))).trim();
+      var pageUrl = safeURL(photo.page_url);
+      return '<figure class="rb-a-media" data-rb-media="photo" data-media-state="loading">' +
+        '<div class="rb-a-media-frame">' +
+        '<img class="rb-a-photo-img" src="' + esc(photo.url) + '" alt="' + esc(alt) + '" width="960" height="600" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-rb-media-img="1">' +
+        '<div class="rb-a-media-fallback" role="note">' +
+        "<b>Reference photo unavailable</b>" +
+        "<span>" + esc(locatorTag + " · " + locatorSummary) + "</span>" +
+        "</div></div>" +
+        '<figcaption class="rb-a-media-cap">' +
+        (note ? '<span class="rb-a-cap-note">' + esc(note) + "</span> " : "") +
+        '<span class="rb-a-credit-line">Photo: <a class="rb-a-credit" href="' + esc(pageUrl) + '" target="_blank" rel="noopener noreferrer">' +
+        esc(String(photo.author).trim() + " · " + String(photo.license).trim()) + " ↗</a></span>" +
+        '<span class="rb-a-disclaimer">Reference photo — not current access, permission, tide, or conditions</span>' +
+        "</figcaption></figure>";
+    }
+    return '<div class="rb-a-locator" data-rb-media="locator" data-media-state="compact">' +
+      '<strong class="rb-a-locator-tag">' + esc(locatorTag) + "</strong> · " +
+      '<span class="rb-a-locator-text">' + esc(locatorSummary) + "</span>" +
+      "</div>";
+  }
+  function buildDecisionFactsA(facts, facilities, adaVal, inland) {
+    var out = [], seen = {};
+    function push(k, v) {
+      var key = String(k || "").trim(), val = String(v == null ? "" : v).trim();
+      if (!key || !val) return;
+      if (inland && saltRow(key + " " + val)) return;
+      var lk = key.toLowerCase();
+      if (seen[lk] || out.length >= 4) return;
+      seen[lk] = 1;
+      out.push({ k: key, v: val });
+    }
+    (facts || []).forEach(function (f) {
+      if (f && f.k && f.v) push(f.k, f.v);
+    });
+    if (adaVal === true) push("Accessibility", "ADA access listed");
+    else if (typeof adaVal === "string" && adaVal.trim()) push("Accessibility", adaVal.trim());
+    (facilities || []).forEach(function (f) {
+      if (f && f.k && f.v) push(f.k, f.v);
+    });
+    return out;
+  }
+  function renderAccessBlockA(spec, facility, markerNote) {
+    var parts = [];
+    if (facility && markerNote) {
+      parts.push(markerNote);
+    } else {
+      if (markerNote) parts.push(markerNote);
+      var addr = String((spec && spec.address) || "").trim();
+      var adaVal = spec && spec.ada;
+      var adaText = adaVal === true ? "ADA access listed" : (typeof adaVal === "string" && adaVal.trim() ? adaVal.trim() : "");
+      var offUrl = safeURL((spec && (spec.official_url || spec.officialUrl)) || "");
+      var shoreText = spec && spec.shoreAccess && spec.shoreAccess.text ? String(spec.shoreAccess.text).trim() : "";
+      if (addr || adaText || offUrl || shoreText) {
+        parts.push('<div class="rb-a-access-card">' +
+          "<b>Entrance &amp; access</b>" +
+          (addr ? '<p class="rb-a-access-addr">' + esc(addr) + "</p>" : "") +
+          (shoreText ? '<p class="rb-a-access-shore">' + esc(shoreText) + "</p>" : "") +
+          (adaText ? '<p class="rb-a-access-ada">' + esc(adaText) + "</p>" : "") +
+          (offUrl ? '<a class="rb-link" href="' + esc(offUrl) + '" target="_blank" rel="noopener noreferrer">Official site details ↗</a>' : "") +
+          "</div>");
+      }
+    }
+    return parts.length ? '<div class="rb-a-access" data-rb-access-block="1">' + parts.join("") + "</div>" : "";
+  }
+  function renderCondCtaA() {
+    return '<div class="rb-a-cta"><button type="button" class="rb-a-cond-btn" data-rb-open-conditions="1" aria-controls="stCondPanel">View conditions →</button></div>';
+  }
   function formatDDM(lat, lon) {
     if (!isFinite(lat) || !isFinite(lon)) return "";
     function part(v, pos, neg) {
@@ -729,6 +943,8 @@
       if (row) row.textContent = tideDetails(tide);
       var chart = root.querySelector("[data-rb-curves]");
       if (chart) chart.innerHTML = buildCurvesHTML(spec, current, tide, t);
+      var dateEl = root.querySelector("[data-rb-a-date]");
+      if (dateEl) dateEl.textContent = ptDayLine(t);
     }
     var host = root.querySelector("[data-rb-station]");
     if (!host) return;
@@ -1033,9 +1249,11 @@
       ? window.SalishEmergency.evaluateForSpec(spec, spec.emergencyFeed, spec.emergencyOpts)
       : null;
 
+    var reconA = isReconA();
+
     // Slot 1: Name, Marine Area, kind (<= 8 words)
     var reading = readingFor(spec);
-    var slot1 = renderHeading(spec, spec.kindLabel || "Hole", reading, true);
+    var slot1 = reconA ? renderHeadingA(spec, spec.kindLabel || "Hole", tNow, true) : renderHeading(spec, spec.kindLabel || "Hole", reading, true);
 
     // Slot 2: Fraunces serif answer line + honest NOAA slack prediction line
     var prediction = slackAnswer(spec.currentStation);
@@ -1191,6 +1409,83 @@
       '<div class="sp" hidden></div><div class="wxcard" hidden></div><div class="cr-strip" hidden></div>' +
       "</section>";
 
+    if (reconA) {
+      var holeBanner = spec.when && spec.when.banner;
+      var holeBannerHtml = holeBanner && holeBanner.text
+        ? '<div class="rb-banner' + (holeBanner.closed ? " closed" : "") + '" role="status"><b>' + esc(holeBanner.title || "Notice") + "</b>" + esc(holeBanner.text) + "</div>"
+        : "";
+      var holeEmergFallback = rulesWarnFallback;
+      if (!emergHtml && !holeEmergFallback && hasUnverifiedDateContext()) {
+        holeEmergFallback = '<div class="rb-banner" data-rb-emergency="unverified" role="status"><b>Emergency rules</b>Trip date is invalid or unverified — rules could not be checked for that day. <a class="rb-link" href="' + WDFW_EMERG + '" target="_blank" rel="noopener noreferrer">Emergency rules unverified — check WDFW ↗</a></div>';
+      }
+      var holeWarnings = '<div class="rb-a-warnings" data-rb-warnings="1">' +
+        bankNotice(spec) + emergHtml + holeEmergFallback + holeBannerHtml +
+        '<div class="rb-a-alerts" data-rb-alerts-slot="1" hidden></div></div>';
+      var holeMedia = renderReconAMedia(spec, spec.kindLabel || "Hole", ddm);
+      var holeRigPick = rigs.length ? rigButton(rigs[0], true) : "Not listed";
+      var holeFactsA = '<section class="rb-slot rb-a-facts-sec" data-slot="facts" data-slot-num="6">' +
+        '<p class="rb-tag">Decision facts</p>' +
+        '<div class="rb-facts-grid rb-a-facts">' +
+        '<div class="rb-fact"><b>Depth MLLW</b><span>' + esc(depthFact) + "</span></div>" +
+        '<div class="rb-fact"><b>Rig</b><span>' + holeRigPick + "</span></div>" +
+        '<div class="rb-fact"><b>Shore access</b><span>' + esc(shoreFact) + "</span></div>" +
+        '<div class="rb-fact"><b>Current station</b><span>' + stFact + "</span></div>" +
+        "</div></section>";
+      var holeAccessA = renderAccessBlockA(spec, null, "");
+      var holeActsA = '<div class="rb-acts">' +
+        '<button type="button" class="rb-btn go' + (hasWp ? " on" : "") + '" data-rb-wp="1" aria-pressed="' + hasWp + '">' + (hasWp ? "✓ Saved to My Water" : "Save to My Water") + "</button>" +
+        '<button type="button" class="rb-btn" data-rb-share="1" disabled>Share</button>' +
+        (ddm ? '<button type="button" class="rb-btn" data-rb-ddm="1" aria-label="Copy public coordinates" disabled>Copy location</button>' : "") +
+        "</div>" +
+        '<div data-rb-wp-error role="alert" aria-atomic="true"></div>' +
+        '<p class="rb-fb" data-rb-fb role="status" hidden></p>';
+      var hzOnly = (spec.when && Array.isArray(spec.when.hazards)) ? spec.when.hazards.filter(Boolean) : [];
+      var holeCondHazBody = '<div data-slot="conditions" data-slot-num="9">' +
+        '<p class="rb-tag">Conditions<span>Pacific time</span></p>' +
+        '<dl class="rb-cond-rows">' +
+        "<dt>Wind</dt><dd data-rb-cond-wind>Loading NWS forecast…</dd>" +
+        "<dt>Tide</dt><dd data-rb-cond-tide>" + esc(condTide) + "</dd>" +
+        "<dt>Alerts</dt><dd data-rb-cond-alert>" + esc(ruleSummary.alert) + "</dd>" +
+        "</dl></div>" +
+        '<div class="rb-slot" data-slot="hazards" data-slot-num="10">' +
+        '<p class="rb-tag">Hazards &amp; shore access</p>' +
+        (hzOnly.length ? '<ul class="rb-haz-list">' + hzOnly.map(function (z) { return "<li>" + esc(z) + "</li>"; }).join("") + "</ul>" : '<p class="rb-fresh">No specific hazards listed — check NOAA chart and marine forecast.</p>') +
+        (shoreFull ? '<p class="rb-play-meta" style="margin-top:8px"><b>Shore:</b> ' + esc(shoreFull) + "</p>" : "") +
+        "</div>";
+      var holeRulesLinksBody = '<div data-slot="rules" data-slot-num="11">' +
+        '<p class="rb-tag">Rules<span data-rb-rules-date>' + esc(ruleSummary.date) + "</span></p>" +
+        '<div class="rb-links">' + links.map(function (l) {
+          return '<a class="rb-link" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + " ↗</a>";
+        }).join("") + "</div></div>";
+      var holeDetailsA = '<section class="rb-slot rb-a-details" data-slot="details">' +
+        renderFold("Typical months", '<div data-slot="months" data-slot-num="4">' + monthContent(spec, tNow) + "</div>", false) +
+        renderFold("The play (Flood / Ebb)", '<div data-slot="play" data-slot-num="5">' +
+          '<p class="rb-tag">The play' + (spec.primeTidePhase ? "<span>Best: " + esc(spec.primeTidePhase) + "</span>" : "") + "</p>" +
+          '<div class="rb-play-tabs" role="tablist" aria-label="Tide phase play">' +
+          '<button type="button" class="rb-play-tab" role="tab" data-rb-play="flood" aria-selected="' + (selPlay === "flood") + '">Flood</button>' +
+          '<button type="button" class="rb-play-tab" role="tab" data-rb-play="ebb" aria-selected="' + (selPlay === "ebb") + '">Ebb</button></div>' +
+          '<p class="rb-play-text" role="tabpanel" data-rb-play-text>' + esc(activePlayText) + "</p>" +
+          (slackTextNote ? '<p class="rb-play-meta"><b>Slack:</b> ' + esc(slackTextNote) + "</p>" : "") +
+          (spec.verificationStatus ? '<p class="rb-play-meta">Source status: ' + esc(String(spec.verificationStatus).replace(/_/g, " ")) + (spec.asOf ? " · read " + esc(spec.asOf) : "") + "</p>" : "") +
+          "</div>", false) +
+        renderFold("NOAA tide & current", '<div data-slot="curves" data-slot-num="8"><div data-rb-curves>' + buildCurvesHTML(spec, localValid, tideInfo, tNow) + "</div></div>", false) +
+        renderFold("Conditions & hazards", holeCondHazBody, false) +
+        renderFold("Rules & agency links", holeRulesLinksBody, false) +
+        renderFold("In the Field Book", '<div data-slot="book-chips" data-slot-num="7">' + buildBookChips(spec) + "</div>", false) +
+        footprint +
+        "</section>";
+      var holeFooterA = '<section class="rb-slot" data-slot="footer" data-slot-num="12">' +
+        slotSources +
+        '<p class="rb-safe">Planning only — not for navigation. <a href="' + WDFW_REGS + '" target="_blank" rel="noopener noreferrer">Check WDFW rules and seasons before you go ↗</a></p>' +
+        '<div class="sp" hidden></div><div class="wxcard" hidden></div><div class="cr-strip" hidden></div>' +
+        "</section>";
+      return '<div class="rb-card rb-a" data-recon-a="1" data-recon-brief="hole" data-rb-layout="12-slot" data-rb-place-id="' + esc(placeId) +
+        '" role="region" aria-label="Recon Card · ' + esc(spec.name) + '">' +
+        slot1 + '<div class="rb-body">' +
+        holeWarnings + slot2 + holeMedia + holeFactsA + holeAccessA + slot3 + renderCondCtaA() + holeActsA + readingLink(reading) + holeDetailsA + holeFooterA +
+        "</div></div>";
+    }
+
     return '<div class="rb-card" data-recon-brief="hole" data-rb-layout="12-slot" data-rb-place-id="' + esc(placeId) +
       '" role="region" aria-label="Recon Card · ' + esc(spec.name) + '">' +
       slot1 + '<div class="rb-body">' +
@@ -1209,8 +1504,10 @@
     var hasWp = loadWaypoints().some(function (w) { return sameWaypoint(w, spec); });
     var ddm = formatDDM(+spec.lat, +spec.lon);
 
+    var reconA = isReconA();
+    var tNowR = nowMs();
     var reading = readingFor(spec);
-    var header = renderHeading(spec, kindLabel, reading, false);
+    var header = reconA ? renderHeadingA(spec, kindLabel, tNowR, false) : renderHeading(spec, kindLabel, reading, false);
 
     var inland = isInland(kind, spec), beach = kind === "beach";
     if (inland) {
@@ -1343,13 +1640,13 @@
     var recon = spec.recon || null;
     var slotRecon = "";
     var cautions = [];
-    var facts = (recon && recon.facts || []).slice(0, 3).filter(function (fact) {
+    var facts = (recon && recon.facts || []).slice(0, reconA ? 6 : 3).filter(function (fact) {
       if (inland && fact && saltRow(fact.k + " " + fact.v)) return false;
-      if (!dirBtn || !fact || fact.k !== "Caution" || !fact.v) return true;
+      if (!(dirBtn || reconA) || !fact || fact.k !== "Caution" || !fact.v) return true;
       if (cautions.indexOf(fact.v) < 0) cautions.push(fact.v);
       return false;
     });
-    if (recon && (recon.plate || facts.length || recon.playbookHtml || recon.photo || (recon.subHoles && recon.subHoles.length))) {
+    if (recon && (recon.plate || facts.length || recon.playbookHtml || (!reconA && recon.photo) || (recon.subHoles && recon.subHoles.length))) {
       var plateSvg = recon.plate ? depthPlateSVG(recon.plate) : "";
       var reconFolds = "";
       if (facts.length) reconFolds += inland ? renderList(facts) : renderFold("Place notes (" + facts.length + ")", renderList(facts), false);
@@ -1363,7 +1660,7 @@
             return '<button type="button" class="rb-pill" data-rb-hole="' + esc(sh.id) + '">' + esc(sh.name) + "</button>";
           }).join("") + "</div>", false);
       }
-      if (recon.photo && safeURL(recon.photo.url)) {
+      if (!reconA && recon.photo && safeURL(recon.photo.url)) {
         var ph = recon.photo;
         reconFolds += renderFold("Site photo",
           '<figure class="rb-photo"><img class="ld-img" src="' + esc(ph.url) + '" alt="' + esc(ph.alt || "Photo of " + spec.name) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' +
@@ -1451,6 +1748,95 @@
     var placeId = spec.id || (kind + ":" + spec.name);
     var camping = kind === "lake" && window.SalishLakeTrips && window.SalishLakeTrips.camping
       ? window.SalishLakeTrips.camping(String(spec.id || "").replace(/^water:/, "")) : "";
+
+    if (reconA) {
+      var pinnedBannerA = banner && !bannerRepeatsCheck
+        ? '<div class="rb-banner' + (banner.closed ? " closed" : "") + '" role="status"><b>' + esc(banner.title) + "</b>" + esc(banner.text) + "</div>"
+        : "";
+      var pinnedCautionA = cautions.map(function (text) {
+        return (pinnedBannerA && banner.text === text) ? "" :
+          '<div class="rb-banner" role="note"><b>Caution</b>' + esc(text) + "</div>";
+      }).join("");
+      var warningsA = '<div class="rb-a-warnings" data-rb-warnings="1">' +
+        emergHtml + rulesWarnFallback + pinnedBannerA + pinnedCautionA + accessNoteHtml + (beach ? (spec.beachChecks || "") : "") +
+        '<div class="rb-a-alerts" data-rb-alerts-slot="1" hidden></div></div>';
+      var tier1A = '<div class="rb-tier1" data-recon-tier1>' +
+        (metaHtml ? '<p class="rb-meta">' + metaHtml + "</p>" : "") +
+        (answer ? '<p class="rb-answer' + (restricted ? " closed" : inland && spec.answerTone === "active" ? "" : spec.answerTone ? " " + esc(spec.answerTone) : "") + '" data-rb-answer>' + esc(answer) + "</p>" : "") +
+        "</div>";
+      var mediaA = renderReconAMedia(spec, kindLabel, ddm);
+      var decisionFacts = buildDecisionFactsA(facts, when.facilities, spec.ada, inland);
+      var decisionFactKeys = {};
+      decisionFacts.forEach(function (f) { decisionFactKeys[String(f.k || "").toLowerCase()] = 1; });
+      var extraFactsA = facts.filter(function (f) { return f && f.k && !decisionFactKeys[String(f.k).toLowerCase()]; });
+      var slotReconA = "";
+      if (recon && (recon.plate || extraFactsA.length || recon.playbookHtml || (recon.band && window.SalishDepth) || (recon.subHoles && recon.subHoles.length))) {
+        var plateSvgA = recon.plate ? depthPlateSVG(recon.plate) : "";
+        var reconFoldsA = "";
+        if (plateSvgA) reconFoldsA += renderFold(inland ? "Depth profile" : "Ramp / depth diagram", plateSvgA, false);
+        if (extraFactsA.length) reconFoldsA += renderFold("More site notes (" + extraFactsA.length + ")", renderList(extraFactsA), false);
+        if (recon.playbookHtml) reconFoldsA += renderFold("Tide playbook", recon.playbookHtml, false);
+        if (recon.band && window.SalishDepth) {
+          reconFoldsA += '<div class="rb-acts"><button type="button" class="rb-btn" data-rb-band="' + esc(recon.band[0] + "," + recon.band[1]) + '">Show ' + esc(recon.band[0] + "–" + recon.band[1] + " ft") + " on map</button></div>";
+        }
+        if (recon.subHoles && recon.subHoles.length) {
+          reconFoldsA += renderFold("Sub-holes (" + recon.subHoles.length + ")",
+            '<div class="rb-pills" style="margin:4px 0 8px">' + recon.subHoles.map(function (sh) {
+              return '<button type="button" class="rb-pill" data-rb-hole="' + esc(sh.id) + '">' + esc(sh.name) + "</button>";
+            }).join("") + "</div>", false);
+        }
+        if (reconFoldsA) {
+          slotReconA = '<section class="rb-slot" data-slot="' + (inland ? "water-notes" : "recon") + '">' +
+            '<p class="rb-tag">' + (inland ? "Water notes" : "Site notes") + "</p>" + reconFoldsA + "</section>";
+        }
+      }
+      var factsGridA = decisionFacts.length
+        ? '<section class="rb-slot rb-a-facts-sec" data-slot="facts"><p class="rb-tag">Key facts</p><div class="rb-facts-grid rb-a-facts">' +
+          decisionFacts.map(function (f) {
+            return '<div class="rb-fact"><b>' + esc(f.k) + "</b><span>" + esc(f.v) + "</span></div>";
+          }).join("") + "</div></section>"
+        : "";
+      var markerNoteA = "";
+      if (facility) {
+        markerNoteA = '<div class="rb-facility" role="note" data-rb-address>' +
+          "<b>" + esc(facility.landmark || "Fishing access") + "</b>" +
+          "<p>" + esc(facility.name) + "</p><p>" + esc(facility.address) + "</p>" +
+          '<a href="' + esc(facility.source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(facility.source.title) + " ↗</a>" +
+          '<a href="https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(facility.address) +
+          '" target="_blank" rel="noopener noreferrer">Look up the park address ↗</a>' +
+          "<p>Driving entrance coordinates unverified. The map marker shows the lake center.</p></div>";
+      } else if (inland) {
+        markerNoteA = '<p class="rb-meta" role="note">' + (dirBtn
+          ? 'Access point <a class="rb-link" href="' + esc(route.source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(route.source.title) + "</a>. Waypoints use the water marker."
+          : "The map marker locates the water. No public access point is verified here.") + "</p>";
+      }
+      var accessBlockA = renderAccessBlockA(spec, facility, markerNoteA);
+      var actionsA = '<div class="rb-acts">' +
+        '<button type="button" class="rb-btn' + (hasWp ? " on" : "") + '" data-rb-wp="1" aria-pressed="' + hasWp + '">' + (hasWp ? "✓ Waypoint" : "+ Waypoint") + "</button>" +
+        (ddm ? '<button type="button" class="rb-btn" data-rb-ddm="1" aria-label="Copy public coordinates" disabled>Copy location</button>' : "") +
+        dirBtn +
+        "</div>" +
+        '<div data-rb-wp-error role="alert" aria-atomic="true"></div>' +
+        '<p class="rb-fb" data-rb-fb role="status" hidden></p>';
+      var agencyLinksA = links.length
+        ? '<div class="rb-links">' + links.map(function (l) {
+          return '<a class="rb-link" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + " ↗</a>";
+        }).join("") + "</div>"
+        : "";
+      var slotWhenA = (whenFolds || agencyLinksA)
+        ? '<section class="rb-slot" data-slot="when"><p class="rb-tag">Rules &amp; details' + (when.passBadge ? "<span>" + esc(when.passBadge) + "</span>" : "") + "</p>" +
+          agencyLinksA + whenFolds + "</section>"
+        : "";
+      var detailsWrapA = (slotReconA || slotStocked || camping || slotWhenA)
+        ? '<div class="rb-a-details" data-slot="details">' + slotReconA + slotStocked + camping + slotWhenA + "</div>"
+        : "";
+      return '<div class="rb-card rb-a" data-recon-a="1" data-recon-brief="' + esc(kind) + '" data-rb-place-id="' + esc(placeId) +
+        '" role="region" aria-label="Recon Card · ' + esc(spec.name) + '">' + header +
+        '<div class="rb-body">' +
+        warningsA + tier1A + mediaA + factsGridA + accessBlockA + slotNow + slotFish + renderCondCtaA() + actionsA + readingLink(reading) + detailsWrapA + slotSources + safety +
+        "</div></div>";
+    }
+
     var body = inland
       ? checks + emergHtml + rulesWarnFallback + (bannerHtml ? slotWhen : "") + actions + slotNow + tier1 + slotRecon + slotStocked + readingLink(reading) + slotFish + camping + (bannerHtml ? "" : slotWhen)
       : tier1 + slotFish + checks + emergHtml + rulesWarnFallback + actions + slotNow + readingLink(reading) + slotRecon + slotStocked + slotWhen;
@@ -1772,6 +2158,58 @@
     root.setAttribute("data-rb-water", cardWater);
     cardEl.setAttribute("data-rb-place-id", placeId);
     cardEl.setAttribute("data-rb-token", token);
+    if (isReconA()) registerReconADate(cardEl, root, token);
+    // Hide failed USGS footprint imagery cleanly (CSP-safe, zero broken icon).
+    var fpImg = root.querySelector ? root.querySelector(".rb-footprint img") : null;
+    if (fpImg) {
+      var onFpErr = function () {
+        if (cardEl.getAttribute && cardEl.getAttribute("data-rb-token") !== token) return;
+        fpImg.hidden = true;
+        if (fpImg.setAttribute) fpImg.setAttribute("data-img-error", "1");
+        if (fpImg.parentNode && fpImg.parentNode.setAttribute) {
+          fpImg.parentNode.setAttribute("data-media-state", "fallback");
+        }
+      };
+      fpImg.onerror = onFpErr;
+      if (typeof fpImg.addEventListener === "function") fpImg.addEventListener("error", onFpErr);
+    }
+    // Recon-A verified feature photo lifecycle (HYDRATE_SEQ token + CLS=0 fallback).
+    var mediaImg = root.querySelector ? root.querySelector("[data-rb-media-img]") : null;
+    if (mediaImg) {
+      var mediaBox = (typeof mediaImg.closest === "function" && mediaImg.closest(".rb-a-media")) ||
+        (root.querySelector && root.querySelector(".rb-a-media")) || mediaImg.parentNode;
+      if (mediaBox && mediaBox.setAttribute) mediaBox.setAttribute("data-rb-media-token", token);
+      if (mediaImg.setAttribute) mediaImg.setAttribute("data-rb-media-token", token);
+      var mediaSettled = false;
+      var isSameMediaToken = function () {
+        if (cardEl.getAttribute && cardEl.getAttribute("data-rb-token") !== token) return false;
+        if (root.getAttribute && root.getAttribute("data-rb-token") !== token) return false;
+        if (mediaBox && mediaBox.getAttribute && mediaBox.getAttribute("data-rb-media-token") !== token) return false;
+        if (cardEl.querySelector && cardEl.querySelector("[data-recon-brief]") && cardEl.querySelector("[data-recon-brief]") !== root) return false;
+        return true;
+      };
+      var onMediaReady = function () {
+        if (mediaSettled || !isSameMediaToken()) return;
+        mediaSettled = true;
+        if (mediaBox && mediaBox.setAttribute) mediaBox.setAttribute("data-media-state", "ready");
+      };
+      var onMediaError = function () {
+        if (mediaSettled || !isSameMediaToken()) return;
+        mediaSettled = true;
+        mediaImg.hidden = true;
+        if (mediaBox && mediaBox.setAttribute) mediaBox.setAttribute("data-media-state", "fallback");
+      };
+      mediaImg.onload = onMediaReady;
+      mediaImg.onerror = onMediaError;
+      if (typeof mediaImg.addEventListener === "function") {
+        mediaImg.addEventListener("load", onMediaReady);
+        mediaImg.addEventListener("error", onMediaError);
+      }
+      if (mediaImg.complete === true && typeof mediaImg.naturalWidth === "number") {
+        if (mediaImg.naturalWidth > 0) onMediaReady();
+        else onMediaError();
+      }
+    }
     var fb = root.querySelector("[data-rb-fb]");
     var guard = window.SalishPublicShare;
     var shareAction = root.querySelector("[data-rb-share]");
@@ -1823,6 +2261,13 @@
       var closeBtn = e.target.closest(".x");
       if (closeBtn) {
         clearDepthBand();
+        return;
+      }
+      var condBtn = e.target.closest("[data-rb-open-conditions]");
+      if (condBtn) {
+        if (window.SalishReconA && typeof window.SalishReconA.openConditions === "function") {
+          window.SalishReconA.openConditions(buildAnchorCtx(spec, placeId));
+        }
         return;
       }
       var playTab = e.target.closest("[data-rb-play]");
@@ -1974,6 +2419,8 @@
     depthPlateSVG: depthPlateSVG,
     tier1WordCount: tier1WordCount,
     waypoints: loadWaypoints,
-    isInland: isInland
+    isInland: isInland,
+    isReconA: isReconA,
+    isEligibleFeaturePhoto: isEligibleFeaturePhoto
   };
 })();

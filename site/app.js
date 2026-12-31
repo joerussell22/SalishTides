@@ -6,6 +6,267 @@
 // predictions. Data files are relative (./data/...) for GitHub Pages.
 (function () {
   "use strict";
+  // ST29-RECON-01-BUILD-A: minimal reversible preview flag latch (?recon_preview=a, default OFF).
+  var reconASavedState = null, reconALastAnchor = null, reconAClosingCond = false;
+  function reconAIsOn() {
+    try {
+      if (typeof window !== "undefined" && window.__ST_RECON_A) return true;
+      if (typeof document !== "undefined" && document.documentElement &&
+          typeof document.documentElement.getAttribute === "function" &&
+          document.documentElement.getAttribute("data-st-recon-a") === "1") return true;
+    } catch (e) {}
+    return false;
+  }
+  (function initReconAFlag() {
+    var on = false;
+    try {
+      on = (typeof location !== "undefined" && typeof URLSearchParams === "function" &&
+        new URLSearchParams(location.search || "").get("recon_preview") === "a");
+    } catch (e) { on = false; }
+    if (!on) return;
+    try { if (typeof window !== "undefined") window.__ST_RECON_A = true; } catch (e) {}
+    try {
+      if (typeof document !== "undefined" && document.documentElement &&
+          typeof document.documentElement.setAttribute === "function") {
+        document.documentElement.setAttribute("data-st-recon-a", "1");
+      }
+    } catch (e) {}
+  })();
+  function reconASanitizeAnchor(ctx) {
+    if (!ctx || typeof ctx !== "object") return null;
+    if (ctx.isPrivate) {
+      return { kind: "private", id: "private", name: "", waterType: "private", isPrivate: true, lat: null, lon: null };
+    }
+    var wt = ctx.waterType === "lake" || ctx.waterType === "river" || ctx.waterType === "salt" ? ctx.waterType : "salt";
+    var rawId = typeof ctx.id === "string" && ctx.id ? ctx.id : "";
+    if (rawId && (wt === "lake" || wt === "river")) rawId = rawId.replace(/^water:/, "");
+    var out = {
+      kind: typeof ctx.kind === "string" && ctx.kind ? ctx.kind : "spot",
+      id: rawId,
+      name: typeof ctx.name === "string" ? ctx.name.trim() : "",
+      waterType: wt,
+      lat: typeof ctx.lat === "number" && Number.isFinite(ctx.lat) ? ctx.lat : null,
+      lon: typeof ctx.lon === "number" && Number.isFinite(ctx.lon) ? ctx.lon : null,
+      isPrivate: false
+    };
+    if (ctx.unmapped === true) out.unmapped = true;
+    if (typeof ctx.stationId === "string" && ctx.stationId) out.stationId = ctx.stationId;
+    if (typeof ctx.marineArea === "string" && ctx.marineArea) out.marineArea = ctx.marineArea;
+    return out;
+  }
+  function reconACardEl() {
+    return (typeof card !== "undefined" && card) ||
+      (typeof document !== "undefined" && typeof document.getElementById === "function" ? document.getElementById("card") : null);
+  }
+  function reconACondMode(cardOpen) {
+    var w = typeof window !== "undefined" && Number.isFinite(window.innerWidth) ? window.innerWidth : 0;
+    return (w >= 1280 && !!cardOpen) ? "both" : "conditions";
+  }
+  function reconASetCondMode(mode) {
+    try {
+      if (typeof document !== "undefined" && document.documentElement &&
+          typeof document.documentElement.setAttribute === "function") {
+        document.documentElement.setAttribute("data-st-cond-mode", mode);
+      }
+    } catch (e) {}
+  }
+  function reconAOpenConditions(anchorCtx) {
+    if (!reconAIsOn()) return false;
+    var condPanel = typeof document !== "undefined" && typeof document.getElementById === "function" ? document.getElementById("stCondPanel") : null;
+    var ae = typeof document !== "undefined" ? document.activeElement : null;
+    var focusInCond = !!(condPanel && ae && typeof condPanel.contains === "function" && condPanel.contains(ae));
+    var cardEl = reconACardEl();
+    var isCardOpen = !!(cardEl && !cardEl.hidden && cardEl.classList &&
+      (cardEl.classList.contains("open") || (cardEl.dataset && cardEl.dataset.opening === "1")));
+    var wlSheet = typeof document !== "undefined" && typeof document.querySelector === "function"
+      ? document.querySelector("#waters .wl-sheet") : null;
+    var isWlSheetOpen = !!(wlSheet && !wlSheet.hidden);
+    if (!focusInCond || !reconASavedState) {
+      var cardScroll = cardEl && typeof cardEl.querySelector === "function" ? cardEl.querySelector(".card-scroll") : null;
+      reconASavedState = {
+        focusEl: ae || null,
+        scrollTop: cardScroll ? (cardScroll.scrollTop || 0) : (cardEl ? (cardEl.scrollTop || 0) : 0),
+        spotRef: typeof activeCardRef !== "undefined" ? activeCardRef : null,
+        cardOpen: isCardOpen,
+        wlSheetEl: isWlSheetOpen ? wlSheet : null,
+        wlSheetOpen: isWlSheetOpen,
+        wlSheetScrollTop: isWlSheetOpen ? (wlSheet.scrollTop || 0) : 0
+      };
+    }
+    reconASetCondMode(reconACondMode(reconASavedState.cardOpen));
+    var safeAnchor = anchorCtx ? reconASanitizeAnchor(anchorCtx) : null;
+    if (safeAnchor) reconALastAnchor = safeAnchor;
+    if (typeof window !== "undefined" && window.SalishConditionsA && typeof window.SalishConditionsA.open === "function") {
+      try { window.SalishConditionsA.open(safeAnchor || reconALastAnchor || undefined); } catch (e) {}
+    }
+    var condPill = typeof document !== "undefined" && typeof document.getElementById === "function" ? document.getElementById("stCondPill") : null;
+    if (condPill && typeof condPill.setAttribute === "function") condPill.setAttribute("aria-expanded", "true");
+    condPanel = typeof document !== "undefined" && typeof document.getElementById === "function" ? document.getElementById("stCondPanel") : condPanel;
+    if (condPanel) {
+      var heading = (typeof condPanel.querySelector === "function" &&
+        condPanel.querySelector("h2, h3, [data-st-cond-heading], .st-cond-title")) || condPanel;
+      if (heading && typeof heading.focus === "function") {
+        if (typeof heading.getAttribute === "function" && heading.getAttribute("tabindex") == null &&
+            typeof heading.setAttribute === "function") {
+          heading.setAttribute("tabindex", "-1");
+        }
+        try { heading.focus({ preventScroll: true }); } catch (e) { try { heading.focus(); } catch (e2) {} }
+      }
+    }
+    return true;
+  }
+  function reconACloseConditions(restoreSpot) {
+    if (!reconAIsOn() || reconAClosingCond) return false;
+    reconAClosingCond = true;
+    try {
+      if (typeof window !== "undefined" && window.SalishConditionsA && typeof window.SalishConditionsA.close === "function") {
+        try { window.SalishConditionsA.close(); } catch (e) {}
+      }
+      var condPanel = typeof document !== "undefined" && typeof document.getElementById === "function" ? document.getElementById("stCondPanel") : null;
+      var wasFocusedInCond = !!(condPanel && typeof document !== "undefined" && document.activeElement &&
+        typeof condPanel.contains === "function" && condPanel.contains(document.activeElement));
+      if (condPanel) {
+        condPanel.hidden = true;
+        if (condPanel.classList) condPanel.classList.remove("open");
+      }
+      var condPill = typeof document !== "undefined" && typeof document.getElementById === "function" ? document.getElementById("stCondPill") : null;
+      if (condPill && typeof condPill.setAttribute === "function") condPill.setAttribute("aria-expanded", "false");
+      reconASetCondMode("recon");
+      var saved = reconASavedState;
+      reconASavedState = null;
+      if (restoreSpot && saved && saved.cardOpen) {
+        var cardEl = reconACardEl();
+        if (cardEl) {
+          cardEl.hidden = false;
+          if (cardEl.classList) cardEl.classList.add("open");
+          var cardScroll = typeof cardEl.querySelector === "function" ? cardEl.querySelector(".card-scroll") : null;
+          if (cardScroll) cardScroll.scrollTop = saved.scrollTop || 0;
+          else cardEl.scrollTop = saved.scrollTop || 0;
+          var focusTarget = null;
+          if (saved.focusEl && saved.focusEl.isConnected && typeof saved.focusEl.focus === "function") {
+            focusTarget = saved.focusEl;
+          } else if (typeof cardEl.querySelector === "function") {
+            focusTarget = cardEl.querySelector("[data-rb-open-conditions]") ||
+              cardEl.querySelector(".card-ctrls .x") || cardEl.querySelector(".x");
+          }
+          if (focusTarget && typeof focusTarget.focus === "function") {
+            try { focusTarget.focus({ preventScroll: true }); } catch (e) { try { focusTarget.focus(); } catch (e2) {} }
+          }
+        }
+      } else if (restoreSpot && saved && saved.wlSheetOpen) {
+        var wlEl = (saved.wlSheetEl && saved.wlSheetEl.isConnected) ? saved.wlSheetEl
+          : (typeof document !== "undefined" && typeof document.querySelector === "function" ? document.querySelector("#waters .wl-sheet") : null);
+        if (wlEl) {
+          wlEl.hidden = false;
+          wlEl.scrollTop = saved.wlSheetScrollTop || 0;
+          var wlFocus = null;
+          if (saved.focusEl && saved.focusEl.isConnected && typeof saved.focusEl.focus === "function") {
+            wlFocus = saved.focusEl;
+          } else if (typeof wlEl.querySelector === "function") {
+            wlFocus = wlEl.querySelector("[data-rb-open-conditions]") || wlEl.querySelector(".ws-close") || wlEl.querySelector(".x");
+          }
+          if (wlFocus && typeof wlFocus.focus === "function") {
+            try { wlFocus.focus({ preventScroll: true }); } catch (e) { try { wlFocus.focus(); } catch (e2) {} }
+          }
+        }
+      } else if (restoreSpot && saved && saved.focusEl && saved.focusEl.isConnected && typeof saved.focusEl.focus === "function") {
+        try { saved.focusEl.focus({ preventScroll: true }); } catch (e) { try { saved.focusEl.focus(); } catch (e2) {} }
+      } else if (wasFocusedInCond && condPill && condPill.isConnected && typeof condPill.focus === "function") {
+        try { condPill.focus({ preventScroll: true }); } catch (e) { try { condPill.focus(); } catch (e2) {} }
+      }
+      return true;
+    } finally {
+      reconAClosingCond = false;
+    }
+  }
+  function reconAUseMapCenter() {
+    if (!reconAIsOn()) return null;
+    var lat = 47.80, lon = -122.46;
+    try {
+      var m = (typeof map !== "undefined" && map) || (typeof window !== "undefined" && window.SalishMap);
+      if (m && typeof m.getCenter === "function") {
+        var c = m.getCenter();
+        if (c && typeof c.wrap === "function") c = c.wrap();
+        if (c && Number.isFinite(c.lat) && Number.isFinite(c.lng)) {
+          lat = c.lat;
+          lon = c.lng;
+        }
+      }
+    } catch (e) {}
+    var centerWaterType = "salt";
+    try {
+      var sh = typeof window !== "undefined" ? window.SalishHome : null;
+      if ((sh && (sh.inland === true || sh.marine === false)) || lon > -121.0) {
+        centerWaterType = "lake";
+      }
+    } catch (e) {}
+    var ctx = { kind: "center", id: "map-center", name: "Map center", waterType: centerWaterType, lat: lat, lon: lon, isPrivate: false };
+    reconALastAnchor = ctx;
+    if (typeof window !== "undefined" && window.SalishConditionsA && typeof window.SalishConditionsA.setAnchor === "function") {
+      try { window.SalishConditionsA.setAnchor(ctx); } catch (e) {}
+    }
+    return ctx;
+  }
+  function reconANotifySpot(anchorCtx) {
+    if (!reconAIsOn() || !anchorCtx) return false;
+    var safe = reconASanitizeAnchor(anchorCtx);
+    if (!safe) return false;
+    reconALastAnchor = safe;
+    if (typeof window !== "undefined" && window.SalishConditionsA && typeof window.SalishConditionsA.setAnchor === "function") {
+      try { window.SalishConditionsA.setAnchor(safe); } catch (e) {}
+    }
+    return true;
+  }
+  function reconAOnSpotOpened() {
+    if (!reconAIsOn()) return;
+    var condPanel = typeof document !== "undefined" && typeof document.getElementById === "function" ? document.getElementById("stCondPanel") : null;
+    if (!condPanel || condPanel.hidden) return;
+    var w = typeof window !== "undefined" && Number.isFinite(window.innerWidth) ? window.innerWidth : 0;
+    if (w >= 1280) {
+      if (!reconASavedState) reconASavedState = { focusEl: null, scrollTop: 0, spotRef: typeof activeCardRef !== "undefined" ? activeCardRef : null, cardOpen: true };
+      else reconASavedState.cardOpen = true;
+      reconASetCondMode("both");
+    } else {
+      reconACloseConditions(false);
+    }
+  }
+  function reconAOnSpotClosed() {
+    if (!reconAIsOn()) return;
+    var condPanel = typeof document !== "undefined" && typeof document.getElementById === "function" ? document.getElementById("stCondPanel") : null;
+    var condOpen = !!(condPanel && !condPanel.hidden);
+    if (reconASavedState) reconASavedState.cardOpen = false;
+    if (condOpen) {
+      reconASetCondMode("conditions");
+      if (!reconALastAnchor || reconALastAnchor.kind !== "center") {
+        reconAUseMapCenter();
+      }
+    }
+  }
+  if (typeof window !== "undefined") {
+    window.SalishReconA = {
+      isOn: reconAIsOn,
+      openConditions: reconAOpenConditions,
+      closeConditions: reconACloseConditions,
+      useMapCenter: reconAUseMapCenter,
+      notifySpot: reconANotifySpot,
+      getAnchor: function () { return reconALastAnchor; },
+      getSavedState: function () { return reconASavedState; },
+      onSpotOpened: reconAOnSpotOpened,
+      onSpotClosed: reconAOnSpotClosed
+    };
+    window.SalishGetPreds = function () { return typeof predData !== "undefined" ? predData : null; };
+    if (reconAIsOn() && typeof window.addEventListener === "function") {
+      window.addEventListener("resize", function () {
+        if (!reconAIsOn()) return;
+        var condPanel = typeof document !== "undefined" && typeof document.getElementById === "function" ? document.getElementById("stCondPanel") : null;
+        if (!condPanel || condPanel.hidden) return;
+        var cardEl = reconACardEl();
+        var cardOpen = !!(reconASavedState && reconASavedState.cardOpen) ||
+          !!(cardEl && !cardEl.hidden && cardEl.classList && cardEl.classList.contains("open"));
+        reconASetCondMode(reconACondMode(cardOpen));
+      });
+    }
+  }
   var COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
   var CHART_EXPORT = "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer/export";
   // Quiet chart (issue #63 + design audit R4): NOAA's ECDIS display categories 1
@@ -4049,7 +4310,8 @@
   function isCardOpenOrOpening() {
     if (!card || card.hidden || cardLifecycleState === "closing") return false;
     return !!(cardLifecycleState === "opening" || cardLifecycleState === "open" ||
-      card.classList.contains("open") || cardOpenRaf1 != null || cardOpenRaf2 != null);
+      card.classList.contains("open") || (card.dataset && card.dataset.opening === "1") ||
+      cardOpenRaf1 != null || cardOpenRaf2 != null);
   }
   if (typeof window !== "undefined") {
     window.SalishCardLifecycle = {
@@ -4155,6 +4417,7 @@
     }
     if (cardLngLat && activeCardRef) paintHome();
     cardSnap = "half";
+    if (card && card.dataset) card.dataset.opening = "1";
     mountCardChrome(html);
     card.hidden = false;
     setCardLifecycle(card.classList && typeof card.classList.contains === "function" && card.classList.contains("open") ? "open" : "opening", animToken);
@@ -4168,6 +4431,7 @@
         if (animToken !== cardAnimToken) return;
         card.classList.add("open");
         setCardLifecycle("open", animToken);
+        if (card && card.dataset) delete card.dataset.opening;
       });
     });
     var sc = card.querySelector(".card-scroll");
@@ -4203,6 +4467,53 @@
       if (typeof cardIsMarine === "boolean") cardDetail.isMarine = cardIsMarine;
       try { window.dispatchEvent(new CustomEvent("salish:card", { detail: cardDetail })); } catch (e) { /* old browser */ }
     } // weather.js
+    if (window.SalishReconA && typeof window.SalishReconA.isOn === "function" && window.SalishReconA.isOn()) {
+      if (typeof window.SalishReconA.onSpotOpened === "function") window.SalishReconA.onSpotOpened();
+      var rIsPriv = !!(opts && opts.isPrivate) || !!(card && typeof card.querySelector === "function" && card.querySelector(".wp-top"));
+      if (rIsPriv) {
+        window.SalishReconA.notifySpot({ kind: "private", id: "private", name: "", waterType: "private", isPrivate: true, lat: null, lon: null });
+      } else {
+        var rKind = (activeCardRef && activeCardRef.kind) || (nextLakeTrip ? "water" : "spot");
+        var rRb = card && typeof card.querySelector === "function" ? card.querySelector(".rb-card[data-rb-place-id]") : null;
+        var rId = (activeCardRef && activeCardRef.id) || nextLakeTrip || (rRb && rRb.getAttribute && rRb.getAttribute("data-rb-place-id")) || "";
+        var rBareId = rId ? String(rId).replace(/^water:/, "") : "";
+        var rH = card && typeof card.querySelector === "function"
+          ? (card.querySelector(".rb-htitle h3") || card.querySelector(".lt-trip h2") || card.querySelector(".coast-plan h2") || card.querySelector(".hd h3") || card.querySelector("h2") || card.querySelector("h3"))
+          : null;
+        var rName = (opts && typeof opts.name === "string" && opts.name.trim()) || (rH && rH.textContent ? rH.textContent.trim() : "") || rBareId || rId;
+        var rIsLt = !!(nextLakeTrip || (card && typeof card.querySelector === "function" && card.querySelector(".lt-trip")));
+        var rWt = "salt";
+        if (opts && (opts.waterType === "lake" || opts.waterType === "river" || opts.waterType === "salt")) {
+          rWt = opts.waterType;
+        } else if (rIsLt) {
+          rWt = "lake";
+        } else if (rKind === "water" || (opts && opts.isMarine === false) ||
+            (opts && opts.placeCtx && opts.placeCtx.water === "fresh") ||
+            (typeof cardIsMarine === "boolean" && cardIsMarine === false)) {
+          var rWRec = (rBareId && window.SalishWaters && typeof window.SalishWaters.byId === "function") ? window.SalishWaters.byId(rBareId) : null;
+          if (rWRec && rWRec.type === "river") rWt = "river";
+          else if (rWRec && rWRec.type) rWt = "lake";
+          else {
+            var rSub = card && typeof card.querySelector === "function" ? card.querySelector(".rb-sub, .rb-eyebrow, .sub") : null;
+            var rProbe = rName + " " + (rSub && rSub.textContent ? rSub.textContent : "");
+            rWt = (/\b(river|creek|fork|slough)\b/i.test(rProbe) && !/\b(lake|reservoir|pond|potholes)\b/i.test(rName)) ? "river" : "lake";
+          }
+        } else if (rKind === "hole" || rKind === "place" || rKind === "station" || rKind === "wind") {
+          rWt = "salt";
+        }
+        var rFinalId = (rKind === "water" || rWt === "lake" || rWt === "river") ? rBareId : rId;
+        window.SalishReconA.notifySpot({
+          kind: rKind,
+          id: rFinalId || (rName ? rName.toLowerCase().replace(/[^a-z0-9]+/g, "-") : "spot"),
+          name: rName,
+          waterType: rWt,
+          lat: cardLngLat ? cardLngLat.lat : null,
+          lon: cardLngLat ? cardLngLat.lng : null,
+          isPrivate: false,
+          stationId: rKind === "station" ? rId : undefined
+        });
+      }
+    }
     // Restore the usable viewport too. An unpadded center sits under the
     // half-height card on phones. Leave the visitor's pan and zoom intact.
     if (cardLngLat && tappedHole) {
@@ -4227,6 +4538,7 @@
     clearCardAsync();
     setCardLifecycle("closing", animToken);
     if (typeof chopSeq !== "undefined") chopSeq++;
+    if (card && card.dataset) delete card.dataset.opening;
     activePlaceCtx = null;
     delete window.__stPendingPlaceCtx;
     var prevLakeTrip = null;
@@ -4258,6 +4570,10 @@
       activeCardRef = null;
     }
     try { window.dispatchEvent(new Event("salish:card-close")); } catch (e) { /* old browser */ }
+    if (window.SalishReconA && typeof window.SalishReconA.isOn === "function" && window.SalishReconA.isOn() &&
+        typeof window.SalishReconA.onSpotClosed === "function") {
+      window.SalishReconA.onSpotClosed();
+    }
     tappedHole = false;
     var ret = cardTrigger;
     cardTrigger = null;
@@ -4303,6 +4619,14 @@
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
+    if (window.SalishReconA && typeof window.SalishReconA.isOn === "function" && window.SalishReconA.isOn()) {
+      var cp = typeof document !== "undefined" && typeof document.getElementById === "function" ? document.getElementById("stCondPanel") : null;
+      if (cp && !cp.hidden) {
+        if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+        window.SalishReconA.closeConditions(true);
+        return;
+      }
+    }
     if (isCardOpenOrOpening()) { closeCard(); return; }
     if (panel && !panel.hidden) { setLayersOpen(false, true); btn.focus({ preventScroll: true }); return; }
     if (!phone() && sheet && sheet.classList.contains("desk-open")) { setDeskHot(false); if (hotToggle) hotToggle.focus({ preventScroll: true }); }

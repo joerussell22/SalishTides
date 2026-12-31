@@ -1203,7 +1203,11 @@
     evalOpts.useContext = true;
     var dateInfo = resolveTripDate(spec, evalOpts);
     evalOpts.targetDate = dateInfo.ok ? dateInfo.date : (dateInfo.reason === "missing_date" ? "" : "__invalid__");
-    return evaluate(targetFromReconSpec(spec), resolvedFeed, evalOpts);
+    var res = evaluate(targetFromReconSpec(spec), resolvedFeed, evalOpts);
+    if (spec && (isInlandKind(spec.kind) || isInlandKind(spec.waterType) || isInlandKind(spec.water_type) || spec.is_marine === false)) {
+      res.inland = true;
+    }
+    return res;
   }
 
   function renderBannerHTML(result) {
@@ -1245,7 +1249,17 @@
     return html;
   }
 
-  function reconSummary(result, offline) {
+  function isInlandTarget(res, specOrOpts) {
+    if (res && (res.inland === true || isInlandKind(res.kind) || isInlandKind(res.targetKind))) return true;
+    if (typeof specOrOpts === "string") return isInlandKind(specOrOpts);
+    if (specOrOpts && typeof specOrOpts === "object") {
+      if (specOrOpts.inland === true || specOrOpts.is_marine === false) return true;
+      if (isInlandKind(specOrOpts.kind) || isInlandKind(specOrOpts.waterType) || isInlandKind(specOrOpts.water_type)) return true;
+    }
+    return false;
+  }
+
+  function reconSummary(result, offline, specOrOpts) {
     var res = result || {}, active = res.active || [], scheduled = res.scheduled || [];
     var dateUnverified = isDateUnverifiedReason(res.reason);
     var chip = offline ? "Offline" : active.length ? "Active" : scheduled.length ? "Scheduled" : "Check";
@@ -1257,7 +1271,8 @@
       notes.push("Dates unverified · " + res.unresolved[0].title);
     if (res.coverageWarning && res.coverageWarning !== DATE_UNVERIFIED_COPY) notes.push(res.coverageWarning);
     if (res.status === "unavailable") notes.push("WDFW notices unavailable.");
-    notes.push(offline ? "Offline — check NWS directly" : "Check NWS marine forecast");
+    var inland = isInlandTarget(res, specOrOpts);
+    notes.push(offline ? "Offline — check NWS directly" : (inland ? "Check local NWS forecast" : "Check NWS marine forecast"));
     return {
       chip: chip, alert: notes.join(" · "),
       date: dateUnverified
@@ -1446,16 +1461,54 @@
     return a.replace(/\s{2,}/g, " ").replace(/\s+\u00b7\s+$/g, "").trim();
   }
 
+  function resolveCardHost(rootEl) {
+    if (!rootEl) return null;
+    if (rootEl.id === "card") return rootEl;
+    if (typeof rootEl.closest === "function") {
+      var found = rootEl.closest("#card");
+      if (found) return found;
+    }
+    if (rootEl.parentNode && rootEl.parentNode.id === "card") return rootEl.parentNode;
+    return null;
+  }
+
+  function isOpeningCardHost(rootEl, cardEl) {
+    if (!cardEl || cardEl.hidden || cardEl.isConnected === false) return false;
+    var opening = (cardEl.dataset && cardEl.dataset.opening === "1") ||
+      (typeof cardEl.getAttribute === "function" && cardEl.getAttribute("data-opening") === "1");
+    if (!opening) return false;
+    if (cardEl !== rootEl && typeof cardEl.contains === "function" && !cardEl.contains(rootEl)) return false;
+    if (typeof cardEl.getAttribute === "function" && typeof rootEl.getAttribute === "function") {
+      var cTok = cardEl.getAttribute("data-rb-token");
+      var rTok = rootEl.getAttribute("data-rb-token");
+      if (cTok && rTok && cTok !== rTok) return false;
+      var cPid = cardEl.getAttribute("data-rb-place-id");
+      var rPid = rootEl.getAttribute("data-rb-place-id");
+      if (cPid && rPid && cPid !== rPid) return false;
+    }
+    return true;
+  }
+
   function isCardCurrent(b) {
     if (!b || !b.rootEl || b.rootEl.isConnected === false) return false;
-    if (!b.host || b.host.isConnected === false) return false;
+    if (b.host && b.host.isConnected === false) return false;
     var container = typeof b.rootEl.closest === "function" ? b.rootEl.closest("#card") : null;
     if (container) {
       if (container.hidden || container.isConnected === false) return false;
       var cState = typeof container.getAttribute === "function" ? container.getAttribute("data-card-state") : null;
       if (cState != null && cState !== "" && cState !== "opening" && cState !== "open") return false;
     }
-    if (typeof b.isStillCurrent === "function" && !b.isStillCurrent()) return false;
+    var cardEl = b.cardEl || resolveCardHost(b.rootEl);
+    if (typeof b.isStillCurrent === "function") {
+      if (b.isStillCurrent()) return true;
+      return !!(cardEl && isOpeningCardHost(b.rootEl, cardEl));
+    }
+    if (cardEl && cardEl !== container) {
+      if (cardEl.hidden || cardEl.isConnected === false) return false;
+      if (cardEl.classList && typeof cardEl.classList.contains === "function") {
+        if (!cardEl.classList.contains("open") && !isOpeningCardHost(b.rootEl, cardEl)) return false;
+      }
+    }
     return true;
   }
 
@@ -1486,7 +1539,7 @@
     }
     var nextHtml = renderBannerHTML(res);
     if (b.host.innerHTML !== nextHtml) b.host.innerHTML = nextHtml;
-    var summary = reconSummary(res, isOffline);
+    var summary = reconSummary(res, isOffline, b.spec);
     var chip = b.rootEl.querySelector("[data-rb-rules-chip]");
     var alert = b.rootEl.querySelector("[data-rb-cond-alert]");
     var date = b.rootEl.querySelector("[data-rb-rules-date]");
@@ -1504,9 +1557,28 @@
       if (isInlandKind(b.spec.kind)) {
         var specClosed = !!(b.spec.answerTone === "closed" || (b.spec.when && b.spec.when.banner && b.spec.when.banner.closed));
         var restricted = specClosed || res.status === "active_rule" || res.status === "unavailable";
-        var nextInland = res.status === "unavailable"
-          ? UNAVAILABLE_COPY
-          : (restricted ? "Restriction noted. Verify this reach with WDFW." : "Check local WDFW rules before fishing.");
+        var curInland = ans.textContent || "";
+        if (!b.baseAnswer && curInland && curInland !== UNAVAILABLE_COPY && curInland !== UNVERIFIED_COPY &&
+            curInland !== ACTIVE_COPY && curInland !== SCHEDULED_COPY &&
+            curInland !== "Restriction noted. Verify this reach with WDFW." &&
+            curInland !== "Check local WDFW rules before fishing.") {
+          b.baseAnswer = curInland;
+        }
+        var nextInland;
+        if (res.status === "unavailable") {
+          nextInland = UNAVAILABLE_COPY;
+        } else if (restricted) {
+          nextInland = "Restriction noted. Verify this reach with WDFW.";
+        } else if (res.status === "unverified") {
+          var preserved = b.baseAnswer || curInland;
+          if (preserved && !(res.suppressOpen && suppressesOpenText(preserved))) {
+            nextInland = preserved;
+          } else {
+            nextInland = "Check local WDFW rules before fishing.";
+          }
+        } else {
+          nextInland = "Check local WDFW rules before fishing.";
+        }
         if (ans.textContent !== nextInland) ans.textContent = nextInland;
         if (ans.classList && typeof ans.classList.toggle === "function") ans.classList.toggle("closed", restricted);
       } else if (res.suppressOpen) {
@@ -1647,6 +1719,7 @@
     }
     var binding = {
       rootEl: rootEl,
+      cardEl: resolveCardHost(rootEl),
       host: host,
       ans: ans,
       baseAnswer: baseAnswer,

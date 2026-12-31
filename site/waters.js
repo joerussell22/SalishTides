@@ -779,11 +779,20 @@
     });
   }
   if (window.SalishTime && window.SalishTime.onChange) window.SalishTime.onChange(refreshWaterTime);
+  function isReconA() {
+    if (window.SalishReconA && typeof window.SalishReconA.isOn === "function") return !!window.SalishReconA.isOn();
+    return !!window.__ST_RECON_A;
+  }
   function openSheet(id, runId) {
     var w = byId(id);
     if (!w) return;
     if (!panel) build();
     var sheet = panel.querySelector(".wl-sheet");
+    var reconA = isReconA();
+    if (reconA) {
+      if (sheet.setAttribute) sheet.setAttribute("data-recon-a", "1");
+      sheet.hidden = false;
+    }
     var spec = waterReconSpec(w, { inSheet: true, runId: runId });
     sheet.innerHTML = window.SalishRecon ? window.SalishRecon.render(spec) : '<button type="button" class="rc-x rs-close ws-close" aria-label="Close ' + esc(w.name) + '">×</button><h3>' + esc(w.name) + "</h3>" + calendarHTML(w);
     if (window.SalishRecon) window.SalishRecon.wire(sheet, spec);
@@ -791,6 +800,17 @@
     if (h3) h3.id = "wsTitle";
     sheet.hidden = false;
     sheet.scrollTop = 0;
+    if (reconA && window.SalishReconA && typeof window.SalishReconA.notifySpot === "function") {
+      window.SalishReconA.notifySpot({
+        kind: "water",
+        id: w.id,
+        name: w.name,
+        waterType: w.type === "river" ? "river" : "lake",
+        lat: w.lat,
+        lon: w.lon,
+        unmapped: w.lat == null
+      });
+    }
     requestAnimationFrame(function () { sheet.classList.add("open"); panel.classList.add("sheeted"); });
     var closeBtn = sheet.querySelector(".ws-close, .x");
     if (closeBtn) closeBtn.focus({ preventScroll: true });
@@ -798,6 +818,9 @@
   function closeSheet() {
     var sheet = panel && panel.querySelector(".wl-sheet");
     if (!sheet || sheet.hidden) return false;
+    if (sheet.removeAttribute && (sheet.hasAttribute ? sheet.hasAttribute("data-recon-a") : isReconA())) {
+      sheet.removeAttribute("data-recon-a");
+    }
     sheet.classList.remove("open"); panel.classList.remove("sheeted");
     setTimeout(function () { if (!sheet.classList.contains("open")) sheet.hidden = true; }, 320);
     return true;
@@ -823,9 +846,19 @@
       : (document.getElementById("layersBtn") || document.getElementById("runsBtn"));
     if (ret && ret.focus) ret.focus({ preventScroll: true });
   }
-  // Escape closes the sheet, then the panel, before runs.js sees it.
+  // Escape closes Conditions (if open), then the sheet, then the panel, before runs.js sees it.
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape" || !panel || panel.hidden) return;
+    if (isReconA()) {
+      var cp = document.getElementById && document.getElementById("stCondPanel");
+      if (cp && !cp.hidden) {
+        if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+        if (window.SalishReconA && typeof window.SalishReconA.closeConditions === "function") {
+          window.SalishReconA.closeConditions(true);
+        }
+        return;
+      }
+    }
     e.stopImmediatePropagation();
     if (!closeSheet()) close();
   }, true);
@@ -1261,7 +1294,185 @@
   }
   if (window.SalishFetch) window.SalishFetch.whenDetails(loadDetails);
   else loadDetails();
+  // ---- COUNTY-31: Clickable WA County Polygons + Matching Labels (strictly Recon A ON only; zero OFF side effects) ----
+  var countyMounted = false, countyData = null, countyByGeoid = Object.create(null), countyLabels = Object.create(null);
+  var selectedCountyGeoid = null, countyReturnEl = null;
+  var COUNTY_PIN_LAYERS = [
+    "hs-hit", "hs-sub-hit", "hs-dot", "hs-pt", "hs-cl", "hs-area",
+    "pl-launch-hit", "pl-pier-hit", "pl-beach-hit", "pl-launch", "pl-pier", "pl-beach",
+    "st-hit", "st-dot", "st-cluster", "sh-fill"
+  ];
+  function countyThemeColors() {
+    var dark = document.documentElement && document.documentElement.dataset && document.documentElement.dataset.theme === "dark";
+    return dark
+      ? { line: "rgba(186,214,207,0.42)", fill: "rgba(34,211,238,0.03)", selFill: "rgba(34,211,238,0.18)", selLine: "#22D3EE" }
+      : { line: "rgba(27,43,39,0.34)", fill: "rgba(22,81,69,0.03)", selFill: "rgba(22,81,69,0.16)", selLine: "#165145" };
+  }
+  function syncCountyHighlight(map) {
+    if (!map || !map.getLayer) return;
+    var geoid = selectedCountyGeoid || "";
+    try {
+      if (map.getLayer("st-recon-counties-sel")) map.setFilter("st-recon-counties-sel", ["==", ["get", "geoid"], geoid]);
+      if (map.getLayer("st-recon-counties-sel-line")) map.setFilter("st-recon-counties-sel-line", ["==", ["get", "geoid"], geoid]);
+    } catch (e) {}
+    Object.keys(countyLabels).forEach(function (g) {
+      var btn = countyLabels[g];
+      if (btn) btn.setAttribute("aria-pressed", String(g === geoid));
+    });
+  }
+  function buildCountyCardHtml(feat) {
+    var p = feat.properties || {};
+    var name = p.name || "Washington";
+    var label = p.label || (name + " County");
+    var geoid = p.geoid || "";
+    var matchWaters = (data && Array.isArray(data.waters) ? data.waters : []).filter(function (w) {
+      var c = String(w.county || w.region || "").toLowerCase();
+      return c && c.indexOf(name.toLowerCase()) >= 0;
+    });
+    var waterList = matchWaters.length
+      ? '<ul class="st-county-waters">' + matchWaters.slice(0, 8).map(function (w) {
+          return '<li><button type="button" class="rb-btn st-county-wgo" data-county-water="' + esc(w.id) + '">' + esc(w.name) + '</button></li>';
+        }).join("") + "</ul>"
+      : '<p class="rb-a-fact-v">Browse lakes, rivers, and coastal access in ' + esc(label) + ' using the map pins or Search.</p>';
+    return '<div class="rb-card rb-a st-county-card" data-recon-a="1" data-county-geoid="' + esc(geoid) + '" data-rb-place-id="county:' + esc(geoid) + '">' +
+      '<div class="rb-a-head"><p class="rb-a-eyebrow">WASHINGTON COUNTY · STATE 53 · GEOID ' + esc(geoid) + '</p>' +
+      '<div class="rb-htitle rb-a-title-row"><h3>' + esc(label) + ', WA</h3></div></div>' +
+      '<div class="rb-a-facts"><dl class="rb-facts-grid">' +
+      '<div><dt>Jurisdiction</dt><dd class="rb-a-fact-v">' + esc(label) + ', Washington</dd></div>' +
+      '<div><dt>Census GEOID</dt><dd class="rb-a-fact-v">' + esc(geoid) + '</dd></div>' +
+      '<div><dt>Tracked waters</dt><dd class="rb-a-fact-v">' + (matchWaters.length ? (matchWaters.length + ' listed in guide') : 'See map pins &amp; WDFW') + '</dd></div>' +
+      '</dl></div>' +
+      '<div class="rb-a-cta"><button type="button" class="rb-a-cond-btn" data-rb-open-conditions="1"><span>View local conditions</span><span aria-hidden="true">→</span></button></div>' +
+      '<section class="st-county-sec"><h4>Guide waters in ' + esc(label) + '</h4>' + waterList + '</section>' +
+      '<div class="rb-acts"><a class="rb-btn" href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW regulations ↗</a></div>' +
+      '<p class="st-county-src">County boundaries: US Census Bureau TIGERweb Generalized_ACS2025/State_County/MapServer/11 (Public Domain).</p>' +
+      '</div>';
+  }
+  function selectReconCounty(geoid, triggerEl) {
+    if (!window.SalishReconA || !window.SalishReconA.isOn || !window.SalishReconA.isOn()) return false;
+    var feat = countyByGeoid[String(geoid || "")];
+    if (!feat || !window.SalishOpenCard) return false;
+    var p = feat.properties || {};
+    selectedCountyGeoid = p.geoid;
+    countyReturnEl = (triggerEl && triggerEl.focus) ? triggerEl : (countyLabels[p.geoid] || null);
+    syncCountyHighlight(window.SalishMap);
+    var cent = Array.isArray(p.centroid) && p.centroid.length >= 2 ? p.centroid : [-120.5, 47.4];
+    var html = buildCountyCardHtml(feat);
+    window.SalishOpenCard(html, cent, {
+      isMarine: false,
+      preserveCamera: true,
+      name: p.label || (p.name + " County"),
+      waterType: "lake",
+      ref: { kind: "county", id: p.geoid }
+    });
+    var card = document.getElementById("card");
+    if (card) {
+      card.querySelectorAll(".st-county-wgo").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var wid = b.getAttribute("data-county-water");
+          if (wid && window.SalishWaters && window.SalishWaters.openCard) window.SalishWaters.openCard(wid, false);
+        });
+      });
+    }
+    return true;
+  }
+  function mountReconACounties(map) {
+    if (countyMounted || !map || !window.SalishReconA || !window.SalishReconA.isOn || !window.SalishReconA.isOn()) return;
+    countyMounted = true;
+    var req = window.fetchOnce ? window.fetchOnce("./data/wa_counties.geojson") : fetch("./data/wa_counties.geojson").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    req.then(function (gj) {
+      if (!gj || !Array.isArray(gj.features) || !window.SalishReconA || !window.SalishReconA.isOn()) return;
+      countyData = gj;
+      gj.features.forEach(function (f) {
+        if (f && f.properties && f.properties.geoid) countyByGeoid[f.properties.geoid] = f;
+      });
+      var pal = countyThemeColors();
+      if (!map.getSource("st-recon-counties")) {
+        map.addSource("st-recon-counties", { type: "geojson", data: gj, attribution: "Counties: US Census Bureau TIGERweb" });
+      }
+      var beforeId = ["hs-area", "hs-hit", "pl-launch-hit", "st-dot", "ma-line"].find(function (id) { return !!map.getLayer(id); });
+      if (!map.getLayer("st-recon-counties-fill")) {
+        map.addLayer({ id: "st-recon-counties-fill", type: "fill", source: "st-recon-counties", paint: { "fill-color": pal.fill, "fill-opacity": 1 } }, beforeId);
+      }
+      if (!map.getLayer("st-recon-counties-sel")) {
+        map.addLayer({ id: "st-recon-counties-sel", type: "fill", source: "st-recon-counties", filter: ["==", ["get", "geoid"], ""], paint: { "fill-color": pal.selFill, "fill-opacity": 1 } }, beforeId);
+      }
+      if (!map.getLayer("st-recon-counties-line")) {
+        map.addLayer({ id: "st-recon-counties-line", type: "line", source: "st-recon-counties", paint: { "line-color": pal.line, "line-width": 1.1 } }, beforeId);
+      }
+      if (!map.getLayer("st-recon-counties-sel-line")) {
+        map.addLayer({ id: "st-recon-counties-sel-line", type: "line", source: "st-recon-counties", filter: ["==", ["get", "geoid"], ""], paint: { "line-color": pal.selLine, "line-width": 2.4 } }, beforeId);
+      }
+      // Matching clickable + keyboard-accessible county labels at verified interior points (z-index below fishing markers)
+      gj.features.forEach(function (f) {
+        var p = f.properties || {};
+        if (!p.geoid || !Array.isArray(p.centroid) || p.centroid.length < 2) return;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "st-county-label";
+        b.textContent = p.name;
+        b.setAttribute("data-county-geoid", p.geoid);
+        b.setAttribute("data-county-name", p.name);
+        b.setAttribute("aria-label", (p.label || (p.name + " County")) + " fishing area");
+        b.setAttribute("aria-pressed", "false");
+        b.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          selectReconCounty(p.geoid, b);
+        });
+        new maplibregl.Marker({ element: b, anchor: "center" }).setLngLat(p.centroid).addTo(map);
+        countyLabels[p.geoid] = b;
+      });
+      // Polygon shape click: real marker/pin taps ALWAYS take priority over county polygons!
+      map.on("click", function (e) {
+        if (!window.SalishReconA || !window.SalishReconA.isOn()) return;
+        var origTarget = e && e.originalEvent && e.originalEvent.target;
+        if (origTarget && origTarget.closest && origTarget.closest(".mk, .wpill, .lt-pin, .coast-pin, .maplibregl-marker:not(.st-county-label), .maplibregl-ctrl, #card, #layers, #sheet")) return;
+        var activePinLayers = COUNTY_PIN_LAYERS.filter(function (id) { return !!map.getLayer(id); });
+        if (activePinLayers.length && map.queryRenderedFeatures(e.point, { layers: activePinLayers }).length > 0) return;
+        if (!map.getLayer("st-recon-counties-fill")) return;
+        var hits = map.queryRenderedFeatures(e.point, { layers: ["st-recon-counties-fill"] });
+        if (!hits || !hits.length) return;
+        var geoid = hits[0].properties && hits[0].properties.geoid;
+        if (geoid) selectReconCounty(geoid, countyLabels[geoid] || null);
+      });
+      window.addEventListener("salish:theme", function () {
+        var np = countyThemeColors();
+        try {
+          if (map.getLayer("st-recon-counties-fill")) map.setPaintProperty("st-recon-counties-fill", "fill-color", np.fill);
+          if (map.getLayer("st-recon-counties-line")) map.setPaintProperty("st-recon-counties-line", "line-color", np.line);
+          if (map.getLayer("st-recon-counties-sel")) map.setPaintProperty("st-recon-counties-sel", "fill-color", np.selFill);
+          if (map.getLayer("st-recon-counties-sel-line")) map.setPaintProperty("st-recon-counties-sel-line", "line-color", np.selLine);
+        } catch (e) {}
+      });
+      window.addEventListener("salish:card-close", function () {
+        if (!selectedCountyGeoid) return;
+        var ret = countyReturnEl;
+        selectedCountyGeoid = null;
+        countyReturnEl = null;
+        syncCountyHighlight(map);
+        if (ret && ret.focus && document.body.contains(ret) && ret.offsetParent !== null) {
+          setTimeout(function () { try { ret.focus({ preventScroll: true }); } catch (e) {} }, 0);
+        }
+      });
+      window.SalishReconCounties = {
+        ready: true,
+        count: gj.features.length,
+        selectCounty: selectReconCounty,
+        getSelected: function () { return selectedCountyGeoid; },
+        clear: function () { selectedCountyGeoid = null; syncCountyHighlight(map); }
+      };
+      if (window.SalishReconA) {
+        window.SalishReconA.selectCounty = selectReconCounty;
+        window.SalishReconA.getSelectedCounty = function () { return selectedCountyGeoid; };
+      }
+      window.dispatchEvent(new CustomEvent("salish:recon-counties-ready", { detail: { count: gj.features.length } }));
+    }).catch(function () {});
+  }
+
   function start() {
+    if (window.SalishMap && window.SalishReconA && window.SalishReconA.isOn && window.SalishReconA.isOn()) {
+      mountReconACounties(window.SalishMap);
+    }
     var box = document.getElementById("wLayer");
     if (!box || !box.checked || box.disabled) return;
     loadWaters();
@@ -1273,6 +1484,11 @@
   }
   if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(start);
   else if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
+  window.addEventListener("salish:engine", function () {
+    if (window.SalishMap && window.SalishReconA && window.SalishReconA.isOn && window.SalishReconA.isOn()) {
+      mountReconACounties(window.SalishMap);
+    }
+  });
 
   window.SalishWaters = {
     ready: ready, open: open, close: close,
