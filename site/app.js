@@ -2885,75 +2885,11 @@
   function mountMap() {
     if (mapBooted) return;
     mapBooted = true;
-    addCoastPorts();
-    if (tripPoints) {
-      tripPoints.mount(map, function (html, point, extra) {
-        openCard(html, [point.lon, point.lat], {
-          isMarine: false,
-          preserveCamera: true,
-          lakeTripId: point.id,
-          lakePlaceCtx: extra && extra.placeCtx,
-          fromPop: !!(extra && extra.fromPop)
-        });
-      });
-      var savedLakeId = null;
-      try { savedLakeId = history.state && typeof history.state.stLakeTrip === "string" ? history.state.stLakeTrip : null; } catch (e) {}
-      if (savedLakeId && tripPoints.find(savedLakeId) && !activeCardRef &&
-          !(opening && (!intent.current(opening) || opening.request))) {
-        tripPoints.open(savedLakeId, { preserveCamera: !!camera });
-      } else if (openingLake && !openingLake.cancelled() && !activeCardRef &&
-          !(opening && (!intent.current(opening) || opening.request))) {
-        tripPoints.open(openingLake.id, { preserveCamera: !!camera });
-      }
-    }
-    if (window.SalishLand) window.SalishLand.start(map);
+    var sp31Start = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    // SPEED-31: Nonblocking style.load handoff — unlock base, pan, search, and pins immediately
+    // before scheduling secondary overlays and chrome on subsequent frames (100% visual parity).
     var omt = map.getSource("openmaptiles");
     if (omt && omt.tiles && omt.tiles.length) landTileTpl = omt.tiles[0];
-    // Only mount opt-in raster sources if already checked or ?raster=1; default boot stays minimal & fast.
-    var satRadio = document.querySelector('input[name="base"][value="sat"]');
-    var rasterBox = document.querySelector('input[data-layer="rasterBase"]');
-    satOn = RASTER_PARAM || !!(satRadio && satRadio.checked) || !!(rasterBox && rasterBox.checked);
-    basemapMode = satOn ? "raster" : "vector";
-    if (satOn) ensureSat();
-    if (rasterBox) rasterBox.checked = satOn;
-    var chartBox = document.querySelector('input[data-layer="chart"]');
-    if (chartBox && chartBox.checked) ensureChart();
-    var placeNamesBox = document.querySelector('input[data-layer="placeNames"]');
-    if (placeNamesBox && !placeNamesBox.checked) setPlaceNamesVisible(false);
-    // Roads stay ON by default (DESIGN.md §25.1) on the existing openmaptiles source (0 extra sources);
-    // defer layer attach until after first idle when on map base to keep TTI fast.
-    if (roadsOn) {
-      if (satOn) setRoadsVisible(true, false);
-      else if (window.requestIdleCallback) window.requestIdleCallback(function () { if (roadsOn) setRoadsVisible(true, false); }, { timeout: 600 });
-      else setTimeout(function () { if (roadsOn) setRoadsVisible(true, false); }, 150);
-    }
-    if (window.SalishDepth) window.SalishDepth.add(map); // registers lazily; never calls addSource until active/idle
-    syncWaterMask();
-    applyUnifiedMarkerStyles(true);
-    mountRegionJump();
-    mountMapTools();
-    mountTimeScrubber();
-    renderDepthLegend();
-    map.on("sourcedata", function (e) {
-      if (!e || !e.sourceId) return;
-      if (e.sourceId === "hs-pts" || e.sourceId === "pl-launch" || e.sourceId === "pl-pier" || e.sourceId === "pl-beach") {
-        applyUnifiedMarkerStyles(false);
-      }
-      if (e.sourceId === "sat" && e.tile && e.tile.state === "errored" && basemapMode === "raster" && window.SalishStart) {
-        // Offline/error fallback keeps vector water/land underneath visible cleanly.
-        try { map.setLayoutProperty("water", "visibility", "visible"); } catch (err) {}
-      }
-    });
-    window.addEventListener("salish:theme", function () { applyUnifiedMarkerStyles(true); renderDepthLegend(); });
-    window.addEventListener("salish:depth-legend", renderDepthLegend);
-    window.addEventListener("salish:timechange", function () {
-      if (typeof showMoon === "function") showMoon();
-      if (predData) {
-        Object.keys(currentEls).forEach(paintMarker);
-        paintHome();
-        refreshCurrentCard();
-      }
-    });
     window.SalishEngineReady = true;
     var state = window.SalishStart && window.SalishStart.engine(map);
     if (state) {
@@ -2976,6 +2912,91 @@
       window.dispatchEvent(new Event("salish:ready"));
     }
     window.dispatchEvent(new Event("salish:engine"));
+    var sp31Handoff = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+    window.__salishSpeed31 = {
+      tMountStart: +sp31Start.toFixed(2),
+      tHandoffDone: +sp31Handoff.toFixed(2),
+      handoffSyncMs: +(sp31Handoff - sp31Start).toFixed(2),
+      tOverlaysDone: null
+    };
+
+    var deferFrame = typeof requestAnimationFrame === "function"
+      ? function (fn) { requestAnimationFrame(function () { setTimeout(fn, 0); }); }
+      : function (fn) { setTimeout(fn, 0); };
+
+    deferFrame(function mountDeferredOverlays() {
+      addCoastPorts();
+      if (tripPoints) {
+        tripPoints.mount(map, function (html, point, extra) {
+          openCard(html, [point.lon, point.lat], {
+            isMarine: false,
+            preserveCamera: true,
+            lakeTripId: point.id,
+            lakePlaceCtx: extra && extra.placeCtx,
+            fromPop: !!(extra && extra.fromPop)
+          });
+        });
+        var savedLakeId = null;
+        try { savedLakeId = history.state && typeof history.state.stLakeTrip === "string" ? history.state.stLakeTrip : null; } catch (e) {}
+        if (savedLakeId && tripPoints.find(savedLakeId) && !activeCardRef &&
+            !(opening && (!intent.current(opening) || opening.request))) {
+          tripPoints.open(savedLakeId, { preserveCamera: !!camera });
+        } else if (openingLake && !openingLake.cancelled() && !activeCardRef &&
+            !(opening && (!intent.current(opening) || opening.request))) {
+          tripPoints.open(openingLake.id, { preserveCamera: !!camera });
+        }
+      }
+      if (window.SalishLand) window.SalishLand.start(map);
+      // Only mount opt-in raster sources if already checked or ?raster=1; default boot stays minimal & fast.
+      var satRadio = document.querySelector('input[name="base"][value="sat"]');
+      var rasterBox = document.querySelector('input[data-layer="rasterBase"]');
+      satOn = RASTER_PARAM || !!(satRadio && satRadio.checked) || !!(rasterBox && rasterBox.checked);
+      basemapMode = satOn ? "raster" : "vector";
+      if (satOn) ensureSat();
+      if (rasterBox) rasterBox.checked = satOn;
+      var chartBox = document.querySelector('input[data-layer="chart"]');
+      if (chartBox && chartBox.checked) ensureChart();
+      var placeNamesBox = document.querySelector('input[data-layer="placeNames"]');
+      if (placeNamesBox && !placeNamesBox.checked) setPlaceNamesVisible(false);
+      // Roads stay ON by default (DESIGN.md §25.1) on the existing openmaptiles source (0 extra sources);
+      // defer layer attach until after first idle when on map base to keep TTI fast.
+      if (roadsOn) {
+        if (satOn) setRoadsVisible(true, false);
+        else if (window.requestIdleCallback) window.requestIdleCallback(function () { if (roadsOn) setRoadsVisible(true, false); }, { timeout: 600 });
+        else setTimeout(function () { if (roadsOn) setRoadsVisible(true, false); }, 150);
+      }
+      if (window.SalishDepth) window.SalishDepth.add(map); // registers lazily; never calls addSource until active/idle
+      syncWaterMask();
+      applyUnifiedMarkerStyles(true);
+      mountRegionJump();
+      mountMapTools();
+      mountTimeScrubber();
+      renderDepthLegend();
+      map.on("sourcedata", function (e) {
+        if (!e || !e.sourceId) return;
+        if (e.sourceId === "hs-pts" || e.sourceId === "pl-launch" || e.sourceId === "pl-pier" || e.sourceId === "pl-beach") {
+          applyUnifiedMarkerStyles(false);
+        }
+        if (e.sourceId === "sat" && e.tile && e.tile.state === "errored" && basemapMode === "raster" && window.SalishStart) {
+          // Offline/error fallback keeps vector water/land underneath visible cleanly.
+          try { map.setLayoutProperty("water", "visibility", "visible"); } catch (err) {}
+        }
+      });
+      window.addEventListener("salish:theme", function () { applyUnifiedMarkerStyles(true); renderDepthLegend(); });
+      window.addEventListener("salish:depth-legend", renderDepthLegend);
+      window.addEventListener("salish:timechange", function () {
+        if (typeof showMoon === "function") showMoon();
+        if (predData) {
+          Object.keys(currentEls).forEach(paintMarker);
+          paintHome();
+          refreshCurrentCard();
+        }
+      });
+      if (window.__salishSpeed31) {
+        var sp31Done = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+        window.__salishSpeed31.tOverlaysDone = +sp31Done.toFixed(2);
+      }
+    });
   }
   var tileFailure = false, tilesSeen = false;
   map.on("error", function (e) {
