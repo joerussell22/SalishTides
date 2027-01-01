@@ -26,7 +26,7 @@
   var SRC = "hs-pts", SUB = "hs-sub", SEL = "hs-sel", AREA = "hs-areas";
   var HIT = ["hs-cl", "hs-hit", "hs-sub-hit"];
   var NM = 1852, HOUR = 3600000, SLACK_SOON = 45 * 60000;
-  var data = null, loading = null, byId = {}, openId = null, map = null, layersAdded = false;
+  var data = null, loading = null, byId = {}, map = null, layersAdded = false;
   var MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var SPECIES = { chinook: "Chinook", coho: "Coho", pink: "Pink", chum: "Chum", sockeye: "Sockeye", halibut: "Halibut", lingcod: "Lingcod", rockfish: "Rockfish", flatfish: "Flatfish", squid: "Squid" };
   var STRUCT = { bank: "Bank", shelf: "Shelf", headland_eddy: "Point and back eddy", gravel_bar: "Gravel bar", drop_off: "Drop-off", reef: "Reef", corridor: "Corridor", ridge: "Ridge", rock_pile: "Rock pile" };
@@ -539,7 +539,7 @@
   function runTargets(run) {
     return (data && data.spots || []).map(function (h) { return runTarget(h, run); }).filter(Boolean);
   }
-  var selectionGeneration = 0, fitOnResize = false;
+  var selectionGeneration = 0, fitOnResize = false, openId = null;
   function cancelPendingHole() { ++selectionGeneration; }
   ["salish:card", "salish:card-close", "pagehide", "popstate", "pointerdown"].forEach(function (type) {
     window.addEventListener(type, function () {
