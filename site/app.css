@@ -335,6 +335,7 @@ svg.st-chalk-plate .chalk-fish{stroke:var(--st-pencil-fish);fill:rgba(148,168,15
   body.st-resizing .sheet,body.st-resizing .panel,body.st-resizing .card,body.st-resizing .rc,
   body.st-resizing .maplibregl-ctrl-bottom-left,body.st-resizing .maplibregl-ctrl-bottom-right{transition:none!important}
 }
+@media (min-width:900px) and (max-width:2160px) and (prefers-reduced-motion:no-preference){.card.open.st-quick-in{transition:transform .14s cubic-bezier(.2,.8,.2,1),width .2s cubic-bezier(.2,.8,.2,1)}}
 
 .chart .slackwin{fill:rgba(217,180,74,.14);stroke:rgba(217,180,74,.55);stroke-dasharray:4 3}
 .slackbox{display:flex;flex-direction:column;gap:2px;margin:4px 0 10px;padding:10px 12px;border-radius:14px;background:rgba(95,179,163,.12);border:1px solid rgba(95,179,163,.35)}

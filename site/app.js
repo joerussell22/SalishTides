@@ -4515,18 +4515,27 @@
       if (card && card.dataset) delete card.dataset.opening;
     };
     var reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    cardOpenRaf1 = requestAnimationFrame(function () {
-      cardOpenRaf1 = null;
-      if (animToken !== cardAnimToken) return;
-      if (reducedMotion) {
-        finishOpenCard();
-      } else {
-        cardOpenRaf2 = requestAnimationFrame(function () {
-          cardOpenRaf2 = null;
+    if (opts && opts.immediateDesktopReveal && !phone()) {
+      // Explicit opt-in for desktop hole opening: flush real initial off-screen transform style so the 140ms normal-motion
+      // CSS slide starts on the next paint frame, while reduced-motion reveals on the first paint frame.
+      try { void card.offsetWidth; } catch (e) {}
+      if (!reducedMotion && card && card.classList) card.classList.add("st-quick-in");
+      finishOpenCard();
+    } else {
+      if (card && card.classList) card.classList.remove("st-quick-in");
+      cardOpenRaf1 = requestAnimationFrame(function () {
+        cardOpenRaf1 = null;
+        if (animToken !== cardAnimToken) return;
+        if (reducedMotion) {
           finishOpenCard();
-        });
-      }
-    });
+        } else {
+          cardOpenRaf2 = requestAnimationFrame(function () {
+            cardOpenRaf2 = null;
+            finishOpenCard();
+          });
+        }
+      });
+    }
     var sc = card.querySelector(".card-scroll");
     if (sc) sc.scrollTop = 0;
     var postPaintRef = activeCardRef, postPaintOpts = opts;
@@ -4626,6 +4635,8 @@
         return Number.isFinite(restoredPadding[k]) && restoredPadding[k] >= 0;
       }) && restoredPadding.top + restoredPadding.bottom < window.innerHeight &&
           restoredPadding.left + restoredPadding.right < window.innerWidth) map.setPadding(restoredPadding);
+    } else if (cardLngLat && opts && opts.deferCameraToCaller) {
+      // Caller owns the single post-paint camera transition (e.g. hotspots.js fitBounds or run z12).
     } else if (cardLngLat && opts && opts.preserveCamera) {
       if (!opts.skipMapPadding && !(typeof overviewEaseInFlight !== "undefined" && overviewEaseInFlight)) {
         map.setPadding(cardMapPadding());
@@ -4687,6 +4698,7 @@
     placeArea = null;
     if (typeof setSelectedHole === "function" && typeof selectedHoleId !== "undefined" && selectedHoleId) setSelectedHole(null, null);
     paintHome();
+    if (card && card.classList) card.classList.remove("st-quick-in");
     card.classList.remove("open");
     document.body.classList.remove("card-open", "card-resizing");
     document.body.removeAttribute("data-card-snap");
