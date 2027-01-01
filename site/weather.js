@@ -1058,7 +1058,13 @@
     if (!document.getElementById("wxLieCss")) {
       var css = document.createElement("style");
       css.id = "wxLieCss";
-      css.textContent = ".wxstrip.liefi{height:auto;min-height:44px;flex-wrap:wrap;white-space:normal;border-radius:16px;padding-top:8px;padding-bottom:8px}.wx-lie{flex:1 0 100%;color:var(--muted);font-weight:600;font-size:12px;line-height:1.2;padding:0 4px 1px}";
+      css.textContent = [
+        ".wxstrip.liefi{height:auto;min-height:44px;flex-wrap:wrap;white-space:normal;border-radius:16px;padding-top:8px;padding-bottom:8px}",
+        ".wx-lie{flex:1 0 100%;color:var(--muted);font-weight:600;font-size:12px;line-height:1.2;padding:0 4px 1px}",
+        "@media(min-width:761px){html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip::before{inset:2px 0}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip :is(.wx-warn-off,.wx-warn-full,.wx-advt){font-size:16px;line-height:1.18}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip.liefi:has(.wx-off){grid-template-rows:auto auto;row-gap:1px;padding-top:3px;padding-bottom:3px;height:44px;align-items:center}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip.liefi:has(.wx-off) .wx-warn-off{font-size:16px;line-height:1.12;overflow:visible;text-overflow:clip}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip.liefi:has(.wx-off) .wx-off{font-size:12px;line-height:1.15}}",
+        "@media(max-width:390px){html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip{padding:2px 4px;height:44px;min-height:44px;border-radius:6px;overflow:hidden}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip::before{inset:1px 0;border-radius:6px}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip :is(.wx-warn-off,.wx-warn-short,.wx-advt){font-size:16px;line-height:1.08;white-space:normal}}",
+        "@media(max-width:360px){html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip{padding:2px 0;letter-spacing:-0.035em}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip :is(.wx-warn-off,.wx-warn-short,.wx-advt){font-size:16px;font-weight:400;line-height:1.08;letter-spacing:-0.035em;white-space:normal}}"
+      ].join("");
       document.head.appendChild(css);
     }
     panel = document.createElement("section");

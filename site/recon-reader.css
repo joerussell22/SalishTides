@@ -1797,6 +1797,38 @@ html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-sources, .st-cond-foot) a {
   }
 }
 
+@media (min-width: 761px) {
+  html[data-st-recon-a="1"] body #stModes #wxStrip::before {
+    inset: 2px 0;
+  }
+
+  html[data-st-recon-a="1"] body #stModes #wxStrip :is(.wx-warn-off, .wx-warn-full, .wx-advt) {
+    font-size: 16px;
+    line-height: 1.18;
+  }
+
+  html[data-st-recon-a="1"] body #stModes #wxStrip.liefi:has(.wx-off) {
+    grid-template-rows: auto auto;
+    row-gap: 1px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+    height: 44px;
+    align-items: center;
+  }
+
+  html[data-st-recon-a="1"] body #stModes #wxStrip.liefi:has(.wx-off) .wx-warn-off {
+    font-size: 16px;
+    line-height: 1.12;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  html[data-st-recon-a="1"] body #stModes #wxStrip.liefi:has(.wx-off) .wx-off {
+    font-size: 12px;
+    line-height: 1.15;
+  }
+}
+
 @media (max-width: 360px) {
   html[data-st-recon-a="1"] #stCondPill {
     grid-template-columns: repeat(3, minmax(0, 1fr)) 22px;
