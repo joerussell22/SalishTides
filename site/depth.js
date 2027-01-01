@@ -7,6 +7,8 @@
 (function () {
   "use strict";
   var SRC = "depth", URL = "./tiles/depth_bands.pmtiles";
+  var TILE_REVISION = '__ST_TILE_REVISION__';
+  var USE_MVT_TILESET = /^[0-9a-f]{64}$/.test(TILE_REVISION);
   var DEF = [90, 120];
   var MAJOR_WIDTH = 1.0;
   var MINOR_WIDTH = 0.7;
@@ -116,6 +118,25 @@
       maplibregl.addProtocol("pmtiles", window.__pmtilesProtocol.tile);
     }
     return !!window.__pmtilesProtocol;
+  }
+
+  function sameOrigin() {
+    var loc = (window && window.location) || (typeof location !== "undefined" ? location : null);
+    if (!loc) return "";
+    if (typeof loc.origin === "string" && /^https?:\/\/[^/\s?#@]+$/i.test(loc.origin)) return loc.origin;
+    if (typeof loc.protocol === "string" && /^https?:$/i.test(loc.protocol) && typeof loc.host === "string" && /^[^/\s?#@]+$/.test(loc.host)) {
+      return loc.protocol + "//" + loc.host;
+    }
+    return "";
+  }
+
+  function mvtTileUrl() {
+    var origin = sameOrigin();
+    return origin ? origin + "/tileset/" + TILE_REVISION + "/{z}/{x}/{y}.mvt" : "";
+  }
+
+  function hasTransport() {
+    return USE_MVT_TILESET ? !!mvtTileUrl() : ensureProtocol();
   }
 
   var MAJOR_DEPTHS = ["in", ["get", "depth_ft"], ["literal", [60, 120, 300]]];
@@ -235,18 +256,33 @@
 
   function ensureSource() {
     var map = state.map;
-    if (state.added || !map || !ensureProtocol()) return false;
-    registerDepthArchive();
+    if (state.added || !map) return false;
+    var sourceSpec;
+    if (USE_MVT_TILESET) {
+      var tileUrl = mvtTileUrl();
+      if (!tileUrl) return false;
+      sourceSpec = {
+        type: "vector",
+        tiles: [tileUrl],
+        minzoom: 8,
+        maxzoom: 15,
+        attribution: "Depth bands & contours: NOAA OCS BlueTopo, NOAA ENC shoreline (ft below MLLW)"
+      };
+    } else {
+      if (!ensureProtocol()) return false;
+      registerDepthArchive();
+      sourceSpec = {
+        type: "vector",
+        url: "pmtiles://" + URL,
+        attribution: "Depth bands & contours: NOAA OCS BlueTopo, NOAA ENC shoreline (ft below MLLW)"
+      };
+    }
     state.added = true;
     var light = isLight();
     var ids = map.getStyle().layers.map(function (l) { return l.id; });
     var at = ids.indexOf("chart"), before = at >= 0 && at + 1 < ids.length ? ids[at + 1] :
       (ids.indexOf("landuse_residential") >= 0 ? "landuse_residential" : undefined);
-    map.addSource(SRC, {
-      type: "vector",
-      url: "pmtiles://" + URL,
-      attribution: "Depth bands & contours: NOAA OCS BlueTopo, NOAA ENC shoreline (ft below MLLW)"
-    });
+    map.addSource(SRC, sourceSpec);
     map.addLayer({
       id: "depth-bands",
       type: "fill",
@@ -392,7 +428,7 @@
     state.min = norm.min;
     state.max = norm.max == null ? 99999 : norm.max;
     state.ranges = null;
-    if (state.map && (state.added || ensureProtocol())) {
+    if (state.map && (state.added || hasTransport())) {
       show();
     }
     return true;
@@ -439,7 +475,7 @@
 
   function showTargetFtMLLW(band) {
     var range = targetRangeFtMLLW(band);
-    if (!range || !state.map || (!state.added && !ensureProtocol())) return false;
+    if (!range || !state.map || (!state.added && !hasTransport())) return false;
     state.min = range[0]; state.max = range[1]; state.ranges = null;
     var box = document.querySelector('input[data-layer="bands"]');
     if (box && !box.checked) {
