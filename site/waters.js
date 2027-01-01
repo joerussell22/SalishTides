@@ -1571,11 +1571,11 @@
     var s = document.createElement("style");
     s.id = "stTrollZoneCss";
     s.textContent = [
-      ".st-troll-mk{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:0 10px;border-radius:999px;border:1.5px dashed #8A6A12;background:rgba(243,239,228,.92);color:#142822;font:700 12px/1.1 var(--sans,Inter,system-ui,sans-serif);cursor:pointer;box-shadow:0 1px 4px rgba(14,31,27,.22);white-space:nowrap;z-index:2}",
-      "html[data-theme='dark'] .st-troll-mk{border-color:#D9B44A;background:rgba(14,31,27,.92);color:#F3EFE4}",
+      ".st-troll-mk{position:absolute;top:0;left:0;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;margin:0;border:0;border-radius:999px;background:transparent;cursor:pointer;z-index:2;box-sizing:border-box}",
       ".st-troll-mk:focus-visible{outline:3px solid #D9B44A;outline-offset:2px}",
-      ".st-troll-mk i{width:8px;height:8px;transform:rotate(45deg);background:#C9A441;border:1px solid #8A6A12;flex:none}",
-      "html[data-theme='dark'] .st-troll-mk i{background:#D9B44A;border-color:#F3EFE4}",
+      ".st-troll-mk i{display:block;width:16px;height:16px;border-radius:4px;transform:rotate(45deg);background:rgba(201,164,65,.92);border:2px solid #142822;box-shadow:0 1px 4px rgba(14,31,27,.45);flex:none}",
+      "html[data-theme='dark'] .st-troll-mk i{background:rgba(217,180,74,.94);border-color:#F3EFE4;box-shadow:0 1px 5px rgba(0,0,0,.6)}",
+      ".st-troll-mk:hover i,.st-troll-mk:focus-visible i{transform:rotate(45deg) scale(1.16)}",
       ".st-troll-callout{margin:10px 0 12px;padding:10px 12px;border-radius:10px;border:1.5px dashed #8A6A12;background:rgba(201,164,65,.14);color:var(--ink,#142822);font:500 16px/1.38 var(--sans,Inter,system-ui,sans-serif)}",
       "html[data-theme='dark'] .st-troll-callout{border-color:#D9B44A;background:rgba(217,180,74,.14);color:#F3EFE4}",
       ".st-troll-callout b{display:block;font-weight:700;margin-bottom:3px}",
@@ -1726,13 +1726,16 @@
         b.className = "st-troll-mk";
         b.setAttribute("data-troll-id", p.id || "");
         b.setAttribute("data-spot-id", p.spot_id || "");
-        b.setAttribute("aria-label", (p.name || "Troll zone") + " shelf corridor (planning only)");
-        b.innerHTML = '<i aria-hidden="true"></i><span>' + esc(p.short_name || p.name || "Zone") + "</span>";
+        var mkLabel = (p.name || "Troll zone") + " shelf corridor (planning only)";
+        b.innerHTML = '<i aria-hidden="true"></i>';
         b.addEventListener("click", function (ev) {
           ev.stopPropagation();
           selectTrollZoneByProps(map, p, true);
         });
         new maplibregl.Marker({ element: b, anchor: "center" }).setLngLat(p.centroid).addTo(map);
+        // MapLibre overwrites aria-label to "Map marker" during Marker construction; restore accessible name after addTo().
+        b.setAttribute("aria-label", mkLabel);
+        b.setAttribute("title", mkLabel);
         trollMarkers.push({ props: p, el: b });
       });
       map.on("click", "st-troll-zones-fill", function (e) {

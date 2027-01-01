@@ -1,6 +1,6 @@
 /* Washington Waters Field Book V2.2 — Cover, Spreads 01-07, Salmon ID Field Key, and 6 Core Rigs.
    Mounts cleanly on /book (book.html), /read (read.html), and exports window.SalishCoreRigs for Recon cards.
-   Original label-free inline vector plates + separate HTML callouts; zero held art; zero external commerce. */
+   Label-free inline vector diagrams + separate HTML callouts + direct official agency links; zero held art; zero external commerce. */
 (function () {
   "use strict";
   function esc(s) {
@@ -8,25 +8,65 @@
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  // Physically separate two-setup downrigger diagram (ZERO forked lure lines after one clip).
+  // Top lane: Setup A (bowed wire -> green snubber -> ball TOP eye; 8-12 in REAR FIN EYE tether -> clip; ONE rod line -> shallow spoon).
+  // Bottom lane: Setup B (separate wire -> green snubber -> ball TOP eye; 8-12 in REAR FIN EYE tether -> clip; ONE rod line -> flasher -> leader -> hoochie).
+  var DOWNRIGGER_SEPARATE_SVG =
+    '<svg class="bv22-plate-svg" viewBox="0 0 640 280" role="img" aria-label="Label-free downrigger diagram showing two physically separate non-forking setups: Setup A shallow spoon on one wire, ball top eye snubber, rear fin eye tether, and single clip; Setup B deeper flasher, leader, and hoochie on a separate wire, ball top eye snubber, rear fin eye tether, and single clip">' +
+      '<rect width="640" height="280" fill="#142822"/>' +
+      '<path d="M0 24 Q160 18 320 24 T640 24 L640 280 L0 280 Z" fill="#1E4641"/>' +
+      '<line x1="16" y1="142" x2="624" y2="142" stroke="#D9B44A" stroke-width="1.2" stroke-dasharray="6 5" opacity="0.7"/>' +
+      '<path d="M0 254 Q180 244 360 258 T640 248 L640 280 L0 280 Z" fill="#2A3C35"/>' +
+      // Setup A (Top lane: shallow spoon — single rod line through single release clip)
+      '<path d="M76 24 Q108 66 132 82" fill="none" stroke="#D9B44A" stroke-width="2.8"/>' +
+      '<line x1="132" y1="82" x2="136" y2="96" stroke="#58B37A" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="136" cy="108" r="11" fill="#0E1F1B" stroke="#F3EFE4" stroke-width="2"/>' +
+      '<polygon points="146,104 164,100 164,116 146,112" fill="#0E1F1B" stroke="#F3EFE4" stroke-width="1.5"/>' +
+      '<line x1="164" y1="108" x2="206" y2="108" stroke="#F3EFE4" stroke-width="2" stroke-dasharray="4 3"/>' +
+      '<rect x="206" y="102" width="20" height="12" rx="3" fill="#C9A441" stroke="#142822" stroke-width="1.5"/>' +
+      '<path d="M50 24 Q102 74 216 106" fill="none" stroke="#F3EFE4" stroke-width="1.8" stroke-dasharray="5 3"/>' +
+      '<path d="M226 108 L412 108" fill="none" stroke="#E8C772" stroke-width="2"/>' +
+      '<ellipse cx="446" cy="108" rx="32" ry="9" fill="#E8C772" stroke="#142822" stroke-width="1.5"/>' +
+      '<path d="M478 108 L494 108 C502 108 504 118 494 120" fill="none" stroke="#F3EFE4" stroke-width="2" stroke-linecap="round"/>' +
+      // Setup B (Bottom lane: deeper flasher + leader + hoochie — separate wire, separate clip, single rod line)
+      '<path d="M76 148 Q108 186 132 200" fill="none" stroke="#D9B44A" stroke-width="2.8"/>' +
+      '<line x1="132" y1="200" x2="136" y2="214" stroke="#58B37A" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="136" cy="226" r="11" fill="#0E1F1B" stroke="#F3EFE4" stroke-width="2"/>' +
+      '<polygon points="146,222 164,218 164,234 146,230" fill="#0E1F1B" stroke="#F3EFE4" stroke-width="1.5"/>' +
+      '<line x1="164" y1="226" x2="206" y2="226" stroke="#F3EFE4" stroke-width="2" stroke-dasharray="4 3"/>' +
+      '<rect x="206" y="220" width="20" height="12" rx="3" fill="#C9A441" stroke="#142822" stroke-width="1.5"/>' +
+      '<path d="M50 148 Q102 192 216 224" fill="none" stroke="#F3EFE4" stroke-width="1.8" stroke-dasharray="5 3"/>' +
+      '<path d="M226 226 L342 226" fill="none" stroke="#F3EFE4" stroke-width="1.8"/>' +
+      '<polygon points="342,220 402,212 406,234 344,232" fill="#C9A441" stroke="#142822" stroke-width="1.5"/>' +
+      '<line x1="406" y1="224" x2="494" y2="224" stroke="#F3EFE4" stroke-width="1.6"/>' +
+      '<path d="M494 224 C506 212 528 214 542 224 C528 234 506 236 494 224 Z" fill="#F08A6C" stroke="#F3EFE4" stroke-width="1.3"/>' +
+      '<path d="M542 224 L560 219 M542 224 L562 226 M542 224 L559 231" stroke="#F3EFE4" stroke-width="1.3"/>' +
+    '</svg>';
+
   var CORE_RIGS = [
     {
       id: "downrigger-trolling",
       water: "salt",
-      badge: "Saltwater · Two-Path Boat",
-      title: "Two-Path Downrigger Trolling",
-      summary: "Two clean terminal paths behind the same downrigger ball: Path A shallow spoon (higher, cleaner flutter) vs Path B deeper flasher + leader + hoochie. Bowed wire runs to green snubber on the ball TOP eye; a separate 8–12 in tether runs from the REAR FIN EYE to the release clip.",
-      wac: "WAC 220-311-030 (single factory-barbless hooks in WA Puget Sound salmon waters; verify current emergency rules).",
-      svg: '<svg class="bv22-plate-svg" viewBox="0 0 640 260" role="img" aria-label="Label-free two-path downrigger vector plate showing wire to top eye, separate rear fin eye tether to clip, shallow spoon and deeper flasher hoochie paths"><rect width="640" height="260" fill="#142822"/><path d="M0 36 Q160 28 320 36 T640 36 L640 260 L0 260 Z" fill="#1E4641"/><path d="M0 226 Q180 214 360 232 T640 218 L640 260 L0 260 Z" fill="#2A3C35"/><path d="M88 34 Q122 124 148 166" fill="none" stroke="#D9B44A" stroke-width="3"/><line x1="148" y1="166" x2="152" y2="184" stroke="#58B37A" stroke-width="5" stroke-linecap="round"/><circle cx="152" cy="198" r="13" fill="#0E1F1B" stroke="#F3EFE4" stroke-width="2"/><polygon points="164,194 184,189 184,207 164,202" fill="#0E1F1B" stroke="#F3EFE4" stroke-width="1.6"/><line x1="184" y1="198" x2="226" y2="198" stroke="#F3EFE4" stroke-width="2" stroke-dasharray="4 3"/><rect x="226" y="191" width="22" height="14" rx="3" fill="#C9A441" stroke="#142822" stroke-width="1.5"/><path d="M64 34 Q120 130 236 196" fill="none" stroke="#F3EFE4" stroke-width="1.8" stroke-dasharray="5 3"/><path d="M248 198 Q318 198 370 198" fill="none" stroke="#F3EFE4" stroke-width="1.8"/><polygon points="370,192 430,184 434,206 372,204" fill="#C9A441" stroke="#F3EFE4" stroke-width="1.5"/><line x1="434" y1="196" x2="518" y2="196" stroke="#F3EFE4" stroke-width="1.6"/><path d="M518 196 C530 184 552 186 566 196 C552 206 530 208 518 196 Z" fill="#F08A6C" stroke="#F3EFE4" stroke-width="1.3"/><path d="M566 196 L584 191 M566 196 L586 198 M566 196 L583 203" stroke="#F3EFE4" stroke-width="1.3"/><path d="M248 194 Q320 140 420 130" fill="none" stroke="#E8C772" stroke-width="1.8" stroke-dasharray="6 3"/><ellipse cx="456" cy="128" rx="32" ry="9" fill="#E8C772" stroke="#142822" stroke-width="1.5"/></svg>',
+      badge: "Saltwater · Two Separate Setups",
+      title: "Downrigger Trolling (Shallow Spoon or Deeper Flasher)",
+      summary: "Two physically separate boat setups (one rod line per release clip — never fork two lures from one clip): Setup A runs a shallow fluttering spoon; Setup B runs a deeper 11 in flasher, leader, and hoochie. On each setup, bowed downrigger wire clips via a green snubber to the ball TOP eye, and a separate 8–12 in tether connects the REAR FIN EYE to the release clip.",
+      wac: "WA law: WAC 220-311-030(4) requires single-point barbless hooks for Puget Sound salmon; WAC 220-300-160(4) also accepts filed or pinched barbs. House choice: single factory-barbless hooks for clean release.",
+      wacLinks: [
+        { label: "WAC 220-311-030(4) Puget Sound salmon gear", href: "https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-030" },
+        { label: "WAC 220-300-160(4) barbless hook definition", href: "https://app.leg.wa.gov/WAC/default.aspx?cite=220-300-160" },
+        { label: "WDFW Emergency Rules", href: "https://wdfw.wa.gov/fishing/regulations/emergency-rules" }
+      ],
+      svg: DOWNRIGGER_SEPARATE_SVG,
       callouts: [
-        { k: "1 · Top eye", v: "Bowed downrigger wire -> green snubber -> cannonball TOP eye." },
-        { k: "2 · Rear fin eye", v: "Separate 8–12 in tether from REAR FIN EYE to release clip (prevents tangle)." },
-        { k: "3 · Path A (Shallow)", v: "Rod line through clip -> clean fluttering spoon above deeper gear." },
-        { k: "4 · Path B (Deeper)", v: "Rod line through clip -> 11 in flasher -> 36–44 in leader -> UV hoochie." }
+        { k: "1 · Top eye (wire + snubber)", v: "Bowed downrigger wire -> green shock snubber -> cannonball TOP eye." },
+        { k: "2 · Rear fin eye (tether)", v: "Separate 8–12 in tether from REAR FIN EYE to release clip (prevents line twist)." },
+        { k: "3 · Setup A (Shallow spoon)", v: "One rod line through clip -> clean fluttering spoon (no flasher drag)." },
+        { k: "4 · Setup B (Deeper hoochie)", v: "Separate rod/clip setup -> 11 in flasher -> 36–44 in leader -> UV hoochie." }
       ],
       checklist: [
         "10–15 lb finned cannonball + green snubber",
         "8–12 in rear-fin tether & adjustable release clip",
-        "Single factory-barbless trolling spoons (3.5–4 in)",
+        "Trolling spoons (3.5–4 in) with single-point barbless hooks (house choice: factory-barbless)",
         "11 in flasher + 36–44 in 30–40 lb leader + hoochie",
         "Line-counter reel (remember surface depth vs MLLW chart)"
       ],
@@ -37,46 +77,55 @@
       water: "salt",
       badge: "Saltwater · Shore & Pier",
       title: "Shore / Pier Buzz Bomb",
-      summary: "High-density sonic jig for Puget Sound beaches and public piers. Always slide a rubber bumper bead between the sliding jig body and your knot, rigged to a single factory-barbless hook.",
-      wac: "WAC 220-311-030 (single barbless hook in WA Marine Areas; verify pier-specific WDFW regulations).",
-      svg: '<svg class="bv22-plate-svg" viewBox="0 0 640 220" role="img" aria-label="Label-free Buzz Bomb rig showing main line through inline jig body, rubber bumper bead, and single barbless hook"><rect width="640" height="220" fill="#142822"/><path d="M0 32 Q160 24 320 32 T640 32 L640 220 L0 220 Z" fill="#1E4641"/><line x1="60" y1="110" x2="270" y2="110" stroke="#F3EFE4" stroke-width="2"/><polygon points="270,110 320,88 386,104 386,116 320,132" fill="#D9B44A" stroke="#142822" stroke-width="1.8"/><circle cx="398" cy="110" r="8" fill="#C9573B" stroke="#F3EFE4" stroke-width="1.6"/><path d="M406 110 L458 110 C474 110 480 128 464 134 C452 138 446 128 450 120" fill="none" stroke="#F3EFE4" stroke-width="3" stroke-linecap="round"/><path d="M120 156 Q220 190 320 156 T520 156" fill="none" stroke="#E8C772" stroke-width="1.8" stroke-dasharray="5 4"/></svg>',
+      summary: "High-density sonic jig for Puget Sound beaches and public piers. Always slide a rubber bumper bead between the sliding jig body and your knot, rigged to a single-point barbless hook.",
+      wac: "WA law: WAC 220-311-030(4) requires single-point barbless hooks for Puget Sound salmon; WAC 220-300-160(4) also accepts filed or pinched barbs. House choice: single factory-barbless siwash hook. Verify pier-specific WDFW rules.",
+      wacLinks: [
+        { label: "WAC 220-311-030(4) salmon hook rule", href: "https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-030" },
+        { label: "WAC 220-300-160(4) barbless definition", href: "https://app.leg.wa.gov/WAC/default.aspx?cite=220-300-160" },
+        { label: "WDFW Fishing Regulations", href: "https://wdfw.wa.gov/fishing/regulations" }
+      ],
+      svg: '<svg class="bv22-plate-svg" viewBox="0 0 640 220" role="img" aria-label="Label-free Buzz Bomb rig showing main line through inline jig body, rubber bumper bead, and single-point barbless hook"><rect width="640" height="220" fill="#142822"/><path d="M0 32 Q160 24 320 32 T640 32 L640 220 L0 220 Z" fill="#1E4641"/><line x1="60" y1="110" x2="270" y2="110" stroke="#F3EFE4" stroke-width="2"/><polygon points="270,110 320,88 386,104 386,116 320,132" fill="#D9B44A" stroke="#142822" stroke-width="1.8"/><circle cx="398" cy="110" r="8" fill="#C9573B" stroke="#F3EFE4" stroke-width="1.6"/><path d="M406 110 L458 110 C474 110 480 128 464 134 C452 138 446 128 450 120" fill="none" stroke="#F3EFE4" stroke-width="3" stroke-linecap="round"/><path d="M120 156 Q220 190 320 156 T520 156" fill="none" stroke="#E8C772" stroke-width="1.8" stroke-dasharray="5 4"/></svg>',
       callouts: [
         { k: "1 · Main line / leader", v: "15–20 lb braid to 12–15 lb fluoro leader threaded through jig." },
         { k: "2 · Sliding sonic body", v: "2–3 in Buzz Bomb slides up line on strike so fish cannot use weight as leverage." },
         { k: "3 · Rubber bumper bead", v: "Mandatory soft bead between jig base and knot to prevent cut-offs." },
-        { k: "4 · Single barbless hook", v: "Factory-barbless siwash or octopus hook; cast, sink, lift-and-flutter." }
+        { k: "4 · Single-point barbless hook", v: "Legal: single-point barbless (filed/pinched accepted under WAC 220-300-160(4)). House choice: factory-barbless siwash." }
       ],
       checklist: [
         "8'6\"–9'6\" medium spinning rod + 3000/4000 reel",
         "2–3 in Buzz Bombs (pink, pearl, green/silver)",
         "Soft rubber bumper beads (spares)",
-        "Single factory-barbless siwash hooks (#1/0–#2/0)",
+        "Single-point barbless siwash hooks (#1/0–#2/0; house choice: factory-barbless)",
         "Long-handled pier net or knotless landing net"
       ],
-      mapHref: "./map?activity=shore&kind=pier&spot=edmonds-fishing-pier"
+      mapHref: "./map?activity=shore&kind=place&spot=pier%3AEdmonds%20Pier"
     },
     {
       id: "pier-squid",
       water: "salt",
-      badge: "Saltwater · Pier (4-Lure Max)",
-      title: "Pier Squid — 4-Lure Max (WAC 220-330-120)",
-      summary: "Vertical nighttime pier rig under dock lights. Space glow squid jigs cleanly on short dropper loops with a light bottom weight — strictly maximum 4 lures/jigs per line under WAC 220-330-120.",
-      wac: "WAC 220-330-120 (maximum 4 lures/jigs per line for squid; separate from salmon/bottomfish gear; verify WDFW Puget Sound squid season).",
-      svg: '<svg class="bv22-plate-svg" viewBox="0 0 640 240" role="img" aria-label="Label-free pier squid rig showing vertical line with up to four spaced glow squid jigs and bottom sinker"><rect width="640" height="240" fill="#0E1F1B"/><rect x="0" y="20" width="640" height="220" fill="#173835"/><line x1="320" y1="20" x2="320" y2="212" stroke="#F3EFE4" stroke-width="2"/><g fill="#E8C772" stroke="#142822" stroke-width="1.3"><ellipse cx="268" cy="64" rx="26" ry="8"/><ellipse cx="372" cy="102" rx="26" ry="8"/><ellipse cx="268" cy="140" rx="26" ry="8"/><ellipse cx="372" cy="178" rx="26" ry="8"/></g><path d="M320 64 L294 64 M320 102 L346 102 M320 140 L294 140 M320 178 L346 178" stroke="#F3EFE4" stroke-width="1.6"/><ellipse cx="320" cy="216" rx="10" ry="12" fill="#8A6A12" stroke="#F3EFE4" stroke-width="1.4"/></svg>',
+      badge: "Saltwater · Pier (WAC 220-330-120(9))",
+      title: "Pier Squid — 1 Line, 4 Lures Max",
+      summary: "Vertical nighttime pier rig under dock lights. Space glow squid jigs cleanly on short dropper loops with a light bottom weight — strictly one line and maximum 4 squid lures/jigs under WAC 220-330-120(9).",
+      wac: "WA law: WAC 220-330-120(9) allows one line, maximum 4 squid lures/jigs, and conventional hooks limited to 9 points total. Separate from salmon/bottomfish gear; verify current WDFW squid regulations.",
+      wacLinks: [
+        { label: "WAC 220-330-120(9) squid gear rules", href: "https://app.leg.wa.gov/WAC/default.aspx?cite=220-330-120" },
+        { label: "WDFW Shellfishing Regulations", href: "https://wdfw.wa.gov/fishing/shellfishing-regulations" }
+      ],
+      svg: '<svg class="bv22-plate-svg" viewBox="0 0 640 240" role="img" aria-label="Label-free pier squid rig showing one vertical line with up to four spaced glow squid jigs and bottom sinker"><rect width="640" height="240" fill="#0E1F1B"/><rect x="0" y="20" width="640" height="220" fill="#173835"/><line x1="320" y1="20" x2="320" y2="212" stroke="#F3EFE4" stroke-width="2"/><g fill="#E8C772" stroke="#142822" stroke-width="1.3"><ellipse cx="268" cy="64" rx="26" ry="8"/><ellipse cx="372" cy="102" rx="26" ry="8"/><ellipse cx="268" cy="140" rx="26" ry="8"/><ellipse cx="372" cy="178" rx="26" ry="8"/></g><path d="M320 64 L294 64 M320 102 L346 102 M320 140 L294 140 M320 178 L346 178" stroke="#F3EFE4" stroke-width="1.6"/><ellipse cx="320" cy="216" rx="10" ry="12" fill="#8A6A12" stroke="#F3EFE4" stroke-width="1.4"/></svg>',
       callouts: [
-        { k: "1 · 4-lure legal cap", v: "WAC 220-330-120: never exceed 4 squid jigs/lures on one line (1–2 jigs is plenty to start)." },
+        { k: "1 · WAC 220-330-120(9) cap", v: "One line, max 4 squid lures/jigs, and conventional hooks max 9 points total (1–2 jigs is plenty to start)." },
         { k: "2 · Dropper spacing", v: "Space 12–18 in apart on 10–12 lb mono/fluoro so jigs stay clear." },
         { k: "3 · Bottom weight", v: "1/2–1 oz bell sinker below the lowest jig keeps line vertical in pier current." },
         { k: "4 · Lift-pause cadence", v: "Short gentle lift and 3-second pause; steady retrieve on dead-weight feel." }
       ],
       checklist: [
-        "Light/medium spinning rod + 10–15 lb line",
-        "1–4 glow squid jigs (pink, green, orange; max 4 per line)",
+        "Light/medium spinning rod + 10–15 lb line (one line only)",
+        "1–4 glow squid jigs (pink, green, orange; max 4 lures)",
         "1/2–1 oz snap sinkers + small swivels",
         "UV flashlight to charge glow bodies",
         "5-gallon bucket + headlamp (red mode)"
       ],
-      mapHref: "./map?activity=shore&kind=pier&spot=edmonds-fishing-pier"
+      mapHref: "./map?activity=shore&kind=place&spot=pier%3AEdmonds%20Pier"
     },
     {
       id: "river-slip-float-soft-bead",
@@ -84,20 +133,25 @@
       badge: "Freshwater · River Drift",
       title: "River Slip-Float & Soft Bead",
       summary: "Controlled drag-free drift through river current seams. Adjust depth cleanly by sliding the bobber stop so the soft bead drifts naturally just above bottom cobble without snagging.",
-      wac: "Check WDFW river-specific selective gear rules (single barbless hooks, wild release, and seasonal closures).",
-      svg: '<svg class="bv22-plate-svg" viewBox="0 0 640 240" role="img" aria-label="Label-free river slip-float and soft bead vector plate showing bobber stop, sliding float, inline weight, swivel, pegged soft bead, and single barbless hook"><rect width="640" height="240" fill="#142822"/><path d="M0 54 Q160 48 320 54 T640 54 L640 240 L0 240 Z" fill="#1E4A45"/><path d="M0 212 Q160 198 320 214 T640 202 L640 240 L0 240 Z" fill="#3B4539"/><line x1="90" y1="54" x2="210" y2="54" stroke="#F3EFE4" stroke-width="2"/><circle cx="210" cy="40" r="4" fill="#C9573B"/><ellipse cx="210" cy="58" rx="11" ry="20" fill="#D9B44A" stroke="#142822" stroke-width="1.6"/><line x1="210" y1="78" x2="242" y2="140" stroke="#F3EFE4" stroke-width="1.8"/><rect x="237" y="132" width="10" height="22" rx="4" fill="#9FB2A9" stroke="#142822"/><circle cx="242" cy="162" r="4" fill="#D9B44A"/><path d="M242 166 Q300 184 378 182" fill="none" stroke="#F3EFE4" stroke-width="1.5"/><circle cx="348" cy="183" r="8" fill="#F08A6C" stroke="#142822" stroke-width="1.2"/><path d="M378 182 L398 182 C408 182 410 196 398 198 C390 199 387 192 390 188" fill="none" stroke="#F3EFE4" stroke-width="2.5" stroke-linecap="round"/></svg>',
+      wac: "Check WDFW river-specific selective gear rules (single-point barbless hooks where required — WAC 220-300-160(4) accepts filed or pinched barbs — wild release, and seasonal closures).",
+      wacLinks: [
+        { label: "WDFW Fishing Regulations", href: "https://wdfw.wa.gov/fishing/regulations" },
+        { label: "WDFW Emergency Rules", href: "https://wdfw.wa.gov/fishing/regulations/emergency-rules" },
+        { label: "USGS WA River Gauges", href: "https://waterdata.usgs.gov/wa/nwis/rt" }
+      ],
+      svg: '<svg class="bv22-plate-svg" viewBox="0 0 640 240" role="img" aria-label="Label-free river slip-float and soft bead diagram showing bobber stop, sliding float, inline weight, swivel, pegged soft bead, and single barbless hook"><rect width="640" height="240" fill="#142822"/><path d="M0 54 Q160 48 320 54 T640 54 L640 240 L0 240 Z" fill="#1E4A45"/><path d="M0 212 Q160 198 320 214 T640 202 L640 240 L0 240 Z" fill="#3B4539"/><line x1="90" y1="54" x2="210" y2="54" stroke="#F3EFE4" stroke-width="2"/><circle cx="210" cy="40" r="4" fill="#C9573B"/><ellipse cx="210" cy="58" rx="11" ry="20" fill="#D9B44A" stroke="#142822" stroke-width="1.6"/><line x1="210" y1="78" x2="242" y2="140" stroke="#F3EFE4" stroke-width="1.8"/><rect x="237" y="132" width="10" height="22" rx="4" fill="#9FB2A9" stroke="#142822"/><circle cx="242" cy="162" r="4" fill="#D9B44A"/><path d="M242 166 Q300 184 378 182" fill="none" stroke="#F3EFE4" stroke-width="1.5"/><circle cx="348" cy="183" r="8" fill="#F08A6C" stroke="#142822" stroke-width="1.2"/><path d="M378 182 L398 182 C408 182 410 196 398 198 C390 199 387 192 390 188" fill="none" stroke="#F3EFE4" stroke-width="2.5" stroke-linecap="round"/></svg>',
       callouts: [
         { k: "1 · Bobber stop & bead", v: "Slide stop up/down main line to match slot depth in seconds." },
         { k: "2 · Sliding float", v: "1/2–1 oz EVA/balsa float rides upright when balanced by inline weight." },
         { k: "3 · Inline weight & swivel", v: "Matches float rating; swivel prevents leader twist." },
-        { k: "4 · Pegged soft bead", v: "8–12 mm soft bead pegged 1.5–2 in above a single barbless #2–#4 octopus hook." }
+        { k: "4 · Pegged soft bead", v: "8–12 mm soft bead pegged 1.5–2 in above a single-point barbless #2–#4 octopus hook." }
       ],
       checklist: [
         "9'6\"–10'6\" drift/float rod + 20–30 lb braid main line",
         "Bobber stops + small stop beads + 1/2–3/4 oz slip floats",
         "Matched inline sinkers + #7 barrel swivels",
         "8–12 lb fluorocarbon leader + soft beads + T-stops",
-        "Single factory-barbless octopus hooks (#2–#4)"
+        "Single-point barbless octopus hooks (#2–#4; house choice: factory-barbless)"
       ],
       mapHref: "./map?activity=rivers"
     },
@@ -107,19 +161,24 @@
       badge: "Freshwater · Bank Plunking",
       title: "Bank Plunking 3-Way",
       summary: "Stationary river-bank rig for high or murky flows where fish hug nearshore travel lanes. A lighter sinker dropper breaks cleanly if wedged in rock while keeping your buoyant Spin-N-Glo spinning off bottom.",
-      wac: "Verify WDFW river bait/selective-gear rules, barbless requirements, and bank public-access boundaries.",
+      wac: "Verify WDFW river bait/selective-gear rules, barbless requirements (WAC 220-300-160(4) accepts filed or pinched barbs), and public bank access boundaries.",
+      wacLinks: [
+        { label: "WDFW Fishing Regulations", href: "https://wdfw.wa.gov/fishing/regulations" },
+        { label: "WDFW Emergency Rules", href: "https://wdfw.wa.gov/fishing/regulations/emergency-rules" },
+        { label: "USGS WA River Gauges", href: "https://waterdata.usgs.gov/wa/nwis/rt" }
+      ],
       svg: '<svg class="bv22-plate-svg" viewBox="0 0 640 240" role="img" aria-label="Label-free bank plunking 3-way swivel rig showing main line, lighter sinker dropper to pyramid weight, and floating Spin-N-Glo leader"><rect width="640" height="240" fill="#142822"/><path d="M0 44 L640 44 L640 240 L0 240 Z" fill="#1E4641"/><path d="M0 206 L640 212 L640 240 L0 240 Z" fill="#3B4539"/><line x1="70" y1="68" x2="250" y2="148" stroke="#F3EFE4" stroke-width="2"/><circle cx="250" cy="148" r="8" fill="#D9B44A" stroke="#142822" stroke-width="1.6"/><line x1="250" y1="156" x2="250" y2="202" stroke="#9FB2A9" stroke-width="1.4" stroke-dasharray="4 3"/><polygon points="250,194 236,214 264,214" fill="#6E7F78" stroke="#F3EFE4" stroke-width="1.3"/><path d="M258 148 Q356 128 452 134" fill="none" stroke="#F3EFE4" stroke-width="1.7"/><circle cx="436" cy="134" r="10" fill="#E8C772" stroke="#142822" stroke-width="1.5"/><polygon points="436,124 446,112 426,116" fill="#F08A6C"/><polygon points="436,144 446,156 426,152" fill="#F08A6C"/><path d="M452 134 L472 134 C482 134 484 148 472 150" fill="none" stroke="#F3EFE4" stroke-width="2.5" stroke-linecap="round"/></svg>',
       callouts: [
         { k: "1 · Heavy main line", v: "30–50 lb braid/mono holds steady in heavy river current." },
         { k: "2 · 3-way swivel", v: "Separates sinker dropper from presentation leader cleanly." },
         { k: "3 · Lighter sinker dropper", v: "12–18 in of 10–12 lb mono to 3–6 oz pyramid sinker (breaks free on snags)." },
-        { k: "4 · Buoyant leader", v: "24–36 in leader to winged Spin-N-Glo + single barbless hook (bait only where legal)." }
+        { k: "4 · Buoyant leader", v: "24–36 in leader to winged Spin-N-Glo + single-point barbless hook (bait only where legal)." }
       ],
       checklist: [
         "10'–11' heavy plunking rod + sturdy sand spike / rod holder",
         "Heavy 3-way swivels + 10–12 lb breakaway dropper mono",
         "3–6 oz pyramid or flat bank sinkers",
-        "Size #2–#0 Spin-N-Glos + beads + single barbless hooks",
+        "Size #2–#0 Spin-N-Glos + beads + single-point barbless hooks",
         "Clip-on rod bell + spare leaders"
       ],
       mapHref: "./map?activity=rivers"
@@ -129,14 +188,18 @@
       water: "fresh",
       badge: "Freshwater · Lake Dual-Path",
       title: "Lake Dodger/Spoon + Balanced Leech",
-      summary: "Two core Washington lake setups covering both boat and shore/tube anglers: Path A slow-troll dodger + micro spoon for trout/kokanee; Path B slip-indicator + horizontal balanced leech suspended along drop-offs.",
+      summary: "Two separate Washington lake setups covering both boat and shore/tube anglers: Setup A slow-troll dodger + micro spoon for trout/kokanee; Setup B slip-indicator + horizontal balanced leech suspended along drop-offs.",
       wac: "Check WDFW lake rules (two-pole endorsement, selective gear lakes, and bass/kokanee/trout limits).",
-      svg: '<svg class="bv22-plate-svg" viewBox="0 0 640 240" role="img" aria-label="Label-free lake dual-path rig showing slow-troll dodger and micro spoon plus slip-indicator balanced leech"><rect width="640" height="240" fill="#142822"/><path d="M0 36 L640 36 L640 240 L0 240 Z" fill="#1B4440"/><path d="M70 86 L200 86" stroke="#F3EFE4" stroke-width="1.8"/><polygon points="200,80 272,72 276,94 202,92" fill="#D9B44A" stroke="#142822" stroke-width="1.5"/><line x1="276" y1="84" x2="360" y2="84" stroke="#F3EFE4" stroke-width="1.5"/><ellipse cx="382" cy="84" rx="20" ry="7" fill="#F08A6C" stroke="#F3EFE4" stroke-width="1.3"/><line x1="120" y1="138" x2="490" y2="138" stroke="#E8C772" stroke-width="1" stroke-dasharray="4 4"/><circle cx="240" cy="146" r="10" fill="#C9573B" stroke="#F3EFE4" stroke-width="1.5"/><line x1="240" y1="156" x2="240" y2="196" stroke="#F3EFE4" stroke-width="1.5"/><path d="M226 196 L256 196" stroke="#D9B44A" stroke-width="5" stroke-linecap="round"/><circle cx="228" cy="196" r="4" fill="#F3EFE4"/><path d="M256 196 C272 192 284 196 292 200" stroke="#7BD0A2" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+      wacLinks: [
+        { label: "WDFW Catchable Trout Plants", href: "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants" },
+        { label: "WDFW Fishing Regulations", href: "https://wdfw.wa.gov/fishing/regulations" }
+      ],
+      svg: '<svg class="bv22-plate-svg" viewBox="0 0 640 240" role="img" aria-label="Label-free lake dual-setup diagram showing slow-troll dodger and micro spoon separated from slip-indicator balanced leech"><rect width="640" height="240" fill="#142822"/><path d="M0 36 L640 36 L640 240 L0 240 Z" fill="#1B4440"/><path d="M70 86 L200 86" stroke="#F3EFE4" stroke-width="1.8"/><polygon points="200,80 272,72 276,94 202,92" fill="#D9B44A" stroke="#142822" stroke-width="1.5"/><line x1="276" y1="84" x2="360" y2="84" stroke="#F3EFE4" stroke-width="1.5"/><ellipse cx="382" cy="84" rx="20" ry="7" fill="#F08A6C" stroke="#F3EFE4" stroke-width="1.3"/><line x1="120" y1="138" x2="490" y2="138" stroke="#E8C772" stroke-width="1" stroke-dasharray="4 4"/><circle cx="240" cy="146" r="10" fill="#C9573B" stroke="#F3EFE4" stroke-width="1.5"/><line x1="240" y1="156" x2="240" y2="196" stroke="#F3EFE4" stroke-width="1.5"/><path d="M226 196 L256 196" stroke="#D9B44A" stroke-width="5" stroke-linecap="round"/><circle cx="228" cy="196" r="4" fill="#F3EFE4"/><path d="M256 196 C272 192 284 196 292 200" stroke="#7BD0A2" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
       callouts: [
-        { k: "1 · Path A: Dodger", v: "4–5 in low-drag dodger trolled at 1.0–1.5 mph imparts wide action." },
-        { k: "2 · Path A: Short leader", v: "10–14 in 6–10 lb fluoro leader to micro spoon, Wedding Ring, or kokanee hoochie." },
-        { k: "3 · Path B: Indicator", v: "Slip indicator set 2–4 ft above submerged weed edge or drop-off." },
-        { k: "4 · Path B: Balanced leech", v: "90° jig hook + forward bead hangs horizontally in the slight wind chop." }
+        { k: "1 · Setup A: Dodger", v: "4–5 in low-drag dodger trolled at 1.0–1.5 mph imparts wide action." },
+        { k: "2 · Setup A: Short leader", v: "10–14 in 6–10 lb fluoro leader to micro spoon, Wedding Ring, or kokanee hoochie." },
+        { k: "3 · Setup B: Indicator", v: "Slip indicator set 2–4 ft above submerged weed edge or drop-off." },
+        { k: "4 · Setup B: Balanced leech", v: "90° jig hook + forward bead hangs horizontally in the slight wind chop." }
       ],
       checklist: [
         "Ultralight/light rod (6'6\"–7'6\") + 6–8 lb fluorocarbon",
@@ -164,9 +227,10 @@
       mapHref: "./map?activity=boat&kind=hole&spot=jefferson-head",
       mapLabel: "Plot Jefferson Head on Chart",
       specs: [
-        "Tides: NOAA CO-OPS Tide Predictions (height in ft MLLW).",
-        "Currents: NOAA CO-OPS Harmonic Current Predictions (velocity in kt, flood/ebb/slack).",
-        "Safety fence: Planning only, not navigation. Local wind and bathymetry shift actual flow."
+        { text: "Tides: vertical height in ft MLLW — ", label: "NOAA CO-OPS Tide Predictions", href: "https://tidesandcurrents.noaa.gov/tide_predictions.html" },
+        { text: "Currents: horizontal velocity (kt, flood/ebb/slack) — ", label: "NOAA CO-OPS Current Predictions", href: "https://tidesandcurrents.noaa.gov/noaacurrents/Predictions" },
+        { text: "Datum reference: ", label: "NOAA Seattle MLLW Datums (9447130)", href: "https://tidesandcurrents.noaa.gov/datums.html?id=9447130" },
+        { text: "Safety fence: Planning only, not navigation. Local wind and bathymetry shift actual flow." }
       ]
     },
     {
@@ -183,48 +247,50 @@
       mapHref: "./map?activity=clam",
       mapLabel: "Plot Clam Beaches & DOH Status",
       specs: [
-        "Biotoxin & pollution status: Washington State Department of Health (WA DOH) Shellfish Safety Map.",
-        "Public beach seasons & bag limits: WDFW Public Clam & Oyster Beaches.",
-        "Planning only, not navigation. Never harvest when status is unknown or unverified."
+        { text: "Biotoxin & pollution status: ", label: "WA DOH Shellfish Safety Map", href: "https://doh.wa.gov/shellfishsafety" },
+        { text: "Clam & bivalve identification: ", label: "WA DOH Shellfish Identification Guide", href: "https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illness-prevention/identification" },
+        { text: "Public beach seasons & bag limits: ", label: "WDFW Public Shellfish Beaches", href: "https://wdfw.wa.gov/places-to-go/shellfish-beaches" },
+        { text: "Planning only, not navigation. Never harvest when status is unknown or unverified." }
       ]
     },
     {
       num: "03",
       id: "spread-03-downrigger",
       title: "Two lines, two jobs",
-      svg: CORE_RIGS[0].svg,
+      svg: DOWNRIGGER_SEPARATE_SVG,
       callouts: [
         { k: "A · Downrigger wire -> TOP eye", v: "Bowed wire meets the green snubber clipped to the cannonball TOP eye." },
         { k: "B · 8–12 in tether -> REAR FIN EYE", v: "Separate 8–12 in tether connects REAR FIN EYE to the release clip." },
-        { k: "C · Shallow spoon vs deeper hoochie", v: "Rod line passes through release clip to shallow fluttering spoon OR deeper flasher/leader/hoochie." },
+        { k: "C · Separate setups (no fork)", v: "One rod line runs through one clip to ONE terminal setup: Setup A shallow spoon OR separate Setup B deeper flasher/leader/hoochie." },
         { k: "D · Surface vs MLLW depth", v: "Line counter reads depth below SURFACE; NOAA chart contours read depth below MLLW (add tide height!)." }
       ],
-      body: "Downrigger rigging separates weight control from fish fighting. Keep the heavy cannonball load on the TOP eye with a green shock snubber, trail the release clip 8–12 inches off the REAR FIN EYE so lines never twist on descent, and adjust line-counter depth for blowback plus current tide height above MLLW.",
+      body: "Downrigger rigging separates weight control from fish fighting. Keep the heavy cannonball load on the TOP eye with a green shock snubber, trail the release clip 8–12 inches off the REAR FIN EYE so lines never twist on descent, keep each rod/clip physically separate (one rod line to one terminal setup), and adjust line-counter depth for blowback plus current tide height above MLLW.",
       mapHref: "./map?activity=boat&kind=hole&spot=possession-point",
       mapLabel: "Plot Possession Bar & Depth Contours",
       specs: [
-        "Bottom contour reference: NOAA OCS BlueTopo (ft below MLLW; add positive tide height for surface-to-bottom clearance).",
-        "Hook rule: Single factory-barbless hooks required in WA Puget Sound salmon waters (WAC 220-311-030).",
-        "Planning only, not navigation."
+        { text: "Bottom contours (ft below MLLW — add tide height for surface depth): ", label: "NOAA Office of Coast Survey Nautical Charts", href: "https://nauticalcharts.noaa.gov/" },
+        { text: "WA law — single-point barbless hooks for Puget Sound salmon: ", label: "WAC 220-311-030(4)", href: "https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-030" },
+        { text: "Barbless hook definition (filed or pinched barbs also accepted; house choice: single factory-barbless): ", label: "WAC 220-300-160(4)", href: "https://app.leg.wa.gov/WAC/default.aspx?cite=220-300-160" },
+        { text: "Always verify current closures: ", label: "WDFW Emergency Rules", href: "https://wdfw.wa.gov/fishing/regulations/emergency-rules" }
       ]
     },
     {
       num: "04",
       id: "spread-04-squid-crab",
       title: "Squid, spoons and crab pots",
-      svg: '<svg class="bv22-plate-svg" viewBox="0 0 640 250" role="img" aria-label="Label-free plate separating inline green diving planer with spoon, pier squid 4-lure max rig, and weighted crab pot"><rect width="640" height="250" fill="#142822"/><rect x="0" y="34" width="640" height="216" fill="#1C4642"/><line x1="20" y1="68" x2="148" y2="118" stroke="#F3EFE4" stroke-width="2"/><polygon points="148,112 206,104 202,126 146,124" fill="#58B37A" stroke="#F3EFE4" stroke-width="1.5"/><line x1="204" y1="116" x2="278" y2="116" stroke="#F3EFE4" stroke-width="1.6"/><ellipse cx="302" cy="116" rx="22" ry="7" fill="#E8C772" stroke="#142822" stroke-width="1.4"/><line x1="398" y1="34" x2="398" y2="212" stroke="#F3EFE4" stroke-width="1.8"/><g fill="#E8C772"><ellipse cx="372" cy="76" rx="16" ry="5"/><ellipse cx="424" cy="110" rx="16" ry="5"/><ellipse cx="372" cy="144" rx="16" ry="5"/><ellipse cx="424" cy="178" rx="16" ry="5"/></g><line x1="546" y1="34" x2="546" y2="196" stroke="#D9B44A" stroke-width="2.2"/><ellipse cx="546" cy="36" rx="16" ry="9" fill="#C9573B" stroke="#F3EFE4" stroke-width="1.5"/><rect x="506" y="196" width="80" height="34" rx="6" fill="none" stroke="#F3EFE4" stroke-width="2.2"/></svg>',
+      svg: '<svg class="bv22-plate-svg" viewBox="0 0 640 250" role="img" aria-label="Label-free diagram separating inline green diving planer with spoon, pier squid one-line 4-lure max rig, and weighted crab pot"><rect width="640" height="250" fill="#142822"/><rect x="0" y="34" width="640" height="216" fill="#1C4642"/><line x1="20" y1="68" x2="148" y2="118" stroke="#F3EFE4" stroke-width="2"/><polygon points="148,112 206,104 202,126 146,124" fill="#58B37A" stroke="#F3EFE4" stroke-width="1.5"/><line x1="204" y1="116" x2="278" y2="116" stroke="#F3EFE4" stroke-width="1.6"/><ellipse cx="302" cy="116" rx="22" ry="7" fill="#E8C772" stroke="#142822" stroke-width="1.4"/><line x1="398" y1="34" x2="398" y2="212" stroke="#F3EFE4" stroke-width="1.8"/><g fill="#E8C772"><ellipse cx="372" cy="76" rx="16" ry="5"/><ellipse cx="424" cy="110" rx="16" ry="5"/><ellipse cx="372" cy="144" rx="16" ry="5"/><ellipse cx="424" cy="178" rx="16" ry="5"/></g><line x1="546" y1="34" x2="546" y2="196" stroke="#D9B44A" stroke-width="2.2"/><ellipse cx="546" cy="36" rx="16" ry="9" fill="#C9573B" stroke="#F3EFE4" stroke-width="1.5"/><rect x="506" y="196" width="80" height="34" rx="6" fill="none" stroke="#F3EFE4" stroke-width="2.2"/></svg>',
       callouts: [
         { k: "A · Inline green diving planer", v: "Separate boat setup with NO downrigger ball: green inline planer aft -> leader -> spoon." },
-        { k: "B · Pier squid (4-lure max)", v: "Separate pier setup under lights: vertical glow jigs strictly capped at 4 lures max (WAC 220-330-120)." },
+        { k: "B · Pier squid (WAC 220-330-120(9))", v: "Separate pier setup under lights: one line, max 4 squid lures/jigs, conventional hooks max 9 points total." },
         { k: "C · Crab pots & weighted line", v: "Weighted sinking line, red/white buoy with contact ID, rot-cord escape panel, and WDFW CRC." }
       ],
-      body: "Keep three distinct fisheries cleanly separated: inline diving planers let small boats run spoons without a downrigger ball; pier squid rigs are capped at four jigs per line; and Puget Sound crab pots require weighted line, rot cord, escape rings, and open-day verification.",
+      body: "Keep three distinct fisheries cleanly separated: inline diving planers let small boats run spoons without a downrigger ball; pier squid rigs are strictly capped at one line, four lures max, and 9 total conventional hook points; and Puget Sound crab pots require weighted line, rot cord, escape rings, and open-day verification.",
       mapHref: "./map?activity=crab",
       mapLabel: "Plot Crab & Pier Areas",
       specs: [
-        "Squid gear limit: WAC 220-330-120 (max 4 lures/jigs per line).",
-        "Crab gear & open days: WDFW Recreational Crabbing Rules (check Marine Area open days & WDFW emergency rules).",
-        "Planning only, not navigation."
+        { text: "Squid gear limit (1 line, max 4 lures, 9 points total on conventional hooks): ", label: "WAC 220-330-120(9)", href: "https://app.leg.wa.gov/WAC/default.aspx?cite=220-330-120" },
+        { text: "Crab gear & open days: ", label: "WDFW Recreational Crabbing Rules", href: "https://wdfw.wa.gov/fishing/shellfishing-regulations/crab" },
+        { text: "In-season changes: ", label: "WDFW Emergency Rules", href: "https://wdfw.wa.gov/fishing/regulations/emergency-rules" }
       ]
     },
     {
@@ -241,9 +307,9 @@
       mapHref: "./map?activity=rivers",
       mapLabel: "Plot WA Rivers & USGS Flows",
       specs: [
-        "Flow & stage data: USGS Water Data for the Nation (real-time river cfs & gauge height).",
-        "Regulations: WDFW River & Stream Emergency Rules (always verify reach boundaries).",
-        "Planning only, not navigation."
+        { text: "Real-time river cfs & gauge height: ", label: "USGS Water Data — Washington", href: "https://waterdata.usgs.gov/wa/nwis/rt" },
+        { text: "River reach rules & closures: ", label: "WDFW Fishing Regulations", href: "https://wdfw.wa.gov/fishing/regulations" },
+        { text: "In-season emergency rules: ", label: "WDFW Emergency Rules", href: "https://wdfw.wa.gov/fishing/regulations/emergency-rules" }
       ]
     },
     {
@@ -261,9 +327,9 @@
       mapHref: "./map?activity=rivers&water=fresh",
       mapLabel: "Plot Lakes, Ramps & Stocking",
       specs: [
-        "Stocking verification: WDFW Catchable Trout Plant Reports (actual plants) vs annual stocking plan.",
-        "Reservoir / river gauges: USGS / USBR pool elevation where available.",
-        "Planning only, not navigation."
+        { text: "Actual planted fish (vs annual plan): ", label: "WDFW Catchable Trout Plant Reports", href: "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants" },
+        { text: "Reservoir & lake gauge data: ", label: "USGS Water Data — Washington", href: "https://waterdata.usgs.gov/wa/nwis/rt" },
+        { text: "Lake regulations & access: ", label: "WDFW Fishing Regulations", href: "https://wdfw.wa.gov/fishing/regulations" }
       ]
     },
     {
@@ -280,16 +346,17 @@
       mapHref: "./map?activity=boat",
       mapLabel: "Open Marine Areas & Rules",
       specs: [
-        "Official key: WDFW Salmon Identification Guide & Washington Sport Fishing Rules pamphlet.",
-        "Legal fence: Clip status alone never establishes retention; check Marine Area selective gear & emergency rules.",
-        "Planning only, not navigation."
+        { text: "Official photo key: ", label: "WDFW Pacific Salmon Identification Card (PDF)", href: "https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf" },
+        { text: "Marine Area rules & selective gear: ", label: "WDFW Sport Fishing Regulations", href: "https://wdfw.wa.gov/fishing/regulations" },
+        { text: "Current closures & openings: ", label: "WDFW Emergency Rules", href: "https://wdfw.wa.gov/fishing/regulations/emergency-rules" },
+        { text: "Legal fence: Clip status alone never establishes retention. Planning only, not navigation." }
       ],
       salmonKey: [
         { name: "Chinook (King)", tail: "Small round black spots on BOTH upper and lower tail lobes.", mouth: "Black gums along base of lower teeth; black mouth interior.", second: "Verify both tail lobes + black lower gumline." },
         { name: "Pink (Humpy)", tail: "LARGE oval black spots on BOTH tail lobes.", mouth: "White mouth, black gums; very fine scales.", second: "Oval spots (larger than Chinook's pin-dots) + tiny scales." },
         { name: "Coho (Silver)", tail: "Spots on UPPER tail lobe ONLY (or very few); wide tail wrist.", mouth: "WHITE gums along lower tooth line; dark tongue.", second: "Upper-lobe spots + white gums at tooth bases." },
         { name: "Chum (Dog)", tail: "NO black spots on tail; faint silver streaks; NARROW caudal peduncle (tail wrist).", mouth: "White tip on anal fin; subtle calico bars near shore.", second: "Spotless tail + narrow tail wrist + white-tipped anal fin." },
-        { name: "Sockeye (Red)", tail: "NO black spots on tail; bright blue-green back in salt.", mouth: "White gums; long, fine, closely-spaced gill rakers (28+).", second: "Spotless tail + fine closely-spaced gill rakers; verify WDFW key." }
+        { name: "Sockeye (Red)", tail: "NO black spots on tail; bright blue-green back in salt.", mouth: "White gums; long, fine, closely-spaced gill rakers (28+).", second: "Spotless tail + fine closely-spaced gill rakers; verify WDFW photo key." }
       ]
     }
   ];
@@ -303,6 +370,12 @@
     }
   };
 
+  function renderSpecLi(s) {
+    if (typeof s === "string") return "<li>" + esc(s) + "</li>";
+    var link = s.href ? '<a href="' + esc(s.href) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label || s.href) + "</a>" : "";
+    return "<li>" + esc(s.text || "") + link + "</li>";
+  }
+
   function packKey(rigId, idx) { return "st_pack_v22_" + rigId + "_" + idx; }
   function renderRigCard(rig, opts) {
     opts = opts || {};
@@ -312,6 +385,13 @@
       try { chk = localStorage.getItem(packKey(rig.id, i)) === "1"; } catch (e) {}
       return '<li><label><input type="checkbox" data-pack-rig="' + esc(rig.id) + '" data-pack-idx="' + i + '"' + (chk ? " checked" : "") + "><span>" + esc(it) + "</span></label></li>";
     }).join("");
+    var linksHtml = Array.isArray(rig.wacLinks) && rig.wacLinks.length
+      ? '<details class="bv22-specs"><summary>Official WAC &amp; Agency Links</summary><ul>' +
+          rig.wacLinks.map(function (l) {
+            return '<li><a href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + "</a></li>";
+          }).join("") +
+        "</ul></details>"
+      : "";
     return (
       '<article class="bv22-rig-card" id="rig-' + esc(rig.id) + '" data-core-rig="' + esc(rig.id) + '">' +
         '<div><span class="bv22-rig-badge">' + esc(rig.badge) + "</span></div>" +
@@ -323,6 +403,7 @@
         "</div>" +
         "<p>" + esc(rig.summary) + "</p>" +
         '<p class="bv22-fence-inline">Planning only, not navigation · ' + esc(rig.wac) + "</p>" +
+        linksHtml +
         '<details class="bv22-specs" open><summary>Free Packing Checklist ($0 · bring what you own)</summary>' +
           '<ul class="bv22-pack">' + itemsHtml + "</ul>" +
         "</details>" +
@@ -348,7 +429,8 @@
       var keyHtml = sp.salmonKey ? (
         '<div class="bv22-specs" style="margin-top:14px">' +
           '<h4 style="font-family:var(--serif,Fraunces,serif);font-size:20px;margin:4px 0 8px">Salmon ID Field Key — “Five fish, one tail at a time”</h4>' +
-          '<p style="margin:0 0 10px;font-size:15px">Ocean traits first; always verify a second feature and the official WDFW photo key. <strong>An adipose fin clip alone never establishes retention.</strong></p>' +
+          '<p style="margin:0 0 8px;font-size:16px">Ocean traits first; always verify a second feature and the official WDFW photo key. <strong>An adipose fin clip alone never establishes retention.</strong></p>' +
+          '<p style="margin:0 0 10px"><a class="bv22-key-link" href="https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf" target="_blank" rel="noopener noreferrer">Open official WDFW Pacific Salmon ID Photo Key (PDF) ↗</a></p>' +
           '<div class="bv22-salmon-key">' + sp.salmonKey.map(function (f) {
             return '<article class="bv22-fish-card"><h4>' + esc(f.name) + "</h4>" +
               "<p><strong>Tail:</strong> " + esc(f.tail) + "</p>" +
@@ -374,7 +456,7 @@
                 '<a class="bv22-btn" href="' + esc(sp.mapHref) + '">' + esc(sp.mapLabel) + "</a>" +
               "</div>" +
               '<details class="bv22-specs"><summary>Specs &amp; Official Data</summary><ul>' +
-                sp.specs.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") +
+                sp.specs.map(renderSpecLi).join("") +
               "</ul></details>" +
             "</div>" +
           "</div>" +
@@ -397,7 +479,7 @@
         '<header class="bv22-cover">' +
           '<p class="bv22-eyebrow">Washington Waters Field Book · Edition V2.2 · Est. 2027</p>' +
           "<h2>Read the water, rig clean, and verify the rules before you cast.</h2>" +
-          "<p>Seven visual-first spreads, the five-species Salmon ID Field Key, and six core saltwater and freshwater rigs with free packing checklists. Original accurate vector plates with separate callouts.</p>" +
+          "<p>Seven visual-first spreads, the five-species Salmon ID Field Key, and six core saltwater and freshwater rigs with free packing checklists and direct WDFW, NOAA, WA DOH, and USGS agency links.</p>" +
           '<span class="bv22-fence">Planning only, not navigation</span>' +
           '<nav class="bv22-toc" aria-label="Field Book V2.2 spreads">' + toc + "</nav>" +
         "</header>" +
@@ -433,33 +515,66 @@
     host.dataset.mounted = "1";
     host.innerHTML = renderBookV22Html();
     wireChecklistPersistence(host);
+    function scrollToV22Hash(hashStr) {
+      if (!hashStr || !/^#(?:rig-|spread-|ch-core-rigs)/.test(hashStr)) return;
+      var tgt = document.getElementById(hashStr.slice(1));
+      if (!tgt || !tgt.scrollIntoView) return;
+      requestAnimationFrame(function () {
+        setTimeout(function () { tgt.scrollIntoView({ behavior: "auto", block: "start" }); }, 20);
+      });
+    }
+    host.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('.bv22-toc a[href^="#"]') : null;
+      if (!a) return;
+      scrollToV22Hash(a.getAttribute("href"));
+    });
+    window.addEventListener("hashchange", function () { scrollToV22Hash(location.hash); });
     if (location.hash && /^#(?:rig-|spread-|ch-core-rigs)/.test(location.hash)) {
-      var tgt = document.getElementById(location.hash.slice(1));
-      if (tgt && tgt.scrollIntoView) setTimeout(function () { tgt.scrollIntoView({ behavior: "auto", block: "start" }); }, 60);
+      scrollToV22Hash(location.hash);
     }
   }
 
-  // Mount matching "How to Rig" tab inside open Recon cards on /map
+  // Mount "How to Rig" tab inside open Recon cards on /map with water-type default AND access to all 6 core rigs.
   function mountReconRigTab(cardEl) {
     if (!cardEl || !cardEl.classList.contains("open")) return;
     if (cardEl.querySelector(".rb-rig-tab-wrap")) return;
     var text = (cardEl.textContent || "").toLowerCase();
     var isFresh = /\b(river|lake|reservoir|creek|stream|freshwater|ballinger|potholes|cedar river|skagit|green river)\b/.test(text) && !/\b(ma\s*\d|marine area|puget sound|strait|pier|jefferson head|possession|shipwreck)\b/.test(text);
-    var rigs = window.SalishCoreRigs.forWaterType(!isFresh);
+    var activeGroup = isFresh ? "fresh" : "salt";
     var wrap = document.createElement("section");
     wrap.className = "rb-rig-tab-wrap";
     wrap.setAttribute("aria-label", "How to Rig");
-    var tabs = rigs.map(function (r, i) {
-      return '<button type="button" role="tab" data-rig-tab="' + esc(r.id) + '" aria-selected="' + (i === 0 ? "true" : "false") + '">' + esc(r.title) + "</button>";
-    }).join("");
-    wrap.innerHTML =
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">' +
-        '<h4 style="font-family:var(--serif,Fraunces,serif);font-size:18px;margin:0">How to Rig · Core Setups</h4>' +
-        '<span class="bv22-fence-inline">Planning only, not navigation</span>' +
-      "</div>" +
-      '<div class="rb-rig-tabs" role="tablist" aria-label="Core rig setups">' + tabs + "</div>" +
-      '<div class="rb-rig-panel">' + renderRigCard(rigs[0], { inRecon: true }) + "</div>";
+
+    function renderGroup(groupKey, selectedRigId) {
+      var groupRigs = window.SalishCoreRigs.forWaterType(groupKey === "salt");
+      var picked = (selectedRigId && groupRigs.find(function (r) { return r.id === selectedRigId; })) || groupRigs[0];
+      var tabs = groupRigs.map(function (r) {
+        return '<button type="button" role="tab" data-rig-tab="' + esc(r.id) + '" aria-selected="' + (r.id === picked.id ? "true" : "false") + '">' + esc(r.title) + "</button>";
+      }).join("");
+      wrap.innerHTML =
+        '<div class="rb-rig-head">' +
+          '<h4 style="font-family:var(--serif,Fraunces,serif);font-size:18px;margin:0">How to Rig · Core Setups</h4>' +
+          '<span class="bv22-fence-inline">Planning only, not navigation</span>' +
+        "</div>" +
+        '<div class="rb-rig-groups" role="group" aria-label="Water type rigs">' +
+          '<button type="button" data-rig-group="salt" aria-pressed="' + (groupKey === "salt" ? "true" : "false") + '">Saltwater (3)</button>' +
+          '<button type="button" data-rig-group="fresh" aria-pressed="' + (groupKey === "fresh" ? "true" : "false") + '">Freshwater (3)</button>' +
+        "</div>" +
+        '<div class="rb-rig-tabs" role="tablist" aria-label="Core rig setups">' + tabs + "</div>" +
+        '<div class="rb-rig-panel">' + renderRigCard(picked, { inRecon: true }) + "</div>";
+    }
+
+    renderGroup(activeGroup, null);
     wrap.addEventListener("click", function (e) {
+      var gbtn = e.target.closest("button[data-rig-group]");
+      if (gbtn) {
+        var nextGroup = gbtn.getAttribute("data-rig-group");
+        if (nextGroup === "salt" || nextGroup === "fresh") {
+          activeGroup = nextGroup;
+          renderGroup(activeGroup, null);
+        }
+        return;
+      }
       var btn = e.target.closest("button[data-rig-tab]");
       if (!btn) return;
       var rid = btn.getAttribute("data-rig-tab");

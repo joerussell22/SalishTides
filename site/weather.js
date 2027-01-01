@@ -757,7 +757,7 @@
       var unverifiedMarine = isLive() && effScope === "marine_unverified";
       var note = staleNote || (unverifiedMarine ? "Marine coverage unverified \u2014 verify NWS" : "");
       var shortSuffix = unverifiedMarine ? " · Marine unverified" : " · Stale";
-      var html = '<span class="wx-adv ' + lvl + '" title="' + esc(txt) + '"></span><span class="wx-advt ' + lvl + '">' + esc(txt) + "</span>" +
+      var html = '<span class="wx-adv ' + lvl + '" title="' + esc(txt) + '"></span><span class="wx-advt ' + lvl + '">' + esc(txt) + '</span><span class="wx-warn-badge ' + lvl + '">NWS alert</span>' +
         (note ? '<span class="wx-warn-off"><span class="wx-warn-full"> · ' + esc(note) + '</span><span class="wx-warn-short">' + shortSuffix + "</span></span>" : "");
       return {
         kind: "alert", level: lvl, top: top,
@@ -771,20 +771,20 @@
     }
     if (!isLive() || otherTripDay()) return {
       kind: "unknown", level: "unknown", text: "Alerts for the selected time are unknown", shortText: "Alerts unknown",
-      html: '<span class="wx-warn-off"><span class="wx-warn-full">Alerts for the selected time are unknown</span><span class="wx-warn-short">Alerts unknown</span></span>'
+      html: '<span class="wx-warn-off"><span class="wx-warn-full">Alerts for the selected time are unknown</span><span class="wx-warn-short">Alerts unknown</span><span class="wx-warn-badge">Alerts ?</span></span>'
     };
     if (effScope === "marine_unverified") {
       if (!checkedMs && lastCheckedMs > 0) {
         var staleUnv = staleAdvisoryText(lastCheckedMs, "marine_unverified");
         return {
           kind: "unknown", level: "unknown", stale: true, marineUnverified: true, staleText: staleUnv, text: staleUnv, shortText: "Marine unverified",
-          html: '<span class="wx-warn-off"><span class="wx-warn-full">' + esc(staleUnv) + '</span><span class="wx-warn-short">Marine unverified</span></span>'
+          html: '<span class="wx-warn-off"><span class="wx-warn-full">' + esc(staleUnv) + '</span><span class="wx-warn-short">Marine unverified</span><span class="wx-warn-badge wx-warn-badge-wind">Unverified</span></span>'
         };
       }
       var unvTxt = "Marine coverage unverified \u2014 verify NWS";
       return {
         kind: "unknown", level: "unknown", stale: true, marineUnverified: true, staleText: unvTxt, text: unvTxt, shortText: "Marine unverified",
-        html: '<span class="wx-warn-off"><span class="wx-warn-full">' + esc(unvTxt) + '</span><span class="wx-warn-short">Marine unverified</span></span>'
+        html: '<span class="wx-warn-off"><span class="wx-warn-full">' + esc(unvTxt) + '</span><span class="wx-warn-short">Marine unverified</span><span class="wx-warn-badge wx-warn-badge-wind">Unverified</span></span>'
       };
     }
     if (!validZone && failed) {
@@ -792,12 +792,12 @@
         var staleInland = staleAdvisoryText(lastCheckedMs, effScope);
         return {
           kind: "unknown", level: "unknown", stale: true, text: staleInland, shortText: "Alerts stale",
-          html: '<span class="wx-warn-off"><span class="wx-warn-full">' + esc(staleInland) + '</span><span class="wx-warn-short">Alerts stale</span></span>'
+          html: '<span class="wx-warn-off"><span class="wx-warn-full">' + esc(staleInland) + '</span><span class="wx-warn-short">Alerts stale</span><span class="wx-warn-badge">Stale</span></span>'
         };
       }
       return {
         kind: "unknown", level: "unknown", text: "NWS alerts unavailable", shortText: "Alerts n/a",
-        html: '<span class="wx-warn-off"><span class="wx-warn-full">NWS alerts unavailable</span><span class="wx-warn-short">Alerts n/a</span></span>'
+        html: '<span class="wx-warn-off"><span class="wx-warn-full">NWS alerts unavailable</span><span class="wx-warn-short">Alerts n/a</span><span class="wx-warn-badge">Alerts n/a</span></span>'
       };
     }
     if (!validZone) return { kind: "none", level: "none", text: "", html: "" };
@@ -806,12 +806,12 @@
         var staleTxt = staleAdvisoryText(lastCheckedMs, "marine");
         return {
           kind: "unknown", level: "unknown", stale: true, text: staleTxt, shortText: "Advisories stale",
-          html: '<span class="wx-warn-off"><span class="wx-warn-full">' + esc(staleTxt) + '</span><span class="wx-warn-short">Advisories stale</span></span>'
+          html: '<span class="wx-warn-off"><span class="wx-warn-full">' + esc(staleTxt) + '</span><span class="wx-warn-short">Advisories stale</span><span class="wx-warn-badge">Stale</span></span>'
         };
       }
       return {
         kind: "unknown", level: "unknown", text: "Marine warnings unavailable", shortText: "Warnings n/a",
-        html: '<span class="wx-warn-off"><span class="wx-warn-full">Marine warnings unavailable</span><span class="wx-warn-short">Warnings n/a</span></span>'
+        html: '<span class="wx-warn-off"><span class="wx-warn-full">Marine warnings unavailable</span><span class="wx-warn-short">Warnings n/a</span><span class="wx-warn-badge">Alerts n/a</span></span>'
       };
     }
     var clk = pt(checkedMs);
@@ -819,7 +819,7 @@
     var shortTxt = "No marine warnings · checked " + clk;
     return {
       kind: "clear", level: "ok", text: full, shortText: shortTxt,
-      html: '<span class="wx-warn-ok"><span class="wx-warn-full">' + esc(full) + '</span><span class="wx-warn-short">' + esc(shortTxt) + "</span></span>"
+      html: '<span class="wx-warn-ok"><span class="wx-warn-full">' + esc(full) + '</span><span class="wx-warn-short">' + esc(shortTxt) + '</span><span class="wx-warn-badge">No alerts</span></span>'
     };
   }
   function windObsHTML(obs, opts) {
@@ -1066,8 +1066,8 @@
         "body:has(#mapStatus:not([hidden])) #stAreaPill{top:calc(var(--below-wx,100px) + 34px)!important;max-width:calc(100vw - 24px)}",
         "@media(max-width:767px){html[data-theme]:not([data-st-recon-a=\"1\"]) body #mapStatus:not([hidden]){top:calc(var(--below-wx,92px) + 2px)!important;left:6px!important;right:auto!important;transform:none!important;max-width:calc(100vw - 12px)!important;white-space:nowrap!important}}",
         "@media(min-width:900px) and (min-height:580px){html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip{justify-content:flex-start;max-width:min(680px,calc(100vw - 640px))}html[data-theme]:not([data-st-recon-a=\"1\"]) body #sheet.desk-collapsed #verdict :is(#verdictWhen,#verdictDir,#verdictStation .v-link,#verdictAge){font-size:16px;line-height:1.25}html[data-theme]:not([data-st-recon-a=\"1\"]) body #sheet.desk-collapsed #verdict #verdictDir{flex-wrap:wrap;max-width:100%;white-space:normal;overflow-wrap:anywhere}}",
-        "@media(max-width:390px){html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes .stm-help{margin-right:3px}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip{padding:2px 6px;height:44px;min-height:44px;border-radius:6px;overflow:hidden}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip::before{inset:1px 0;border-radius:6px}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip :is(.wx-warn-off,.wx-warn-short,.wx-advt){font-size:16px;line-height:1.08;white-space:normal}}",
-        "@media(max-width:360px){html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes .stm-views .stm-pill{padding-inline:5px}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip{padding:2px 4px;letter-spacing:-0.03em}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip :is(.wx-warn-off,.wx-warn-short,.wx-advt){font-size:16px;font-weight:400;line-height:1.08;letter-spacing:-0.03em;white-space:normal}}"
+        "@media(max-width:390px){html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes .stm-help{margin-right:2px}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip{padding:2px 4px;height:44px;max-height:44px;min-height:44px;min-width:44px;flex:1 1 0;max-width:100%;border-radius:6px;overflow:hidden;box-sizing:border-box;flex-wrap:nowrap}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip::before{inset:1px 0;border-radius:6px}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip :is(.wx-warn-off,.wx-warn-short,.wx-warn-badge,.wx-advt,.wx-obs,.wx-w){font-size:16px;line-height:1.06}}",
+        "@media(max-width:360px){html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes .stm-views .stm-pill{padding-inline:4px}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip{padding:2px 3px;letter-spacing:-0.025em}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip :is(.wx-warn-off,.wx-warn-short,.wx-warn-badge,.wx-advt,.wx-obs,.wx-w){font-size:16px;line-height:1.05;letter-spacing:-0.025em}}"
       ].join("");
       document.head.appendChild(css);
     }

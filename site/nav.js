@@ -134,7 +134,7 @@
   if (here === "/index.html") here = "/";
   function cur(p) { return here === p ? ' aria-current="page"' : ""; }
   if (navList) {
-    var hasGear = !!navList.querySelector('a[href*="gear.html"], a[href="./gear"]');
+    var hasGear = !!navList.querySelector('a[href*="gear.html"], a[href="./gear"], a[href="./coming-soon.html"]');
     var hasCharters = !!navList.querySelector('a[href*="charters.html"], a[href="./charters"]');
     var myWaterLi = (navList.querySelector('a[href*="my-water"]') || {}).parentElement || null;
     if (!hasGear) {
@@ -175,7 +175,7 @@
     '<a href="./"' + cur("/") + ">" + I.home + "<span>Home</span></a>" +
     '<a href="./derbies.html"' + (cur("/derbies.html") || cur("/derbies")) + ">" + I.cal + "<span>Derbies</span></a>" +
     '<a href="./charters.html"' + cur("/charters.html") + ">" + I.boat + "<span>Charters</span></a>" +
-    '<a href="./coming-soon.html"' + cur("/coming-soon.html") + ">" + I.gear + "<span>Gear &amp; Tackle</span></a>" +
+    '<a href="./gear.html"' + (cur("/gear.html") || cur("/gear") || cur("/coming-soon.html")) + ">" + I.gear + "<span>Gear &amp; Field Supply</span></a>" +
     (MAP ? '<button type="button" data-z="runs">' + I.cal + "<span>Run calendar</span></button>" : "") +
     (MAP ? '<button type="button" data-z="layers">' + I.layers + "<span>Layers</span></button>" : "") +
     "<h2>Theme</h2>" +

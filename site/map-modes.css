@@ -173,22 +173,32 @@ body.layers-open #stAreaPill,body:has(#runs.open,.ds.show,#wxPanel:not([hidden])
 .st-mtools button:hover{background:rgba(201,164,65,.16)}
 .st-mtools button:focus-visible{outline:2px solid var(--st-focus-ring);outline-offset:-2px}
 html[data-theme="light"] .st-mtools{background:#F8F3E6;color:#1B2B27;border-color:#44564F}
+html body #stModes .wxstrip .wx-warn-badge{display:none}
 @media (max-width:390px){
 html body .stnav.is-fixed #mapToolsBtn{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;padding:0}
 html body .stnav.is-fixed #mapToolsBtn>span{display:none}
 html[data-theme] body .stnav.is-fixed #mapToolsBtn:focus-visible{outline:2px solid var(--st-nav-accent);outline-offset:-2px;box-shadow:none}
 html body #stModes.stm-bar{top:calc(var(--safe-t,0px) + 44px);padding-inline:4px;gap:2px}
-html body #stModes .stm-sel{display:block;min-width:120px;max-width:130px;height:44px;padding:0 18px 0 8px;font-size:16px;background-position:right 4px center}
+html body #stModes .stm-sel{display:block;min-width:92px;max-width:112px;height:44px;padding:0 16px 0 6px;font-size:16px;background-position:right 3px center}
 html body #stModes .stm-views .stm-pill{min-width:44px;padding:0 4px}
 html body #stModes .stm-views .stm-pill[aria-checked] .stm-s{display:inline}
-html body #stModes .stm-help{width:44px;min-width:44px;padding:0}
-html body #stModes .stm-wx{min-width:44px}
-html[data-theme] body #stModes .wxstrip,html[data-theme] body #stModes .wxstrip :is(.wx-w,.wx-w b,.wx-obs,.wx-advt,.wx-warn-short,.wx-warn-off,.wx-warn-ok){font-size:16px;line-height:1.15}
+html body #stModes .stm-help{width:44px;min-width:44px;padding:0;flex:none}
+html body #stModes .stm-wx{flex:1 1 0;min-width:44px;max-width:100%;overflow:hidden}
+html[data-theme] body #stModes .wxstrip{height:44px;max-height:44px;min-height:44px;width:100%;min-width:44px;max-width:100%;flex:1 1 0;flex-wrap:nowrap;overflow:hidden;box-sizing:border-box}
+html[data-theme] body #stModes .wxstrip,html[data-theme] body #stModes .wxstrip :is(.wx-w,.wx-w b,.wx-obs,.wx-advt,.wx-warn-short,.wx-warn-badge,.wx-warn-off,.wx-warn-ok){font-size:16px;line-height:1.06}
+html body #stModes .wxstrip .wx-warn-badge:not(.wx-warn-badge-wind){display:inline;white-space:nowrap;font-weight:700}
+html body #stModes .wxstrip:has(.wx-warn-badge:not(.wx-warn-badge-wind)) .wx-warn-short{display:none}
+html body #stModes .wxstrip:has(.wx-obs,.wx-w) .wx-warn-badge-wind{display:inline;white-space:nowrap;font-weight:700}
+html body #stModes .wxstrip:has(.wx-obs,.wx-w):has(.wx-warn-badge-wind) .wx-warn-short{display:none}
+html body #stModes .wxstrip:has(.wx-obs,.wx-w){flex-direction:column;justify-content:center;align-items:center;gap:0}
+html body #stModes .wxstrip:has(.wx-obs,.wx-w)>:is(.wx-warn-off,.wx-warn-ok,.wx-obs,.wx-w){max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px;line-height:1.04}
+html body #stModes .wxstrip:has(.wx-warn-badge,.wx-warn-off,.wx-warn-ok) .wx-off{display:none}
+html body #stModes .wxstrip.alert .wx-advt{display:none}
 html body #runs.rc{top:calc(var(--safe-t,0px) + 88px)}
 }
 @media (max-width:360px){
-html body #stModes.stm-bar{padding-inline:clamp(4px,50vw - 164px,9px);gap:0}
-html body #stModes .stm-sel{width:120px;padding:0 16px 0 6px;letter-spacing:-.02em;background-size:12px 12px;background-position:right 2px center}
-html body #stModes .stm-views .stm-pill{padding:0 1px;letter-spacing:-.03em}
-html body #stModes .stm-wx .wxstrip{padding:0 2px;letter-spacing:-.02em}
+html body #stModes.stm-bar{padding-inline:3px;gap:1px}
+html body #stModes .stm-sel{width:90px;min-width:86px;max-width:92px;padding:0 14px 0 5px;letter-spacing:-.02em;background-size:12px 12px;background-position:right 2px center}
+html body #stModes .stm-views .stm-pill{padding:0 2px;letter-spacing:-.03em}
+html body #stModes .stm-wx .wxstrip{padding:2px 3px;letter-spacing:-.025em}
 }

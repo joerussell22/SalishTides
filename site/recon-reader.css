@@ -1856,39 +1856,45 @@ html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-sources, .st-cond-foot) a {
 @media (max-width: 390px) {
   html[data-st-recon-a="1"] body #stModes {
     padding-inline: 3px;
-    gap: 2px;
+    gap: 1px;
   }
 
   html[data-st-recon-a="1"] body #stModes .stm-views .stm-pill {
-    padding-inline: 5px;
+    padding-inline: 4px;
   }
 
   html[data-st-recon-a="1"] body #stModes .stm-help {
-    margin-right: 3px;
+    margin-right: 2px;
   }
 
   html[data-st-recon-a="1"] body #stModes .wxstrip {
-    flex: 1 0 auto;
-    min-width: 82px;
-    padding: 2px 6px;
-    height: auto;
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 44px;
+    max-width: 100%;
+    padding: 2px 4px;
+    height: 44px;
+    max-height: 44px;
     min-height: 44px;
-    overflow: visible;
+    border-radius: 6px;
+    overflow: hidden;
+    flex-wrap: nowrap;
+    box-sizing: border-box;
   }
 
   html[data-st-recon-a="1"] body #stModes .wxstrip::before {
     inset: 1px 0;
-    border-radius: 12px;
+    border-radius: 6px;
   }
 
   html[data-st-recon-a="1"] body #stModes .wxstrip .wx-warn-off,
-  html[data-st-recon-a="1"] body #stModes .wxstrip .wx-warn-short {
+  html[data-st-recon-a="1"] body #stModes .wxstrip .wx-warn-short,
+  html[data-st-recon-a="1"] body #stModes .wxstrip .wx-warn-badge,
+  html[data-st-recon-a="1"] body #stModes .wxstrip .wx-obs,
+  html[data-st-recon-a="1"] body #stModes .wxstrip .wx-w {
     font-size: 16px;
-    line-height: 1.08;
+    line-height: 1.06;
     letter-spacing: -0.025em;
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
   }
 }
 

@@ -117,6 +117,38 @@ test("Item 3: Design lock (parchment #F3EFE4, pine #142822, cloth #0E1F1B, zero 
   ]) {
     assert.ok(v22.includes(`"${rigId}"`), `Core rig ${rigId} defined`);
   }
+
+  // ALPHA-FUNCTIONAL-QA80 assertions: wrapping 16px fence, sticky scroll-margin, real external links, accurate WAC wording, Edmonds Pier canonical link, all 6 rigs in Recon
+  const v22Css = read("site/book-v22.css");
+  assert.match(v22Css, /\.bv22-fence-inline[\s\S]*?font-size:\s*16px[\s\S]*?white-space:\s*normal/, "bv22-fence-inline wraps cleanly at 16px");
+  assert.match(v22Css, /scroll-margin-top:\s*calc\(116px/, "spread/rig anchors clear sticky Field Book & Reader toolbars");
+  assert.equal(/Original accurate vector plates/i.test(v22), false, "No self-praise accuracy claim in cover copy");
+  for (const url of [
+    "https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf",
+    "https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-030",
+    "https://app.leg.wa.gov/WAC/default.aspx?cite=220-300-160",
+    "https://app.leg.wa.gov/WAC/default.aspx?cite=220-330-120",
+    "https://doh.wa.gov/shellfishsafety",
+    "https://tidesandcurrents.noaa.gov/tide_predictions.html",
+    "https://waterdata.usgs.gov/wa/nwis/rt",
+  ]) {
+    assert.ok(v22.includes(url), `book-v22.js links official agency URL ${url}`);
+  }
+  assert.ok(v22.includes("WAC 220-311-030(4)") && v22.includes("WAC 220-300-160(4)") && v22.includes("filed or pinched"), "Separates WA barbless law from house preference");
+  assert.ok(v22.includes("WAC 220-330-120(9)") && v22.includes("9 points total"), "Accurate WAC 220-330-120(9) squid rule");
+  assert.ok(v22.includes("./map?activity=shore&kind=place&spot=pier%3AEdmonds%20Pier"), "Canonical Edmonds Pier Plot-on-Chart route");
+  assert.ok(v22.includes('data-rig-group="salt"') && v22.includes('data-rig-group="fresh"'), "All 6 core rigs reachable in Recon via Salt/Fresh switcher");
+
+  // ALPHA-PIN-QA80 assertions: absolute top:0 left:0 compact 44px marker + post-Marker aria-label restoration
+  const waters = read("site/waters.js");
+  assert.match(waters, /\.st-troll-mk\{position:absolute;top:0;left:0;[^}]*width:44px;height:44px/, "st-troll-mk uses absolute 0,0 compact 44x44 box");
+  assert.match(waters, /new maplibregl\.Marker\(\{ element: b, anchor: "center" \}\)\.setLngLat\(p\.centroid\)\.addTo\(map\);[\s\S]{0,220}b\.setAttribute\("aria-label", mkLabel\)/, "Restores aria-label after Marker construction");
+
+  // ALPHA-WX-QA80 assertions: condensed truthful narrow badge & mobile More -> Gear storefront
+  const nav = read("site/nav.js");
+  assert.ok(nav.includes('<a href="./gear.html"') && nav.includes("Gear &amp; Field Supply"), "Mobile More sheet routes Gear to storefront ./gear.html");
+  const wx = read("site/weather.js");
+  assert.ok(wx.includes('<span class="wx-warn-badge">No alerts</span>') && wx.includes('wx-warn-badge-wind">Unverified</span>'), "Condensed truthful narrow weather badges present");
 });
 
 test("Item 4: /gear, /charters, /terms, /privacy Phase 0 Hold #1 (checkout_enabled: false, Est. 2027, Curated & Field-Tested, zero hand-assembled/2024, inactive partner slots, FTC disclosures)", () => {
