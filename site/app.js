@@ -2700,6 +2700,9 @@
   function setSelectedHole(id, band) {
     selectedHoleId = id ? String(id) : null;
     applyUnifiedMarkerStyles(true);
+    if (selectedHoleId && band && !window.pmtiles && typeof bootPmtilesEarly === "function") {
+      bootPmtilesEarly(true);
+    }
     if (window.SalishDepth) {
       if (selectedHoleId && band && typeof window.SalishDepth.setTargetBand === "function") {
         try { window.SalishDepth.setTargetBand(band); } catch (e) {}
@@ -3144,6 +3147,30 @@
   var roadsBoxInit = document.querySelector('input[data-layer="roads"]');
   if (roadsBoxInit) roadsBoxInit.checked = roadsOn;
   var depthAddedToMap = false;
+  var PMTILES_SRC = "./vendor/pmtiles.js";
+  var PMTILES_RE = /(?:^|\/)vendor\/pmtiles\.js(?:$|\?)/;
+  var pmState = {
+    inFlight: null,
+    attempts: 0,
+    maxAttempts: 2,
+    wanted: false,
+    loaderSeen: false,
+    guardInstalled: false,
+    guardReleased: false,
+    releaseGuard: function () {}
+  };
+  function pmDiag() {
+    if (!window.__stPmtilesDiag) {
+      window.__stPmtilesDiag = {
+        earlyScriptInjected: 0,
+        earlyEventDispatched: 0,
+        lateDuplicateBlocked: 0,
+        retries: 0,
+        guardReleased: false
+      };
+    }
+    return window.__stPmtilesDiag;
+  }
   function readSavedLayersEarly() {
     try {
       var raw = localStorage.getItem("st-layers-v1");
@@ -3168,50 +3195,129 @@
     return !!((dbox && dbox.checked) || (bbox && bbox.checked));
   }
   function firePmtilesReadyOnce() {
-    if (window.__stPmtilesReadyOnce || !depthAddedToMap || !window.pmtiles) return;
+    if (window.__stPmtilesReadyOnce || !depthAddedToMap || !window.pmtiles) return false;
     window.__stPmtilesReadyOnce = true;
-    window.__stPmtilesDiag = window.__stPmtilesDiag || { earlyScriptInjected: 0, earlyEventDispatched: 0 };
-    window.__stPmtilesDiag.earlyEventDispatched += 1;
+    pmDiag().earlyEventDispatched += 1;
     try { window.dispatchEvent(new Event("salish:pmtiles")); } catch (e) {}
+    return true;
   }
-  function bootPmtilesEarly() {
-    if (!wantsDepthEarly(false)) return;
-    if (window.pmtiles) { firePmtilesReadyOnce(); return; }
-    if (window.__stPmtilesPreloading) return;
+  function findLivePmtilesScript() {
+    if (!document.querySelectorAll) return null;
+    var nodes = document.querySelectorAll("script[src]");
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (!n || n.__stPmFailed) continue;
+      var src = String((n.getAttribute && n.getAttribute("src")) || n.src || "");
+      if (PMTILES_RE.test(src)) return n;
+    }
+    return null;
+  }
+  function watchPmtilesScript(node) {
+    if (!node || node.__stPmWatched) return;
+    node.__stPmWatched = true;
+    pmState.inFlight = node;
     window.__stPmtilesPreloading = true;
-    window.__stPmtilesDiag = window.__stPmtilesDiag || { earlyScriptInjected: 0, earlyEventDispatched: 0, lateDuplicateBlocked: 0, guardReleased: false };
-    window.__stPmtilesDiag.earlyScriptInjected += 1;
-    // Self-releasing one-shot dedup guard so untouched loader.js does not double-load pmtiles.js;
-    // automatically releases after intercepting the late call OR on early load error so loader.js can retry.
-    var releaseAppendGuard = function () {};
-    if (document.body && !document.body.__stPmAppendGuard) {
-      document.body.__stPmAppendGuard = true;
-      var origAppend = document.body.appendChild.bind(document.body);
-      var released = false;
-      releaseAppendGuard = function () {
-        if (released) return;
-        released = true;
-        try { delete document.body.appendChild; } catch (e) { document.body.appendChild = origAppend; }
-        window.__stPmtilesDiag.guardReleased = true;
-      };
-      document.body.appendChild = function (node) {
-        try {
-          if (!released && node && node.tagName === "SCRIPT" && /(?:^|\/)vendor\/pmtiles\.js(?:$|\?)/.test(String(node.getAttribute("src") || ""))) {
-            window.__stPmtilesDiag.lateDuplicateBlocked += 1;
-            releaseAppendGuard();
-            if (window.pmtiles && typeof node.onload === "function") setTimeout(node.onload, 0);
+    var settled = false;
+    function onLoad() {
+      if (settled) return;
+      settled = true;
+      if (pmState.inFlight === node) pmState.inFlight = null;
+      window.__stPmtilesPreloading = false;
+      firePmtilesReadyOnce();
+    }
+    function onError() {
+      if (settled) return;
+      settled = true;
+      node.__stPmFailed = true;
+      if (pmState.inFlight === node) pmState.inFlight = null;
+      window.__stPmtilesPreloading = false;
+      if (!window.pmtiles && pmState.wanted && pmState.attempts < pmState.maxAttempts) {
+        pmDiag().retries += 1;
+        startPmtilesScript();
+      }
+    }
+    if (typeof node.addEventListener === "function") {
+      node.addEventListener("load", onLoad);
+      node.addEventListener("error", onError);
+    } else {
+      var prevErr = node.onerror;
+      node.onload = onLoad;
+      node.onerror = function () { if (typeof prevErr === "function") prevErr.apply(this, arguments); onError(); };
+    }
+  }
+  function installPmtilesAppendGuard() {
+    if (pmState.guardInstalled || pmState.guardReleased || !document.body) return;
+    pmState.guardInstalled = true;
+    var body = document.body;
+    var origAppend = body.appendChild.bind(body);
+    pmState.releaseGuard = function () {
+      if (pmState.guardReleased) return;
+      pmState.guardReleased = true;
+      try { delete body.appendChild; } catch (e) {}
+      if (typeof body.appendChild !== "function") body.appendChild = origAppend;
+      pmDiag().guardReleased = true;
+    };
+    body.appendChild = function (node) {
+      try {
+        var isPm = !pmState.guardReleased && node && node.tagName === "SCRIPT" &&
+          PMTILES_RE.test(String((node.getAttribute && node.getAttribute("src")) || node.src || ""));
+        if (isPm) {
+          pmState.loaderSeen = true;
+          if (window.pmtiles) {
+            pmDiag().lateDuplicateBlocked += 1;
+            pmState.releaseGuard();
+            firePmtilesReadyOnce();
             return node;
           }
-        } catch (e) {}
-        return origAppend(node);
-      };
-    }
+          if (pmState.inFlight || pmState.attempts >= pmState.maxAttempts) {
+            pmDiag().lateDuplicateBlocked += 1;
+            pmState.releaseGuard();
+            if (pmState.inFlight) pmState.wanted = true;
+            return node;
+          }
+          pmState.attempts += 1;
+          pmState.releaseGuard();
+          // Route ready solely through firePmtilesReadyOnce so loader-first cannot emit
+          // a premature salish:pmtiles before SalishDepth.add(map) or duplicate it after.
+          node.onload = null;
+          watchPmtilesScript(node);
+          return origAppend(node);
+        }
+      } catch (e) {}
+      return origAppend(node);
+    };
+  }
+  function startPmtilesScript() {
+    if (window.pmtiles || pmState.inFlight || pmState.attempts >= pmState.maxAttempts) return false;
+    installPmtilesAppendGuard();
+    pmState.attempts += 1;
+    pmDiag().earlyScriptInjected += 1;
     var s = document.createElement("script");
-    s.src = "./vendor/pmtiles.js";
+    s.src = PMTILES_SRC;
     s.async = true;
-    s.onload = function () { firePmtilesReadyOnce(); };
-    s.onerror = function () { window.__stPmtilesPreloading = false; releaseAppendGuard(); };
+    watchPmtilesScript(s);
     (document.head || document.documentElement).appendChild(s);
+    return true;
+  }
+  function bootPmtilesEarly(force) {
+    if (!pmState) return;
+    installPmtilesAppendGuard();
+    if (!force && !wantsDepthEarly(false)) return;
+    pmState.wanted = true;
+    if (window.pmtiles) { firePmtilesReadyOnce(); return; }
+    if (pmState.inFlight) return;
+    var existing = findLivePmtilesScript();
+    if (existing) {
+      if (pmState.attempts === 0) pmState.attempts = 1;
+      existing.onload = null;
+      watchPmtilesScript(existing);
+      return;
+    }
+    startPmtilesScript();
+  }
+  installPmtilesAppendGuard();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { bootPmtilesEarly(false); }, { once: true });
   }
   function mountMap() {
     if (mapBooted) return;
@@ -3269,7 +3375,7 @@
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", function () { deferFrame(scheduleDepth); }, { once: true });
       } else {
-        setTimeout(scheduleDepth, 0);
+        scheduleDepth();
       }
       addCoastPorts();
       if (tripPoints) {
@@ -3553,8 +3659,8 @@
   document.querySelectorAll("input[data-layer]").forEach(function (c) {
     c.addEventListener("change", function () {
       var id = c.getAttribute("data-layer");
-      if (id === "bands") { if (window.SalishDepth) window.SalishDepth.setVisible(c.checked); syncWaterMask(); renderDepthLegend(); return; }
-      if (id === "depth") { if (window.SalishDepth && window.SalishDepth.setDepth) window.SalishDepth.setDepth(c.checked); syncWaterMask(); renderDepthLegend(); return; }
+      if (id === "bands") { if (c.checked && !window.pmtiles) bootPmtilesEarly(true); if (window.SalishDepth) window.SalishDepth.setVisible(c.checked); syncWaterMask(); renderDepthLegend(); return; }
+      if (id === "depth") { if (c.checked && !window.pmtiles) bootPmtilesEarly(true); if (window.SalishDepth && window.SalishDepth.setDepth) window.SalishDepth.setDepth(c.checked); syncWaterMask(); renderDepthLegend(); return; }
       if (id === "roads") { setRoadsVisible(c.checked, !restoringLayers && !window.__stMA); return; }
       if (id === "placeNames") { setPlaceNamesVisible(c.checked); return; }
       if (id === "shoreAccess") { if (!window.__stMA) setShoreAccessVisible(c.checked); return; }
