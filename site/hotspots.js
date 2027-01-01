@@ -578,12 +578,17 @@
         if (el) wire(el, h);
       }
       openId = id;
-      select(h);
-      if (run) {
-        // Minor lines are visible at z11+. Stop the preceding camera animation.
-        if (map.stop) map.stop();
-        map.easeTo({ center: [h.lon, h.lat], zoom: 12, duration: 0 });
-      } else if (fitOnResize) fit(h);
+      var runCamera = function () {
+        if (generation !== selectionGeneration || openId !== id || (wanted && !wanted())) return;
+        select(h);
+        if (run) {
+          // Minor lines are visible at z11+. Stop the preceding camera animation.
+          if (map && map.stop) map.stop();
+          if (map && map.easeTo) map.easeTo({ center: [h.lon, h.lat], zoom: 12, duration: 0 });
+        } else if (fitOnResize) fit(h);
+      };
+      if (typeof setTimeout === "function") setTimeout(runCamera, 0);
+      else runCamera();
       return true;
     }).catch(function () {});
   }
@@ -869,6 +874,8 @@
     map = window.SalishMap;
     if (!map) return;
     addPanel();
+    // Warm hotspots.json JSON fetch once map is ready without blocking first paint; layer mounting still waits for afterFirstPaint.
+    if (wanted()) load().catch(function () {});
     var bootHoles = function () { if (wanted()) setVisible(true); };
     if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(bootHoles);
     else if (window.requestIdleCallback) window.requestIdleCallback(bootHoles, { timeout: 900 });

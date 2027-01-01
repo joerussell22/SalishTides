@@ -4508,30 +4508,44 @@
     setCardLifecycle(card.classList && typeof card.classList.contains === "function" && card.classList.contains("open") ? "open" : "opening", animToken);
     document.body.classList.add("card-open");
     sheet.classList.add("dim");
+    var finishOpenCard = function () {
+      if (animToken !== cardAnimToken) return;
+      card.classList.add("open");
+      setCardLifecycle("open", animToken);
+      if (card && card.dataset) delete card.dataset.opening;
+    };
+    var reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     cardOpenRaf1 = requestAnimationFrame(function () {
       cardOpenRaf1 = null;
       if (animToken !== cardAnimToken) return;
-      cardOpenRaf2 = requestAnimationFrame(function () {
-        cardOpenRaf2 = null;
-        if (animToken !== cardAnimToken) return;
-        card.classList.add("open");
-        setCardLifecycle("open", animToken);
-        if (card && card.dataset) delete card.dataset.opening;
-      });
+      if (reducedMotion) {
+        finishOpenCard();
+      } else {
+        cardOpenRaf2 = requestAnimationFrame(function () {
+          cardOpenRaf2 = null;
+          finishOpenCard();
+        });
+      }
     });
     var sc = card.querySelector(".card-scroll");
     if (sc) sc.scrollTop = 0;
-    if (window.SalishSpecies) window.SalishSpecies.render(card); // species.js: "How to fish here" tabs
-    // Cross-worker hole highlight & SalishDepth.setTargetBand hook.
-    if (typeof setSelectedHole === "function") {
-      if (activeCardRef && activeCardRef.kind === "hole") {
-        var bandEl = card.querySelector("[data-target-band]");
-        var band = (opts && parseTargetBand(opts.targetBand)) || (bandEl && parseTargetBand(bandEl.getAttribute("data-target-band")));
-        setSelectedHole(activeCardRef.id, band);
-      } else if (typeof selectedHoleId !== "undefined" && selectedHoleId) {
-        setSelectedHole(null, null);
+    var postPaintRef = activeCardRef, postPaintOpts = opts;
+    var runPostPaintCardWork = function () {
+      if (animToken !== cardAnimToken || card.hidden) return;
+      if (window.SalishSpecies) window.SalishSpecies.render(card); // species.js: "How to fish here" tabs
+      // Cross-worker hole highlight & SalishDepth.setTargetBand hook.
+      if (typeof setSelectedHole === "function") {
+        if (postPaintRef && postPaintRef.kind === "hole") {
+          var bandEl = card.querySelector("[data-target-band]");
+          var band = (postPaintOpts && parseTargetBand(postPaintOpts.targetBand)) || (bandEl && parseTargetBand(bandEl.getAttribute("data-target-band")));
+          setSelectedHole(postPaintRef.id, band);
+        } else if (typeof selectedHoleId !== "undefined" && selectedHoleId) {
+          setSelectedHole(null, null);
+        }
       }
-    }
+    };
+    if (typeof setTimeout === "function") setTimeout(runPostPaintCardWork, 0);
+    else runPostPaintCardWork();
     if (cardLngLat) {
       var cardIsMarine;
       if (opts && typeof opts.isMarine === "boolean") {
