@@ -88,8 +88,8 @@
     if (map.getSource(SRC)) { map.getSource(SRC).setData(fc); return; }
     if (!fix) return;
     map.addSource(SRC, { type: "geojson", data: fc });
-    map.addLayer({ id: SRC + "-halo", type: "circle", source: SRC, paint: { "circle-radius": 14, "circle-color": "#22D3EE", "circle-opacity": 0.22 } });
-    map.addLayer({ id: SRC + "-dot", type: "circle", source: SRC, paint: { "circle-radius": 6, "circle-color": "#22D3EE", "circle-stroke-width": 2, "circle-stroke-color": "#0F1622" } });
+    map.addLayer({ id: SRC + "-halo", type: "circle", source: SRC, paint: { "circle-radius": 14, "circle-color": "#D9B44A", "circle-opacity": 0.22 } });
+    map.addLayer({ id: SRC + "-dot", type: "circle", source: SRC, paint: { "circle-radius": 6, "circle-color": "#D9B44A", "circle-stroke-width": 2, "circle-stroke-color": "#0F1622" } });
   }
   function centerOnFix(fix) {
     var map = window.SalishMap;

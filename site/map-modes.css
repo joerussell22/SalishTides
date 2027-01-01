@@ -22,7 +22,7 @@ html[data-theme="light"] .stm-pill:hover::before,html[data-theme="light"] .stm-h
 .stm-pill[aria-checked="true"]{color:var(--st-cta-ink,#0A1A17)}
 .stm-pill[aria-checked="true"]::before{background:var(--st-brass,var(--st-cta-bg,#C9A441))}
 .stm-pill:focus,.stm-help:focus,.stm-sel:focus{outline:none}
-.stm-pill:focus-visible,.stm-help:focus-visible,.stm-sel:focus-visible,.stm-bar .wxstrip:focus-visible{outline:2px solid var(--st-focus-ring,#22D3EE);outline-offset:-2px;box-shadow:var(--st-focus-halo,none)}
+.stm-pill:focus-visible,.stm-help:focus-visible,.stm-sel:focus-visible,.stm-bar .wxstrip:focus-visible{outline:2px solid var(--st-focus-ring,#D9B44A);outline-offset:-2px;box-shadow:var(--st-focus-halo,none)}
 .stm-glyph{font-size:12px;line-height:1}
 .stm-views .stm-pill[aria-checked="false"] .stm-glyph{opacity:.7}
 .stm-s{display:none}
@@ -37,7 +37,7 @@ html[data-theme="light"] .stm-sel option{color:#12202B;background:#F5F2E8}
 .stm-help{flex:none;padding:0}
 .stm-help::before{inset:6px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.75}
 .stm-help-q{font-size:16px;font-weight:700}
-.stm-help-dot{position:absolute;top:8px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--st-cta-bg,#22D3EE)}
+.stm-help-dot{position:absolute;top:8px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--st-cta-bg,#D9B44A)}
 .stm-help-dot[hidden]{display:none}
 html body .welcome-pill{display:none}
 

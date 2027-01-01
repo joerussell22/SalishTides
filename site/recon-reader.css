@@ -2040,13 +2040,13 @@ html[data-st-recon-a="1"] #map .st-county-label[aria-pressed="true"] {
 }
 
 html[data-st-recon-a="1"][data-theme="dark"] #map .st-county-label[aria-pressed="true"] {
-  background: #22D3EE;
-  border-color: #22D3EE;
+  background: #D9B44A;
+  border-color: #D9B44A;
   color: #0B0E13;
 }
 
 html[data-st-recon-a="1"] #map .st-county-label:focus-visible {
-  outline: 3px solid var(--rb-a-focus, #22D3EE);
+  outline: 3px solid var(--rb-a-focus, #D9B44A);
   outline-offset: 2px;
   z-index: 4;
 }

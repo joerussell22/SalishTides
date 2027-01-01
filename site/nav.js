@@ -126,12 +126,28 @@
     window.addEventListener("hashchange", deepLink);
   }
 
-  // ---- Phone bottom nav (< 900 px): 4 primary destinations (Chart, Book, Dock, My Water) + More sheet ----
+  // ---- Unified 6-tab desktop nav: Chart, Book, Dock, Gear, Charters, My Water ----
   var MAP = !!document.getElementById("map"), root = base.pathname, here = location.pathname.replace(root, "/");
+  var navList = nav.querySelector(".stnav-list");
   var primaryBook = nav.querySelector('.stnav-list a[href="./book.html"], .stnav-list a[href="./book.html?from_map=1"]');
   if (primaryBook) primaryBook.setAttribute("href", "./read.html" + (MAP ? "?from_map=1" : ""));
   if (here === "/index.html") here = "/";
   function cur(p) { return here === p ? ' aria-current="page"' : ""; }
+  if (navList) {
+    var hasGear = !!navList.querySelector('a[href*="gear.html"], a[href="./gear"]');
+    var hasCharters = !!navList.querySelector('a[href*="charters.html"], a[href="./charters"]');
+    var myWaterLi = (navList.querySelector('a[href*="my-water"]') || {}).parentElement || null;
+    if (!hasGear) {
+      var liG = document.createElement("li");
+      liG.innerHTML = '<a href="' + local("./gear.html") + '"' + (cur("/gear.html") || cur("/gear") || cur("/coming-soon.html")) + ">Gear</a>";
+      if (myWaterLi) navList.insertBefore(liG, myWaterLi); else navList.appendChild(liG);
+    }
+    if (!hasCharters) {
+      var liC = document.createElement("li");
+      liC.innerHTML = '<a href="' + local("./charters.html") + '"' + (cur("/charters.html") || cur("/charters")) + ">Charters</a>";
+      if (myWaterLi) navList.insertBefore(liC, myWaterLi); else navList.appendChild(liC);
+    }
+  }
   var I = {
     home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7v9a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1v-9Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
     map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Zm0 0v14m6-12v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',

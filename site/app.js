@@ -3179,16 +3179,26 @@
     if (window.pmtiles) { firePmtilesReadyOnce(); return; }
     if (window.__stPmtilesPreloading) return;
     window.__stPmtilesPreloading = true;
-    window.__stPmtilesDiag = window.__stPmtilesDiag || { earlyScriptInjected: 0, earlyEventDispatched: 0, lateDuplicateBlocked: 0 };
+    window.__stPmtilesDiag = window.__stPmtilesDiag || { earlyScriptInjected: 0, earlyEventDispatched: 0, lateDuplicateBlocked: 0, guardReleased: false };
     window.__stPmtilesDiag.earlyScriptInjected += 1;
-    // Prevent untouched loader.js late queue from appending a duplicate ./vendor/pmtiles.js tag.
+    // Self-releasing one-shot dedup guard so untouched loader.js does not double-load pmtiles.js;
+    // automatically releases after intercepting the late call OR on early load error so loader.js can retry.
+    var releaseAppendGuard = function () {};
     if (document.body && !document.body.__stPmAppendGuard) {
       document.body.__stPmAppendGuard = true;
       var origAppend = document.body.appendChild.bind(document.body);
+      var released = false;
+      releaseAppendGuard = function () {
+        if (released) return;
+        released = true;
+        try { delete document.body.appendChild; } catch (e) { document.body.appendChild = origAppend; }
+        window.__stPmtilesDiag.guardReleased = true;
+      };
       document.body.appendChild = function (node) {
         try {
-          if (node && node.tagName === "SCRIPT" && /(?:^|\/)vendor\/pmtiles\.js(?:$|\?)/.test(String(node.getAttribute("src") || ""))) {
+          if (!released && node && node.tagName === "SCRIPT" && /(?:^|\/)vendor\/pmtiles\.js(?:$|\?)/.test(String(node.getAttribute("src") || ""))) {
             window.__stPmtilesDiag.lateDuplicateBlocked += 1;
+            releaseAppendGuard();
             if (window.pmtiles && typeof node.onload === "function") setTimeout(node.onload, 0);
             return node;
           }
@@ -3200,6 +3210,7 @@
     s.src = "./vendor/pmtiles.js";
     s.async = true;
     s.onload = function () { firePmtilesReadyOnce(); };
+    s.onerror = function () { window.__stPmtilesPreloading = false; releaseAppendGuard(); };
     (document.head || document.documentElement).appendChild(s);
   }
   function mountMap() {

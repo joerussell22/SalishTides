@@ -9,7 +9,7 @@
   --line:var(--st-chalk-line,rgba(241,245,249,.12));
   --text:var(--st-chalk-primary,#F1F5F9);
   --muted:var(--st-chalk-muted,#94A3B8);
-  --teal:var(--st-signal-active,#22D3EE);
+  --teal:var(--st-signal-active,#D9B44A);
   --glass:rgba(15,22,34,.97);
   --glass-2:var(--st-board-elevated,#0F1622);
   --glass-line:var(--st-chalk-line,rgba(241,245,249,.12));
@@ -67,7 +67,7 @@ html body .ds-mag svg,
 html body .ds-back svg,
 html body .dl-about svg{width:22px;height:22px;stroke-width:1.8}
 html body .btn:hover{background:rgba(255,255,255,.1)}
-html body .btn[aria-expanded="true"]{background:rgba(34,211,238,.18);color:var(--st-chalk-primary,#F1F5F9)}
+html body .btn[aria-expanded="true"]{background:rgba(217,180,74,.18);color:var(--st-chalk-primary,#F1F5F9)}
 html body .btn:focus-visible,
 html body .brand.ds-open:focus-visible,
 html body .wxstrip:focus-visible,
@@ -100,7 +100,7 @@ html body .answer-first a{color:var(--st-signal-warn);text-decoration:underline;
 html[data-theme="light"] body .answer-first a{color:var(--st-signal-warn)}
 html body .home-water .tap-link,
 html body .wxp-head h2 .tap-link,
-html body #slackNow .tap-link{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;margin:-10px -4px;color:var(--st-chalk-primary);text-decoration:underline;text-decoration-color:rgba(34,211,238,.55);text-underline-offset:3px}
+html body #slackNow .tap-link{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;margin:-10px -4px;color:var(--st-chalk-primary);text-decoration:underline;text-decoration-color:rgba(217,180,74,.55);text-underline-offset:3px}
 html body .home-water .tap-link:hover,
 html body .wxp-head h2 .tap-link:hover,
 html body #slackNow .tap-link:hover{color:var(--st-signal-active);text-decoration-color:var(--st-signal-active)}
@@ -149,7 +149,7 @@ html[data-theme="light"] body .rc-sheet .tap-tag{background:var(--st-control-ivo
 .rb-cal td.on.s3 i{background:var(--c,var(--st-signal-active))}
 .rb-body .slackbox.tidewin{margin:10px 0 0;padding:8px 12px;border-radius:var(--st-radius-control,10px);background:var(--st-board-pill);border:1px solid var(--st-chalk-line)}
 .rb-body .slackbox.tidewin b{color:var(--st-chalk-muted)}
-.rb-body .slackbox.tidewin.live{background:var(--st-signal-active-soft,rgba(34,211,238,.14));border-color:var(--st-signal-active);box-shadow:0 0 0 1px var(--st-signal-active)}
+.rb-body .slackbox.tidewin.live{background:var(--st-signal-active-soft,rgba(217,180,74,.14));border-color:var(--st-signal-active);box-shadow:0 0 0 1px var(--st-signal-active)}
 .rb-body .slackbox.tidewin.live b{color:var(--st-signal-active)}
 .rb-slot .chop{margin:0;padding:0;border:0;background:none;border-radius:0}
 .rb-slot .chop.opp{padding:8px 12px;border-left:3px solid var(--st-signal-warn);background:var(--st-signal-warn-soft,rgba(245,158,11,.12))}
@@ -616,7 +616,7 @@ html body .card a:focus-visible,
 html body .card button:focus-visible,
 html body summary:focus-visible,
 html body .fine a:focus-visible{
-  outline:2px solid var(--st-signal-active,#22D3EE);
+  outline:2px solid var(--st-signal-active,#D9B44A);
   outline-offset:2px;
 }
 html[data-theme="light"] body .maplibregl-ctrl-group button:focus-visible,
@@ -670,8 +670,8 @@ html[data-theme="light"] body .x:focus-visible{
   .phone-dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:4px 2px;
     border:0;border-radius:12px;background:transparent;color:var(--st-chalk-muted,#94A3B8);font:600 12px/1 Inter,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .phone-dock button svg{width:20px;height:20px;flex:none}
-  .phone-dock button[aria-expanded="true"],.phone-dock button.on{background:var(--st-board-pill,#162030);color:var(--st-signal-active,#22D3EE)}
-  .phone-dock button:focus-visible{outline:2px solid var(--st-signal-active,#22D3EE);outline-offset:-2px}
+  .phone-dock button[aria-expanded="true"],.phone-dock button.on{background:var(--st-board-pill,#162030);color:var(--st-signal-active,#D9B44A)}
+  .phone-dock button:focus-visible{outline:2px solid var(--st-signal-active,#D9B44A);outline-offset:-2px}
 
   /* Respect left/right safe areas on map controls and full-screen overlays */
   html body .maplibregl-ctrl-bottom-left{margin-left:var(--safe-l)}
@@ -699,8 +699,8 @@ html[data-theme="light"] body .x:focus-visible{
   html body .spm.fade-r .sp-tabs{-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 calc(100% - 48px),transparent 100%);mask-image:linear-gradient(90deg,#000 0%,#000 calc(100% - 48px),transparent 100%)}
   html body .spm.fade-l .sp-tabs{-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 28px,#000 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 28px,#000 100%)}
   html body .spm.fade-l.fade-r .sp-tabs{-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 28px,#000 calc(100% - 48px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 28px,#000 calc(100% - 48px),transparent 100%)}
-  html body .spm-more{position:absolute;right:0;top:0;bottom:0;z-index:2;display:inline-flex;align-items:center;justify-content:flex-end;width:44px;min-height:44px;padding:0 8px 0 0;border:0;background:linear-gradient(90deg,transparent,var(--st-board-bg,#0B0E13) 40%);color:var(--st-signal-active,#22D3EE);font-size:20px;font-weight:700;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  html body .spm-more:focus-visible{outline:2px solid var(--st-signal-active,#22D3EE);outline-offset:-2px;border-radius:12px}
+  html body .spm-more{position:absolute;right:0;top:0;bottom:0;z-index:2;display:inline-flex;align-items:center;justify-content:flex-end;width:44px;min-height:44px;padding:0 8px 0 0;border:0;background:linear-gradient(90deg,transparent,var(--st-board-bg,#0B0E13) 40%);color:var(--st-signal-active,#D9B44A);font-size:20px;font-weight:700;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  html body .spm-more:focus-visible{outline:2px solid var(--st-signal-active,#D9B44A);outline-offset:-2px;border-radius:12px}
   html[data-theme="light"] body .spm-more{background:linear-gradient(90deg,transparent,var(--glass-2) 40%);color:var(--teal)}
 
   /* Layers, Spot/Recon card & Weather panel stay strictly below --below-wx (Gale Warning stays visible!) */
@@ -709,7 +709,7 @@ html[data-theme="light"] body .x:focus-visible{
     padding:16px max(16px,var(--safe-r)) 20px max(16px,var(--safe-l));background:var(--st-board-elevated,#0F1622);border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14))}
   html body .panel .dl-head{gap:8px}
   html body .panel .dl-head h2{margin-right:auto}
-  html body .panel input{width:24px;height:24px;accent-color:var(--st-signal-active,#22D3EE)}
+  html body .panel input{width:24px;height:24px;accent-color:var(--st-signal-active,#D9B44A)}
   html body .bd-tools{flex-wrap:wrap}
   html body .card{bottom:calc(var(--zdock-h,53px) + var(--safe-b));max-height:calc(100dvh - var(--below-wx,112px) - var(--zdock-h,53px) - var(--safe-b));
     background:var(--st-board-elevated,#0F1622);border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14))}
@@ -805,7 +805,7 @@ html body .ly-pier{width:12px;height:12px;margin:0 2px;border-radius:50%;backgro
 html body .ly-beach{width:12px;height:12px;margin:0 2px;border-radius:50%;background:#F2D16B;border:1.5px solid rgba(255,255,255,.85)}
 html body .ly-hole{width:14px;height:14px;margin:0 1px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:rgba(95,179,163,.35)}
 html body .ly-wp{width:10px;height:10px;margin:0 3px;border-radius:50%;background:#fff;border:2px solid #0F141A;box-shadow:0 0 0 1px rgba(255,255,255,.6)}
-html body .ly-ma{height:0;border-top:2px dashed rgba(34,211,238,.65)}
+html body .ly-ma{height:0;border-top:2px dashed rgba(217,180,74,.65)}
 html body .ly-sh{height:12px;border-radius:3px;border:2px dashed var(--st-closure-edge);box-shadow:0 0 0 1px var(--st-closure-case);background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--st-closure-edge) 18%,transparent) 0 2px,transparent 2px 8px)}
 html[data-theme="light"] body .ly-depth{background:#102F31;box-shadow:0 0 0 2px #91B8BF}
 html[data-theme="light"] body .ly-bands{height:2.5px;background:#1A2B2A;box-shadow:0 0 0 1px #67E8F9}

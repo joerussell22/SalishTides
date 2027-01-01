@@ -1306,7 +1306,7 @@
   function countyThemeColors() {
     var dark = document.documentElement && document.documentElement.dataset && document.documentElement.dataset.theme === "dark";
     return dark
-      ? { line: "rgba(186,214,207,0.42)", fill: "rgba(34,211,238,0.03)", selFill: "rgba(34,211,238,0.18)", selLine: "#22D3EE" }
+      ? { line: "rgba(186,214,207,0.42)", fill: "rgba(217,180,74,0.03)", selFill: "rgba(217,180,74,0.18)", selLine: "#D9B44A" }
       : { line: "rgba(27,43,39,0.34)", fill: "rgba(22,81,69,0.03)", selFill: "rgba(22,81,69,0.16)", selLine: "#165145" };
   }
   function syncCountyHighlight(map) {
@@ -1584,29 +1584,69 @@
     document.head.appendChild(s);
   }
   function renderTrollCardCallout(props) {
-    if (!props) return;
-    setTimeout(function () {
-      var card = document.getElementById("card");
-      if (!card || !card.classList.contains("open")) return;
-      var old = card.querySelector(".st-troll-callout");
-      if (old) old.remove();
-      var box = document.createElement("aside");
-      box.className = "st-troll-callout";
-      box.setAttribute("data-troll-zone", props.id || "");
-      box.setAttribute("aria-label", "NOAA shelf troll zone callout");
-      var sub = Array.isArray(props.subzones) && props.subzones.length ? " (" + props.subzones.join(" · ") + ")" : "";
-      box.innerHTML =
-        "<b>" + esc(props.name || "Troll Zone") + esc(sub) + "</b>" +
-        "<span>" + esc(props.boundary_callout || "") + "</span>" +
-        "<small>" + esc(props.shelf_contours_ft_mllw || "NOAA OCS BlueTopo") +
-        " · " + esc(props.wac_reference || "") +
-        " · " + esc(props.disclaimer || "Planning only, not navigation.") +
-        " · chart_verified_by_owner: false</small>";
-      var host = card.querySelector(".rb-body, .card-scroll, .rb-card") || card;
-      var anchor = host.querySelector(".rb-banner, .rb-a-facts, .rb-facts-grid, .rb-sec");
-      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling);
-      else host.appendChild(box);
-    }, 180);
+    var card = document.getElementById("card");
+    if (!card) return;
+    var old = card.querySelector(".st-troll-callout");
+    if (old) old.remove();
+    if (!props || !card.classList.contains("open")) return;
+    var box = document.createElement("aside");
+    box.className = "st-troll-callout";
+    box.setAttribute("data-troll-zone", props.id || "");
+    box.setAttribute("data-spot-id", props.spot_id || "");
+    box.setAttribute("aria-label", "NOAA shelf troll zone callout");
+    var sub = Array.isArray(props.subzones) && props.subzones.length ? " (" + props.subzones.join(" · ") + ")" : "";
+    box.innerHTML =
+      "<b>" + esc(props.name || "Troll Zone") + esc(sub) + "</b>" +
+      "<span>" + esc(props.boundary_callout || "") + "</span>" +
+      "<small>Approximate 60–180 ft MLLW anchor contours (depths vary; no catch advice) · " +
+      esc(props.wac_reference || "WAC 220-311-010") +
+      " · Not yet verified against owner charts · Planning only, not navigation.</small>";
+    var host = card.querySelector(".rb-body, .card-scroll, .rb-card") || card;
+    var anchor = host.querySelector(".rb-banner, .rb-a-facts, .rb-facts-grid, .rb-sec");
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    else host.appendChild(box);
+  }
+  function resolveActiveTrollFeature(gj, cardEl) {
+    if (!gj || !Array.isArray(gj.features) || !cardEl || !cardEl.classList.contains("open")) return null;
+    // 1. Canonical active kind=hole + exact spot ID (URL query, SalishIntent, or card data attribute)
+    var qs = null;
+    try { qs = new URLSearchParams(location.search || ""); } catch (e) {}
+    var qKind = qs ? (qs.get("kind") || "").toLowerCase() : "";
+    var qSpot = qs ? (qs.get("spot") || "").toLowerCase() : "";
+    var intentPlan = window.SalishIntent && window.SalishIntent.read ? (window.SalishIntent.read().plan || null) : null;
+    var activeSpotId = (qKind === "hole" && qSpot) ? qSpot
+      : (intentPlan && intentPlan.kind === "hole" && intentPlan.spot ? String(intentPlan.spot).toLowerCase() : "");
+    var cardSpotAttr = cardEl.getAttribute("data-spot-id") || cardEl.getAttribute("data-rb-id") ||
+      (cardEl.querySelector("[data-spot-id]") && cardEl.querySelector("[data-spot-id]").getAttribute("data-spot-id")) || "";
+    if (!activeSpotId && cardSpotAttr) activeSpotId = String(cardSpotAttr).toLowerCase();
+    // Scope heading check to actual card heading ONLY (never scan body/boundary text!)
+    var hdEl = cardEl.querySelector(".rb-htitle, h1, h2, h3");
+    var heading = hdEl ? (hdEl.textContent || "").trim().toLowerCase() : "";
+    if (activeSpotId) {
+      var byIdMatch = gj.features.find(function (x) {
+        return x.properties && String(x.properties.spot_id || "").toLowerCase() === activeSpotId;
+      });
+      if (byIdMatch) {
+        // Confirm heading isn't a different already-switched card if URL lagged
+        if (!heading ||
+            (activeSpotId === "possession-point" && heading.indexOf("possession") >= 0) ||
+            (activeSpotId === "jefferson-head" && heading.indexOf("jefferson") >= 0) ||
+            (activeSpotId === "shipwreck-humpy-hollow" && (heading.indexOf("shipwreck") >= 0 || heading.indexOf("picnic") >= 0 || heading.indexOf("meadowdale") >= 0))) {
+          return byIdMatch;
+        }
+      }
+    }
+    if (!heading) return null;
+    if (heading.indexOf("possession") >= 0) {
+      return gj.features.find(function (x) { return x.properties && x.properties.spot_id === "possession-point"; }) || null;
+    }
+    if (heading.indexOf("jefferson head") >= 0) {
+      return gj.features.find(function (x) { return x.properties && x.properties.spot_id === "jefferson-head"; }) || null;
+    }
+    if (heading.indexOf("shipwreck") >= 0 || heading.indexOf("picnic point") >= 0 || heading.indexOf("meadowdale") >= 0) {
+      return gj.features.find(function (x) { return x.properties && x.properties.spot_id === "shipwreck-humpy-hollow"; }) || null;
+    }
+    return null;
   }
   function syncTrollZoneVisibility(map) {
     if (!map || !trollMounted || !trollData) return;
@@ -1716,28 +1756,39 @@
           if (map.getLayer("st-troll-zones-sel-line")) map.setPaintProperty("st-troll-zones-sel-line", "line-color", np.selLine);
         } catch (e) {}
       });
-      // Sync selected troll zone when a matching Recon spot card opens from pin/search
+      // Sync selected troll zone when a matching Recon spot card opens or switches (handles async either order)
+      var syncTrollFromCard = function () {
+        var cardEl = document.getElementById("card");
+        if (!cardEl || !cardEl.classList.contains("open")) {
+          if (selectedTrollId) { selectedTrollId = null; syncTrollZoneVisibility(map); }
+          renderTrollCardCallout(null);
+          return;
+        }
+        var match = resolveActiveTrollFeature(gj, cardEl);
+        var nextId = match && match.properties ? match.properties.id : null;
+        if (selectedTrollId !== nextId) {
+          selectedTrollId = nextId;
+          syncTrollZoneVisibility(map);
+        }
+        var existingCallout = cardEl.querySelector(".st-troll-callout");
+        var existingId = existingCallout ? existingCallout.getAttribute("data-troll-zone") : null;
+        if (existingId !== nextId) {
+          renderTrollCardCallout(match ? match.properties : null);
+        }
+      };
       if (window.MutationObserver) {
         var cardEl = document.getElementById("card");
         if (cardEl) {
           new MutationObserver(function () {
-            if (!cardEl.classList.contains("open")) return;
-            var txt = (cardEl.textContent || "").toLowerCase();
-            var match = gj.features.find(function (x) {
-              var pr = x.properties || {};
-              return (pr.spot_id === "jefferson-head" && txt.indexOf("jefferson head") >= 0) ||
-                (pr.spot_id === "possession-point" && txt.indexOf("possession") >= 0) ||
-                (pr.spot_id === "shipwreck-humpy-hollow" && (txt.indexOf("shipwreck") >= 0 || txt.indexOf("picnic point") >= 0 || txt.indexOf("meadowdale") >= 0));
-            });
-            if (match && match.properties && selectedTrollId !== match.properties.id) {
-              selectedTrollId = match.properties.id;
-              syncTrollZoneVisibility(map);
-              renderTrollCardCallout(match.properties);
-            }
-          }).observe(cardEl, { attributes: true, attributeFilter: ["class"], childList: true });
+            requestAnimationFrame(syncTrollFromCard);
+          }).observe(cardEl, { attributes: true, attributeFilter: ["class", "data-spot-id", "data-rb-id"], childList: true, subtree: false });
         }
       }
+      window.addEventListener("popstate", function () { setTimeout(syncTrollFromCard, 120); });
       syncTrollZoneVisibility(map);
+      // Resync immediately in case a direct URL card (e.g. ?kind=hole&spot=possession-point) opened before fetch completed
+      syncTrollFromCard();
+      setTimeout(syncTrollFromCard, 350);
       window.SalishTrollZones = {
         ready: true,
         count: gj.features.length,

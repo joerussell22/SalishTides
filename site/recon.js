@@ -458,9 +458,9 @@
     "html[data-theme=\"light\"] .rb-plate .psig{fill:#8A6A12}",
     "html[data-theme=\"light\"] .rb-plate .pwarn{fill:#92400E}",
     "html[data-theme=\"light\"] .rb-plate [stroke=\"#F1F5F9\"]{stroke:#1B2B27}",
-    "html[data-theme=\"light\"] .rb-plate [stroke=\"#22D3EE\"]{stroke:#1F7F78}",
+    "html[data-theme=\"light\"] .rb-plate [stroke=\"#D9B44A\"]{stroke:#1F7F78}",
     "html[data-theme=\"light\"] .rb-plate [stroke=\"#F59E0B\"]{stroke:#92400E}",
-    "html[data-theme=\"light\"] .rb-plate [fill=\"rgba(34,211,238,.14)\"]{fill:rgba(201,164,65,.18)}",
+    "html[data-theme=\"light\"] .rb-plate [fill=\"rgba(217,180,74,.14)\"]{fill:rgba(201,164,65,.18)}",
     ".rb-banner{margin:0 0 8px;padding:8px 12px;border-left:3px solid var(--st-amber-ink,#92400E);background:var(--st-amber-tint,rgba(146,64,14,.14));font:600 14px/1.35 var(--st-font-sans,Inter,system-ui,sans-serif);color:var(--st-chalk-primary,#1B2B27)}",
     ".rb-banner.closed{border-left-color:var(--st-signal-closed,#C9573B);background:rgba(201,87,59,.14);color:var(--st-chalk-primary,#1B2B27)}",
     ".rb-banner b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--st-amber-ink,#92400E);margin-bottom:2px}",
@@ -530,7 +530,7 @@
         '<line x1="16" x2="304" y1="24" y2="24" stroke="#F1F5F9" stroke-width="1.5" stroke-dasharray="4 4"/>' +
         '<text x="16" y="16" class="pmuted">0 ft MLLW</text>' +
         '<text x="304" y="16" text-anchor="end" class="psig">' + esc(lo + "–" + hi + " ft band") + "</text>" +
-        '<rect x="16" y="' + y0.toFixed(1) + '" width="288" height="' + Math.max(8, y1 - y0).toFixed(1) + '" fill="rgba(34,211,238,.14)" stroke="#22D3EE" stroke-width="1" stroke-dasharray="3 3"/>' +
+        '<rect x="16" y="' + y0.toFixed(1) + '" width="288" height="' + Math.max(8, y1 - y0).toFixed(1) + '" fill="rgba(217,180,74,.14)" stroke="#D9B44A" stroke-width="1" stroke-dasharray="3 3"/>' +
         '<path d="' + profile + '" fill="none" stroke="#F1F5F9" stroke-width="1.5" stroke-linejoin="round"/>' +
         '<text x="304" y="98" text-anchor="end" class="pmuted">Schematic · ' + esc(opts.label || "Depth profile") + "</text></svg>";
     }
@@ -539,20 +539,20 @@
       var loR = Math.min(-4, lim - 3, cur != null ? cur - 2 : 0), hiR = Math.max(12, lim + 4, cur != null ? cur + 2 : 12);
       var yr = function (ft) { return 86 - (ft - loR) / (hiR - loR) * 64; };
       var yLim = yr(lim), yCur = cur != null ? yr(cur) : null, warn = cur != null && cur < lim;
-      var sig = warn ? "#F59E0B" : "#22D3EE", sigCls = warn ? "pwarn" : "psig";
+      var sig = warn ? "#F59E0B" : "#D9B44A", sigCls = warn ? "pwarn" : "psig";
       var stLab = opts.station ? opts.station + " " : "";
       return '<svg class="rb-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Schematic ramp low-tide limit ' + esc(lim.toFixed(1) + " feet MLLW") + '">' +
         '<path d="M16 26 L190 82 L304 88" fill="none" stroke="#F1F5F9" stroke-width="1.5" stroke-linejoin="round"/>' +
         '<line x1="16" x2="304" y1="' + yLim.toFixed(1) + '" y2="' + yLim.toFixed(1) + '" stroke="' + sig + '" stroke-width="1" stroke-dasharray="4 3"/>' +
         '<text x="16" y="' + Math.max(16, yLim - 5).toFixed(1) + '" class="' + sigCls + '">Limit ' + esc((lim > 0 ? "+" : "") + lim.toFixed(1) + " ft") + "</text>" +
-        (yCur != null ? '<line x1="16" x2="304" y1="' + yCur.toFixed(1) + '" y2="' + yCur.toFixed(1) + '" stroke="#22D3EE" stroke-width="1.5"/>' +
+        (yCur != null ? '<line x1="16" x2="304" y1="' + yCur.toFixed(1) + '" y2="' + yCur.toFixed(1) + '" stroke="#D9B44A" stroke-width="1.5"/>' +
           '<text x="304" y="' + Math.max(16, yCur - 5).toFixed(1) + '" text-anchor="end" class="psig">' + esc(stLab + (cur > 0 ? "+" : "") + cur.toFixed(1) + " ft") + "</text>" : "") +
         '<text x="304" y="98" text-anchor="end" class="pmuted">Schematic ramp · MLLW</text></svg>';
     }
     if (opts.mode === "lake" && typeof opts.maxDepthFt === "number") {
       var md = Math.round(opts.maxDepthFt);
       return '<svg class="rb-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Lake depth contour plate, max depth ' + esc(md + " feet") + '">' +
-        '<line x1="16" x2="304" y1="24" y2="24" stroke="#22D3EE" stroke-width="1.5"/>' +
+        '<line x1="16" x2="304" y1="24" y2="24" stroke="#D9B44A" stroke-width="1.5"/>' +
         '<path d="M24 24 Q90 86 160 88 Q230 86 296 24" fill="none" stroke="#F1F5F9" stroke-width="1.5"/>' +
         '<line x1="160" x2="160" y1="24" y2="88" stroke="#F1F5F9" stroke-width="1" stroke-dasharray="3 3"/>' +
         '<text x="16" y="16" class="pmuted">Surface</text>' +

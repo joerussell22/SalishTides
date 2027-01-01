@@ -42,22 +42,22 @@
     return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
   }
 
-  // ---------- icons (DESIGN.md §25 Blackboard: chalk #F1F5F9 + cyan #22D3EE) ----------
+  // ---------- icons (DESIGN.md §25 Blackboard: chalk #F1F5F9 + cyan #D9B44A) ----------
   var ICON = {
-    current: '<path d="M3 15c3-3 6-3 9 0s6 3 9 0" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round"/><path d="M6 9h10m-3-3 3 3-3 3" fill="none" stroke="#F1F5F9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-    area: '<polygon points="4,7 13,4 20,9 18,19 7,18" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="1.8" stroke-linejoin="round"/>',
-    launch: '<path d="M3 19 21 9v10Z" fill="none" stroke="#F1F5F9" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 12h7l-1.5 2.5h-4Z" fill="#22D3EE"/>',
-    pier: '<path d="M3 9h18M6 9v6M12 9v6M18 9v6" stroke="#F1F5F9" stroke-width="1.8" stroke-linecap="round"/><path d="M3 18c3-2 6 2 9 0s6 2 9 0" fill="none" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round"/>',
-    beach: '<path d="M5 11a7 7 0 0 1 14 0Z" fill="none" stroke="#F1F5F9" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11v8" stroke="#F1F5F9" stroke-width="1.8"/><path d="M3 20h18" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round"/>',
-    river: '<path d="M7 3c4 4-4 6 0 10s-4 6 0 8M15 3c4 4-4 6 0 10s-4 6 0 8" fill="none" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round"/>',
-    lake: '<ellipse cx="12" cy="13" rx="9" ry="5.5" fill="none" stroke="#22D3EE" stroke-width="1.8"/><path d="M8 13c2-1.5 6-1.5 8 0" fill="none" stroke="#F1F5F9" stroke-width="1.6" stroke-linecap="round"/>',
-    stock: '<path d="M3 12c3-4 8-5 12-2l3-3v10l-3-3c-4 3-9 2-12-2Z" fill="none" stroke="#F1F5F9" stroke-width="1.7" stroke-linejoin="round"/><circle cx="19.5" cy="5" r="2" fill="#22D3EE"/>',
-    rig: '<path d="M12 2v10" stroke="#F1F5F9" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12a4 4 0 1 1-4 4" fill="none" stroke="#22D3EE" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="4" r="1.6" fill="#F1F5F9"/>',
-    knot: '<path d="M3 12h4c3 0 3-5 6-5s3 10 0 10-3-5-6-5" fill="none" stroke="#F1F5F9" stroke-width="1.8" stroke-linecap="round"/><path d="M13 12h8" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round"/>',
-    fish: '<path d="M2 12c3-5 9-6 13-2l3-3v10l-3-3c-4 4-10 3-13-2Z" fill="none" stroke="#F1F5F9" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7" cy="11" r="1.2" fill="#22D3EE"/>',
-    run: '<rect x="3" y="5" width="18" height="15" rx="3" fill="none" stroke="#F1F5F9" stroke-width="1.7"/><path d="M3 10h18" stroke="#F1F5F9" stroke-width="1.7"/><path d="M7 14h6" stroke="#22D3EE" stroke-width="2.4" stroke-linecap="round"/>',
-    hotspot: '<circle cx="12" cy="12" r="8" fill="none" stroke="#F1F5F9" stroke-width="1.7"/><circle cx="12" cy="12" r="3" fill="#22D3EE"/>',
-    waypoint: '<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11Z" fill="none" stroke="#F1F5F9" stroke-width="1.8"/><circle cx="12" cy="10" r="2.2" fill="#22D3EE"/>',
+    current: '<path d="M3 15c3-3 6-3 9 0s6 3 9 0" fill="none" stroke="#D9B44A" stroke-width="2" stroke-linecap="round"/><path d="M6 9h10m-3-3 3 3-3 3" fill="none" stroke="#F1F5F9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    area: '<polygon points="4,7 13,4 20,9 18,19 7,18" fill="rgba(217,180,74,.12)" stroke="#D9B44A" stroke-width="1.8" stroke-linejoin="round"/>',
+    launch: '<path d="M3 19 21 9v10Z" fill="none" stroke="#F1F5F9" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 12h7l-1.5 2.5h-4Z" fill="#D9B44A"/>',
+    pier: '<path d="M3 9h18M6 9v6M12 9v6M18 9v6" stroke="#F1F5F9" stroke-width="1.8" stroke-linecap="round"/><path d="M3 18c3-2 6 2 9 0s6 2 9 0" fill="none" stroke="#D9B44A" stroke-width="1.8" stroke-linecap="round"/>',
+    beach: '<path d="M5 11a7 7 0 0 1 14 0Z" fill="none" stroke="#F1F5F9" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11v8" stroke="#F1F5F9" stroke-width="1.8"/><path d="M3 20h18" stroke="#D9B44A" stroke-width="1.8" stroke-linecap="round"/>',
+    river: '<path d="M7 3c4 4-4 6 0 10s-4 6 0 8M15 3c4 4-4 6 0 10s-4 6 0 8" fill="none" stroke="#D9B44A" stroke-width="1.8" stroke-linecap="round"/>',
+    lake: '<ellipse cx="12" cy="13" rx="9" ry="5.5" fill="none" stroke="#D9B44A" stroke-width="1.8"/><path d="M8 13c2-1.5 6-1.5 8 0" fill="none" stroke="#F1F5F9" stroke-width="1.6" stroke-linecap="round"/>',
+    stock: '<path d="M3 12c3-4 8-5 12-2l3-3v10l-3-3c-4 3-9 2-12-2Z" fill="none" stroke="#F1F5F9" stroke-width="1.7" stroke-linejoin="round"/><circle cx="19.5" cy="5" r="2" fill="#D9B44A"/>',
+    rig: '<path d="M12 2v10" stroke="#F1F5F9" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12a4 4 0 1 1-4 4" fill="none" stroke="#D9B44A" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="4" r="1.6" fill="#F1F5F9"/>',
+    knot: '<path d="M3 12h4c3 0 3-5 6-5s3 10 0 10-3-5-6-5" fill="none" stroke="#F1F5F9" stroke-width="1.8" stroke-linecap="round"/><path d="M13 12h8" stroke="#D9B44A" stroke-width="1.8" stroke-linecap="round"/>',
+    fish: '<path d="M2 12c3-5 9-6 13-2l3-3v10l-3-3c-4 4-10 3-13-2Z" fill="none" stroke="#F1F5F9" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7" cy="11" r="1.2" fill="#D9B44A"/>',
+    run: '<rect x="3" y="5" width="18" height="15" rx="3" fill="none" stroke="#F1F5F9" stroke-width="1.7"/><path d="M3 10h18" stroke="#F1F5F9" stroke-width="1.7"/><path d="M7 14h6" stroke="#D9B44A" stroke-width="2.4" stroke-linecap="round"/>',
+    hotspot: '<circle cx="12" cy="12" r="8" fill="none" stroke="#F1F5F9" stroke-width="1.7"/><circle cx="12" cy="12" r="3" fill="#D9B44A"/>',
+    waypoint: '<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11Z" fill="none" stroke="#F1F5F9" stroke-width="1.8"/><circle cx="12" cy="10" r="2.2" fill="#D9B44A"/>',
     dot: '<circle cx="12" cy="12" r="4" fill="#F1F5F9"/>'
   };
   function iconSVG(ic) {
@@ -673,7 +673,7 @@
       band +
       '<line x1="18" x2="' + (W - 18) + '" y1="' + mid + '" y2="' + mid + '" class="chalk-leader"/>' +
       '<path d="' + path + '" class="chalk-cyan-line"/>' +
-      (slX != null ? '<circle cx="' + slX.toFixed(1) + '" cy="' + mid + '" r="3.5" class="bb-bg" stroke="#22D3EE" stroke-width="1.5"/>' +
+      (slX != null ? '<circle cx="' + slX.toFixed(1) + '" cy="' + mid + '" r="3.5" class="bb-bg" stroke="#D9B44A" stroke-width="1.5"/>' +
         '<line x1="' + slX.toFixed(1) + '" y1="' + (mid - 4) + '" x2="' + slLabX.toFixed(1) + '" y2="23" class="chalk-leader"/>' +
         '<text x="' + slLabX.toFixed(1) + '" y="19" text-anchor="middle" class="chalk-cyan-tx">SLACK</text>' : "") +
       (nowXY ? '<line x1="' + nowXY[0].toFixed(1) + '" x2="' + nowXY[0].toFixed(1) + '" y1="26" y2="112" class="chalk-leader"/><circle cx="' + nowXY[0].toFixed(1) + '" cy="' + nowXY[1].toFixed(1) + '" r="4.5" class="pencil-gold-dot"/>' : "") +

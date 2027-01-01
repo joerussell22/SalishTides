@@ -1,0 +1,341 @@
+/* Washington Waters Field Book V2.2 — 65/35 visual-first spreads, Salmon ID Field Key, and 6 Core Rigs.
+   Light: parchment #F3EFE4, pine #142822, antique brass #7D5E0E/#C9A441.
+   Dark: green book cloth #0E1F1B, cream #F3EFE4, brass #D9B44A. Zero neon cyan. */
+.bv22-wrap {
+  max-width: 1120px;
+  margin: 0 auto 28px;
+  padding: 0 16px;
+  color: var(--ink, #142822);
+  font-family: var(--sans, Inter, system-ui, sans-serif);
+}
+.bv22-cover {
+  background: var(--green, #142822);
+  color: #F3EFE4;
+  border: 1.5px solid var(--brass-fill, #C9A441);
+  border-radius: 14px;
+  padding: 24px 24px 20px;
+  margin: 16px 0 22px;
+  box-shadow: var(--shadow);
+}
+html[data-theme="dark"] .bv22-cover {
+  background: #0E1F1B;
+  border-color: #D9B44A;
+}
+.bv22-eyebrow {
+  font: 700 13px/1.2 var(--sans, Inter, sans-serif);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #D9B44A;
+  margin: 0 0 8px;
+}
+.bv22-cover h2 {
+  font-family: var(--serif, Fraunces, Georgia, serif);
+  font-size: clamp(24px, 3.2vw, 34px);
+  line-height: 1.15;
+  margin: 0 0 10px;
+  color: #F3EFE4;
+}
+.bv22-cover p {
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 0 0 14px;
+  color: #E6E0D0;
+  max-width: 72ch;
+}
+.bv22-fence {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #D9B44A;
+  background: rgba(217, 180, 74, 0.16);
+  color: #F3EFE4;
+  font: 700 14px/1.25 var(--sans, Inter, sans-serif);
+}
+.bv22-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.bv22-toc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 239, 228, 0.34);
+  background: rgba(243, 239, 228, 0.08);
+  color: #F3EFE4;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.bv22-toc a:hover, .bv22-toc a:focus-visible {
+  background: #D9B44A;
+  color: #142822;
+  outline: 2px solid #D9B44A;
+  outline-offset: 2px;
+}
+.bv22-spread {
+  background: var(--page, #F8F3E6);
+  border: 1px solid var(--rule, rgba(20, 40, 34, 0.18));
+  border-radius: 14px;
+  padding: 20px;
+  margin: 0 0 20px;
+  box-shadow: var(--shadow);
+}
+html[data-theme="dark"] .bv22-spread {
+  background: #132A24;
+  border-color: rgba(243, 239, 228, 0.18);
+}
+.bv22-spread-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 10px;
+}
+.bv22-num {
+  font-family: var(--serif-num, "Source Serif 4", Georgia, serif);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--brass, #7D5E0E);
+  margin-right: 8px;
+}
+.bv22-spread-head h3 {
+  font-family: var(--serif, Fraunces, Georgia, serif);
+  font-size: clamp(20px, 2.4vw, 26px);
+  line-height: 1.2;
+  margin: 0;
+  color: var(--ink);
+}
+.bv22-fence-inline {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brass, #7D5E0E);
+  border: 1px solid var(--brass, #7D5E0E);
+  border-radius: 999px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+.bv22-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .bv22-grid { grid-template-columns: 1fr; }
+}
+.bv22-plate-wrap {
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: var(--paper, #F3EFE4);
+  overflow: hidden;
+  padding: 10px;
+}
+html[data-theme="dark"] .bv22-plate-wrap {
+  background: #0E1F1B;
+}
+.bv22-plate-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.bv22-callouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.bv22-co {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border-left: 3px solid var(--brass-fill, #C9A441);
+  background: var(--page, #F8F3E6);
+  font-size: 14px;
+  line-height: 1.35;
+}
+html[data-theme="dark"] .bv22-co { background: #19362F; }
+.bv22-co b {
+  display: block;
+  font-family: var(--serif-num, "Source Serif 4", Georgia, serif);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  color: var(--brass, #7D5E0E);
+  margin-bottom: 2px;
+}
+.bv22-copy p {
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+.bv22-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.bv22-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--brass-fill, #C9A441);
+  color: #1C1505;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  border: 1px solid var(--brass, #7D5E0E);
+}
+.bv22-btn-sec {
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--rule);
+}
+.bv22-btn:focus-visible, .bv22-btn-sec:focus-visible {
+  outline: 3px solid var(--brass-fill, #D9B44A);
+  outline-offset: 2px;
+}
+.bv22-specs {
+  margin-top: 10px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: var(--paper, #F3EFE4);
+}
+html[data-theme="dark"] .bv22-specs { background: #0E1F1B; }
+.bv22-specs summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 15px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.bv22-specs ul {
+  margin: 6px 0 6px 18px;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.bv22-salmon-key {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.bv22-fish-card {
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--paper, #F3EFE4);
+}
+html[data-theme="dark"] .bv22-fish-card { background: #0E1F1B; }
+.bv22-fish-card h4 {
+  font-family: var(--serif, Fraunces, Georgia, serif);
+  font-size: 18px;
+  margin: 0 0 6px;
+}
+.bv22-fish-card p { font-size: 14px; line-height: 1.4; margin: 0 0 4px; }
+.bv22-rigs-sec { margin-top: 26px; }
+.bv22-rig-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 16px;
+}
+.bv22-rig-card {
+  background: var(--page, #F8F3E6);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+html[data-theme="dark"] .bv22-rig-card { background: #132A24; }
+.bv22-rig-card h4 {
+  font-family: var(--serif, Fraunces, Georgia, serif);
+  font-size: 20px;
+  margin: 0;
+}
+.bv22-rig-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--brass-soft);
+  color: var(--brass);
+  border: 1px solid var(--brass);
+}
+.bv22-pack {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.bv22-pack label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.bv22-gear-strip {
+  margin-top: auto;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--brass);
+  background: var(--brass-soft);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.bv22-gear-strip a {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+}
+/* Recon Card embedded How to Rig tab */
+.rb-rig-tab-wrap {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: var(--paper, #F3EFE4);
+}
+html[data-theme="dark"] .rb-rig-tab-wrap { background: #0E1F1B; }
+.rb-rig-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.rb-rig-tabs button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--brass);
+  background: transparent;
+  color: var(--ink);
+  font: 700 14px/1.2 var(--sans, Inter, sans-serif);
+  cursor: pointer;
+}
+.rb-rig-tabs button[aria-selected="true"] {
+  background: var(--brass-fill, #C9A441);
+  color: #1C1505;
+}
