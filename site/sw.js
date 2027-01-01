@@ -1,5 +1,9 @@
 // Public app files only. The deployment pipeline stamps SHELL with the build SHA.
 const SHELL = "st-shell-__BUILD__";
+// Pages packaging stamps a 64-hex tile revision to opt into clean HTML fetches.
+const TILE_REVISION = '__ST_TILE_REVISION__';
+const PAGES_CLEAN_HTML = /^[0-9a-f]{64}$/.test(TILE_REVISION);
+const htmlFetchUrl = f => !PAGES_CLEAN_HTML || typeof f !== "string" || !/^\.\/[^/]+\.html$/i.test(f) ? f : f === "./index.html" ? "./" : f.slice(0, -5);
 // Public dependencies of the six entry points, including loader.js providers.
 const FILES = [
   "./affiliate.js", "./app.css", "./app.js", "./book-print.css",
@@ -147,7 +151,7 @@ async function warmOptionalShell() {
 self.addEventListener("install", e => e.waitUntil((async () => {
   const cache = await caches.open(BUCKET);
   for (let i = 0; i < FILES.length; i += 6) await Promise.all(FILES.slice(i, i + 6).map(async f => {
-    const resp = await fetch(f, { cache: "no-cache", credentials: "omit" });
+    const resp = await fetch(htmlFetchUrl(f), { cache: "no-cache", credentials: "omit" });
     if (reusable(resp)) await cache.put(f, resp);
     else throw new Error("Invalid shell response: " + f);
   }));
@@ -164,7 +168,7 @@ async function networkFirst(e, req, key, fetchCache, target, allowCache = true) 
   try {
     const init = { cache: fetchCache || "reload", signal: ctl.signal };
     if (req.credentials === "omit") init.credentials = "omit";
-    const resp = await fetch(target || req, init);
+    const resp = await fetch(target ? htmlFetchUrl(target) : req, init);
     if (allowCache) {
       const copy = reusable(resp) ? resp.clone() : null;
       e.waitUntil(caches.open(BUCKET).then(c => copy ? c.put(key, copy) : c.delete(key)).catch(() => {}));
