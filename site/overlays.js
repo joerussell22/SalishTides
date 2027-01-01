@@ -20,7 +20,7 @@
   var SH_LAYERS = ["sh-fill", "sh-neutral-case", "sh-neutral", "sh-unknown-halo", "sh-unknown-casing", "sh-unknown-edge", "sh-casing", "sh-edge", "sh-unknown-label", "sh-label", "sh-hit"], MA_LAYERS = ["ma-hit", "ma-line-casing", "ma-line"];
   var CONTOUR_LAYERS = ["depth-bands", "depth-target", "depth-target-edge", "contours-minor-case", "contours-minor", "contours-case", "contours", "contours-label"];
   var shell = null, shellMeta = null, marine = null, marineLines = null, shLoad = null, shReload = null, shReloadAbort = null, maLoad = null, want = { sh: false, ma: true };
-  var shellGen = 0, maGen = 0, shReqGen = 0, maReqGen = 0, shReconnectPending = false, shReconnectFailed = false, shRevalidating = false, shNeedLiveRetry = false, shHadLiveFetch = false, maNeedLiveRetry = false;
+  var shellGen = 0, maGen = 0, shReqGen = 0, maReqGen = 0, shReconnectPending = false, shReconnectPair = null, shReconnectFailed = false, shRevalidating = false, shNeedLiveRetry = false, shHadLiveFetch = false, maNeedLiveRetry = false;
   var shLastValidGenMs = -Infinity, shClosedAtGen = { genMs: -Infinity, keys: Object.create(null) };
   var shWarnings = Object.create(null); // In-memory history only. Never a source of current status.
   var openZoneKey = "", openZoneFallback = null, spotChooseGen = 0, spotStatusTimer = null;
@@ -565,6 +565,7 @@
       shReloadAbort = null;
     }
     shReload = null;
+    shReconnectPair = null;
     shLoad = null;
   }
   function reloadShell(opts) {
@@ -591,7 +592,7 @@
     ]);
     var p = raceShellTimeout(work, timeoutMs, controller).then(function (r) {
       if (shReloadAbort === controller) shReloadAbort = null;
-      if (shReload === p) shReload = null;
+      if (shReload === p) { shReload = null; shReconnectPair = null; }
       if (myGen !== shellGen) return shell;
       var nextZones = r[0];
       var nextMeta = r[1];
@@ -631,7 +632,7 @@
       return validPayload ? shell : null;
     }).catch(function () {
       if (shReloadAbort === controller) shReloadAbort = null;
-      if (shReload === p) shReload = null;
+      if (shReload === p) { shReload = null; shReconnectPair = null; }
       if (myGen !== shellGen) return shell;
       shReconnectFailed = true;
       shNeedLiveRetry = true;
@@ -642,12 +643,17 @@
     shReload = p;
     return p;
   }
-  function onShellReconnect() {
+  function onShellReconnect(ev) {
+    var evType = ev && typeof ev.type === "string" ? ev.type : "";
     if (navigator.onLine !== false) {
       var shBox = document.getElementById("shLayer");
       if (shBox) setLayerHint(shBox, "");
       var maBox = document.getElementById("maLayer");
       if (maBox) setLayerHint(maBox, "");
+    }
+    if (navigator.onLine !== false && shReload && shReconnectPair && evType === shReconnectPair) {
+      shReconnectPair = null;
+      return;
     }
     if (navigator.onLine !== false && (shell || want.sh)) shRevalidating = true;
     restate();
@@ -655,7 +661,10 @@
     shReconnectPending = true;
     Promise.resolve().then(function () { shReconnectPending = false; });
     if (navigator.onLine === false) return;
-    if (shell || want.sh) reloadShell({ force: true });
+    if (shell || want.sh) {
+      reloadShell({ force: true });
+      shReconnectPair = shReload ? (evType === "online" ? "salish:online" : (evType === "salish:online" ? "online" : null)) : null;
+    }
   }
   function loadMarine(opts) {
     var forceFresh = !!(maNeedLiveRetry || (opts && opts.noStore));

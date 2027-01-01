@@ -2270,7 +2270,7 @@ test("16. Zero map cartography, layer, camera, snapMetrics, or forbidden-file di
   );
   assert.equal(
     git(["hash-object", "--path=site/overlays.js", "site/overlays.js"]).trim(),
-    "7c08f6aa1f0cb6c06e6a1c0fb34d34b34e330d2a",
+    "733749905bad6887ad8cf779b55a2ed1868f7a4c",
     "Working-tree site/overlays.js must match strict pinned blob ID"
   );
   assert.equal(
