@@ -1,0 +1,388 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "kind": "troll_zone",
+    "chart_verified_by_owner": false,
+    "planning_only": true,
+    "disclaimer": "Planning only, not navigation. No implied open season. Verify WDFW seasons and emergency rules.",
+    "source_archive": "site/tiles/depth_bands.pmtiles",
+    "source_archive_sha256": "2acbb4dcd6ee6ec73be720043190785f0dc672d0bfca183821f2f5781167fe3f",
+    "source_zoom": 12,
+    "source_tiles": [
+      "12/654/1424",
+      "12/654/1425",
+      "12/654/1426",
+      "12/654/1427",
+      "12/654/1428",
+      "12/655/1424",
+      "12/655/1425",
+      "12/655/1426",
+      "12/655/1427",
+      "12/655/1428",
+      "12/656/1424",
+      "12/656/1425",
+      "12/656/1426"
+    ],
+    "source_attribution": "NOAA OCS BlueTopo; NOAA ENC shoreline; depths ft below MLLW"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "troll-shipwreck-picnic-meadowdale",
+      "properties": {
+        "id": "troll-shipwreck-picnic-meadowdale",
+        "kind": "troll_zone",
+        "name": "Shipwreck\u2013Picnic Point\u2013Meadowdale",
+        "short_name": "Shipwreck\u2013Meadowdale",
+        "spot_id": "shipwreck-humpy-hollow",
+        "marine_areas": [
+          "8-2",
+          "9"
+        ],
+        "boundary_callout": "Straddles MA 8-2 / MA 9 at Possession Pt 110\u00b0\u2013Shipwreck line",
+        "wac_reference": "WAC 220-311-010 (south tip Possession Point 110\u00b0 TRUE to Shipwreck)",
+        "shelf_contours_ft_mllw": "60\u2013180 ft MLLW (NOAA OCS BlueTopo)",
+        "anchor_note": "East shelf from ~0.5 mi north of Shipwreck past Picnic Point Park through Meadowdale / Tidelands #4.",
+        "centroid": [
+          -122.33225,
+          47.88998
+        ],
+        "chart_verified_by_owner": false,
+        "planning_only": true,
+        "disclaimer": "Planning only, not navigation. Check WDFW seasons and emergency rules before fishing.",
+        "source": "NOAA OCS BlueTopo depth_bands.pmtiles v3 (z12 contours)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.337656,
+              47.856741
+            ],
+            [
+              -122.339094,
+              47.861938
+            ],
+            [
+              -122.335532,
+              47.866444
+            ],
+            [
+              -122.334244,
+              47.872144
+            ],
+            [
+              -122.335231,
+              47.876447
+            ],
+            [
+              -122.337828,
+              47.882075
+            ],
+            [
+              -122.335596,
+              47.887816
+            ],
+            [
+              -122.334287,
+              47.892708
+            ],
+            [
+              -122.332292,
+              47.897744
+            ],
+            [
+              -122.329695,
+              47.902908
+            ],
+            [
+              -122.326219,
+              47.907569
+            ],
+            [
+              -122.323859,
+              47.912948
+            ],
+            [
+              -122.319481,
+              47.918327
+            ],
+            [
+              -122.314289,
+              47.923475
+            ],
+            [
+              -122.316113,
+              47.923417
+            ],
+            [
+              -122.321026,
+              47.918255
+            ],
+            [
+              -122.325661,
+              47.913178
+            ],
+            [
+              -122.328172,
+              47.908
+            ],
+            [
+              -122.331262,
+              47.903196
+            ],
+            [
+              -122.336218,
+              47.89747
+            ],
+            [
+              -122.337763,
+              47.892665
+            ],
+            [
+              -122.339995,
+              47.887485
+            ],
+            [
+              -122.339909,
+              47.882017
+            ],
+            [
+              -122.338536,
+              47.877109
+            ],
+            [
+              -122.336025,
+              47.871914
+            ],
+            [
+              -122.336948,
+              47.866746
+            ],
+            [
+              -122.340467,
+              47.861866
+            ],
+            [
+              -122.339737,
+              47.856971
+            ],
+            [
+              -122.337656,
+              47.856741
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "troll-possession-bar",
+      "properties": {
+        "id": "troll-possession-bar",
+        "kind": "troll_zone",
+        "name": "Possession Bar (East \u00b7 West \u00b7 Tin Shed)",
+        "short_name": "Possession Bar",
+        "spot_id": "possession-point",
+        "marine_areas": [
+          "9",
+          "8-2"
+        ],
+        "subzones": [
+          "East Bar",
+          "West Bar",
+          "Tin Shed"
+        ],
+        "boundary_callout": "MA 9 south of Possession Pt 110\u00b0 TRUE line; verify MA 8-2 / MA 9 split before fishing",
+        "wac_reference": "WAC 220-311-010",
+        "shelf_contours_ft_mllw": "60\u2013180 ft MLLW (NOAA OCS BlueTopo)",
+        "anchor_note": "Submerged shelf wrapping Possession Point across East Bar, West Bar, and Tin Shed.",
+        "centroid": [
+          -122.3881,
+          47.89649
+        ],
+        "chart_verified_by_owner": false,
+        "planning_only": true,
+        "disclaimer": "Planning only, not navigation. Check WDFW seasons and emergency rules before fishing.",
+        "source": "NOAA OCS BlueTopo depth_bands.pmtiles v3 (z12 contours)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.403746,
+              47.888852
+            ],
+            [
+              -122.399454,
+              47.898003
+            ],
+            [
+              -122.394648,
+              47.8976
+            ],
+            [
+              -122.39218,
+              47.897744
+            ],
+            [
+              -122.385871,
+              47.897053
+            ],
+            [
+              -122.381043,
+              47.897413
+            ],
+            [
+              -122.376773,
+              47.905037
+            ],
+            [
+              -122.373533,
+              47.915968
+            ],
+            [
+              -122.372246,
+              47.911783
+            ],
+            [
+              -122.376795,
+              47.89806
+            ],
+            [
+              -122.381558,
+              47.891241
+            ],
+            [
+              -122.385614,
+              47.891672
+            ],
+            [
+              -122.390442,
+              47.891687
+            ],
+            [
+              -122.394605,
+              47.892363
+            ],
+            [
+              -122.39939,
+              47.886089
+            ],
+            [
+              -122.401772,
+              47.883298
+            ],
+            [
+              -122.403746,
+              47.888852
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "troll-jefferson-head-shelf",
+      "properties": {
+        "id": "troll-jefferson-head-shelf",
+        "kind": "troll_zone",
+        "name": "Jefferson Head Shelf",
+        "short_name": "Jefferson Head Shelf",
+        "spot_id": "jefferson-head",
+        "marine_areas": [
+          "10"
+        ],
+        "boundary_callout": "MA 10 west-side shelf off Jefferson Head and President Point; verify WDFW Area 10 rules",
+        "wac_reference": "WAC 220-311-010",
+        "shelf_contours_ft_mllw": "60\u2013180 ft MLLW (NOAA OCS BlueTopo)",
+        "anchor_note": "West Puget Sound shelf drop-off off Jefferson Head & President Point.",
+        "centroid": [
+          -122.46164,
+          47.75344
+        ],
+        "chart_verified_by_owner": false,
+        "planning_only": true,
+        "disclaimer": "Planning only, not navigation. Check WDFW seasons and emergency rules before fishing.",
+        "source": "NOAA OCS BlueTopo depth_bands.pmtiles v3 (z12 contours)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.479985,
+              47.73511
+            ],
+            [
+              -122.479212,
+              47.737332
+            ],
+            [
+              -122.456317,
+              47.75342
+            ],
+            [
+              -122.454536,
+              47.755642
+            ],
+            [
+              -122.464557,
+              47.758065
+            ],
+            [
+              -122.463419,
+              47.760012
+            ],
+            [
+              -122.465415,
+              47.762681
+            ],
+            [
+              -122.467711,
+              47.765061
+            ],
+            [
+              -122.458591,
+              47.764945
+            ],
+            [
+              -122.457712,
+              47.76271
+            ],
+            [
+              -122.454429,
+              47.760041
+            ],
+            [
+              -122.452734,
+              47.758512
+            ],
+            [
+              -122.449365,
+              47.755252
+            ],
+            [
+              -122.44812,
+              47.75368
+            ],
+            [
+              -122.470136,
+              47.737361
+            ],
+            [
+              -122.463956,
+              47.735153
+            ],
+            [
+              -122.479985,
+              47.73511
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

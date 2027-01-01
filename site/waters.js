@@ -1553,7 +1553,212 @@
     }).catch(function () {});
   }
 
+  // ---- NOAA contour-anchored kind:troll_zone saltwater corridors (ALPHA-01 Item 2) ----
+  var trollMounted = false, trollData = null, selectedTrollId = null, trollMarkers = [];
+  function trollColors() {
+    var dark = document.documentElement.dataset.theme === "dark";
+    return dark
+      ? { fill: "#D9B44A", line: "#D9B44A", selFill: "#E8C772", selLine: "#F3EFE4" }
+      : { fill: "#C9A441", line: "#8A6A12", selFill: "#C9A441", selLine: "#142822" };
+  }
+  function trollSaltEnabled() {
+    var st = window.SalishModes && window.SalishModes.get ? window.SalishModes.get() : null;
+    if (!st) return true;
+    return !(st.water === "fresh" || st.activity === "rivers" || st.activity === "clam");
+  }
+  function injectTrollZoneCss() {
+    if (document.getElementById("stTrollZoneCss")) return;
+    var s = document.createElement("style");
+    s.id = "stTrollZoneCss";
+    s.textContent = [
+      ".st-troll-mk{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:0 10px;border-radius:999px;border:1.5px dashed #8A6A12;background:rgba(243,239,228,.92);color:#142822;font:700 12px/1.1 var(--sans,Inter,system-ui,sans-serif);cursor:pointer;box-shadow:0 1px 4px rgba(14,31,27,.22);white-space:nowrap;z-index:2}",
+      "html[data-theme='dark'] .st-troll-mk{border-color:#D9B44A;background:rgba(14,31,27,.92);color:#F3EFE4}",
+      ".st-troll-mk:focus-visible{outline:3px solid #D9B44A;outline-offset:2px}",
+      ".st-troll-mk i{width:8px;height:8px;transform:rotate(45deg);background:#C9A441;border:1px solid #8A6A12;flex:none}",
+      "html[data-theme='dark'] .st-troll-mk i{background:#D9B44A;border-color:#F3EFE4}",
+      ".st-troll-callout{margin:10px 0 12px;padding:10px 12px;border-radius:10px;border:1.5px dashed #8A6A12;background:rgba(201,164,65,.14);color:var(--ink,#142822);font:500 16px/1.38 var(--sans,Inter,system-ui,sans-serif)}",
+      "html[data-theme='dark'] .st-troll-callout{border-color:#D9B44A;background:rgba(217,180,74,.14);color:#F3EFE4}",
+      ".st-troll-callout b{display:block;font-weight:700;margin-bottom:3px}",
+      ".st-troll-callout small{display:block;font-size:14px;opacity:.92;margin-top:4px}"
+    ].join("");
+    document.head.appendChild(s);
+  }
+  function renderTrollCardCallout(props) {
+    if (!props) return;
+    setTimeout(function () {
+      var card = document.getElementById("card");
+      if (!card || !card.classList.contains("open")) return;
+      var old = card.querySelector(".st-troll-callout");
+      if (old) old.remove();
+      var box = document.createElement("aside");
+      box.className = "st-troll-callout";
+      box.setAttribute("data-troll-zone", props.id || "");
+      box.setAttribute("aria-label", "NOAA shelf troll zone callout");
+      var sub = Array.isArray(props.subzones) && props.subzones.length ? " (" + props.subzones.join(" · ") + ")" : "";
+      box.innerHTML =
+        "<b>" + esc(props.name || "Troll Zone") + esc(sub) + "</b>" +
+        "<span>" + esc(props.boundary_callout || "") + "</span>" +
+        "<small>" + esc(props.shelf_contours_ft_mllw || "NOAA OCS BlueTopo") +
+        " · " + esc(props.wac_reference || "") +
+        " · " + esc(props.disclaimer || "Planning only, not navigation.") +
+        " · chart_verified_by_owner: false</small>";
+      var host = card.querySelector(".rb-body, .card-scroll, .rb-card") || card;
+      var anchor = host.querySelector(".rb-banner, .rb-a-facts, .rb-facts-grid, .rb-sec");
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling);
+      else host.appendChild(box);
+    }, 180);
+  }
+  function syncTrollZoneVisibility(map) {
+    if (!map || !trollMounted || !trollData) return;
+    var saltOn = trollSaltEnabled();
+    var z = typeof map.getZoom === "function" ? map.getZoom() : 9;
+    var showBands = saltOn && (z >= 10.5 || !!selectedTrollId);
+    var bandVis = showBands ? "visible" : "none";
+    var fil = selectedTrollId && z < 10.5 ? ["==", ["get", "id"], selectedTrollId] : ["all"];
+    try {
+      if (map.getLayer("st-troll-zones-fill")) {
+        map.setLayoutProperty("st-troll-zones-fill", "visibility", bandVis);
+        map.setFilter("st-troll-zones-fill", fil);
+      }
+      if (map.getLayer("st-troll-zones-line")) {
+        map.setLayoutProperty("st-troll-zones-line", "visibility", bandVis);
+        map.setFilter("st-troll-zones-line", fil);
+      }
+      if (map.getLayer("st-troll-zones-sel-line")) {
+        map.setLayoutProperty("st-troll-zones-sel-line", "visibility", saltOn && selectedTrollId ? "visible" : "none");
+        map.setFilter("st-troll-zones-sel-line", ["==", ["get", "id"], selectedTrollId || ""]);
+      }
+    } catch (e) {}
+    var showCompact = saltOn && z < 10.5;
+    trollMarkers.forEach(function (item) {
+      item.el.style.display = showCompact ? "" : "none";
+    });
+  }
+  function selectTrollZoneByProps(map, props, openSpot) {
+    selectedTrollId = props ? props.id : null;
+    syncTrollZoneVisibility(map);
+    if (props && openSpot && props.spot_id && window.SalishHotspots && typeof window.SalishHotspots.open === "function") {
+      window.SalishHotspots.open(props.spot_id);
+      renderTrollCardCallout(props);
+    }
+    try { window.dispatchEvent(new CustomEvent("salish:troll-zone-selected", { detail: { id: selectedTrollId, props: props || null } })); } catch (e) {}
+  }
+  function mountTrollZones(map) {
+    if (trollMounted || !map || typeof map.addSource !== "function") return;
+    trollMounted = true;
+    injectTrollZoneCss();
+    var req = window.fetchOnce ? window.fetchOnce("./data/troll_zones.geojson") : fetch("./data/troll_zones.geojson").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    req.then(function (gj) {
+      if (!gj || !Array.isArray(gj.features)) return;
+      trollData = gj;
+      var pal = trollColors();
+      if (!map.getSource("st-troll-zones")) {
+        map.addSource("st-troll-zones", { type: "geojson", data: gj, attribution: "Troll zones: NOAA OCS BlueTopo (planning only)" });
+      }
+      var beforeId = ["hs-area", "hs-hit", "pl-launch-hit", "st-dot"].find(function (id) { return !!map.getLayer(id); });
+      if (!map.getLayer("st-troll-zones-fill")) {
+        map.addLayer({
+          id: "st-troll-zones-fill", type: "fill", source: "st-troll-zones",
+          layout: { visibility: "none" },
+          paint: { "fill-color": pal.fill, "fill-opacity": 0.12 }
+        }, beforeId);
+      }
+      if (!map.getLayer("st-troll-zones-line")) {
+        map.addLayer({
+          id: "st-troll-zones-line", type: "line", source: "st-troll-zones",
+          layout: { visibility: "none" },
+          paint: { "line-color": pal.line, "line-width": 2, "line-dasharray": [4, 3], "line-opacity": 0.85 }
+        }, beforeId);
+      }
+      if (!map.getLayer("st-troll-zones-sel-line")) {
+        map.addLayer({
+          id: "st-troll-zones-sel-line", type: "line", source: "st-troll-zones",
+          filter: ["==", ["get", "id"], ""],
+          layout: { visibility: "none" },
+          paint: { "line-color": pal.selLine, "line-width": 2.6, "line-dasharray": [4, 2], "line-opacity": 0.95 }
+        }, beforeId);
+      }
+      gj.features.forEach(function (f) {
+        var p = f.properties || {};
+        if (!Array.isArray(p.centroid) || p.centroid.length < 2) return;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "st-troll-mk";
+        b.setAttribute("data-troll-id", p.id || "");
+        b.setAttribute("data-spot-id", p.spot_id || "");
+        b.setAttribute("aria-label", (p.name || "Troll zone") + " shelf corridor (planning only)");
+        b.innerHTML = '<i aria-hidden="true"></i><span>' + esc(p.short_name || p.name || "Zone") + "</span>";
+        b.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          selectTrollZoneByProps(map, p, true);
+        });
+        new maplibregl.Marker({ element: b, anchor: "center" }).setLngLat(p.centroid).addTo(map);
+        trollMarkers.push({ props: p, el: b });
+      });
+      map.on("click", "st-troll-zones-fill", function (e) {
+        var origTarget = e && e.originalEvent && e.originalEvent.target;
+        if (origTarget && origTarget.closest && origTarget.closest(".mk, .wpill, .lt-pin, .coast-pin, .maplibregl-ctrl, #card, #layers, #sheet")) return;
+        var f = e && e.features && e.features[0];
+        if (!f || !f.properties) return;
+        var full = (gj.features.find(function (x) { return x.properties && x.properties.id === f.properties.id; }) || {}).properties || f.properties;
+        selectTrollZoneByProps(map, full, true);
+      });
+      map.on("zoomend", function () { syncTrollZoneVisibility(map); });
+      window.addEventListener("salish:activity", function () { syncTrollZoneVisibility(map); });
+      window.addEventListener("salish:card-close", function () {
+        if (selectedTrollId) { selectedTrollId = null; syncTrollZoneVisibility(map); }
+      });
+      window.addEventListener("salish:theme", function () {
+        var np = trollColors();
+        try {
+          if (map.getLayer("st-troll-zones-fill")) map.setPaintProperty("st-troll-zones-fill", "fill-color", np.fill);
+          if (map.getLayer("st-troll-zones-line")) map.setPaintProperty("st-troll-zones-line", "line-color", np.line);
+          if (map.getLayer("st-troll-zones-sel-line")) map.setPaintProperty("st-troll-zones-sel-line", "line-color", np.selLine);
+        } catch (e) {}
+      });
+      // Sync selected troll zone when a matching Recon spot card opens from pin/search
+      if (window.MutationObserver) {
+        var cardEl = document.getElementById("card");
+        if (cardEl) {
+          new MutationObserver(function () {
+            if (!cardEl.classList.contains("open")) return;
+            var txt = (cardEl.textContent || "").toLowerCase();
+            var match = gj.features.find(function (x) {
+              var pr = x.properties || {};
+              return (pr.spot_id === "jefferson-head" && txt.indexOf("jefferson head") >= 0) ||
+                (pr.spot_id === "possession-point" && txt.indexOf("possession") >= 0) ||
+                (pr.spot_id === "shipwreck-humpy-hollow" && (txt.indexOf("shipwreck") >= 0 || txt.indexOf("picnic point") >= 0 || txt.indexOf("meadowdale") >= 0));
+            });
+            if (match && match.properties && selectedTrollId !== match.properties.id) {
+              selectedTrollId = match.properties.id;
+              syncTrollZoneVisibility(map);
+              renderTrollCardCallout(match.properties);
+            }
+          }).observe(cardEl, { attributes: true, attributeFilter: ["class"], childList: true });
+        }
+      }
+      syncTrollZoneVisibility(map);
+      window.SalishTrollZones = {
+        ready: true,
+        count: gj.features.length,
+        metadata: gj.metadata || {},
+        features: gj.features,
+        selectBySpotId: function (sid) {
+          var f = gj.features.find(function (x) { return x.properties && x.properties.spot_id === sid; });
+          selectTrollZoneByProps(map, f ? f.properties : null, false);
+          return !!f;
+        },
+        getSelected: function () { return selectedTrollId; },
+        clear: function () { selectedTrollId = null; syncTrollZoneVisibility(map); }
+      };
+      window.dispatchEvent(new CustomEvent("salish:troll-zones-ready", { detail: { count: gj.features.length } }));
+    }).catch(function () {});
+  }
+
   function start() {
+    if (window.SalishMap) {
+      mountTrollZones(window.SalishMap);
+    }
     if (window.SalishMap && window.SalishReconA && window.SalishReconA.isOn && window.SalishReconA.isOn()) {
       mountReconACounties(window.SalishMap);
     }
@@ -1569,6 +1774,7 @@
   if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(start);
   else if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
   window.addEventListener("salish:engine", function () {
+    if (window.SalishMap) mountTrollZones(window.SalishMap);
     if (window.SalishMap && window.SalishReconA && window.SalishReconA.isOn && window.SalishReconA.isOn()) {
       mountReconACounties(window.SalishMap);
     }
