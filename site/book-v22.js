@@ -520,12 +520,41 @@
     host.dataset.mounted = "1";
     host.innerHTML = renderBookV22Html();
     wireChecklistPersistence(host);
+    var savedLegacyTitle = document.title;
+    var appliedV22Title = false;
+    function syncV22Title(hashStr) {
+      if (hashStr && /^#(?:rig-|spread-|ch-core-rigs)/.test(hashStr)) {
+        var tgt = document.getElementById(hashStr.slice(1));
+        var hd = tgt ? tgt.querySelector("h3, h4") : null;
+        if (hd) {
+          if (!appliedV22Title) savedLegacyTitle = document.title;
+          var lbl = (hd.textContent || "").replace(/^(?:\d{2}|RIGS)\s*/, "").trim();
+          if (lbl) {
+            document.title = lbl + " · Salish Tides Field Book";
+            appliedV22Title = true;
+          }
+        }
+      } else if (appliedV22Title) {
+        // Only restore when legacy reader hasn't already updated title on its own hashchange
+        var cur = document.title;
+        if (savedLegacyTitle && cur.indexOf("Salish Tides Field Book") >= 0 && !hashStr) {
+          document.title = savedLegacyTitle;
+        }
+        appliedV22Title = false;
+      }
+    }
     function scrollToV22Hash(hashStr) {
-      if (!hashStr || !/^#(?:rig-|spread-|ch-core-rigs)/.test(hashStr)) return;
+      if (!hashStr || !/^#(?:rig-|spread-|ch-core-rigs)/.test(hashStr)) {
+        syncV22Title(hashStr);
+        return;
+      }
       var tgt = document.getElementById(hashStr.slice(1));
       if (!tgt || !tgt.scrollIntoView) return;
       requestAnimationFrame(function () {
-        setTimeout(function () { tgt.scrollIntoView({ behavior: "auto", block: "start" }); }, 20);
+        setTimeout(function () {
+          tgt.scrollIntoView({ behavior: "auto", block: "start" });
+          syncV22Title(hashStr);
+        }, 20);
       });
     }
     host.addEventListener("click", function (e) {

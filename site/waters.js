@@ -1595,10 +1595,11 @@
     box.setAttribute("data-spot-id", props.spot_id || "");
     box.setAttribute("aria-label", "NOAA shelf troll zone callout");
     var sub = Array.isArray(props.subzones) && props.subzones.length ? " (" + props.subzones.join(" · ") + ")" : "";
+    var contourTxt = String(props.shelf_contours_ft_mllw || "60–180 ft MLLW").replace(/\s*\(NOAA[^)]*\)/i, "").trim();
     box.innerHTML =
       "<b>" + esc(props.name || "Troll Zone") + esc(sub) + "</b>" +
       "<span>" + esc(props.boundary_callout || "") + "</span>" +
-      "<small>Approximate 60–180 ft MLLW anchor contours (depths vary; no catch advice) · " +
+      "<small>Approximate " + esc(contourTxt) + " anchor contours (depths vary; no catch advice) · " +
       esc(props.wac_reference || "WAC 220-311-010") +
       " · Not yet verified against owner charts · Planning only, not navigation.</small>";
     var host = card.querySelector(".rb-body, .card-scroll, .rb-card") || card;

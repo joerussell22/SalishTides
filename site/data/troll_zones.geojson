@@ -384,8 +384,8 @@
         },
         "boundary_callout": "MA 9 south of Possession Pt 110\u00b0 TRUE line; verify MA 8-2 / MA 9 split before fishing",
         "wac_reference": "WAC 220-311-010",
-        "shelf_contours_ft_mllw": "East/West 60\u2013180 ft MLLW & Tin Shed Drift 90\u2013150 ft MLLW (NOAA OCS BlueTopo, 3 separate shelf pieces, no artificial bridge)",
-        "anchor_note": "Three distinct NOAA shelf corridors on Possession Bar: East Bar, West Bar / Scatchet, and Tin Shed Drift (south face, 90\u2013150 ft MLLW; excludes Bait Box Hole).",
+        "shelf_contours_ft_mllw": "East 60\u2013150 ft \u00b7 West/Scatchet 30\u201390 ft \u00b7 Tin Shed Drift 90\u2013150 ft MLLW (NOAA OCS BlueTopo, 3 separate shelf pieces, no artificial bridge)",
+        "anchor_note": "Three distinct NOAA shelf corridors on Possession Bar: East Bar (60\u2013150 ft MLLW), West Bar / Scatchet (30\u201390 ft MLLW), and Tin Shed Drift (90\u2013150 ft MLLW; excludes Bait Box Hole).",
         "centroid": [
           -122.401267,
           47.88919
