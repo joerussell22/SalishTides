@@ -53,6 +53,63 @@
 
   function isLight() { return document.documentElement.dataset.theme === "light"; }
 
+  function isTransientHeaderError(err, signal) {
+    if (!err || (signal && signal.aborted)) return false;
+    if (err.name === "AbortError") return false;
+    if (window.pmtiles && typeof window.pmtiles.EtagMismatch === "function" && err instanceof window.pmtiles.EtagMismatch) return false;
+    if (err instanceof TypeError || err.name === "TypeError") return true;
+    var msg = String(err.message || "");
+    var m = /^Bad response code:\s*(\d{3})$/.exec(msg);
+    if (m) {
+      var code = Number(m[1]);
+      return code >= 500 && code <= 599;
+    }
+    return false;
+  }
+
+  function registerDepthArchive() {
+    var proto = window.__pmtilesProtocol;
+    var lib = window.pmtiles;
+    if (!proto || !lib || typeof proto.get !== "function" || typeof proto.add !== "function" ||
+        typeof lib.PMTiles !== "function" || typeof lib.FetchSource !== "function") {
+      return;
+    }
+    if (proto.get(URL)) return;
+    var inner = new lib.FetchSource(URL);
+    var initialDone = false;
+    var retryUsed = false;
+    var wrappedSource = {
+      getKey: function () { return inner.getKey(); },
+      getBytes: function (offset, length, signal) {
+        var args = arguments;
+        var canRetry = !initialDone && !retryUsed && offset === 0 && length === 16384 && !(signal && signal.aborted);
+        var p = inner.getBytes.apply(inner, args);
+        if (!canRetry) return p;
+        return p.then(function (res) {
+          initialDone = true;
+          return res;
+        }, function (err) {
+          if (retryUsed || !isTransientHeaderError(err, signal)) {
+            initialDone = true;
+            throw err;
+          }
+          retryUsed = true;
+          return inner.getBytes.apply(inner, args).then(function (res) {
+            initialDone = true;
+            return res;
+          }, function (err2) {
+            initialDone = true;
+            throw err2;
+          });
+        });
+      }
+    };
+    if (typeof inner.setHeaders === "function") {
+      wrappedSource.setHeaders = function (h) { return inner.setHeaders(h); };
+    }
+    proto.add(new lib.PMTiles(wrappedSource));
+  }
+
   function ensureProtocol() {
     if (window.pmtiles && window.maplibregl && !window.__pmtilesProtocol) {
       window.__pmtilesProtocol = new pmtiles.Protocol();
@@ -179,6 +236,7 @@
   function ensureSource() {
     var map = state.map;
     if (state.added || !map || !ensureProtocol()) return false;
+    registerDepthArchive();
     state.added = true;
     var light = isLight();
     var ids = map.getStyle().layers.map(function (l) { return l.id; });
