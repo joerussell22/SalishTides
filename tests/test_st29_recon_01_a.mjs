@@ -2229,6 +2229,9 @@ test("16. Zero map cartography, layer, camera, snapMetrics, or forbidden-file di
     "tests/test_alpha_full_01.mjs",
     "tests/test_closure_overlay_contrast.mjs",
     "tests/test_r3_s1_sw.mjs",
+    "tests/test_st29_289_e603.mjs",
+    "tests/test_st29_289_r3_acceptance.mjs",
+    "tests/test_st29_587a_regression.mjs",
     "tests/test_st29_recon_01_a.mjs"
   ]);
   const activeChanged = git(["diff", "--name-only", PLAN_A_HEAD]).split(/\r?\n/).filter(Boolean);

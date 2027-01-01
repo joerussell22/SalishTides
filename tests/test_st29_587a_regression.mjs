@@ -78,6 +78,13 @@ else:
         "<p>Effective dates: Oct. 1 through Dec. 31, 2026.</p>"
         "<p>Species affected: Dungeness crab.</p>"
         "<p>Locations: Marine Areas 4 (east of the Bonilla-Tatoosh line), 5, 6, 7, 9, and 12 (north of Ayock Point).</p>]]></description></item>"
+        "<item><guid>synthetic-unmapped-advisory</guid><title>[SYNTHETIC OFFLINE TEST] Unmapped advisory notice</title>"
+        "<link>https://wdfw.wa.gov/fishing/regulations/emergency-rules/synthetic-unmapped-advisory</link>"
+        "<pubDate>Tue, 29 Dec 2026 12:00:00 -0800</pubDate>"
+        "<description><![CDATA[<p>Action: Synthetic offline advisory requiring official verification.</p>"
+        "<p>Effective dates: Oct. 1, 2026 until further notice.</p>"
+        "<p>Species affected: Unspecified.</p>"
+        "<p>Locations: Unmapped synthetic offline test area.</p>]]></description></item>"
         "</channel></rss>"
     ).encode("utf-8")
     rows = fer.parse(raw, now, waters)
