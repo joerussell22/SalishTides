@@ -43,6 +43,7 @@
   var cachedFeed = null;
   var cachedFeedAt = 0;
   var inflightFeed = null;
+  var inflightIsReconnect = false;
   var inflightAbort = null;
   var feedGen = 0;
   var FEED_TTL_MS = 5 * 60 * 1000;
@@ -1288,6 +1289,7 @@
       inflightAbort = null;
     }
     inflightFeed = null;
+    inflightIsReconnect = false;
   }
 
   function setFeed(feed) {
@@ -1304,6 +1306,27 @@
     return cachedFeed;
   }
 
+  function readHeader(headers, name) {
+    if (!headers) return null;
+    var lower = name.toLowerCase();
+    if (typeof headers.get === "function") {
+      var direct = headers.get(lower);
+      if (direct != null) return direct;
+      if (name !== lower) {
+        direct = headers.get(name);
+        if (direct != null) return direct;
+      }
+    }
+    if (typeof headers.forEach === "function") {
+      var found = null;
+      headers.forEach(function (val, key) {
+        if (found == null && String(key).toLowerCase() === lower) found = val;
+      });
+      if (found != null) return found;
+    }
+    return null;
+  }
+
   function hasCacheHeader(headers) {
     if (!headers) return false;
     if (typeof headers.get === "function") {
@@ -1313,6 +1336,25 @@
     if (typeof headers.has === "function") {
       if (headers.has("x-st-from-cache") || headers.has("X-St-From-Cache") ||
           headers.has("x-salish-cached") || headers.has("X-Salish-Cached")) return true;
+    }
+    if (readHeader(headers, "x-st-from-cache") || readHeader(headers, "x-salish-cached")) return true;
+    var ageVal = readHeader(headers, "age");
+    if (ageVal != null && String(ageVal).trim() !== "") {
+      var ageParts = String(ageVal).split(",");
+      for (var ai = 0; ai < ageParts.length; ai++) {
+        var agePart = ageParts[ai].trim();
+        if (!agePart) continue;
+        var ageNum = Number(agePart);
+        if (Number.isFinite(ageNum) && ageNum > 0) return true;
+      }
+    }
+    var cfStatus = readHeader(headers, "cf-cache-status");
+    if (cfStatus != null && String(cfStatus).trim() !== "") {
+      var cfParts = String(cfStatus).split(",");
+      for (var ci = 0; ci < cfParts.length; ci++) {
+        var cfNorm = cfParts[ci].trim().toLowerCase();
+        if (cfNorm === "stale" || cfNorm === "updating" || cfNorm === "hit") return true;
+      }
     }
     return false;
   }
@@ -1428,7 +1470,10 @@
         if (fromReconnect || (outcome && outcome.timedOut)) reconnectFailed = true;
       }
       if (inflightAbort === controller) inflightAbort = null;
-      if (inflightFeed === p) inflightFeed = null;
+      if (inflightFeed === p) {
+        inflightFeed = null;
+        inflightIsReconnect = false;
+      }
       return cachedFeed;
     }).catch(function () {
       if (myGen !== feedGen) return cachedFeed;
@@ -1437,10 +1482,14 @@
       feedInvalidated = true;
       if (fromReconnect) reconnectFailed = true;
       if (inflightAbort === controller) inflightAbort = null;
-      if (inflightFeed === p) inflightFeed = null;
+      if (inflightFeed === p) {
+        inflightFeed = null;
+        inflightIsReconnect = false;
+      }
       return null;
     });
     inflightFeed = p;
+    inflightIsReconnect = fromReconnect;
     return p;
   }
 
@@ -1647,10 +1696,11 @@
 
   var onlineRefreshPending = false;
   function onEmergencyOnline() {
+    if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) return;
+    if (inflightFeed && inflightIsReconnect) return;
     if (onlineRefreshPending) return;
     onlineRefreshPending = true;
     Promise.resolve().then(function () { onlineRefreshPending = false; });
-    if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) return;
     pruneActiveCards();
     if (!activeCards.length && !cachedFeed && !reconnectFailed && !feedInvalidated && !inflightFeed) return;
     invalidateInflight();
@@ -1672,6 +1722,7 @@
         root.addEventListener("online", onEmergencyOnline);
         root.addEventListener("salish:online", onEmergencyOnline);
         root.addEventListener("offline", function () {
+          onlineRefreshPending = false;
           invalidateInflight();
           feedInvalidated = true;
           cachedFeedAt = 0;

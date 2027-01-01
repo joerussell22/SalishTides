@@ -2206,6 +2206,7 @@ test("16. Zero map cartography, layer, camera, snapMetrics, or forbidden-file di
     "site/depth.js",
     "site/discover.css",
     "site/discover.js",
+    "site/emergency.js",
     "site/fonts/source-serif-4-var.woff2",
     "site/gear.html",
     "site/gps.css",
