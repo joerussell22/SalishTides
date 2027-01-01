@@ -1626,24 +1626,24 @@
       var byIdMatch = gj.features.find(function (x) {
         return x.properties && String(x.properties.spot_id || "").toLowerCase() === activeSpotId;
       });
-      if (byIdMatch) {
-        // Confirm heading isn't a different already-switched card if URL lagged
-        if (!heading ||
-            (activeSpotId === "possession-point" && heading.indexOf("possession") >= 0) ||
-            (activeSpotId === "jefferson-head" && heading.indexOf("jefferson") >= 0) ||
-            (activeSpotId === "shipwreck-humpy-hollow" && (heading.indexOf("shipwreck") >= 0 || heading.indexOf("picnic") >= 0 || heading.indexOf("meadowdale") >= 0))) {
-          return byIdMatch;
-        }
+      if (!byIdMatch) return null; // Never assign a corridor by title to a different known ID!
+      if (!heading ||
+          (activeSpotId === "possession-point" && heading.indexOf("possession") >= 0) ||
+          (activeSpotId === "jefferson-head" && heading.indexOf("jefferson") >= 0) ||
+          (activeSpotId === "shipwreck-humpy-hollow" && (heading.indexOf("shipwreck") >= 0 || heading.indexOf("picnic") >= 0 || heading.indexOf("meadowdale") >= 0))) {
+        return byIdMatch;
       }
+      return null;
     }
-    if (!heading) return null;
-    if (heading.indexOf("possession") >= 0) {
+    // Heading fallback ONLY when no known ID exists on URL/intent/card
+    if (!heading || (qKind && qKind !== "hole") || (qSpot && qSpot !== "")) return null;
+    if (heading.indexOf("possession point") >= 0 || heading.indexOf("possession bar") >= 0) {
       return gj.features.find(function (x) { return x.properties && x.properties.spot_id === "possession-point"; }) || null;
     }
     if (heading.indexOf("jefferson head") >= 0) {
       return gj.features.find(function (x) { return x.properties && x.properties.spot_id === "jefferson-head"; }) || null;
     }
-    if (heading.indexOf("shipwreck") >= 0 || heading.indexOf("picnic point") >= 0 || heading.indexOf("meadowdale") >= 0) {
+    if (heading.indexOf("shipwreck") >= 0) {
       return gj.features.find(function (x) { return x.properties && x.properties.spot_id === "shipwreck-humpy-hollow"; }) || null;
     }
     return null;
@@ -1740,7 +1740,16 @@
       });
       map.on("click", "st-troll-zones-fill", function (e) {
         var origTarget = e && e.originalEvent && e.originalEvent.target;
-        if (origTarget && origTarget.closest && origTarget.closest(".mk, .wpill, .lt-pin, .coast-pin, .maplibregl-ctrl, #card, #layers, #sheet")) return;
+        if (origTarget && origTarget.closest && origTarget.closest(".mk, .wpill, .lt-pin, .coast-pin, .st-troll-mk, .maplibregl-ctrl, #card, #layers, #sheet")) return;
+        // Point/marker symbol layers ALWAYS win over underlying troll corridor band
+        if (e && e.point && typeof map.queryRenderedFeatures === "function") {
+          var pointLayers = ["hs-hit", "hs-area", "hs-pt", "hs-dot", "pl-launch-hit", "pl-pier-hit", "pl-beach-hit", "st-dot", "w-hit", "w-pt", "wp-dot", "wind-dot"]
+            .filter(function (lid) { return !!map.getLayer(lid); });
+          if (pointLayers.length) {
+            var hits = map.queryRenderedFeatures(e.point, { layers: pointLayers });
+            if (hits && hits.length) return;
+          }
+        }
         var f = e && e.features && e.features[0];
         if (!f || !f.properties) return;
         var full = (gj.features.find(function (x) { return x.properties && x.properties.id === f.properties.id; }) || {}).properties || f.properties;

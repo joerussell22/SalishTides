@@ -66,9 +66,14 @@ test("Item 2: troll_zones.geojson has NOAA-anchored corridors, exact Shipwreck e
 
   const poss = byId["troll-possession-bar"];
   assert.equal(poss.geometry.type, "MultiPolygon");
-  assert.equal(poss.geometry.coordinates.length, 3, "Possession Bar has 3 separate pieces (East, West/Scatchet, Tin Shed)");
+  assert.equal(poss.geometry.coordinates.length, 3, "Possession Bar has 3 separate pieces (East, West/Scatchet, Tin Shed Drift)");
   assert.equal(poss.properties.spot_id, "possession-point");
   assert.equal(poss.properties.chart_verified_by_owner, false);
+  // Piece 3 must be Tin Shed Drift (southwest of Possession Bar, lon < -122.435, lat < 47.880), NEVER Bait Box Hole (-122.373, 47.910)!
+  const tinPts = poss.geometry.coordinates[2][0];
+  assert.ok(Math.max(...tinPts.map((p) => p[0])) < -122.43, "Tin Shed Drift piece is west of -122.43 (not Bait Box Hole)");
+  assert.ok(Math.max(...tinPts.map((p) => p[1])) < 47.885, "Tin Shed Drift piece is south of 47.885 (not Bait Box Hole)");
+  assert.ok(Math.min(...tinPts.map((p) => p[1])) >= 47.865, "Tin Shed Drift piece stays in Tin Shed Drift south-face bounds");
 
   const jeff = byId["troll-jefferson-head-shelf"];
   assert.equal(jeff.properties.spot_id, "jefferson-head");
@@ -144,11 +149,18 @@ test("Item 3: Design lock (parchment #F3EFE4, pine #142822, cloth #0E1F1B, zero 
   assert.match(waters, /\.st-troll-mk\{position:absolute;top:0;left:0;[^}]*width:44px;height:44px/, "st-troll-mk uses absolute 0,0 compact 44x44 box");
   assert.match(waters, /new maplibregl\.Marker\(\{ element: b, anchor: "center" \}\)\.setLngLat\(p\.centroid\)\.addTo\(map\);[\s\S]{0,220}b\.setAttribute\("aria-label", mkLabel\)/, "Restores aria-label after Marker construction");
 
-  // ALPHA-WX-QA80 assertions: condensed truthful narrow badge & mobile More -> Gear storefront
+  // ALPHA-WX-QA80 & ALPHA-CORRECT-80 assertions: condensed truthful narrow badge, mobile More -> Gear storefront, SW precache + clean aliases, data-rb-water Recon default, map-modes.css < 15 KiB
   const nav = read("site/nav.js");
-  assert.ok(nav.includes('<a href="./gear.html"') && nav.includes("Gear &amp; Field Supply"), "Mobile More sheet routes Gear to storefront ./gear.html");
+  assert.ok(nav.includes('<a href="./gear.html"') && nav.includes("Gear &amp; Tackle"), "Mobile More sheet routes Gear to storefront ./gear.html");
   const wx = read("site/weather.js");
   assert.ok(wx.includes('<span class="wx-warn-badge">No alerts</span>') && wx.includes('wx-warn-badge-wind">Unverified</span>'), "Condensed truthful narrow weather badges present");
+  assert.ok(v22.includes('data-rb-water'), "book-v22.js uses canonical data-rb-water for Recon rig default");
+  const sw = read("site/sw.js");
+  for (const asset of ["./book-v22.css", "./book-v22.js", "./fonts/source-serif-4-var.woff2", "./data/troll_zones.geojson", "./gear.html", "./charters.html", "./terms.html", "./privacy.html"]) {
+    assert.ok(sw.includes(`"${asset}"`), `sw.js precaches ${asset}`);
+  }
+  assert.ok(sw.includes('slug === "dock" ? "./community.html"'), "sw.js supports offline /dock alias");
+  assert.ok(fs.statSync(path.join(SITE, "map-modes.css")).size < 15360, "map-modes.css stays under 15 KiB");
 });
 
 test("Item 4: /gear, /charters, /terms, /privacy Phase 0 Hold #1 (checkout_enabled: false, Est. 2027, Curated & Field-Tested, zero hand-assembled/2024, inactive partner slots, FTC disclosures)", () => {

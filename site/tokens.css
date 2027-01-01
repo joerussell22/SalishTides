@@ -111,7 +111,7 @@ html[data-theme="light"] {
   --surface: var(--page); --surface-2: var(--page-2); --surface-raised: #FAF6EC; --surface-ink: var(--ink);
   --shadow: 0 1px 2px rgba(20, 40, 34, 0.06), 0 10px 30px rgba(20, 40, 34, 0.08);
   --shadow-lg: 0 2px 4px rgba(20, 40, 34, 0.08), 0 24px 60px rgba(20, 40, 34, 0.16);
-  --focus: #8A6A12;
+  --focus: #684D09;
 
   /* Map & 8-step NOAA paper-chart depth ramp (shallow light -> deep dark) */
   --m-water: #91B8BF; --m-land: #D5D6B9; --m-land-2: #E3DAC2; --m-road: #C9BFA5;

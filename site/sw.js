@@ -3,24 +3,25 @@ const SHELL = "st-shell-__BUILD__";
 // Public dependencies of the six entry points, including loader.js providers.
 const FILES = [
   "./affiliate.js", "./app.css", "./app.js", "./book-print.css",
+  "./book-v22.css", "./book-v22.js",
   "./book.css", "./book.html", "./book.js", "./border.js",
-  "./chart-land.js", "./chart.css", "./chart.js", "./community.css",
+  "./charters.html", "./chart-land.js", "./chart.css", "./chart.js", "./community.css",
   "./community.html", "./community.js", "./conditions.js", "./depth.js",
   "./directory.css", "./discover.css", "./discover.js", "./drive-screen.js",
   "./emergency.js", "./fetch.js", "./field-banner.css", "./field.css",
   "./field.js", "./finder-rules.js", "./finder.css", "./finder.js",
-  "./fonts/fraunces-700.woff2", "./fonts/inter-var.woff2", "./fonts/jetbrains-mono-var.woff2", "./frame-bust.js",
-  "./gps.css", "./gps.js", "./home-trip.js", "./home.css",
+  "./fonts/fraunces-700.woff2", "./fonts/inter-var.woff2", "./fonts/jetbrains-mono-var.woff2", "./fonts/source-serif-4-var.woff2", "./frame-bust.js",
+  "./gear.html", "./gps.css", "./gps.js", "./home-trip.js", "./home.css",
   "./home.js", "./hotspots.js", "./icon.svg", "./index.html",
   "./lake-camping.js", "./lake-trips.css", "./lake-trips.js", "./loader.js", "./manifest.webmanifest", "./map-intent.js", "./map-modes.css",
   "./map-modes.js", "./map-preview.js", "./map-start.js", "./map.html",
   "./my-water.css", "./my-water.html", "./my-water.js", "./nav.css",
   "./nav.js", "./overlays.js", "./places.js", "./polish.css",
-  "./public-share.js", "./read.html", "./reader.css", "./reader.js",
+  "./privacy.html", "./public-share.js", "./read.html", "./reader.css", "./reader.js",
   "./recon-reader.css", "./recon-reader.js", "./recon.js", "./redirect.js",
   "./reports.js", "./rigs.js", "./runs.js", "./search-match.js",
   "./slack.js", "./soundings.js", "./species.js", "./statewide-places.js", "./station-affinity.js",
-  "./stocking.js", "./support.js", "./tap.js", "./theme.js",
+  "./stocking.js", "./support.js", "./tap.js", "./terms.html", "./theme.js",
   "./time.js", "./today.js", "./tokens.css", "./towns.js",
   "./travel_barriers.js", "./trip-pair.css", "./trip-pair.js", "./vendor/maplibre-gl.css",
   "./vendor/maplibre-gl.js", "./vendor/pmtiles.js", "./verdict.js", "./waters.js",
@@ -33,7 +34,7 @@ const OPTIONAL_SHELL = [
   "./assets/home-shore.png", "./assets/plates/facts.json", "./assets/plates/manifest.json", "./assets/relief/sound-dark.webp",
   "./assets/relief/sound-light.webp", "./assets/relief/wa-dark.webp", "./assets/relief/wa-light.webp", "./data/book_topics.json",
   "./data/dock_directory.json", "./data/hotspots.json", "./data/marine_areas.geojson", "./data/places.geojson",
-  "./data/rigs.json", "./data/runs.json", "./data/species.json", "./data/waters.json",
+  "./data/rigs.json", "./data/runs.json", "./data/species.json", "./data/troll_zones.geojson", "./data/waters.json",
   "./rigs/print/albright-1.svg", "./rigs/print/albright-2.svg", "./rigs/print/albright-3.svg", "./rigs/print/albright-4.svg",
   "./rigs/print/albright.svg", "./rigs/print/back-trolling-plugs-1.svg", "./rigs/print/back-trolling-plugs-2.svg", "./rigs/print/back-trolling-plugs-3.svg",
   "./rigs/print/back-trolling-plugs-4.svg", "./rigs/print/back-trolling-plugs-5.svg", "./rigs/print/back-trolling-plugs.svg", "./rigs/print/casting-jig-beach-2.svg",
@@ -192,7 +193,8 @@ self.addEventListener("fetch", e => {
       req.cache === "no-store" || restricted(req) || noCacheFeed(url.pathname)) return;
   const slug = clean.slice(root.length);
   const shellPage = clean === root ? "./index.html" :
-    /^(?:index|map|my-water|read|book|community)$/.test(slug) ? "./" + slug + ".html" : "";
+    slug === "dock" ? "./community.html" :
+    /^(?:index|map|my-water|read|book|community|gear|charters|terms|privacy)$/.test(slug) ? "./" + slug + ".html" : "";
   if (!shellPage && !/\.(?:html|css|js|webmanifest|svg|woff2?|webp|avif|png|jpe?g|geojson|json)$/i.test(url.pathname)) return;
   const allowCache = Boolean(shellPage) || !url.search;
   if (!shellPage && !/\.(?:html|geojson|json)$/i.test(url.pathname)) {

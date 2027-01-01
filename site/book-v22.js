@@ -475,7 +475,7 @@
       "</section>";
 
     return (
-      '<section class="bv22-wrap" id="fieldBookV22" aria-label="Washington Waters Field Book V2.2">' +
+      '<section class="bv22-wrap" id="stBookV22" aria-label="Washington Waters Field Book V2.2">' +
         '<header class="bv22-cover">' +
           '<p class="bv22-eyebrow">Washington Waters Field Book · Edition V2.2 · Est. 2027</p>' +
           "<h2>Read the water, rig clean, and verify the rules before you cast.</h2>" +
@@ -499,17 +499,22 @@
   }
 
   function mountOnBookOrRead() {
-    var host = document.getElementById("fieldBookV22Host");
+    var host = document.getElementById("stBookV22Host");
     if (!host) {
       var main = document.querySelector("main");
       if (!main) return;
       var p = (location.pathname || "").toLowerCase();
       if (p.indexOf("book") < 0 && p.indexOf("read") < 0) return;
       host = document.createElement("div");
-      host.id = "fieldBookV22Host";
-      var firstChild = main.firstElementChild;
-      if (firstChild && firstChild.nextSibling) main.insertBefore(host, firstChild.nextSibling);
-      else main.appendChild(host);
+      host.id = "stBookV22Host";
+      // On /read.html, mount AFTER legacy <article> chapters so #casting-jig-beach and legacy Next/Back stay at top of viewport!
+      if (p.indexOf("read") >= 0) {
+        main.appendChild(host);
+      } else {
+        var firstChild = main.firstElementChild;
+        if (firstChild && firstChild.nextSibling) main.insertBefore(host, firstChild.nextSibling);
+        else main.appendChild(host);
+      }
     }
     if (host.dataset.mounted === "1") return;
     host.dataset.mounted = "1";
@@ -534,15 +539,45 @@
     }
   }
 
-  // Mount "How to Rig" tab inside open Recon cards on /map with water-type default AND access to all 6 core rigs.
+  // Mount "How to Rig" tab inside open Recon cards on /map using canonical data-rb-water (NEVER whole-card Puget Sound text on a river!).
   function mountReconRigTab(cardEl) {
     if (!cardEl || !cardEl.classList.contains("open")) return;
-    if (cardEl.querySelector(".rb-rig-tab-wrap")) return;
-    var text = (cardEl.textContent || "").toLowerCase();
-    var isFresh = /\b(river|lake|reservoir|creek|stream|freshwater|ballinger|potholes|cedar river|skagit|green river)\b/.test(text) && !/\b(ma\s*\d|marine area|puget sound|strait|pier|jefferson head|possession|shipwreck)\b/.test(text);
+    var rbWater = (cardEl.getAttribute("data-rb-water") ||
+      (cardEl.querySelector("[data-rb-water]") && cardEl.querySelector("[data-rb-water]").getAttribute("data-rb-water")) ||
+      "").trim().toLowerCase();
+    var hdEl = cardEl.querySelector(".rb-htitle, h1, h2, h3");
+    var heading = hdEl ? (hdEl.textContent || "").trim().toLowerCase() : "";
+    var qsKind = "";
+    try { qsKind = (new URLSearchParams(location.search || "").get("kind") || "").toLowerCase(); } catch (e) {}
+    var isFresh;
+    if (rbWater === "fresh") {
+      isFresh = true;
+    } else if (rbWater === "salt" || rbWater === "marine") {
+      isFresh = false;
+    } else if (qsKind === "water") {
+      isFresh = true;
+    } else {
+      isFresh = /\b(river|lake|reservoir|creek|pond|stream)\b/.test(heading) && !/\b(pier|ma\s*\d|marine area)\b/.test(heading);
+    }
     var activeGroup = isFresh ? "fresh" : "salt";
+    var sig = activeGroup + "|" + heading.slice(0, 40);
+    var existing = cardEl.querySelector(".rb-rig-tab-wrap");
+    if (existing && existing.getAttribute("data-rig-sig") === sig) return;
+    if (existing) existing.remove();
+
+    var defaultRigId = null;
+    if (activeGroup === "salt") {
+      if (/\b(pier|dock|beach|shore)\b/.test(heading)) defaultRigId = "shore-pier-buzz-bomb";
+      else defaultRigId = "downrigger-trolling";
+    } else {
+      if (/\b(lake|reservoir|pond|potholes)\b/.test(heading)) defaultRigId = "lake-dodger-spoon-leech";
+      else defaultRigId = "river-slip-float-soft-bead";
+    }
+
     var wrap = document.createElement("section");
     wrap.className = "rb-rig-tab-wrap";
+    wrap.setAttribute("data-rig-sig", sig);
+    wrap.setAttribute("data-default-water", activeGroup);
     wrap.setAttribute("aria-label", "How to Rig");
 
     function renderGroup(groupKey, selectedRigId) {
@@ -564,7 +599,7 @@
         '<div class="rb-rig-panel">' + renderRigCard(picked, { inRecon: true }) + "</div>";
     }
 
-    renderGroup(activeGroup, null);
+    renderGroup(activeGroup, defaultRigId);
     wrap.addEventListener("click", function (e) {
       var gbtn = e.target.closest("button[data-rig-group]");
       if (gbtn) {
@@ -595,7 +630,7 @@
     if (card && window.MutationObserver) {
       new MutationObserver(function () {
         if (card.classList.contains("open")) setTimeout(function () { mountReconRigTab(card); }, 120);
-      }).observe(card, { attributes: true, attributeFilter: ["class"], childList: true });
+      }).observe(card, { attributes: true, attributeFilter: ["class", "data-rb-water"], childList: true });
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
