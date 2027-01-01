@@ -145,7 +145,7 @@ body #stModes .stm-views .stm-pill[aria-checked] .stm-s{display:inline}
 body #stModes .stm-help{width:44px;min-width:44px;padding:0;flex:none}
 html[data-theme] #stModes .wxstrip,html[data-theme] #stModes .wxstrip :is(.wx-w,.wx-w b,.wx-obs,.wx-advt,.wx-warn-short,.wx-warn-badge,.wx-warn-off,.wx-warn-ok){font-size:16px;line-height:1.06}
 body #runs.rc{top:calc(var(--safe-t,0px) + 88px)}}
-@media (max-width:360px){body #stModes.stm-bar{padding-inline:3px;gap:1px}
-body #stModes .stm-sel{width:90px;min-width:86px;max-width:92px;padding:0 14px 0 5px;letter-spacing:-.02em;background-size:12px 12px;background-position:right 2px center}
+@media (max-width:360px){body #stModes.stm-bar{padding-inline:clamp(4px,50vw - 164px,9px);gap:0}
+body #stModes .stm-sel{width:86px;min-width:86px;max-width:88px;padding:0 14px 0 4px;letter-spacing:-.025em;background-size:12px 12px;background-position:right 2px center}
 body #stModes .stm-views .stm-pill{padding:0 2px;letter-spacing:-.03em}
-body #stModes .stm-wx .wxstrip{padding:2px 3px;letter-spacing:-.025em}}
+body #stModes .stm-wx .wxstrip{padding:2px;letter-spacing:-.025em}}
