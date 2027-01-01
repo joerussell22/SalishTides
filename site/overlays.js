@@ -27,15 +27,56 @@
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
+  function readHeader(headers, names) {
+    if (!headers) return null;
+    if (typeof headers.get === "function") {
+      for (var i = 0; i < names.length; i++) {
+        var v = headers.get(names[i]);
+        if (v != null && v !== false) return v;
+      }
+    }
+    if (typeof headers.forEach === "function") {
+      var target = names[0];
+      var found = null;
+      headers.forEach(function (val, key) {
+        if (found == null && String(key).toLowerCase() === target && val != null && val !== false) found = val;
+      });
+      if (found != null) return found;
+    }
+    return null;
+  }
+  function hasHeader(headers, names) {
+    if (!headers) return false;
+    if (typeof headers.has === "function") {
+      for (var i = 0; i < names.length; i++) {
+        if (headers.has(names[i])) return true;
+      }
+    }
+    return readHeader(headers, names) != null;
+  }
   function hasCacheHeader(headers) {
     if (!headers) return false;
-    if (typeof headers.get === "function") {
-      if (headers.get("x-st-from-cache") || headers.get("X-St-From-Cache") ||
-          headers.get("x-salish-cached") || headers.get("X-Salish-Cached")) return true;
+    if (hasHeader(headers, ["x-st-from-cache", "X-ST-From-Cache", "X-St-From-Cache"]) ||
+        hasHeader(headers, ["x-salish-cached", "X-Salish-Cached"])) return true;
+    var ageNames = ["age", "Age"];
+    if (hasHeader(headers, ageNames)) {
+      var ageVal = readHeader(headers, ageNames);
+      if (ageVal == null || String(ageVal).trim() === "") return true;
+      var ageParts = String(ageVal).split(",");
+      for (var ai = 0; ai < ageParts.length; ai++) {
+        var agePart = ageParts[ai].trim();
+        if (!agePart || !/^\d+$/.test(agePart) || Number(agePart) > 0) return true;
+      }
     }
-    if (typeof headers.has === "function") {
-      if (headers.has("x-st-from-cache") || headers.has("X-St-From-Cache") ||
-          headers.has("x-salish-cached") || headers.has("X-Salish-Cached")) return true;
+    var cfNames = ["cf-cache-status", "CF-Cache-Status", "Cf-Cache-Status"];
+    if (hasHeader(headers, cfNames)) {
+      var cfVal = readHeader(headers, cfNames);
+      if (cfVal == null || String(cfVal).trim() === "") return true;
+      var cfParts = String(cfVal).split(",");
+      for (var ci = 0; ci < cfParts.length; ci++) {
+        var cfTok = cfParts[ci].trim().toUpperCase();
+        if (cfTok !== "DYNAMIC" && cfTok !== "MISS" && cfTok !== "BYPASS" && cfTok !== "EXPIRED") return true;
+      }
     }
     return false;
   }
@@ -59,20 +100,27 @@
     }
     return getJSON(u, { cache: "no-store" });
   }
+  function makeCachedError() {
+    var err = new Error("cached");
+    err.__fromCache = true;
+    return err;
+  }
   function getLiveJSON(u, signal) {
     if (typeof fetch === "function") {
       var init = signal ? { cache: "no-store", signal: signal } : { cache: "no-store" };
       return fetch(u, init).then(function (r) {
         if (!r || !r.ok || r.redirected) throw new Error("HTTP " + (r ? r.status : 0));
-        if (hasCacheHeader(r.headers)) throw new Error("cached");
+        if (hasCacheHeader(r.headers)) throw makeCachedError();
         return Promise.resolve(r.json()).then(function (d) {
-          if (!d || typeof d !== "object" || d.__fromCache === true) throw new Error("cached");
+          if (d && typeof d === "object" && d.__fromCache === true) throw makeCachedError();
+          if (!d || typeof d !== "object") throw new Error("cached");
           return d;
         });
       });
     }
     return getJSON(u, { cache: "no-store" }).then(function (d) {
-      if (!d || typeof d !== "object" || d.__fromCache === true) throw new Error("cached");
+      if (d && typeof d === "object" && d.__fromCache === true) throw makeCachedError();
+      if (!d || typeof d !== "object") throw new Error("cached");
       return d;
     });
   }
@@ -442,7 +490,10 @@
       var signal = controller ? controller.signal : null;
       var liveWork = Promise.all([
         getLiveJSON("./data/shellfish_zones.geojson", signal),
-        getLiveJSON("./data/shellfish.json", signal).catch(function () { return null; })
+        getLiveJSON("./data/shellfish.json", signal).catch(function (err) {
+          if (err && err.__fromCache === true) throw err;
+          return null;
+        })
       ]);
       work = raceShellTimeout(liveWork, SHELL_TIMEOUT_MS, controller);
     } else {
@@ -533,7 +584,10 @@
 
     var work = Promise.all([
       getLiveJSON("./data/shellfish_zones.geojson", signal),
-      getLiveJSON("./data/shellfish.json", signal).catch(function () { return null; })
+      getLiveJSON("./data/shellfish.json", signal).catch(function (err) {
+        if (err && err.__fromCache === true) throw err;
+        return null;
+      })
     ]);
     var p = raceShellTimeout(work, timeoutMs, controller).then(function (r) {
       if (shReloadAbort === controller) shReloadAbort = null;

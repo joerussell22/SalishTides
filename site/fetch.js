@@ -15,6 +15,60 @@
       h.get("X-Salish-Cached") === "1" ||
       h.get("x-salish-cached") === "1";
   }
+  function readHeader(h, names) {
+    if (!h) return null;
+    if (typeof h.get === "function") {
+      for (var i = 0; i < names.length; i++) {
+        var v = h.get(names[i]);
+        if (v != null && v !== false) return v;
+      }
+    }
+    if (typeof h.forEach === "function") {
+      var target = names[0];
+      var found = null;
+      h.forEach(function (val, key) {
+        if (found == null && String(key).toLowerCase() === target && val != null && val !== false) found = val;
+      });
+      if (found != null) return found;
+    }
+    return null;
+  }
+  function hasHeader(h, names) {
+    if (!h) return false;
+    if (typeof h.has === "function") {
+      for (var i = 0; i < names.length; i++) {
+        if (h.has(names[i])) return true;
+      }
+    }
+    return readHeader(h, names) != null;
+  }
+  function isShellfishCachedResponse(r) {
+    var h = r && r.headers;
+    if (!h) return false;
+    if (hasHeader(h, ["x-st-from-cache", "X-ST-From-Cache", "X-St-From-Cache"]) ||
+        hasHeader(h, ["x-salish-cached", "X-Salish-Cached"])) return true;
+    var ageNames = ["age", "Age"];
+    if (hasHeader(h, ageNames)) {
+      var ageVal = readHeader(h, ageNames);
+      if (ageVal == null || String(ageVal).trim() === "") return true;
+      var ageParts = String(ageVal).split(",");
+      for (var ai = 0; ai < ageParts.length; ai++) {
+        var agePart = ageParts[ai].trim();
+        if (!agePart || !/^\d+$/.test(agePart) || Number(agePart) > 0) return true;
+      }
+    }
+    var cfNames = ["cf-cache-status", "CF-Cache-Status", "Cf-Cache-Status"];
+    if (hasHeader(h, cfNames)) {
+      var cfVal = readHeader(h, cfNames);
+      if (cfVal == null || String(cfVal).trim() === "") return true;
+      var cfParts = String(cfVal).split(",");
+      for (var ci = 0; ci < cfParts.length; ci++) {
+        var cfTok = cfParts[ci].trim().toUpperCase();
+        if (cfTok !== "DYNAMIC" && cfTok !== "MISS" && cfTok !== "BYPASS" && cfTok !== "EXPIRED") return true;
+      }
+    }
+    return false;
+  }
   // Do this before consumers handle recovery. A late offline response may
   // finish after reconnect, but must never displace the new live promise.
   window.addEventListener("salish:online", function () {
@@ -74,13 +128,16 @@
     else if (!init.cache) init.cache = offlineCopy ? "no-cache" : "no-store";
     var reqEpoch = (epochs[key] = (epochs[key] || 0) + 1);
     var managed = /^\.?\/?data\/((?:live_obs|predictions|rivers|counts|water_temp|lake_profiles|shellfish|creel|stocking)\.json|shellfish_zones\.geojson)(?:[?#]|$)/.exec(String(url));
+    var keyPath = key.split("?")[0];
+    var isShellfish = keyPath === normalize("./data/shellfish_zones.geojson") ||
+      keyPath === normalize("./data/shellfish.json");
     // A cached or older boot cannot veto a retry. Never intercept external URLs.
-    var request = managed && key.split("?")[0] === normalize("./data/" + managed[1]) && mapPage
+    var request = managed && keyPath === normalize("./data/" + managed[1]) && mapPage
       ? checkBootFor(managed[1], bypass).then(function () { return fetch(url, init); })
       : fetch(url, init);
     var p = request.then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
-      var fromCache = isCachedResponse(r);
+      var fromCache = isCachedResponse(r) || (isShellfish && isShellfishCachedResponse(r));
       return r.json().then(function (d) {
         var effectiveFromCache = fromCache || !!(d && typeof d === "object" && d.__fromCache === true);
         if (d && typeof d === "object") d.__fromCache = effectiveFromCache;

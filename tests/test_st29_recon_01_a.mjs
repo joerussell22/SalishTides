@@ -2207,6 +2207,7 @@ test("16. Zero map cartography, layer, camera, snapMetrics, or forbidden-file di
     "site/discover.css",
     "site/discover.js",
     "site/emergency.js",
+    "site/fetch.js",
     "site/fonts/source-serif-4-var.woff2",
     "site/gear.html",
     "site/gps.css",
@@ -2215,6 +2216,7 @@ test("16. Zero map cartography, layer, camera, snapMetrics, or forbidden-file di
     "site/map-modes.css",
     "site/map.html",
     "site/nav.js",
+    "site/overlays.js",
     "site/polish.css",
     "site/privacy.html",
     "site/read.html",
@@ -2250,11 +2252,30 @@ test("16. Zero map cartography, layer, camera, snapMetrics, or forbidden-file di
     "site/map-intent.js",
     "site/trip-pair.js",
     "site/lake-trips.js",
-    "site/overlays.js",
     "site/home.js",
     "site/loader.js",
     "site/vendor/pmtiles.js"
   ]) {
     assert.equal(git(["diff", PLAN_A_HEAD, "--", sealed]).trim(), "", `Sealed/immutable file must remain untouched: ${sealed}`);
   }
+  assert.equal(
+    git(["rev-parse", `${PLAN_A_HEAD}:site/overlays.js`]).trim(),
+    "82a84c9c4f3a32cb0bc862a95fcff294a76dd7cd",
+    "Plan A original site/overlays.js blob ID must match expected original"
+  );
+  assert.equal(
+    git(["rev-parse", `${PLAN_A_HEAD}:site/fetch.js`]).trim(),
+    "b1741a9249a79a0e2d8825c10788d1aa6107100f",
+    "Plan A original site/fetch.js blob ID must match expected original"
+  );
+  assert.equal(
+    git(["hash-object", "--path=site/overlays.js", "site/overlays.js"]).trim(),
+    "7c08f6aa1f0cb6c06e6a1c0fb34d34b34e330d2a",
+    "Working-tree site/overlays.js must match strict pinned blob ID"
+  );
+  assert.equal(
+    git(["hash-object", "--path=site/fetch.js", "site/fetch.js"]).trim(),
+    "4ef524b571602e6649838809b791a6bd91792f4a",
+    "Working-tree site/fetch.js must match strict pinned blob ID"
+  );
 });
