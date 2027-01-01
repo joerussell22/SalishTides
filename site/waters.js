@@ -1116,6 +1116,7 @@
     var label = document.getElementById("wSub");
     if (label) label.textContent = specific ? (access === "shore" ? "Shore or pier" : "Launch") + " records · verify access" : "WA waters · WDFW · USGS";
     if (on && !hideFresh) { syncZoomDots(); schedulePillClearance(); }
+    if (typeof scheduleCountyLabelReconcile === "function") scheduleCountyLabelReconcile();
   }
 
   // ---- entry points: Layers panel + Run Calendar header ----
@@ -1376,6 +1377,74 @@
     }
     return true;
   }
+  var countyReconcileRaf = 0;
+  function reconcileCountyLabels() {
+    countyReconcileRaf = 0;
+    if (!countyMounted || !window.SalishReconA || !window.SalishReconA.isOn || !window.SalishReconA.isOn()) return;
+    var vw = window.innerWidth || 0, vh = window.innerHeight || 0;
+    if (vw <= 0 || vh <= 0) return;
+    var obsSels = "header.stnav, #stModes, #mapStatus:not([hidden]), #shellWarning:not([hidden]), #stCondPill, #stCondAnchor, #stCondCenterBtn, #stCondPanel:not([hidden]), #sheet:not([hidden]), #card.open, #layers:not([hidden]), .zdock, .maplibregl-ctrl-scale, #gpsBtn, #map .chart-sources, #stRegionJump, #stDepthLegend, .wpill";
+    var obstacles = [];
+    document.querySelectorAll(obsSels).forEach(function (el) {
+      if (!el || el.hidden) return;
+      if (el.classList && el.classList.contains("wpill") && el.classList.contains("water-grouped")) return;
+      var cs = getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) <= 0.01) return;
+      var r = el.getBoundingClientRect();
+      if (r.width <= 0.5 || r.height <= 0.5) return;
+      obstacles.push({ l: r.left - 2, t: r.top - 2, r: r.right + 2, b: r.bottom + 2 });
+    });
+    function hits(box, list) {
+      for (var i = 0; i < list.length; i++) {
+        var o = list[i];
+        if (box.l < o.r && box.r > o.l && box.t < o.b && box.b > o.t) return true;
+      }
+      return false;
+    }
+    function inBounds(box) {
+      return box.l >= 6 && box.r <= vw - 6 && box.t >= 6 && box.b <= vh - 6;
+    }
+    var kept = [];
+    var candidates = [
+      [0, 0], [0, 48], [0, -48], [60, 0], [-60, 0],
+      [60, 48], [-60, 48], [60, -48], [-60, -48],
+      [0, 96], [0, -96], [116, 0], [-116, 0], [116, 48], [-116, 48]
+    ];
+    Object.keys(countyLabels).forEach(function (geoid) {
+      var b = countyLabels[geoid];
+      if (!b || !b.isConnected) return;
+      b.style.marginLeft = "0px";
+      b.style.marginTop = "0px";
+      var r = b.getBoundingClientRect();
+      if (r.width <= 0.5 || r.height <= 0.5) return;
+      // Only reposition labels that are inside or straddling the viewport; leave off-screen labels untouched.
+      if (r.right <= 0 || r.left >= vw || r.bottom <= 0 || r.top >= vh) return;
+      var dx0 = 0, dy0 = 0;
+      if (r.left < 6) dx0 = Math.ceil(6 - r.left);
+      else if (r.right > vw - 6) dx0 = Math.floor((vw - 6) - r.right);
+      if (r.top < 6) dy0 = Math.ceil(6 - r.top);
+      else if (r.bottom > vh - 6) dy0 = Math.floor((vh - 6) - r.bottom);
+      var chosen = null;
+      for (var c = 0; c < candidates.length; c++) {
+        var dx = dx0 + candidates[c][0], dy = dy0 + candidates[c][1];
+        var box = { l: r.left + dx, t: r.top + dy, r: r.right + dx, b: r.bottom + dy };
+        if (inBounds(box) && !hits(box, obstacles) && !hits(box, kept)) {
+          chosen = { dx: dx, dy: dy, box: box };
+          break;
+        }
+      }
+      if (!chosen) {
+        chosen = { dx: dx0, dy: dy0, box: { l: r.left + dx0, t: r.top + dy0, r: r.right + dx0, b: r.bottom + dy0 } };
+      }
+      if (chosen.dx) b.style.marginLeft = chosen.dx + "px";
+      if (chosen.dy) b.style.marginTop = chosen.dy + "px";
+      kept.push({ l: chosen.box.l - 2, t: chosen.box.t - 2, r: chosen.box.r + 2, b: chosen.box.b + 2 });
+    });
+  }
+  function scheduleCountyLabelReconcile() {
+    if (!countyMounted || countyReconcileRaf) return;
+    countyReconcileRaf = requestAnimationFrame(reconcileCountyLabels);
+  }
   function mountReconACounties(map) {
     if (countyMounted || !map || !window.SalishReconA || !window.SalishReconA.isOn || !window.SalishReconA.isOn()) return;
     countyMounted = true;
@@ -1422,6 +1491,21 @@
         new maplibregl.Marker({ element: b, anchor: "center" }).setLngLat(p.centroid).addTo(map);
         countyLabels[p.geoid] = b;
       });
+      scheduleCountyLabelReconcile();
+      setTimeout(scheduleCountyLabelReconcile, 300);
+      setTimeout(scheduleCountyLabelReconcile, 1300);
+      map.on("moveend", scheduleCountyLabelReconcile);
+      map.on("zoomend", scheduleCountyLabelReconcile);
+      window.addEventListener("resize", scheduleCountyLabelReconcile);
+      window.addEventListener("salish:card-close", scheduleCountyLabelReconcile);
+      if (window.MutationObserver) {
+        var cMo = new MutationObserver(scheduleCountyLabelReconcile);
+        if (document.body) cMo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+        ["mapStatus", "shellWarning", "stCondBar", "card"].forEach(function (cid) {
+          var el = document.getElementById(cid);
+          if (el) cMo.observe(el, { attributes: true, attributeFilter: ["hidden", "class", "style"] });
+        });
+      }
       // Polygon shape click: real marker/pin taps ALWAYS take priority over county polygons!
       map.on("click", function (e) {
         if (!window.SalishReconA || !window.SalishReconA.isOn()) return;

@@ -2495,7 +2495,7 @@
       : (map.getLayer("st-road-service") ? "st-road-service"
       : (map.getLayer("label_town") ? "label_town" : undefined));
     var survey = ["chart", "depth-bands", "depth-target", "depth-target-edge",
-      "contours-minor-case", "contours-minor", "contours-case", "contours"];
+      "contours-minor-case", "contours-minor", "contours-case", "contours", "contours-label"];
     if (!satOn) survey.push("st-land-dark", "st-land-light");
     survey.forEach(function (id) {
       if (map.getLayer(id)) map.moveLayer(id, satOn ? satBefore : anchor);
@@ -3143,6 +3143,50 @@
   });
   var roadsBoxInit = document.querySelector('input[data-layer="roads"]');
   if (roadsBoxInit) roadsBoxInit.checked = roadsOn;
+  var depthAddedToMap = false;
+  function readSavedLayersEarly() {
+    try {
+      var raw = localStorage.getItem("st-layers-v1");
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
+    } catch (e) { return null; }
+  }
+  function wantsDepthEarly(syncBoxes) {
+    var dbox = document.querySelector('input[data-layer="depth"]');
+    var bbox = document.querySelector('input[data-layer="bands"]');
+    var mode = window.SalishModes && window.SalishModes.get ? window.SalishModes.get() : null;
+    var preset = mode && (mode.activity !== "all" || mode.water || mode.access) && window.SalishModes.layersFor
+      ? window.SalishModes.layersFor(mode.activity, mode.water, mode.access) : null;
+    if (preset && preset.depth === false) return false;
+    var saved = readSavedLayersEarly();
+    if (!preset && saved && saved.depth === false) {
+      if (syncBoxes && dbox) dbox.checked = false;
+      if (syncBoxes && bbox && saved.bands === false) bbox.checked = false;
+      return !!(bbox && bbox.checked && saved.bands !== false);
+    }
+    return !!((dbox && dbox.checked) || (bbox && bbox.checked));
+  }
+  function firePmtilesReadyOnce() {
+    if (window.__stPmtilesReadyOnce || !depthAddedToMap || !window.pmtiles) return;
+    window.__stPmtilesReadyOnce = true;
+    window.__stPmtilesDiag = window.__stPmtilesDiag || { earlyScriptInjected: 0, earlyEventDispatched: 0 };
+    window.__stPmtilesDiag.earlyEventDispatched += 1;
+    try { window.dispatchEvent(new Event("salish:pmtiles")); } catch (e) {}
+  }
+  function bootPmtilesEarly() {
+    if (!wantsDepthEarly(false)) return;
+    if (window.pmtiles) { firePmtilesReadyOnce(); return; }
+    if (window.__stPmtilesPreloading) return;
+    window.__stPmtilesPreloading = true;
+    window.__stPmtilesDiag = window.__stPmtilesDiag || { earlyScriptInjected: 0, earlyEventDispatched: 0 };
+    window.__stPmtilesDiag.earlyScriptInjected += 1;
+    var s = document.createElement("script");
+    s.src = "./vendor/pmtiles.js";
+    s.async = true;
+    s.onload = function () { firePmtilesReadyOnce(); };
+    (document.head || document.body || document.documentElement).appendChild(s);
+  }
   function mountMap() {
     if (mapBooted) return;
     mapBooted = true;
@@ -3186,6 +3230,21 @@
       : function (fn) { setTimeout(fn, 0); };
 
     deferFrame(function mountDeferredOverlays() {
+      var scheduleDepth = function () {
+        if (!window.SalishDepth || depthAddedToMap) return;
+        var wantDepth = wantsDepthEarly(true);
+        depthAddedToMap = true;
+        window.SalishDepth.add(map);
+        if (wantDepth) {
+          bootPmtilesEarly();
+          firePmtilesReadyOnce();
+        }
+      };
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () { deferFrame(scheduleDepth); }, { once: true });
+      } else {
+        setTimeout(scheduleDepth, 0);
+      }
       addCoastPorts();
       if (tripPoints) {
         tripPoints.mount(map, function (html, point, extra) {
@@ -3226,7 +3285,7 @@
         else if (window.requestIdleCallback) window.requestIdleCallback(function () { if (roadsOn) setRoadsVisible(true, false); }, { timeout: 600 });
         else setTimeout(function () { if (roadsOn) setRoadsVisible(true, false); }, 150);
       }
-      if (window.SalishDepth) window.SalishDepth.add(map); // registers lazily; never calls addSource until active/idle
+      // Depth mount & early PMTiles bootstrap scheduled above via scheduleDepth after first interactive frame.
       syncWaterMask();
       applyUnifiedMarkerStyles(true);
       mountRegionJump();
