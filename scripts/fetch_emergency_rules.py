@@ -481,8 +481,14 @@ def extract_scope(text, waters, wsr_source=None):
         _, ex_ma = extract_marine_areas(ex_m.group(0))
         excluded_units.update(ex_ma)
     primary = EXCEPT_CLAUSE_RE.sub(" ", clean)
-    # Remove parenthetical descriptive names so commas inside them don't split clauses.
-    clauses_src = re.sub(r"\([^)]*\)", " ", primary)
+    # Remove parenthetical descriptive names so commas inside them don't split clauses,
+    # while preserving explicit parenthetical geographic restrictions (sub-areas or partial boundaries).
+    def _filter_paren(m):
+        inner = m.group(1)
+        if any(pat.search(inner) for _, _, pat in SUB_AREA_RULES) or PARTIAL_BOUNDARY_RE.search(inner):
+            return " " + inner.replace(",", " ").replace(";", " ") + " "
+        return " "
+    clauses_src = re.sub(r"\(([^)]*)\)", _filter_paren, primary)
     clauses = [c.strip(" ,;.") for c in re.split(
         r"(?:[;]|,\s*(?=(?:marine areas?|ma)\s*#?\s*\d|hood\s+canal)|\band\s+(?=(?:marine areas?|ma)\s*#?\s*\d|hood\s+canal))",
         clauses_src, flags=re.I,

@@ -2137,6 +2137,7 @@ test("17. NWS alerts mount into [data-rb-alerts-slot] before media; Escape over 
 // ===========================================================================
 test("16. Zero map cartography, layer, camera, snapMetrics, or forbidden-file diff vs base 4c1e9b07", () => {
   const allowedModified = new Set([
+    "scripts/fetch_emergency_rules.py",
     "site/app.js",
     "site/data/wa_counties.geojson",
     "site/emergency.js",

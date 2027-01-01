@@ -1785,6 +1785,34 @@ html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-sources, .st-cond-foot) a {
     gap: 0.02rem;
   }
 
+  html[data-st-recon-a="1"] body.card-open #stCondPill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    max-height: 46px;
+    padding: 3px 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  html[data-st-recon-a="1"] body.card-open #stCondPill :is(.st-cond-chunk, .chunk) {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 4px;
+    flex: 0 0 auto;
+    padding: 0 6px 0 0;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  html[data-st-recon-a="1"] body.card-open #stCondPill :is(.st-cond-chunk, .chunk) + :is(.st-cond-chunk, .chunk) {
+    padding-left: 8px;
+  }
+
   html[data-st-recon-a="1"] body.card-open .st-cond-anchor-row,
   html[data-st-recon-a="1"] body.card-open > div:has(> #stCondPill) > :has(> #stCondAnchor) {
     width: 100%;
@@ -1820,23 +1848,29 @@ html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-sources, .st-cond-foot) a {
     padding: 4px 12px;
     border-radius: 14px;
     text-align: center;
+    position: relative;
+    z-index: 7;
   }
 }
 
 @media (max-width: 390px) {
   html[data-st-recon-a="1"] body #stModes {
-    padding-inline: 2px;
-    gap: 1px;
+    padding-inline: 3px;
+    gap: 2px;
   }
 
   html[data-st-recon-a="1"] body #stModes .stm-views .stm-pill {
-    padding-inline: 4px;
+    padding-inline: 5px;
+  }
+
+  html[data-st-recon-a="1"] body #stModes .stm-help {
+    margin-right: 3px;
   }
 
   html[data-st-recon-a="1"] body #stModes .wxstrip {
     flex: 1 0 auto;
     min-width: 82px;
-    padding: 2px 5px;
+    padding: 2px 6px;
     height: auto;
     min-height: 44px;
     overflow: visible;
@@ -1859,6 +1893,10 @@ html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-sources, .st-cond-foot) a {
 }
 
 @media (min-width: 761px) {
+  html[data-st-recon-a="1"] body #stModes #wxStrip {
+    justify-content: flex-start;
+  }
+
   html[data-st-recon-a="1"] body #stModes #wxStrip::before {
     inset: 2px 0;
   }
@@ -1866,6 +1904,8 @@ html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-sources, .st-cond-foot) a {
   html[data-st-recon-a="1"] body #stModes #wxStrip :is(.wx-warn-off, .wx-warn-full, .wx-advt) {
     font-size: 16px;
     line-height: 1.18;
+    overflow: visible;
+    text-overflow: clip;
   }
 
   html[data-st-recon-a="1"] body #stModes #wxStrip.liefi:has(.wx-off) {

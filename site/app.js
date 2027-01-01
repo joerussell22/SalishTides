@@ -3179,13 +3179,28 @@
     if (window.pmtiles) { firePmtilesReadyOnce(); return; }
     if (window.__stPmtilesPreloading) return;
     window.__stPmtilesPreloading = true;
-    window.__stPmtilesDiag = window.__stPmtilesDiag || { earlyScriptInjected: 0, earlyEventDispatched: 0 };
+    window.__stPmtilesDiag = window.__stPmtilesDiag || { earlyScriptInjected: 0, earlyEventDispatched: 0, lateDuplicateBlocked: 0 };
     window.__stPmtilesDiag.earlyScriptInjected += 1;
+    // Prevent untouched loader.js late queue from appending a duplicate ./vendor/pmtiles.js tag.
+    if (document.body && !document.body.__stPmAppendGuard) {
+      document.body.__stPmAppendGuard = true;
+      var origAppend = document.body.appendChild.bind(document.body);
+      document.body.appendChild = function (node) {
+        try {
+          if (node && node.tagName === "SCRIPT" && /(?:^|\/)vendor\/pmtiles\.js(?:$|\?)/.test(String(node.getAttribute("src") || ""))) {
+            window.__stPmtilesDiag.lateDuplicateBlocked += 1;
+            if (window.pmtiles && typeof node.onload === "function") setTimeout(node.onload, 0);
+            return node;
+          }
+        } catch (e) {}
+        return origAppend(node);
+      };
+    }
     var s = document.createElement("script");
     s.src = "./vendor/pmtiles.js";
     s.async = true;
     s.onload = function () { firePmtilesReadyOnce(); };
-    (document.head || document.body || document.documentElement).appendChild(s);
+    (document.head || document.documentElement).appendChild(s);
   }
   function mountMap() {
     if (mapBooted) return;
