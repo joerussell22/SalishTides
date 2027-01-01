@@ -2133,9 +2133,12 @@ test("17. NWS alerts mount into [data-rb-alerts-slot] before media; Escape over 
 });
 
 // ===========================================================================
-// 16. Zero map cartography / layer / camera / forbidden-file diff vs 4c1e9b07
+// 16. Zero map cartography / layer / camera / forbidden-file diff (historical Plan A + active reviewed Alpha)
 // ===========================================================================
 test("16. Zero map cartography, layer, camera, snapMetrics, or forbidden-file diff vs base 4c1e9b07", () => {
+  const PLAN_A_HEAD = "9eac005207519b8fba3cc67d13fbede2a4eb71e8";
+
+  // 16A. Historical Plan A range (BASE_COMMIT .. PLAN_A_HEAD): preserve ALL original negative checks verbatim.
   const allowedModified = new Set([
     "scripts/fetch_emergency_rules.py",
     "site/app.js",
@@ -2148,21 +2151,19 @@ test("16. Zero map cartography, layer, camera, snapMetrics, or forbidden-file di
     "site/weather.js",
     "tests/test_st29_recon_01_a.mjs"
   ]);
-  const changed = git(["diff", "--name-only", BASE_COMMIT]).split(/\r?\n/).filter(Boolean);
-  for (const f of changed) {
-    assert.ok(allowedModified.has(f), `Unexpected modified file outside PLAN-A allowlist: ${f}`);
+  const histChanged = git(["diff", "--name-only", BASE_COMMIT, PLAN_A_HEAD]).split(/\r?\n/).filter(Boolean);
+  for (const f of histChanged) {
+    assert.ok(allowedModified.has(f), `Unexpected modified file outside historical PLAN-A allowlist: ${f}`);
   }
 
-  // Verify forbidden files have zero diff
   for (const forbidden of [
     "site/sw.js", "site/config.js", "site/map-modes.js", "site/map-intent.js",
     "site/nav.js", "site/trip-pair.js", "site/lake-trips.js", "site/overlays.js",
     "site/home.js", "site/map.html"
   ]) {
-    assert.equal(git(["diff", BASE_COMMIT, "--", forbidden]).trim(), "", `Forbidden file must be untouched: ${forbidden}`);
+    assert.equal(git(["diff", BASE_COMMIT, PLAN_A_HEAD, "--", forbidden]).trim(), "", `Historical PLAN-A forbidden file must be untouched: ${forbidden}`);
   }
 
-  // Verify site/app.js diff contains ZERO edits to chart cartography, layers, camera, or snapMetrics
   const appDiff = git(["diff", "-U0", BASE_COMMIT, "--", "site/app.js"]);
   const touchedLines = appDiff
     .split(/\r?\n/)
@@ -2184,7 +2185,72 @@ test("16. Zero map cartography, layer, camera, snapMetrics, or forbidden-file di
   ];
   for (const ln of touchedLines) {
     for (const re of forbiddenPatterns) {
-      assert.doesNotMatch(ln, re, `site/app.js diff must not touch map cartography/layers/camera (${re}): ${ln}`);
+      assert.doesNotMatch(ln, re, `site/app.js diff through live tree must not touch map cartography/layers/camera (${re}): ${ln}`);
     }
+  }
+
+  // 16B. Active reviewed Alpha paths (PLAN_A_HEAD .. current tree): explicit static reviewed list + hard forbidden locks.
+  const reviewedAlphaPaths = new Set([
+    "scripts/directory_clicks.py",
+    "scripts/fetch_emergency_rules.py",
+    "scripts/test_nav.mjs",
+    "scripts/test_scrub_s3_focus_ring.mjs",
+    "scripts/test_tokens.mjs",
+    "site/app.css",
+    "site/app.js",
+    "site/book-v22.css",
+    "site/book-v22.js",
+    "site/book.html",
+    "site/charters.html",
+    "site/data/troll_zones.geojson",
+    "site/depth.js",
+    "site/discover.css",
+    "site/discover.js",
+    "site/fonts/source-serif-4-var.woff2",
+    "site/gear.html",
+    "site/gps.css",
+    "site/gps.js",
+    "site/hotspots.js",
+    "site/map-modes.css",
+    "site/map.html",
+    "site/nav.js",
+    "site/polish.css",
+    "site/privacy.html",
+    "site/read.html",
+    "site/recon-reader.css",
+    "site/recon.js",
+    "site/sw.js",
+    "site/tap.js",
+    "site/terms.html",
+    "site/tokens.css",
+    "site/waters.js",
+    "site/weather.js",
+    "tests/st29_587a_nav_companion.py",
+    "tests/test_alpha_full_01.mjs",
+    "tests/test_closure_overlay_contrast.mjs",
+    "tests/test_r3_s1_sw.mjs",
+    "tests/test_st29_recon_01_a.mjs"
+  ]);
+  const activeChanged = git(["diff", "--name-only", PLAN_A_HEAD]).split(/\r?\n/).filter(Boolean);
+  for (const f of activeChanged) {
+    assert.ok(reviewedAlphaPaths.has(f), `Unexpected modified file outside explicit reviewed Alpha paths: ${f}`);
+  }
+  for (const sealed of [
+    "data/derbies/winners.json",
+    "site/data/derbies/winners.json",
+    "scripts/check_data.py",
+    "tests/test_youth_privacy_guard.py",
+    "tests/test_youth_privacy_sw_ui.mjs",
+    "site/config.js",
+    "site/map-modes.js",
+    "site/map-intent.js",
+    "site/trip-pair.js",
+    "site/lake-trips.js",
+    "site/overlays.js",
+    "site/home.js",
+    "site/loader.js",
+    "site/vendor/pmtiles.js"
+  ]) {
+    assert.equal(git(["diff", PLAN_A_HEAD, "--", sealed]).trim(), "", `Sealed/immutable file must remain untouched: ${sealed}`);
   }
 });

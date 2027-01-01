@@ -11,10 +11,10 @@ const PAGES = ["index.html", "map.html", "derbies.html", "charters.html", "spons
 
 test("S1: Field Book Cover and Paper palettes, local fonts and inverted pairs", () => {
   const css = read("tokens.css");
-  for (const t of ["#0A1A17", "#0F2622", "#EFE7D3", "#C9C3AF", "#6CC9BD", "#D9B44A", "#F07A70",
-    "#12362F", "#1B4A40", "#F8F3E6", "#EFE6D0", "#1B2B27", "#186660", "#DCE9DF", "#A9C2B6", "#1F7F78", "#9A5B04", "#B3261E",
+  for (const t of ["#0E1F1B", "#132A24", "#F3EFE4", "#D4CEBE", "#6CC9BD", "#D9B44A", "#F07A70",
+    "#142822", "#1E3B33", "#F8F3E6", "#E8E1CF", "#7D5E0E", "#C9A441", "#186660", "#B6CBC0", "#A9C2B6", "#1F7F78", "#9A5B04", "#B3261E",
     "--st-inv-bg", "--st-inv-ink", "--st-toggle-on-bg", "--st-toggle-on-knob", "--st-paper-grain"]) assert.ok(css.includes(t), t);
-  for (const f of ["fraunces-700.woff2", "inter-var.woff2"]) {
+  for (const f of ["fraunces-700.woff2", "inter-var.woff2", "source-serif-4-var.woff2"]) {
     assert.ok(fs.existsSync(path.join(ROOT, "site", "fonts", f)), `self-hosted font ${f} exists`);
     assert.ok(css.includes(`./fonts/${f}`), `tokens.css loads ${f}`);
   }

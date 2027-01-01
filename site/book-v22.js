@@ -376,13 +376,95 @@
     return "<li>" + esc(s.text || "") + link + "</li>";
   }
 
+  var PLOT_HANDOFF_KEY = "st_plot_rig_v1";
+  var PLOT_HANDOFF_TTL_MS = 5 * 60 * 1000;
+  function validRigId(id) {
+    return typeof id === "string" && CORE_RIGS.some(function (r) { return r.id === id; }) ? id : null;
+  }
   function packKey(rigId, idx) { return "st_pack_v22_" + rigId + "_" + idx; }
+  function checkedPackIndices(rig) {
+    var out = [];
+    if (!rig || !Array.isArray(rig.checklist)) return out;
+    for (var i = 0; i < rig.checklist.length; i++) {
+      try { if (localStorage.getItem(packKey(rig.id, i)) === "1") out.push(i); } catch (e) {}
+    }
+    return out;
+  }
+  function canonicalSpotFromHref(href) {
+    try {
+      var q = new URLSearchParams(String(href || "").split("?")[1] || "");
+      return (q.get("spot") || "").trim().toLowerCase();
+    } catch (e) { return ""; }
+  }
+  function savePlotRigHandoff(rigId) {
+    var id = validRigId(rigId);
+    if (!id) return false;
+    var rig = CORE_RIGS.find(function (r) { return r.id === id; });
+    if (!rig) return false;
+    try {
+      sessionStorage.setItem(PLOT_HANDOFF_KEY, JSON.stringify({
+        rig: id,
+        spot: canonicalSpotFromHref(rig.mapHref),
+        checked: checkedPackIndices(rig),
+        ts: Date.now()
+      }));
+      return true;
+    } catch (e) { return false; }
+  }
+  function peekPlotRigHandoff(activeGroup, cardSpot, heading) {
+    var raw = null;
+    try { raw = sessionStorage.getItem(PLOT_HANDOFF_KEY); } catch (e) { return null; }
+    if (!raw) return null;
+    var parsed = null;
+    try { parsed = JSON.parse(raw); } catch (e) {
+      try { sessionStorage.removeItem(PLOT_HANDOFF_KEY); } catch (e2) {}
+      return null;
+    }
+    var id = parsed && validRigId(parsed.rig);
+    if (!id || (parsed.ts && Math.abs(Date.now() - Number(parsed.ts)) > PLOT_HANDOFF_TTL_MS)) {
+      try { sessionStorage.removeItem(PLOT_HANDOFF_KEY); } catch (e) {}
+      return null;
+    }
+    var rig = CORE_RIGS.find(function (r) { return r.id === id; });
+    if (!rig || rig.water !== activeGroup) return null;
+    var handoffSpot = String(parsed.spot || "").trim().toLowerCase();
+    var normCardSpot = String(cardSpot || "").trim().toLowerCase();
+    var matchesSpot = !handoffSpot || (normCardSpot && normCardSpot === handoffSpot) ||
+      (handoffSpot === "pier:edmonds pier" && /\bedmonds\b/.test(heading) && /\bpier\b/.test(heading));
+    if (!matchesSpot) return null;
+    return { id: id, rig: rig, checked: parsed.checked };
+  }
+  function consumePlotRigHandoff(activeGroup, cardSpot, heading) {
+    var hit = peekPlotRigHandoff(activeGroup, cardSpot, heading);
+    if (!hit) return null;
+    try { sessionStorage.removeItem(PLOT_HANDOFF_KEY); } catch (e) {}
+    if (Array.isArray(hit.checked)) {
+      hit.checked.forEach(function (idx) {
+        if (Number.isInteger(idx) && idx >= 0 && idx < hit.rig.checklist.length) {
+          try { if (localStorage.getItem(packKey(hit.id, idx)) == null) localStorage.setItem(packKey(hit.id, idx), "1"); } catch (e) {}
+        }
+      });
+    }
+    return hit.id;
+  }
+  function rigReadingHref(page, rigId, forceFromMap) {
+    var id = validRigId(rigId);
+    if (!id) return "./" + page;
+    var hasFromMap = forceFromMap || /[?&]from_map=1(?:&|$)/.test(location.search || "");
+    var raw = "./" + page + (hasFromMap ? "?from_map=1" : "") + "#rig-" + id;
+    if (window.SalishPlan && typeof window.SalishPlan.url === "function") {
+      var planned = window.SalishPlan.url(raw);
+      if (planned) return planned;
+    }
+    return raw;
+  }
   function renderRigCard(rig, opts) {
     opts = opts || {};
-    var fromMap = /[?&]from_map=1(?:&|$)/.test(location.search || "") ? "?from_map=1" : "";
+    var checkedCount = 0;
     var itemsHtml = rig.checklist.map(function (it, i) {
       var chk = false;
       try { chk = localStorage.getItem(packKey(rig.id, i)) === "1"; } catch (e) {}
+      if (chk) checkedCount += 1;
       return '<li><label><input type="checkbox" data-pack-rig="' + esc(rig.id) + '" data-pack-idx="' + i + '"' + (chk ? " checked" : "") + "><span>" + esc(it) + "</span></label></li>";
     }).join("");
     var linksHtml = Array.isArray(rig.wacLinks) && rig.wacLinks.length
@@ -392,6 +474,8 @@
           }).join("") +
         "</ul></details>"
       : "";
+    var bookHref = rigReadingHref("book.html", rig.id, true);
+    var readHref = rigReadingHref("read.html", rig.id, !!opts.inRecon);
     return (
       '<article class="bv22-rig-card" id="rig-' + esc(rig.id) + '" data-core-rig="' + esc(rig.id) + '">' +
         '<div><span class="bv22-rig-badge">' + esc(rig.badge) + "</span></div>" +
@@ -404,15 +488,15 @@
         "<p>" + esc(rig.summary) + "</p>" +
         '<p class="bv22-fence-inline">Planning only, not navigation · ' + esc(rig.wac) + "</p>" +
         linksHtml +
-        '<details class="bv22-specs" open><summary>Free Packing Checklist ($0 · bring what you own)</summary>' +
+        '<details class="bv22-specs" open><summary>Free Packing Checklist ($0 · bring what you own · <span data-pack-count="' + esc(rig.id) + '">' + checkedCount + "/" + rig.checklist.length + " checked</span>)</summary>" +
           '<ul class="bv22-pack">' + itemsHtml + "</ul>" +
         "</details>" +
         '<div class="bv22-actions">' +
-          '<a class="bv22-btn" href="' + esc(rig.mapHref) + '">Plot on Chart</a>' +
+          '<a class="bv22-btn" data-plot-rig="' + esc(rig.id) + '" aria-label="Plot ' + esc(rig.title) + ' on Chart" href="' + esc(rig.mapHref) + '">Plot on Chart</a>' +
           (opts.inRecon
-            ? '<a class="bv22-btn bv22-btn-sec" href="./book.html?from_map=1#rig-' + esc(rig.id) + '">Open in Field Book</a>' +
-              '<a class="bv22-btn bv22-btn-sec" href="./read.html?from_map=1#rig-' + esc(rig.id) + '">Open in Reader</a>'
-            : '<a class="bv22-btn bv22-btn-sec" href="./read.html' + fromMap + "#rig-" + esc(rig.id) + '">Reader anchor</a>') +
+            ? '<a class="bv22-btn bv22-btn-sec" data-rig-reading="book" data-rig-id="' + esc(rig.id) + '" href="' + esc(bookHref) + '">Open in Field Book</a>' +
+              '<a class="bv22-btn bv22-btn-sec" data-rig-reading="read" data-rig-id="' + esc(rig.id) + '" href="' + esc(readHref) + '">Open in Reader</a>'
+            : '<a class="bv22-btn bv22-btn-sec" data-rig-reading="read" data-rig-id="' + esc(rig.id) + '" href="' + esc(readHref) + '">Reader anchor</a>') +
         "</div>" +
         '<aside class="bv22-gear-strip" data-commerce="inactive"><strong>Contextual Field Supply (Phase 0 Hold #1 · Checkout Off):</strong> ' +
           'Curated &amp; Field-Tested reference kit notes live on <a href="./gear.html">Gear &amp; Field Supply</a> — zero checkout or external commerce active.</aside>' +
@@ -494,7 +578,15 @@
     root.addEventListener("change", function (e) {
       var cb = e.target;
       if (!cb || cb.tagName !== "INPUT" || !cb.hasAttribute("data-pack-rig")) return;
-      try { localStorage.setItem(packKey(cb.getAttribute("data-pack-rig"), cb.getAttribute("data-pack-idx")), cb.checked ? "1" : "0"); } catch (err) {}
+      var rigId = cb.getAttribute("data-pack-rig");
+      try { localStorage.setItem(packKey(rigId, cb.getAttribute("data-pack-idx")), cb.checked ? "1" : "0"); } catch (err) {}
+      var rig = CORE_RIGS.find(function (r) { return r.id === rigId; });
+      var badge = root.querySelector && root.querySelector('[data-pack-count="' + rigId + '"]');
+      if (rig && badge) badge.textContent = checkedPackIndices(rig).length + "/" + rig.checklist.length + " checked";
+    });
+    root.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest("a[data-plot-rig]") : null;
+      if (a) savePlotRigHandoff(a.getAttribute("data-plot-rig"));
     });
   }
 
@@ -576,8 +668,12 @@
       "").trim().toLowerCase();
     var hdEl = cardEl.querySelector(".rb-htitle, h1, h2, h3");
     var heading = hdEl ? (hdEl.textContent || "").trim().toLowerCase() : "";
-    var qsKind = "";
-    try { qsKind = (new URLSearchParams(location.search || "").get("kind") || "").toLowerCase(); } catch (e) {}
+    var qsKind = "", qsSpot = "";
+    try {
+      var qp = new URLSearchParams(location.search || "");
+      qsKind = (qp.get("kind") || "").toLowerCase();
+      qsSpot = (qp.get("spot") || "").trim().toLowerCase();
+    } catch (e) {}
     var isFresh;
     if (rbWater === "fresh") {
       isFresh = true;
@@ -590,17 +686,20 @@
     }
     var activeGroup = isFresh ? "fresh" : "salt";
     var sig = activeGroup + "|" + heading.slice(0, 40);
+    var pendingHandoff = peekPlotRigHandoff(activeGroup, qsSpot, heading);
     var existing = cardEl.querySelector(".rb-rig-tab-wrap");
-    if (existing && existing.getAttribute("data-rig-sig") === sig) return;
+    if (existing && existing.getAttribute("data-rig-sig") === sig && !pendingHandoff) return;
     if (existing) existing.remove();
 
-    var defaultRigId = null;
-    if (activeGroup === "salt") {
-      if (/\b(pier|dock|beach|shore)\b/.test(heading)) defaultRigId = "shore-pier-buzz-bomb";
-      else defaultRigId = "downrigger-trolling";
-    } else {
-      if (/\b(lake|reservoir|pond|potholes)\b/.test(heading)) defaultRigId = "lake-dodger-spoon-leech";
-      else defaultRigId = "river-slip-float-soft-bead";
+    var defaultRigId = pendingHandoff ? consumePlotRigHandoff(activeGroup, qsSpot, heading) : null;
+    if (!defaultRigId) {
+      if (activeGroup === "salt") {
+        if (/\b(pier|dock|beach|shore)\b/.test(heading)) defaultRigId = "shore-pier-buzz-bomb";
+        else defaultRigId = "downrigger-trolling";
+      } else {
+        if (/\b(lake|reservoir|pond|potholes)\b/.test(heading)) defaultRigId = "lake-dodger-spoon-leech";
+        else defaultRigId = "river-slip-float-soft-bead";
+      }
     }
 
     var wrap = document.createElement("section");

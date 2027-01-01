@@ -33,12 +33,14 @@ test("the focus indicator is three tokens, defined in both themes: the ring, the
     assert.ok(t in base, "Dark defines " + t);
     assert.ok(t in props(lightPart), "Light defines " + t);
   }
-  // Dark paints on dark surfaces only, so its ring is the accent alone and the band is absent: the ring Dark has always had.
+  // Dark paints on dark surfaces only, so its ring resolves to --focus (#D9B44A) and the band is absent.
   assert.equal(base["--st-focus-gap"], "0px");
   assert.equal(base["--st-focus-halo"], "none");
-  assert.equal(colour(base, "--st-focus-ring"), colour(base, "--teal"), "Dark's ring is the colour --teal had");
-  // Light's ring is the ink it had on parchment (unchanged where it already showed) and the band is the on-pine ink.
-  assert.equal(colour(light, "--st-focus-ring"), colour(light, "--teal"));
+  assert.equal(colour(base, "--st-focus-ring"), colour(base, "--focus"), "Dark's ring resolves to --focus");
+  assert.equal(colour(base, "--st-focus-ring"), "#D9B44A");
+  // Light's ring resolves to --focus (#684D09) and the band is the on-pine ink.
+  assert.equal(colour(light, "--st-focus-ring"), colour(light, "--focus"), "Light's ring resolves to --focus");
+  assert.equal(colour(light, "--st-focus-ring"), "#684D09");
   assert.equal(bandColour(light), colour(light, "--st-ink-on-pine"));
 });
 

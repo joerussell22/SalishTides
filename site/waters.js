@@ -1751,7 +1751,7 @@
     if (trollMounted || !map || typeof map.addSource !== "function") return;
     trollMounted = true;
     injectTrollZoneCss();
-    var req = window.fetchOnce ? window.fetchOnce("./data/troll_zones.geojson") : fetch("./data/troll_zones.geojson").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    var req = window.fetchOnce ? window.fetchOnce("./data/troll_zones.geojson", { cache: "no-cache" }) : fetch("./data/troll_zones.geojson", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
     req.then(function (gj) {
       if (!gj || !Array.isArray(gj.features)) return;
       trollData = gj;

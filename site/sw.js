@@ -11,7 +11,7 @@ const FILES = [
   "./emergency.js", "./fetch.js", "./field-banner.css", "./field.css",
   "./field.js", "./finder-rules.js", "./finder.css", "./finder.js",
   "./fonts/fraunces-700.woff2", "./fonts/inter-var.woff2", "./fonts/jetbrains-mono-var.woff2", "./fonts/source-serif-4-var.woff2", "./frame-bust.js",
-  "./gear.html", "./gps.css", "./gps.js", "./home-trip.js", "./home.css",
+  "./gear.html", "./gps.css", "./gps.js", "./guides.js", "./home-trip.js", "./home.css",
   "./home.js", "./hotspots.js", "./icon.svg", "./index.html",
   "./lake-camping.js", "./lake-trips.css", "./lake-trips.js", "./loader.js", "./manifest.webmanifest", "./map-intent.js", "./map-modes.css",
   "./map-modes.js", "./map-preview.js", "./map-start.js", "./map.html",

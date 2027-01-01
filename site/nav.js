@@ -550,13 +550,16 @@
   }
   applyActivity(plan.activity || activity(plan.mode));
   var PRIVATE_HASH_RE = /(?:waypoint|(?:^|[-#])(?:wp|private|pin|gps|lat|lon|lng|token|secret)(?:-|$))/i;
+  var RIG_ANCHOR_RE = /^#rig-(?:downrigger-trolling|shore-pier-buzz-bomb|pier-squid|river-slip-float-soft-bead|bank-plunking-3way|lake-dodger-spoon-leech)$/;
   function allowHash(page, raw) {
     if (typeof raw !== "string" || !raw || raw.length > 80 || PRIVATE_HASH_RE.test(raw)) return "";
     if (/^read(?:\.html)?$/.test(page)) {
+      if (raw.indexOf("#rig-") === 0) return RIG_ANCHOR_RE.test(raw) ? raw : "";
       return /^#(?:palomar|uni|albright|snell|ch-[a-z0-9-]+|topic-[a-z0-9-]+|[a-z0-9]+-[a-z0-9-]+)$/.test(raw) ? raw : "";
     }
     if (/^book(?:\.html)?$/.test(page)) {
-      return /^#(?:tides-vs-currents|slack-current|salmon-id|topic-[a-z0-9-]+|ch-(?:salt|coast|rivers|lakes|species|rigs|tackle|events|charters|topics)|sec-[a-z0-9-]+)$/.test(raw) ? raw : "";
+      if (RIG_ANCHOR_RE.test(raw)) return raw;
+      return /^#(?:tides-vs-currents|slack-current|salmon-id|topic-[a-z0-9-]+|ch-(?:salt|coast|rivers|lakes|species|rigs|core-rigs|tackle|events|charters|topics)|sec-[a-z0-9-]+)$/.test(raw) ? raw : "";
     }
     if (/^map(?:\.html)?$/.test(page)) {
       return /^#(?:search|water|fish|rigs)$/.test(raw) ? raw : "";
@@ -587,18 +590,18 @@
       var u = new URL(href, root);
       if (u.origin !== root.origin || !u.pathname.startsWith(root.pathname)) return false;
       var file = u.pathname.slice(root.pathname.length);
-      if (!/^(read|book|community)\.html$/.test(file)) return false;
+      if (!/^(?:read|book|community)(?:\.html)?$/.test(file)) return false;
       if (u.hash && !allowHash(file, u.hash)) return false;
       return u.href === new URL(url("./" + file + "?from_map=1" + u.hash), root).href;
     } catch (e) { return false; }
   }
   function sync() {
     if (!Object.keys(plan).length && !fromMap && !map) return;
-    document.querySelectorAll(".stnav a[href], .zdock a[href], footer a[href], .chapter[href], .bk-pill[href], .bk-back, .dock-contrib-item[href], #card a.rb-pill.book[href], #planBook, #planMap, #peekMap, #peekLayers").forEach(function (a) {
+    document.querySelectorAll(".stnav a[href], .zdock a[href], footer a[href], .chapter[href], .bk-pill[href], .bk-back, .dock-contrib-item[href], #card a.rb-pill.book[href], #card .rb-rig-tab-wrap a[data-rig-reading][href], #planBook, #planMap, #peekMap, #peekLayers").forEach(function (a) {
       var to = a.getAttribute("href");
       if (!to || to[0] === "#" || /^\.\/map#map=/.test(to)) return;
-      var isCardBook = !!(map && a.classList && a.classList.contains("rb-pill") && a.classList.contains("book"));
-      var next = url(isCardBook && !/[?&]from_map=1(?:&|$)/.test(to) ? to.replace(/^(\.\/book\.html)(?:\?[^#]*)?/, "$1?from_map=1") : to);
+      var isCardBook = !!(map && ((a.classList && a.classList.contains("rb-pill") && a.classList.contains("book")) || a.hasAttribute("data-rig-reading")));
+      var next = url(isCardBook && !/[?&]from_map=1(?:&|$)/.test(to) ? to.replace(/^(\.\/(?:book|read)(?:\.html)?)(?:\?[^#]*)?/, "$1?from_map=1") : to);
       if (next && next !== to) a.setAttribute("href", next);
       if (fromMap && /^\.\/map(?:\.html)?(?:\?|$)/.test(next) && !next.includes("#")) bindMapReturn(a);
     });

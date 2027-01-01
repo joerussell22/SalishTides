@@ -157,7 +157,7 @@ test("Charters and Gear keep their secondary routes and Field Book links", () =>
   assert.ok(read("book.html").includes('href="./charters.html"'));
   const nav = read("nav.js");
   assert.match(nav, /<a href="\.\/charters\.html".*<span>Charters<\/span>/);
-  assert.match(nav, /<a href="\.\/coming-soon\.html".*<span>Gear &amp; Tackle<\/span>/);
+  assert.match(nav, /<a href="\.\/gear\.html".*<span>Gear &amp; Tackle<\/span>/);
   assert.match(read("charters.html"), /id="directoryHeading">Verified directory<\/h2>/);
 });
 
@@ -226,7 +226,7 @@ test("global registration, desktop Search, Ctrl+K, phone dock and More resolve f
       vm.runInNewContext(source, {location, navigator, document, URL, window:{addEventListener(){}}});
       assert.deepEqual(registrations, [[root+"sw.js",new URL(root).pathname]]);
       assert.deepEqual(links, ["map#search","map","read.html","community.html","my-water","",
-        "derbies.html","charters.html","coming-soon.html","read.html"].map(f => root+f));
+        "derbies.html","charters.html","gear.html","read.html"].map(f => root+f));
       events.keydown({ctrlKey:true,key:"k",preventDefault(){}});
       assert.equal(location.href,root+"map#search");
     }

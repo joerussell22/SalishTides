@@ -9,7 +9,7 @@ const SW_SRC = readFileSync(new URL("../site/sw.js", import.meta.url), "utf8");
 const REQUIRED = JSON.parse(SW_SRC.match(/const FILES = (\[[\s\S]*?\]);/)[1]);
 const WARM = JSON.parse(SW_SRC.match(/const OPTIONAL_SHELL = (\[[\s\S]*?\]);/)[1]);
 const PUBLIC_CATALOGS = ["book_topics.json","dock_directory.json","hotspots.json","marine_areas.geojson",
-  "places.geojson","rigs.json","runs.json","species.json","waters.json"].map(f=>"./data/"+f);
+  "places.geojson","rigs.json","runs.json","species.json","troll_zones.geojson","waters.json"].map(f=>"./data/"+f);
 const ROOTS = ["https://site.test/", "https://site.test/SalishTides/"];
 
 const ESSENTIAL_MY_WATER_ASSETS = [
@@ -36,11 +36,11 @@ const ESSENTIAL_MY_WATER_ASSETS = [
   "./community.js"
 ];
 
-test("offline manifest matches the six route dependency graphs and a bounded set of local public catalogs", () => {
+test("offline manifest matches the ten approved route dependency graphs and a bounded set of local public catalogs", () => {
   const site = new URL("../site/", import.meta.url);
   const deps = new Set([...PUBLIC_CATALOGS, "./assets/home-chart.svg", "./assets/plates/manifest.json",
     "./assets/plates/facts.json", "./field-banner.css", "./fonts/jetbrains-mono-var.woff2"]);
-  for (const file of ["index.html","map.html","read.html","book.html","community.html","my-water.html","loader.js","tokens.css"]) {
+  for (const file of ["index.html","map.html","read.html","book.html","community.html","my-water.html","gear.html","charters.html","terms.html","privacy.html","loader.js","tokens.css"]) {
     const source = readFileSync(new URL(file,site), "utf8");
     deps.add("./"+file);
     for(const [,dep] of source.matchAll(/["'](\.\/[\w./-]+\.(?:css|js|woff2|png|svg|webp|avif|webmanifest))["']/g)) {
@@ -51,6 +51,7 @@ test("offline manifest matches the six route dependency graphs and a bounded set
   const optional = f => /^\.\/(?:assets|data|rigs)\//.test(f);
   assert.deepEqual([...REQUIRED].sort(), [...deps].filter(f => !optional(f)).sort());
   assert.deepEqual([...WARM].sort(), [...deps].filter(optional).sort());
+  assert.equal(REQUIRED.includes("./data/guides.json") || WARM.includes("./data/guides.json"), false, "guides.json must stay out of SW shell");
   const size = files => files.reduce((sum,f) => sum+statSync(new URL(f,site)).size,0);
   assert.ok(size(REQUIRED)<5*1024*1024, "critical assets must stay under 5 MiB");
   assert.ok(size([...deps])<10*1024*1024, "full public shell must stay under 10 MiB");
@@ -234,9 +235,10 @@ test("2. Exact scoped clean & .html aliases normalize to ONE canonical query-fre
       }
     ];
 
-    for (const route of ["read", "book", "community"]) {
-      groups.push({canonical: new URL("./"+route+".html", base).href,
-        variants: ["./"+route, "./"+route+".html", "./"+route+"?area=edmonds", "./"+route+".html?from_map=1#ch-lakes"]});
+    for (const route of ["read", "book", "community", "gear", "charters", "terms", "privacy"]) {
+      const variants = ["./"+route, "./"+route+".html", "./"+route+"?area=edmonds", "./"+route+".html?from_map=1#ch-lakes"];
+      if (route === "community") variants.push("./dock", "./dock.html", "./dock?area=edmonds", "./dock.html?area=edmonds");
+      groups.push({canonical: new URL("./"+route+".html", base).href, variants});
     }
     for (const g of groups) {
       for (const variant of g.variants) {
@@ -277,8 +279,8 @@ test("3. Optional activation warming populates my-water.html + bounded essential
       assert.equal(res.headers.get("X-Salish-Cached"), "1");
     }
 
-    // All bounded essential local shell assets for my-water are present offline
-    for (const asset of ESSENTIAL_MY_WATER_ASSETS) {
+    // All bounded essential local shell assets for my-water plus Alpha guides.js & troll_zones.geojson are present offline
+    for (const asset of [...ESSENTIAL_MY_WATER_ASSETS, "./guides.js", "./data/troll_zones.geojson"]) {
       const { responded, res } = await h.get(asset);
       assert.equal(responded, true);
       assert.equal(res.status, 200, `${base} ${asset} should be warmed offline`);
@@ -310,7 +312,7 @@ test("4. Offline miss controls, sibling pages, and out-of-scope paths", async ()
     const h = createSwHarness(base);
     await h.install();
     await h.activate();
-    for (const nonAlias of ["./book-extra", "./charters", "./derbies", "./my-water/sub", "./my-water-extra", "./map/sub", "./index/sub"]) {
+    for (const nonAlias of ["./book-extra", "./charters-extra", "./derbies", "./my-water/sub", "./my-water-extra", "./map/sub", "./index/sub"]) {
       const { responded } = await h.get(nonAlias);
       assert.equal(responded, false, `${base} ${nonAlias} must bypass SW`);
     }
@@ -370,18 +372,28 @@ test("5. Network-first replacement on verified 200 and query-dependent responses
       assert.equal(await off.text(), `shell-v2:${new URL("./my-water.html", base).pathname}`);
     }
 
-    // Non-canonical query requests (e.g. /privacy.html?q=secret, /data/boot.json?token=1) NEVER enter cache
+    // Approved privacy shell normalizes query-free offline (no query-keyed cache entry), while non-shell query requests (e.g. /derbies.html?q=secret, /data/boot.json?token=1) NEVER enter cache
     h.setOnline(true);
-    const { res: qPrivacy } = await h.get("./privacy.html?q=secret");
-    assert.equal(qPrivacy.status, 200);
-    assert.equal(await qPrivacy.text(), "query-dependent:?q=secret");
+    const { res: okPrivacy } = await h.get("./privacy.html");
+    assert.equal(okPrivacy.status, 200);
+    assert.equal(await okPrivacy.text(), `shell-v2:${new URL("./privacy.html", base).pathname}`);
+    const { res: qDerbies } = await h.get("./derbies.html?q=secret");
+    assert.equal(qDerbies.status, 200);
+    assert.equal(await qDerbies.text(), "query-dependent:?q=secret");
     const { res: qData } = await h.get("./data/boot.json?token=1");
     assert.equal(qData.status, 200);
     assert.equal(await qData.text(), "query-dependent:?token=1");
     assert.ok(h.bucketKeys().every(k => !k.includes("?")), "NO query-keyed entry may exist in cache");
 
     h.setOnline(false);
-    assert.equal((await h.get("./privacy.html?q=secret")).res.status, 503);
+    for (const pPriv of ["./privacy.html", "./privacy.html?q=secret", "./privacy?q=secret"]) {
+      const { res: offPriv } = await h.get(pPriv);
+      assert.equal(offPriv.status, 200, `${pPriv} must serve canonical offline privacy shell`);
+      assert.equal(offPriv.headers.get("x-st-from-cache"), "1");
+      assert.equal(offPriv.headers.get("X-Salish-Cached"), "1");
+      assert.equal(await offPriv.text(), `shell-v2:${new URL("./privacy.html", base).pathname}`);
+    }
+    assert.equal((await h.get("./derbies.html?q=secret")).res.status, 503);
     assert.equal((await h.get("./data/boot.json?token=1")).res.status, 503);
   }
 });
