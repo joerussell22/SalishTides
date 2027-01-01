@@ -1555,6 +1555,7 @@
 
   // ---- NOAA contour-anchored kind:troll_zone saltwater corridors (ALPHA-01 Item 2) ----
   var trollMounted = false, trollData = null, selectedTrollId = null, trollMarkers = [];
+  var trollTapSeq = 0, pendingTrollTap = null, trollSyncCardFn = null;
   function trollColors() {
     var dark = document.documentElement.dataset.theme === "dark";
     return dark
@@ -1675,12 +1676,74 @@
       item.el.style.display = showCompact ? "" : "none";
     });
   }
+  function cancelPendingTrollTap(clearSelection, map) {
+    ++trollTapSeq;
+    pendingTrollTap = null;
+    if (clearSelection && selectedTrollId) {
+      selectedTrollId = null;
+      if (map) syncTrollZoneVisibility(map);
+    }
+  }
+  function cardMatchesTrollProps(cardEl, props) {
+    if (!props || !cardEl || !cardEl.classList.contains("open") || cardEl.hidden) return false;
+    var active = resolveActiveTrollFeature(trollData, cardEl);
+    if (!active || !active.properties) return false;
+    return active.properties.id === props.id ||
+      (props.spot_id && String(active.properties.spot_id || "").toLowerCase() === String(props.spot_id).toLowerCase());
+  }
+  function reconcileTrollAfterFailedOpen(map) {
+    if (typeof trollSyncCardFn === "function") trollSyncCardFn();
+    else { selectedTrollId = null; syncTrollZoneVisibility(map); }
+  }
+  function runPendingTrollOpen(tap) {
+    if (!tap || tap.seq !== trollTapSeq || !trollSaltEnabled()) {
+      if (pendingTrollTap === tap) pendingTrollTap = null;
+      return;
+    }
+    if (!window.SalishHotspots || typeof window.SalishHotspots.open !== "function") return;
+    tap.phase = "opening";
+    var openPromise;
+    try {
+      openPromise = Promise.resolve(window.SalishHotspots.open(tap.props.spot_id));
+    } catch (err) {
+      openPromise = Promise.reject(err);
+    }
+    openPromise.then(function (ok) {
+      if (tap.seq !== trollTapSeq) return;
+      if (pendingTrollTap === tap) pendingTrollTap = null;
+      if (ok !== true || !trollSaltEnabled()) {
+        reconcileTrollAfterFailedOpen(tap.map);
+        return;
+      }
+      var cardEl = document.getElementById("card");
+      if (!cardMatchesTrollProps(cardEl, tap.props)) {
+        reconcileTrollAfterFailedOpen(tap.map);
+        return;
+      }
+      selectedTrollId = tap.props.id;
+      syncTrollZoneVisibility(tap.map);
+      renderTrollCardCallout(tap.props);
+    }).catch(function () {
+      if (tap.seq !== trollTapSeq) return;
+      if (pendingTrollTap === tap) pendingTrollTap = null;
+      reconcileTrollAfterFailedOpen(tap.map);
+    });
+  }
   function selectTrollZoneByProps(map, props, openSpot) {
+    if (props && openSpot && !trollSaltEnabled()) {
+      cancelPendingTrollTap(true, map);
+      return;
+    }
+    var seq = ++trollTapSeq;
+    pendingTrollTap = null;
     selectedTrollId = props ? props.id : null;
     syncTrollZoneVisibility(map);
-    if (props && openSpot && props.spot_id && window.SalishHotspots && typeof window.SalishHotspots.open === "function") {
-      window.SalishHotspots.open(props.spot_id);
-      renderTrollCardCallout(props);
+    if (props && openSpot && props.spot_id) {
+      var tap = { seq: seq, props: props, map: map, phase: "queued" };
+      pendingTrollTap = tap;
+      if (window.SalishHotspots && typeof window.SalishHotspots.open === "function") {
+        runPendingTrollOpen(tap);
+      }
     }
     try { window.dispatchEvent(new CustomEvent("salish:troll-zone-selected", { detail: { id: selectedTrollId, props: props || null } })); } catch (e) {}
   }
@@ -1757,9 +1820,46 @@
         selectTrollZoneByProps(map, full, true);
       });
       map.on("zoomend", function () { syncTrollZoneVisibility(map); });
-      window.addEventListener("salish:activity", function () { syncTrollZoneVisibility(map); });
+      window.addEventListener("salish:hotspots-ready", function () {
+        var tap = pendingTrollTap;
+        if (!tap || tap.phase !== "queued" || tap.seq !== trollTapSeq) return;
+        if (!trollSaltEnabled()) { cancelPendingTrollTap(true, map); return; }
+        runPendingTrollOpen(tap);
+      });
+      window.addEventListener("salish:activity", function (e) {
+        if (!(e && e.detail && e.detail.place)) {
+          cancelPendingTrollTap(!trollSaltEnabled(), map);
+        }
+        if (!trollSaltEnabled()) {
+          selectedTrollId = null;
+          renderTrollCardCallout(null);
+        }
+        syncTrollZoneVisibility(map);
+      });
       window.addEventListener("salish:card-close", function () {
-        if (selectedTrollId) { selectedTrollId = null; syncTrollZoneVisibility(map); }
+        cancelPendingTrollTap(true, map);
+        renderTrollCardCallout(null);
+      });
+      window.addEventListener("keydown", function (e) {
+        if (e && e.key === "Escape" && pendingTrollTap) {
+          cancelPendingTrollTap(true, map);
+        }
+      });
+      window.addEventListener("salish:card", function (e) {
+        if (!pendingTrollTap) return;
+        if (pendingTrollTap.phase === "queued") {
+          cancelPendingTrollTap(false, map);
+          if (typeof trollSyncCardFn === "function") trollSyncCardFn();
+          return;
+        }
+        var ref = e && e.detail && e.detail.ref;
+        var wantSpot = String(pendingTrollTap.props.spot_id || "").toLowerCase();
+        var matchesRef = !!(ref && ref.kind === "hole" && String(ref.id || "").toLowerCase() === wantSpot);
+        var matchesDom = !ref && cardMatchesTrollProps(document.getElementById("card"), pendingTrollTap.props);
+        if (!matchesRef && !matchesDom) {
+          cancelPendingTrollTap(false, map);
+          if (typeof trollSyncCardFn === "function") trollSyncCardFn();
+        }
       });
       window.addEventListener("salish:theme", function () {
         var np = trollColors();
@@ -1773,15 +1873,17 @@
       var syncTrollFromCard = function () {
         var cardEl = document.getElementById("card");
         if (!cardEl || !cardEl.classList.contains("open")) {
-          if (selectedTrollId) { selectedTrollId = null; syncTrollZoneVisibility(map); }
+          if (!pendingTrollTap && selectedTrollId) { selectedTrollId = null; syncTrollZoneVisibility(map); }
           renderTrollCardCallout(null);
           return;
         }
         var match = resolveActiveTrollFeature(gj, cardEl);
         var nextId = match && match.properties ? match.properties.id : null;
-        if (selectedTrollId !== nextId) {
-          selectedTrollId = nextId;
-          syncTrollZoneVisibility(map);
+        if (!pendingTrollTap || (nextId && pendingTrollTap.props && nextId === pendingTrollTap.props.id)) {
+          if (selectedTrollId !== nextId) {
+            selectedTrollId = nextId;
+            syncTrollZoneVisibility(map);
+          }
         }
         var existingCallout = cardEl.querySelector(".st-troll-callout");
         var existingId = existingCallout ? existingCallout.getAttribute("data-troll-zone") : null;
@@ -1789,6 +1891,7 @@
           renderTrollCardCallout(match ? match.properties : null);
         }
       };
+      trollSyncCardFn = syncTrollFromCard;
       if (window.MutationObserver) {
         var cardEl = document.getElementById("card");
         if (cardEl) {
@@ -1797,7 +1900,10 @@
           }).observe(cardEl, { attributes: true, attributeFilter: ["class", "data-spot-id", "data-rb-id"], childList: true, subtree: false });
         }
       }
-      window.addEventListener("popstate", function () { setTimeout(syncTrollFromCard, 120); });
+      window.addEventListener("popstate", function () {
+        cancelPendingTrollTap(false, map);
+        setTimeout(syncTrollFromCard, 120);
+      });
       syncTrollZoneVisibility(map);
       // Resync immediately in case a direct URL card (e.g. ?kind=hole&spot=possession-point) opened before fetch completed
       syncTrollFromCard();
@@ -1813,7 +1919,7 @@
           return !!f;
         },
         getSelected: function () { return selectedTrollId; },
-        clear: function () { selectedTrollId = null; syncTrollZoneVisibility(map); }
+        clear: function () { cancelPendingTrollTap(true, map); syncTrollZoneVisibility(map); }
       };
       window.dispatchEvent(new CustomEvent("salish:troll-zones-ready", { detail: { count: gj.features.length } }));
     }).catch(function () {});
