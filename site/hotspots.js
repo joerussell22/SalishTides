@@ -542,7 +542,10 @@
   var selectionGeneration = 0, fitOnResize = false;
   function cancelPendingHole() { ++selectionGeneration; }
   ["salish:card", "salish:card-close", "pagehide", "popstate", "pointerdown"].forEach(function (type) {
-    window.addEventListener(type, cancelPendingHole, true);
+    window.addEventListener(type, function () {
+      cancelPendingHole();
+      if (type === "salish:card-close" && openId) { openId = null; select(null); }
+    }, true);
   });
   window.addEventListener("salish:activity", function (e) {
     if (!(e && e.detail && e.detail.place)) cancelPendingHole();
@@ -578,17 +581,29 @@
         if (el) wire(el, h);
       }
       openId = id;
+      var postOpenGen = selectionGeneration;
+      var postOpenSeq = window.SalishCardLifecycle && typeof window.SalishCardLifecycle.openSeq === "function" ? window.SalishCardLifecycle.openSeq() : null;
       var runCamera = function () {
-        if (generation !== selectionGeneration || openId !== id || (wanted && !wanted())) return;
+        var curCard = typeof document !== "undefined" && typeof document.getElementById === "function" ? document.getElementById("card") : null;
+        var curSeq = window.SalishCardLifecycle && typeof window.SalishCardLifecycle.openSeq === "function" ? window.SalishCardLifecycle.openSeq() : null;
+        // Current-card selection tracks supersession/close/wanted, not pointerdown on the open card.
+        if (openId !== id || (wanted && !wanted()) || (curCard && curCard.hidden) || (postOpenSeq !== null && curSeq !== postOpenSeq)) return;
         select(h);
+        // Camera movement yields to any user pointerdown, Escape, navigation, or activity change since open.
+        if (postOpenGen !== selectionGeneration) return;
         if (run) {
           // Minor lines are visible at z11+. Stop the preceding camera animation.
           if (map && map.stop) map.stop();
           if (map && map.easeTo) map.easeTo({ center: [h.lon, h.lat], zoom: 12, duration: 0 });
         } else if (fitOnResize) fit(h);
       };
-      if (typeof setTimeout === "function") setTimeout(runCamera, 0);
-      else runCamera();
+      if (typeof requestAnimationFrame === "function" && typeof setTimeout === "function") {
+        requestAnimationFrame(function () { setTimeout(runCamera, 0); });
+      } else if (typeof setTimeout === "function") {
+        setTimeout(runCamera, 0);
+      } else {
+        runCamera();
+      }
       return true;
     }).catch(function () {});
   }

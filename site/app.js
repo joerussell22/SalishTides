@@ -4544,8 +4544,13 @@
         }
       }
     };
-    if (typeof setTimeout === "function") setTimeout(runPostPaintCardWork, 0);
-    else runPostPaintCardWork();
+    if (typeof requestAnimationFrame === "function" && typeof setTimeout === "function") {
+      requestAnimationFrame(function () { setTimeout(runPostPaintCardWork, 0); });
+    } else if (typeof setTimeout === "function") {
+      setTimeout(runPostPaintCardWork, 0);
+    } else {
+      runPostPaintCardWork();
+    }
     if (cardLngLat) {
       var cardIsMarine;
       if (opts && typeof opts.isMarine === "boolean") {
