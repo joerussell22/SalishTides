@@ -2609,14 +2609,35 @@
   function brassColor(light) { return light ? "#C9A441" : "#D9B44A"; }
   function surfaceColor(light) { return light ? "#F8F3E6" : "#0A1A17"; }
   function shoreDotColor(light) { return light ? "#5B6B65" : "#8FA39E"; }
+  function hasMarkerMapStyle() {
+    try { return !!(map && typeof map.getStyle === "function" && map.getStyle()); } catch (e) { return false; }
+  }
+  function safeMarkerLayer(id) {
+    try { return map && typeof map.getLayer === "function" ? map.getLayer(id) : undefined; } catch (e) { return undefined; }
+  }
+  function safeMarkerSource(id) {
+    try { return map && typeof map.getSource === "function" ? map.getSource(id) : undefined; } catch (e) { return undefined; }
+  }
+  function computeUnifiedMarkerKey(light) {
+    var hasHs = safeMarkerLayer("hs-pt") ? 1 : 0;
+    var hsSrc = safeMarkerSource("hs-pts") ? 1 : 0;
+    var hsSel = safeMarkerLayer("st-hole-sel-halo") ? 1 : 0;
+    var plSig = ["pl-launch", "pl-pier", "pl-beach"].map(function (src) {
+      var pt = safeMarkerLayer(src + "-pt");
+      var vis = "";
+      if (pt && typeof map.getLayoutProperty === "function") {
+        try { vis = map.getLayoutProperty(src + "-pt", "visibility") || "visible"; } catch (e) {}
+      }
+      return (safeMarkerSource(src) ? 1 : 0) + "" + (pt ? 1 : 0) + "" + (safeMarkerLayer(src + "-st-dot") ? 1 : 0) + ":" + vis;
+    }).join(",");
+    return (light ? "L" : "D") + "|" + hasHs + hsSrc + hsSel + "|" + plSig + "|" + (selectedHoleId || "");
+  }
   function applyUnifiedMarkerStyles(force) {
-    if (!mapBooted || !map.getStyle()) return;
+    if (!mapBooted || !map) return;
     var light = theme === "light";
-    var hasHs = !!map.getLayer("hs-pt");
-    var hasPl = !!(map.getLayer("pl-launch-pt") || map.getLayer("pl-pier-pt") || map.getLayer("pl-beach-pt"));
-    var key = (light ? "L" : "D") + "|" + (hasHs ? 1 : 0) + "|" +
-      ["pl-launch-pt","pl-pier-pt","pl-beach-pt"].map(function(id) { return map.getLayer(id) ? 1 : 0; }).join("") + "|" + (selectedHoleId || "");
-    if (!force && key === unifiedStylesAppliedKey) return;
+    var key = computeUnifiedMarkerKey(light);
+    if (!force && unifiedStylesAppliedKey && key === unifiedStylesAppliedKey) return;
+    if (!hasMarkerMapStyle()) { unifiedStylesAppliedKey = ""; return; }
     unifiedStylesAppliedKey = key;
     var brass = brassColor(light), surf = surfaceColor(light), shore = shoreDotColor(light);
     if (map.getLayer("hs-pt")) {
@@ -2696,6 +2717,7 @@
         } catch (e) {}
       }
     });
+    unifiedStylesAppliedKey = computeUnifiedMarkerKey(light);
   }
   function setSelectedHole(id, band) {
     selectedHoleId = id ? String(id) : null;
