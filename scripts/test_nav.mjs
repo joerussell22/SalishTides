@@ -118,7 +118,14 @@ test("/ is Home, /map is the live map, /home.html is a thin redirect to Home, an
     assert.ok(precache.includes("./" + page + ".html"), "must install " + page);
   }
   assert.ok(sw.includes('clean === root ? "./index.html"') && sw.includes('test(slug) ? "./" + slug + ".html"'), "clean URLs share installed shell pages");
-  assert.match(sw, /fetch\(f, \{ cache: "reload", credentials: "omit", signal: ctl\.signal }\)[\s\S]{0,400}await cache\.put\(f, new Response\(body, /, "the install revalidates public files anonymously");
+  // Required shell: scoped to the install handler. The fetch URL may be wrapped (htmlFetchUrl) for clean HTML paths.
+  const install = sw.match(/self\.addEventListener\("install", e => e\.waitUntil\(\(async \(\) => \{[\s\S]*?\n\}\)\(\)\)\);/);
+  assert.ok(install, "the service worker has an install handler");
+  assert.match(install[0], /fetch\((?:htmlFetchUrl\(f\)|f), \{ cache: "no-cache", credentials: "omit" }\)[\s\S]{0,160}await cache\.put\(f, resp\)/, "the install revalidates public files anonymously");
+  // Optional shell warmed during activation: a separate check, anonymous as well.
+  const warm = sw.match(/async function warmOne\(cache, f, timeoutMs\) \{[\s\S]*?\n\}\n/);
+  assert.ok(warm, "the service worker has an optional warm-up step");
+  assert.match(warm[0], /fetch\(f, \{ cache: "reload", credentials: "omit", signal: ctl\.signal }\)/, "the optional warm-up fetches public files anonymously");
 
 });
 

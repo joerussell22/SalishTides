@@ -129,7 +129,7 @@ test("A shellfish zone file cannot establish beach safety, and late updates cann
   host.querySelector=()=>root;
   root.querySelector=q=>q==="[data-rb-biotoxin]"?status:null;
   // 23 h old: a FRESH regional file still cannot establish beach safety. Files 24 h or older fall back to the bare
-  // "status unknown" text with no read time (BEACH_STALE_MS in site/recon.js; covered in tests/test_step2d_emergency_reconnect.mjs).
+  // "status unknown" text with no read time (BEACH_STALE_MS in site/recon.js); the next test covers 24 h and 25 h.
   const data={status:"ok",generated_utc:new Date(at-23*3600000).toISOString(),zones:[{biotoxin_closure:false}]};
   c.fetchOnce=async()=>data;
   const spec={kind:"beach",name:"Beach",lat:47,lon:-122};
@@ -144,6 +144,24 @@ test("A shellfish zone file cannot establish beach safety, and late updates cann
   host.setAttribute("data-rb-place-id","new");
   resolve(data);await tick();
   assert.equal(status.textContent,"Other place");
+});
+
+test("A regional shellfish file 24 h old or older shows only the unknown fallback, with no regional read time",async()=>{
+  for(const hours of [24,25]){
+    const {c,load,el}=fixture();load("recon");
+    let rows=0;
+    c.SalishReports={ready:Promise.resolve(),rows(){rows++;return [];}};
+    const host=el(), root=el(), status=el();
+    host.contains=n=>n===root;
+    host.querySelector=()=>root;
+    root.querySelector=q=>q==="[data-rb-biotoxin]"?status:null;
+    c.fetchOnce=async()=>({status:"ok",generated_utc:new Date(at-hours*3600000).toISOString(),zones:[{biotoxin_closure:false}]});
+    c.SalishRecon.wire(host,{kind:"beach",name:"Beach",lat:47,lon:-122});
+    await tick();
+    assert.equal(rows,0,hours+" h");
+    assert.equal(status.textContent,"Biotoxin status unknown. Check WA DOH today.",hours+" h");
+    assert.doesNotMatch(status.textContent,/Regional data read/,hours+" h");
+  }
 });
 
 test("Legacy inland input cannot attach marine conditions, green opening status or an unsourced road route",()=>{
