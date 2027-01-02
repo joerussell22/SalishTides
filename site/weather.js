@@ -80,10 +80,11 @@
   }
   var cache = {};
   var windSnap = null, windSnapAt = 0, windSnapDone = false, windSnapSaved = false, windSnapDegraded = false, windSnapGen = 0, windSnapBuiltHw = 0, windStationHw = {};
-  var TIMEOUT = 3000, STORE = "st-nws-v1", LAST = "st-wx-last-v2", MAX_AGE = 6 * 3600000;
+  var TIMEOUT = 3000, STORE = "st-nws-v1", LAST = "st-wx-last-v2", MAX_AGE = 6 * 3600000, GRID_MAX_AGE = 24 * HOUR;
   var degraded = false, lastReadingAt = 0, refreshing = false, showingSaved = false;
-  var liveGate = window.SalishLiveGate || (window.SalishLiveGate = {
-    isTrulyLive: function (opts) {
+  var liveGate = window.SalishLiveGate || (window.SalishLiveGate = {});
+  if (typeof liveGate.isTrulyLive !== "function") {
+    liveGate.isTrulyLive = function (opts) {
       if (!opts || typeof opts !== "object") return false;
       var online = typeof opts.online === "boolean" ? opts.online
         : typeof opts.offline === "boolean" ? !opts.offline
@@ -95,24 +96,84 @@
         : typeof opts.stale === "boolean" ? !opts.stale
         : false;
       return !!(online && !deg && !saved && fresh);
-    },
-    statusLabel: function (opts) {
-      var o = opts || {};
+    };
+  }
+  if (!liveGate._statusV2) {
+    liveGate.statusLabel = function (opts) {
+      var o = (opts && typeof opts === "object") ? opts : {};
       var online = typeof o.online === "boolean" ? o.online
         : typeof o.offline === "boolean" ? !o.offline
         : (typeof navigator === "undefined" || navigator.onLine !== false);
       var deg = !!o.degraded;
       var saved = !!(o.showingSaved || o.cached || o.fromCache);
+      var explicitStale = o.freshWithinWindow === false || o.fresh === false || o.stale === true;
+      var fresh = typeof o.freshWithinWindow === "boolean" ? o.freshWithinWindow
+        : typeof o.fresh === "boolean" ? o.fresh
+        : typeof o.stale === "boolean" ? !o.stale
+        : false;
       var stamp = o.stamp ? String(o.stamp) : "";
-      if (!online || deg) return stamp ? "Offline · last obs " + stamp : "OFFLINE";
-      if (saved) return stamp ? "Cached · " + stamp : "CACHED";
+      if (!online || deg) {
+        if (explicitStale) return stamp ? "Offline · stale · last obs " + stamp : "OFFLINE · STALE";
+        return stamp ? "Offline · last obs " + stamp : "OFFLINE";
+      }
+      if (saved) {
+        if (explicitStale) return stamp ? "Cached · stale · " + stamp : "CACHED · STALE";
+        return stamp ? "Cached · " + stamp : "CACHED";
+      }
+      if (!fresh) return stamp ? "Stale · " + stamp : "STALE";
       return "LIVE";
-    }
-  });
+    };
+    liveGate._statusV2 = true;
+  }
   var isTrulyLive = liveGate.isTrulyLive, liveStatusLabel = liveGate.statusLabel;
+  function isCachedResponse(r) {
+    var h = r && r.headers;
+    if (!h || typeof h.get !== "function") return false;
+    return h.get("x-st-from-cache") === "1" || h.get("X-ST-From-Cache") === "1" ||
+      h.get("X-Salish-Cached") === "1" || h.get("x-salish-cached") === "1";
+  }
+  function gridUpdateMs(grid) {
+    if (!grid || typeof grid !== "object" || typeof grid.updateTime !== "string" || !grid.updateTime.trim()) return NaN;
+    var ms = parseTs(grid.updateTime);
+    return Number.isFinite(ms) ? ms : NaN;
+  }
+  function isGridFresh(grid, nowMs) {
+    var now = nowMs != null ? nowMs : Date.now();
+    var ms = gridUpdateMs(grid);
+    return Number.isFinite(ms) && ms <= now && (now - ms <= GRID_MAX_AGE);
+  }
+  function gridStatusText(grid, savedAt, fromCache, isDegraded, nowMs) {
+    var now = nowMs != null ? nowMs : Date.now();
+    var online = typeof navigator === "undefined" || navigator.onLine !== false;
+    var cached = !!(fromCache || (savedAt > 0));
+    var updMs = gridUpdateMs(grid);
+    var hasValidUpd = Number.isFinite(updMs) && updMs <= now;
+    var fresh = isGridFresh(grid, now);
+    var stamp = hasValidUpd ? pt(updMs, { weekday: dayKey(updMs) !== dayKey(now) })
+      : (savedAt > 0 ? savedClock(savedAt) : "");
+    if (!online) {
+      if (!fresh) return stamp ? "Offline · stale · " + stamp : "Offline · stale";
+      return stamp ? "Offline · " + stamp : "Offline";
+    }
+    if (cached) {
+      if (!fresh) return stamp ? "Cached · stale · " + stamp : "Cached · stale";
+      return stamp ? "Cached · " + stamp : "Cached";
+    }
+    if (isDegraded) {
+      if (!fresh) return stamp ? "Offline · stale · " + stamp : "Offline · stale";
+      return stamp ? "Offline · " + stamp : "Offline";
+    }
+    if (!fresh) {
+      return hasValidUpd ? "Stale · NWS " + stamp : "Stale · NWS time unverified";
+    }
+    return "";
+  }
   // The viewed moment (time.js scrubber); network caching below stays on real time.
   function VIEW() { return window.SalishTime ? window.SalishTime.now() : Date.now(); }
   function isLive() { return !window.SalishTime || window.SalishTime.live(); }
+  function otherTripDay() {
+    return !!(window.SalishTime && window.SalishTime.differentTripDay && window.SalishTime.differentTripDay());
+  }
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function pt(t, o) {
@@ -191,15 +252,19 @@
     var clock = pt(t);
     return dayKey(t) === dayKey(Date.now()) ? clock : dayName(t) + " " + clock;
   }
-  function lieFiText() {
-    var online = navigator.onLine !== false;
+  function lieFiText(d) {
+    if (d && d.grid) {
+      var cached = !!(showingSaved || d.gridFromCache || d.pointFromCache || d.gridSavedAt || d.pointSavedAt);
+      return gridStatusText(d.grid, d.gridSavedAt || d.pointSavedAt || lastReadingAt, cached, degraded);
+    }
+    var online = typeof navigator === "undefined" || navigator.onLine !== false;
     if (isTrulyLive({ online: online, degraded: degraded, showingSaved: showingSaved, freshWithinWindow: true })) return "";
     if (!lastReadingAt) return (degraded || !online) ? "Offline" : "Cached";
     var stamp = savedClock(lastReadingAt);
     return (degraded || !online) ? "Offline · " + stamp : "Cached · " + stamp;
   }
-  function lieFiHTML() {
-    var text = lieFiText();
+  function lieFiHTML(d) {
+    var text = lieFiText(d);
     return text ? '<span class="wx-lie" role="status">' + esc(text) + "</span>" : "";
   }
 
@@ -213,10 +278,30 @@
     if (sig) sig.addEventListener("abort", function () { ctl.abort(); });
     var timer = setTimeout(function () { ctl.abort(); }, TIMEOUT);
     var p = fetch(url, { headers: { Accept: "application/geo+json" }, cache: "no-store", signal: ctl.signal })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (body) {
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        var fromCache = isCachedResponse(r);
+        return r.json().then(function (body) { return { body: body, fromCache: fromCache }; });
+      })
+      .then(function (res) {
+        var body = res && res.body, fromCache = !!(res && res.fromCache);
         if (sig && sig.aborted) throw abortErr();
         if (!body || (body.properties == null && body.features == null && body.zones == null)) throw new Error("empty");
+        if (fromCache || body.__fromCache) {
+          if (cache[url] && cache[url].p === p) delete cache[url];
+          body.__fromCache = true;
+          var storedHit = readJSONStore()[url];
+          var updMs = body.properties ? gridUpdateMs(body.properties) : NaN;
+          body.__savedAt = (storedHit && freshEnough(storedHit.t) ? storedHit.t : 0) ||
+            (Number.isFinite(updMs) && updMs <= Date.now() ? updMs : Date.now());
+          body.__receivedAt = 0;
+          if (!isolated) {
+            showingSaved = true;
+            lastReadingAt = lastReadingAt ? Math.min(lastReadingAt, body.__savedAt) : body.__savedAt;
+          }
+          return body;
+        }
+        body.__fromCache = false;
         body.__savedAt = 0;
         writeJSONStore(url, body);
         body.__receivedAt = Date.now();
@@ -233,6 +318,7 @@
             degraded = true;
             lastReadingAt = lastReadingAt ? Math.min(lastReadingAt, stored.t) : stored.t;
           }
+          stored.body.__fromCache = true;
           stored.body.__savedAt = stored.t || Date.now();
           return stored.body;
         }
@@ -263,7 +349,10 @@
     if (inCanada(+lat, +lon)) { var e = new Error("canada"); e.canada = true; return Promise.reject(e); }
     return getJSON(API + "/points/" + ll(lat, lon), sig, isolated).then(function (d) {
       var props = d.properties;
-      if (props && typeof props === "object") props.__savedAt = d.__savedAt || 0;
+      if (props && typeof props === "object") {
+        props.__savedAt = d.__savedAt || 0;
+        props.__fromCache = !!d.__fromCache;
+      }
       return props;
     });
   }
@@ -593,7 +682,7 @@
       : live ? "WIND"
       : (!online || deg ? "OFFLINE" : (saved ? "CACHED" : "NO DATA"));
     var statusText = live ? ""
-      : fresh ? liveStatusLabel({ online: online, degraded: deg, showingSaved: saved, stamp: stamp })
+      : fresh ? liveStatusLabel({ online: online, degraded: deg, showingSaved: saved, freshWithinWindow: fresh, stamp: stamp })
       : (futureObs ? "Unverified observation time — live wind unavailable"
         : (stale && statusOk && validWind && isFinite(obsMs) ? "Last observed " + stamp + " — live wind unavailable" : "No live reading"));
     return { live: live, fresh: fresh, stale: stale, ok: live, obsMs: obsMs, badge: badge, statusText: statusText };
@@ -729,7 +818,7 @@
       list: list,
       checked: currentCheck ? checked : 0,
       lastChecked: checked,
-      clear: !!currentCheck && isLive() && !d.alerts.length && scope !== "marine_unverified",
+      clear: !!currentCheck && isLive() && !otherTripDay() && !d.alerts.length && scope !== "marine_unverified",
       scope: scope,
       zone: zone,
       office: office,
@@ -749,12 +838,12 @@
       var marine = list.filter(function (a) { return a.__marine || a.marine; });
       var top = marine.length ? marine[0] : list[0], lvl = alertClass(top);
       var txt = top.event + (list.length > 1 ? " +" + (list.length - 1) : "");
-      if (!isLive()) txt = (checkedMs ? "Current NWS · " : "NWS bulletin · ") + txt;
+      if (!isLive() || otherTripDay()) txt = (checkedMs ? "Current NWS · " : "NWS bulletin · ") + txt;
       var staleNote = (isLive() && !checkedMs && (lastCheckedMs > 0 || arguments.length >= 5)) ? staleAdvisoryText(lastCheckedMs, effScope) : "";
       var unverifiedMarine = isLive() && effScope === "marine_unverified";
       var note = staleNote || (unverifiedMarine ? "Marine coverage unverified \u2014 verify NWS" : "");
       var shortSuffix = unverifiedMarine ? " · Marine unverified" : " · Stale";
-      var html = '<span class="wx-adv ' + lvl + '" title="' + esc(txt) + '"></span><span class="wx-advt ' + lvl + '">' + esc(txt) + "</span>" +
+      var html = '<span class="wx-adv ' + lvl + '" title="' + esc(txt) + '"></span><span class="wx-advt ' + lvl + '">' + esc(txt) + '</span><span class="wx-warn-badge ' + lvl + '">NWS alert</span>' +
         (note ? '<span class="wx-warn-off"><span class="wx-warn-full"> · ' + esc(note) + '</span><span class="wx-warn-short">' + shortSuffix + "</span></span>" : "");
       return {
         kind: "alert", level: lvl, top: top,
@@ -766,22 +855,22 @@
         html: html
       };
     }
-    if (!isLive()) return {
+    if (!isLive() || otherTripDay()) return {
       kind: "unknown", level: "unknown", text: "Alerts for the selected time are unknown", shortText: "Alerts unknown",
-      html: '<span class="wx-warn-off"><span class="wx-warn-full">Alerts for the selected time are unknown</span><span class="wx-warn-short">Alerts unknown</span></span>'
+      html: '<span class="wx-warn-off"><span class="wx-warn-full">Alerts for the selected time are unknown</span><span class="wx-warn-short">Alerts unknown</span><span class="wx-warn-badge">Alerts ?</span></span>'
     };
     if (effScope === "marine_unverified") {
       if (!checkedMs && lastCheckedMs > 0) {
         var staleUnv = staleAdvisoryText(lastCheckedMs, "marine_unverified");
         return {
           kind: "unknown", level: "unknown", stale: true, marineUnverified: true, staleText: staleUnv, text: staleUnv, shortText: "Marine unverified",
-          html: '<span class="wx-warn-off"><span class="wx-warn-full">' + esc(staleUnv) + '</span><span class="wx-warn-short">Marine unverified</span></span>'
+          html: '<span class="wx-warn-off"><span class="wx-warn-full">' + esc(staleUnv) + '</span><span class="wx-warn-short">Marine unverified</span><span class="wx-warn-badge wx-warn-badge-wind">Unverified</span></span>'
         };
       }
       var unvTxt = "Marine coverage unverified \u2014 verify NWS";
       return {
         kind: "unknown", level: "unknown", stale: true, marineUnverified: true, staleText: unvTxt, text: unvTxt, shortText: "Marine unverified",
-        html: '<span class="wx-warn-off"><span class="wx-warn-full">' + esc(unvTxt) + '</span><span class="wx-warn-short">Marine unverified</span></span>'
+        html: '<span class="wx-warn-off"><span class="wx-warn-full">' + esc(unvTxt) + '</span><span class="wx-warn-short">Marine unverified</span><span class="wx-warn-badge wx-warn-badge-wind">Unverified</span></span>'
       };
     }
     if (!validZone && failed) {
@@ -789,12 +878,12 @@
         var staleInland = staleAdvisoryText(lastCheckedMs, effScope);
         return {
           kind: "unknown", level: "unknown", stale: true, text: staleInland, shortText: "Alerts stale",
-          html: '<span class="wx-warn-off"><span class="wx-warn-full">' + esc(staleInland) + '</span><span class="wx-warn-short">Alerts stale</span></span>'
+          html: '<span class="wx-warn-off"><span class="wx-warn-full">' + esc(staleInland) + '</span><span class="wx-warn-short">Alerts stale</span><span class="wx-warn-badge">Stale</span></span>'
         };
       }
       return {
         kind: "unknown", level: "unknown", text: "NWS alerts unavailable", shortText: "Alerts n/a",
-        html: '<span class="wx-warn-off"><span class="wx-warn-full">NWS alerts unavailable</span><span class="wx-warn-short">Alerts n/a</span></span>'
+        html: '<span class="wx-warn-off"><span class="wx-warn-full">NWS alerts unavailable</span><span class="wx-warn-short">Alerts n/a</span><span class="wx-warn-badge">Alerts n/a</span></span>'
       };
     }
     if (!validZone) return { kind: "none", level: "none", text: "", html: "" };
@@ -803,12 +892,12 @@
         var staleTxt = staleAdvisoryText(lastCheckedMs, "marine");
         return {
           kind: "unknown", level: "unknown", stale: true, text: staleTxt, shortText: "Advisories stale",
-          html: '<span class="wx-warn-off"><span class="wx-warn-full">' + esc(staleTxt) + '</span><span class="wx-warn-short">Advisories stale</span></span>'
+          html: '<span class="wx-warn-off"><span class="wx-warn-full">' + esc(staleTxt) + '</span><span class="wx-warn-short">Advisories stale</span><span class="wx-warn-badge">Stale</span></span>'
         };
       }
       return {
         kind: "unknown", level: "unknown", text: "Marine warnings unavailable", shortText: "Warnings n/a",
-        html: '<span class="wx-warn-off"><span class="wx-warn-full">Marine warnings unavailable</span><span class="wx-warn-short">Warnings n/a</span></span>'
+        html: '<span class="wx-warn-off"><span class="wx-warn-full">Marine warnings unavailable</span><span class="wx-warn-short">Warnings n/a</span><span class="wx-warn-badge">Alerts n/a</span></span>'
       };
     }
     var clk = pt(checkedMs);
@@ -816,7 +905,7 @@
     var shortTxt = "No marine warnings · checked " + clk;
     return {
       kind: "clear", level: "ok", text: full, shortText: shortTxt,
-      html: '<span class="wx-warn-ok"><span class="wx-warn-full">' + esc(full) + '</span><span class="wx-warn-short">' + esc(shortTxt) + "</span></span>"
+      html: '<span class="wx-warn-ok"><span class="wx-warn-full">' + esc(full) + '</span><span class="wx-warn-short">' + esc(shortTxt) + '</span><span class="wx-warn-badge">No alerts</span></span>'
     };
   }
   function windObsHTML(obs, opts) {
@@ -832,7 +921,7 @@
     var w = roundKt(obs.wind_kt), g = validWindKt(obs.gust_kt) ? roundKt(obs.gust_kt) : null;
     var spd = (g != null && g > w ? w + "/" + g : w) + " kt";
     var stamp = pt(obs.obsMs), age = formatWindAge(obs.ageMs, obs.stale);
-    var nonLiveLabel = (!obs.stale && !obsLive) ? liveStatusLabel({ online: online, degraded: deg, showingSaved: saved, stamp: stamp }) : "";
+    var nonLiveLabel = (!obs.stale && !obsLive) ? liveStatusLabel({ online: online, degraded: deg, showingSaved: saved, freshWithinWindow: !obs.stale, stamp: stamp }) : "";
     var meta = obs.stale ? (obs.id + " · " + stamp + " · stale")
       : nonLiveLabel ? (obs.id + " · " + nonLiveLabel)
       : (obs.id + " · " + stamp + " · " + age);
@@ -1055,7 +1144,18 @@
     if (!document.getElementById("wxLieCss")) {
       var css = document.createElement("style");
       css.id = "wxLieCss";
-      css.textContent = ".wxstrip.liefi{height:auto;min-height:44px;flex-wrap:wrap;white-space:normal;border-radius:16px;padding-top:8px;padding-bottom:8px}.wx-lie{flex:1 0 100%;color:var(--muted);font-weight:600;font-size:12px;line-height:1.2;padding:0 4px 1px}";
+      css.textContent = [
+        ".wxstrip.liefi{height:auto;min-height:44px;flex-wrap:wrap;white-space:normal;border-radius:16px;padding-top:8px;padding-bottom:8px}",
+        ".wx-lie{flex:1 0 100%;color:var(--muted);font-weight:600;font-size:12px;line-height:1.2;padding:0 4px 1px}",
+        "@media(min-width:761px){html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip{justify-content:flex-start}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip::before{inset:2px 0}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip :is(.wx-warn-off,.wx-warn-full,.wx-advt){font-size:16px;line-height:1.18;overflow:visible;text-overflow:clip}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip.liefi:has(.wx-off){grid-template-rows:auto auto;row-gap:1px;padding-top:4px;padding-bottom:4px;height:auto;min-height:44px;align-items:center}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip.liefi:has(.wx-off) .wx-warn-off{font-size:16px;line-height:1.15;overflow:visible;text-overflow:clip}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip.liefi:has(.wx-off) .wx-off{font-size:16px;line-height:1.15}}",
+        "html[data-theme]:not([data-st-recon-a=\"1\"]) body #mapStatus{font-size:16px!important;line-height:1.2!important;padding:3px 10px!important}",
+        "body:has(#mapStatus:not([hidden])) #stAreaPill{top:calc(var(--below-wx,100px) + 34px)!important;max-width:calc(100vw - 24px)}",
+        "@media(max-width:767px){html[data-theme]:not([data-st-recon-a=\"1\"]) body #mapStatus:not([hidden]){top:calc(var(--below-wx,92px) + 2px)!important;left:6px!important;right:auto!important;transform:none!important;max-width:calc(100vw - 12px)!important;white-space:nowrap!important}}",
+        "@media(min-width:900px) and (min-height:580px){html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip{justify-content:flex-start;max-width:min(680px,calc(100vw - 640px))}html[data-theme]:not([data-st-recon-a=\"1\"]) body #sheet.desk-collapsed #verdict :is(#verdictWhen,#verdictDir,#verdictStation .v-link,#verdictAge){font-size:16px;line-height:1.25}html[data-theme]:not([data-st-recon-a=\"1\"]) body #sheet.desk-collapsed #verdict #verdictDir{flex-wrap:wrap;max-width:100%;white-space:normal;overflow-wrap:anywhere}}",
+        "html body #stModes .wxstrip .wx-warn-badge{display:none}",
+        "@media(max-width:390px){html body #stModes .stm-wx{flex:1 1 0;min-width:44px;max-width:100%;overflow:hidden}html[data-theme] body #stModes #wxStrip{height:44px;max-height:44px;min-height:44px;width:100%;min-width:44px;max-width:100%;flex:1 1 0;flex-wrap:nowrap;overflow:hidden;box-sizing:border-box}html body #stModes .wxstrip .wx-warn-badge:not(.wx-warn-badge-wind){display:inline;white-space:nowrap;font-weight:700}html body #stModes .wxstrip:has(.wx-warn-badge:not(.wx-warn-badge-wind)) .wx-warn-short{display:none}html body #stModes .wxstrip:has(.wx-obs,.wx-w) .wx-warn-badge-wind{display:inline;white-space:nowrap;font-weight:700}html body #stModes .wxstrip:has(.wx-obs,.wx-w):has(.wx-warn-badge-wind) .wx-warn-short{display:none}html body #stModes .wxstrip:has(.wx-obs,.wx-w){flex-direction:column;justify-content:center;align-items:center;gap:0}html body #stModes .wxstrip:has(.wx-obs,.wx-w)>:is(.wx-warn-off,.wx-warn-ok,.wx-obs,.wx-w){max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px;line-height:1.04}html body #stModes .wxstrip:has(.wx-warn-badge,.wx-warn-off,.wx-warn-ok) .wx-off{display:none}html body #stModes .wxstrip.alert .wx-advt{display:none}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes .stm-help{margin-right:2px}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip{padding:2px 4px;border-radius:6px}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip::before{inset:1px 0;border-radius:6px}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip :is(.wx-warn-off,.wx-warn-short,.wx-warn-badge,.wx-advt,.wx-obs,.wx-w){font-size:16px;line-height:1.06}}",
+        "@media(max-width:360px){html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes .stm-views .stm-pill{padding-inline:4px}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip{padding:2px 3px;letter-spacing:-0.025em}html[data-theme]:not([data-st-recon-a=\"1\"]) body #stModes #wxStrip :is(.wx-warn-off,.wx-warn-short,.wx-warn-badge,.wx-advt,.wx-obs,.wx-w){font-size:16px;line-height:1.05;letter-spacing:-0.025em}}"
+      ].join("");
       document.head.appendChild(css);
     }
     panel = document.createElement("section");
@@ -1108,7 +1208,7 @@
           var alChecked = (zComplete || (al && al.__fromSaved) || (al && al.length > 0)) ? ((al && al.__checkedAt) || 0) : 0;
           if (pSaved > 0) alChecked = alChecked > 0 ? Math.min(alChecked, pSaved) : pSaved;
           var scope = resolveAlertScope({ lat: lat, lon: lon, zone: z, zoneComplete: zComplete, alerts: al });
-          return { lat: lat, lon: lon, props: p, pointSavedAt: pSaved, grid: r[0] && r[0].properties, zone: z, zoneComplete: zComplete, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsScope: scope, alertsLive: !!(!pSaved && zComplete && al && al.__live), alertsExpired: !!(al && al.__expired), alertsCheckedAt: alChecked };
+          return { lat: lat, lon: lon, props: p, pointSavedAt: pSaved, pointFromCache: !!(p && p.__fromCache), grid: r[0] && r[0].properties, gridSavedAt: (r[0] && r[0].__savedAt) || 0, gridFromCache: !!(r[0] && r[0].__fromCache), zone: z, zoneComplete: zComplete, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsScope: scope, alertsLive: !!(!pSaved && zComplete && al && al.__live), alertsExpired: !!(al && al.__expired), alertsCheckedAt: alChecked };
         });
       });
     });
@@ -1242,8 +1342,11 @@
     var today = ds[0];
     var nh = nowH ? localHour(nowH.t) : 12, first = nowH ? { shortForecast: gridWords(nowH, nh >= 7 && nh < 17), isDaytime: nh >= 7 && nh < 17 } : today.main;
     var place = originName() || (d.props.relativeLocation && d.props.relativeLocation.properties ? d.props.relativeLocation.properties.city : "");
-    var isStale = !isTrulyLive({ online: navigator.onLine !== false, degraded: degraded, showingSaved: showingSaved, freshWithinWindow: true });
-    var asOfTxt = isStale && lastReadingAt ? savedClock(lastReadingAt) : "";
+    var gridFresh = isGridFresh(d.grid);
+    var stripCached = !!(showingSaved || d.gridFromCache || d.pointFromCache || d.gridSavedAt || d.pointSavedAt);
+    var isDegraded = !!(degraded || navigator.onLine === false);
+    var isStale = !isTrulyLive({ online: navigator.onLine !== false, degraded: degraded, showingSaved: stripCached, freshWithinWindow: gridFresh });
+    var asOfTxt = (isDegraded || stripCached) && lastReadingAt ? savedClock(lastReadingAt) : "";
     var obs = isLive() ? pickWindObs(windSnap, d.obsLat != null ? d.obsLat : d.lat, d.obsLon != null ? d.obsLon : d.lon, Date.now()) : null;
     lastObsKey = obsKeyOf(obs);
     var obsOut = isLive() ? windObsHTML(obs) : { text: "", html: "" };
@@ -1258,18 +1361,19 @@
       '<span class="wx-t">' + hiLo + "</span>" +
       '<span class="wx-r">' + DROP + rainText(today.pop) + "</span>" +
       '<span class="wx-place">' + (isLive() ? "" : esc(pt(VIEW(), { weekday: "short", dateOnly: true })) + " · ") + esc(place || "Map center") + "</span>" +
-      CHEV + lieFiHTML();
-    strip.classList.toggle("liefi", !!lieFiText());
+      CHEV + lieFiHTML(d);
+    strip.classList.toggle("liefi", !!lieFiText(d));
     lastDay = Object.assign({
       place: place, short: first.shortForecast, hi: today.hi, lo: today.lo, wlo: today.wlo, whi: today.whi,
       wdir: dirName(today.wdir), pop: today.pop,
       alerts: al.map(alertSummary),
-      alertsFailed: alertsFailed, alertsCurrent: !!view.checked, alertsCheckedAt: view.lastChecked || 0, alertsStaleText: lead.staleText || (lead.stale ? lead.text : ""), t: today.t, degraded: isStale, asOf: asOfTxt, updated: d.grid && d.grid.updateTime // the forecast's issue time, for the verdict line's data age
+      alertsFailed: alertsFailed, alertsCurrent: !!view.checked, alertsCheckedAt: view.lastChecked || 0, alertsStaleText: lead.staleText || (lead.stale ? lead.text : ""), t: today.t, degraded: isDegraded, cached: stripCached, fromCache: stripCached, stale: !gridFresh, asOf: asOfTxt, updated: d.grid && d.grid.updateTime // the forecast's issue time, for the verdict line's data age
     }, viewMeta);
     try { window.dispatchEvent(new CustomEvent("salish:weather", { detail: lastDay })); } catch (e) { /* old browser */ }
     var top = isLive() && lead.top;
     strip.setAttribute("aria-label", (!top && lead.text ? lead.text + ". " : "") + (isLive() ? "Today" : "Viewed day") + " near " + (place || "map center") + ": " + first.shortForecast + ", wind " + (obsOut.text || fcWindTxt) + ", rain chance " + rainText(today.pop) + (top ? ", " + top.event : "") + (top && lead.staleText ? ". " + lead.staleText : "") + ". Show 7 days.");
     renderPanel(d, ds, place, obs, lead, view);
+    if (isReconA()) condAOnStripWeather(d);
   }
 
   function alertSummary(a) {
@@ -1297,7 +1401,8 @@
     var alertsBit = view.list.length ? " · " + esc(lead.text) :
       view.clear ? " · no NWS alerts" : "";
     var ans = (today ? esc(dirName(today.wdir) + " " + kt(today.wlo, today.whi)) + " · " + rainText(today.pop) + " rain" : "") + alertsBit;
-    var staleBanner = lieFiText() ? '<p class="wx-stale-banner" role="status">' + esc(lieFiText()) + " — showing cached NWS forecast</p>" : "";
+    var panelBannerTxt = lieFiText(d);
+    var staleBanner = panelBannerTxt ? '<p class="wx-stale-banner" role="status">' + esc(panelBannerTxt) + " — NWS forecast</p>" : "";
     var leadNote = isLive() && lead && (lead.kind === "clear" || lead.kind === "unknown") ? '<p class="wxnote">' + esc(lead.text) + "</p>" : "";
     // The wind's own words: "Live wind" only while truly live (online, not degraded/cached, inside its feed's window);
     // offline/cached shows timestamped status, and after the window the marker card's "Stale wind reading".
@@ -1315,7 +1420,7 @@
     var obsGust = validObs && validWindKt(obs.gust_kt) ? roundKt(obs.gust_kt) : null;
     var obsBody = validObs ? esc((obsDir ? obsDir + " " : "") + obsW + (obsGust != null && obsGust > obsW ? "/" + obsGust : "") + " kt") + "</b> · " + esc(obs.name) + " (" + esc(obs.id) + ", " + esc(obs.dist_nm) + " nm) · " + esc(pt(obs.obsMs)) + " (" + esc(formatWindAge(obs.ageMs, obs.stale)) + ') · <a href="https://www.ndbc.noaa.gov/station_page.php?station=' + esc(obs.id.toLowerCase()) + '" target="_blank" rel="noopener noreferrer">NDBC ↗</a></p>' : "";
     var obsNote = !validObs ? "" : (!obs.stale && !obsLive)
-      ? '<p class="wxnote wx-stale-banner">' + esc(liveStatusLabel({ online: navigator.onLine !== false, degraded: obsDeg, showingSaved: obsSaved, stamp: pt(obs.obsMs) })) + ": <b>" + obsBody
+      ? '<p class="wxnote wx-stale-banner">' + esc(liveStatusLabel({ online: navigator.onLine !== false, degraded: obsDeg, showingSaved: obsSaved, freshWithinWindow: !obs.stale, stamp: pt(obs.obsMs) })) + ": <b>" + obsBody
       : '<p class="wxnote' + (obs.stale ? ' wx-stale-banner' : '') + '">' + (obs.stale ? "Stale wind reading: " : "Live wind: ") + '<b>' + obsBody;
     panel.innerHTML =
       '<div class="wxp-head"><div><small>Forecast near</small><h2>' + headPlace + "</h2></div>" +
@@ -1337,8 +1442,8 @@
     var verifyLabel = view.verifyLabel || "weather.gov";
     var marineUrl = view.marineVerifyUrl || (scope === "marine_unverified" && !view.isPrivate ? "https://www.weather.gov/marine" : "");
     var note = "";
-    if (!isLive() || !view.checked || !list.length || scope === "marine_unverified") {
-      var label = !isLive() ? "Alerts for the selected time are unknown." :
+    if (!isLive() || otherTripDay() || !view.checked || !list.length || scope === "marine_unverified") {
+      var label = otherTripDay() ? "Trip-day alerts are unknown." : !isLive() ? "Alerts for the selected time are unknown." :
         (!view.checked && view.lastChecked > 0 ? staleAdvisoryText(view.lastChecked, scope) + "." :
           (scope === "marine_unverified" ? "Marine coverage unverified." : "Complete alert check unavailable."));
       if (list.length) label += view.checked ? " Current NWS bulletins checked " + savedClock(view.checked) + "." : " NWS bulletins from the last available reports.";
@@ -1502,10 +1607,15 @@
       if (!wxOrigin || ll(d.lat, d.lon) !== ll(wxOrigin.lat, wxOrigin.lon)) return;
       d.obsLat = lat; d.obsLon = lon;
       current = { t: Date.now(), d: d };
-      if (!degraded) {
+      var dCached = !!(d.gridFromCache || d.pointFromCache || d.gridSavedAt || d.pointSavedAt);
+      if (!degraded && !dCached) {
         showingSaved = false;
         lastReadingAt = Date.now();
         if (d.grid) writeLast(key, d, lastReadingAt);
+      } else if (dCached) {
+        showingSaved = true;
+        var cTs = d.gridSavedAt || d.pointSavedAt || lastReadingAt || Date.now();
+        lastReadingAt = lastReadingAt ? Math.min(lastReadingAt, cTs) : cTs;
       }
       renderStrip(d);
     }).catch(function (err) { if (my === seq && !isStatewideOverview()) unavailable(err && err.canada); })
@@ -1513,19 +1623,26 @@
   }
 
   // ---- spot card: next 24 hours ----
-  function loadHourly(lat, lon, cardMeta) {
-    return points(lat, lon, null, true).then(function (p) {
+  var cardRequest = null;
+  function cancelCardWeather() {
+    if (cardRequest && cardRequest.ctl) cardRequest.ctl.abort();
+    cardRequest = null;
+  }
+  function loadHourly(lat, lon, cardMeta, sig) {
+    return points(lat, lon, sig, true).then(function (p) {
       return Promise.all([
         // The raw grid has every hour (wind, gusts, rain chance, waves) on the water and on land.
-        optionalGrid(p, null, true),
-        zoneBundle(lat, lon, p, null, true)
+        optionalGrid(p, sig, true),
+        zoneBundle(lat, lon, p, sig, true)
       ]).then(function (r) {
         var z = r[1][0], pSaved = (p && p.__savedAt) || 0, zComplete = !!r[1][3];
-        return alerts(lat, lon, z, null, true).catch(function () { return null; }).then(function (al) {
+        return alerts(lat, lon, z, sig, true).catch(function () { return null; }).then(function (al) {
           var alChecked = (zComplete || (al && al.__fromSaved) || (al && al.length > 0)) ? ((al && al.__checkedAt) || 0) : 0;
           if (pSaved > 0) alChecked = alChecked > 0 ? Math.min(alChecked, pSaved) : pSaved;
           var scope = resolveAlertScope({ lat: lat, lon: lon, zone: z, zoneComplete: zComplete, alerts: al, cardMeta: cardMeta || null }, cardMeta || null);
-          return { lat: lat, lon: lon, cardMeta: cardMeta || null, props: p, pointSavedAt: pSaved, grid: r[0] && r[0].properties, gridSavedAt: (r[0] && r[0].__savedAt) || 0, zone: z, zoneComplete: zComplete, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsScope: scope, alertsLive: !!(!pSaved && zComplete && al && al.__live), alertsExpired: !!(al && al.__expired), alertsCheckedAt: alChecked };
+          var out = { lat: lat, lon: lon, cardMeta: cardMeta || null, props: p, pointSavedAt: pSaved, pointFromCache: !!(p && p.__fromCache), grid: r[0] && r[0].properties, gridSavedAt: (r[0] && r[0].__savedAt) || 0, gridFromCache: !!(r[0] && r[0].__fromCache), zone: z, zoneComplete: zComplete, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsScope: scope, alertsLive: !!(!pSaved && zComplete && al && al.__live), alertsExpired: !!(al && al.__expired), alertsCheckedAt: alChecked };
+          if (isReconA()) condACacheWx(out);
+          return out;
         });
       });
     });
@@ -1615,6 +1732,7 @@
   function cardSection(lat, lon, hasChart, stationName, cardMeta) {
     var sec = document.createElement("section");
     sec.className = "wxcard";
+    sec._cardOwner = (cardMeta && cardMeta.owner) || null;
     if (stationName) sec.dataset.stationName = stationName;
     var stBit = stationName ? "NWS forecast near " + esc(stationName) : "NWS forecast";
     sec.innerHTML = '<h3 class="wxh">' + (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + "<span>" + stBit + '</span></h3><div class="wxbody"></div>';
@@ -1639,9 +1757,8 @@
         ? '<details class="wxchart-fold"><summary>Hourly wind &amp; rain chart ▾</summary>' + chartSlot + "</details>"
         : chartSlot;
       var cardSaved = d.gridSavedAt || d.pointSavedAt || 0;
-      var cardStaleTxt = navigator.onLine === false
-        ? (cardSaved ? "Offline · " + savedClock(cardSaved) : "Offline")
-        : (cardSaved ? "Offline · " + savedClock(cardSaved) : "");
+      var cardCached = !!(d.gridFromCache || d.pointFromCache || cardSaved);
+      var cardStaleTxt = gridStatusText(d.grid, cardSaved, cardCached, false);
       body.innerHTML = (cardStaleTxt ? '<p class="wx-stale-banner" role="status">' + esc(cardStaleTxt) + "</p>" : "") +
         alertsHTML(view) + facts + chartBlock + marineHTML(d) +
         '<p class="src">NWS ' + esc(d.props.gridId) + " gridded forecast" + (d.grid.updateTime ? ", updated " + esc(pt(d.grid.updateTime, { weekday: "short" })) : "") +
@@ -1651,8 +1768,15 @@
     var generation = 0;
     function refreshCard() {
       var ticket = ++generation;
-      function active() { return ticket === generation && cardVisible(sec); }
-      loadHourly(lat, lon, cardMeta).then(function (d) {
+      var sig = cardMeta && cardMeta.signal;
+      var reqOpenSeq = cardMeta && cardMeta.openSeq != null ? cardMeta.openSeq : null;
+      function active() {
+        if (ticket !== generation || (sig && sig.aborted)) return false;
+        if (!cardVisible(sec, reqOpenSeq)) return false;
+        if (cardRequest && cardRequest.host === sec && reqOpenSeq != null && cardRequest.openSeq !== reqOpenSeq) return false;
+        return true;
+      }
+      loadHourly(lat, lon, cardMeta, sig).then(function (d) {
         if (active()) paintCard(d);
       }).catch(function (err) {
         if (!active()) return;
@@ -1695,6 +1819,7 @@
   function reconAlertsHost(lat, lon, cardMeta) {
     var host = document.createElement("div");
     host.className = "wx-recon-alerts";
+    host._cardOwner = (cardMeta && cardMeta.owner) || null;
     if (host.setAttribute) {
       host.setAttribute("data-rb-alerts", "1");
       host.setAttribute("role", "region");
@@ -1705,18 +1830,32 @@
       host._wxData = d;
       var view = alertView(d, true);
       var cardSaved = (d && (d.gridSavedAt || d.pointSavedAt)) || 0;
-      var cardStaleTxt = navigator.onLine === false
-        ? (cardSaved ? "Offline · " + savedClock(cardSaved) : "Offline")
-        : (cardSaved ? "Offline · " + savedClock(cardSaved) : "");
+      var cardCached = !!(d && (d.gridFromCache || d.pointFromCache || cardSaved));
+      var cardStaleTxt = d && d.grid ? gridStatusText(d.grid, cardSaved, cardCached, false)
+        : (navigator.onLine === false
+          ? (cardSaved ? "Offline · " + savedClock(cardSaved) : "Offline")
+          : (cardCached ? (cardSaved ? "Cached · " + savedClock(cardSaved) : "Cached") : ""));
+      // Use the same card-local grid for the chart. Keep alerts outside the fold.
+      var chart = hourlyChart(d, VIEW(), host);
+      var fold = host.querySelector && host.querySelector(".wxchart-fold");
       host.innerHTML = (cardStaleTxt ? '<p class="wx-stale-banner" role="status">' + esc(cardStaleTxt) + "</p>" : "") +
-        alertsHTML(view);
+        alertsHTML(view) + (chart ? '<details class="wxchart-fold"' + (fold && fold.open ? " open" : "") +
+          '><summary>NWS hourly wind &amp; rain forecast</summary><div class="wxchart-slot">' + chart.svg +
+          '</div><p class="wxnote">Wind and gusts in knots · rain chance in percent · Pacific time</p></details>' : "");
     }
     host._wxPaint = paintHost;
     var generation = 0;
     function refreshHost() {
       var ticket = ++generation;
-      function active() { return ticket === generation && cardVisible(host); }
-      loadHourly(lat, lon, cardMeta).then(function (d) {
+      var sig = cardMeta && cardMeta.signal;
+      var reqOpenSeq = cardMeta && cardMeta.openSeq != null ? cardMeta.openSeq : null;
+      function active() {
+        if (ticket !== generation || (sig && sig.aborted)) return false;
+        if (!cardVisible(host, reqOpenSeq)) return false;
+        if (cardRequest && cardRequest.host === host && reqOpenSeq != null && cardRequest.openSeq !== reqOpenSeq) return false;
+        return true;
+      }
+      loadHourly(lat, lon, cardMeta, sig).then(function (d) {
         if (active()) paintHost(d);
       }).catch(function (err) {
         if (!active()) return;
@@ -1743,8 +1882,21 @@
     return host;
   }
 
+  function sameCardRef(a, b) {
+    if (!a && !b) return true;
+    if (!a || !b) return false;
+    return a.kind === b.kind && a.id === b.id;
+  }
   function onCard(e) {
     var dt = e.detail || {}, el = dt.el, lat = +dt.lat, lon = +dt.lon;
+    var openSeq = dt.openSeq != null ? String(dt.openSeq) : (el && typeof el.getAttribute === "function" ? el.getAttribute("data-card-open-seq") : null);
+    var ref = dt.ref || null;
+    // A repeat notification for the existing card should keep its own request.
+    if (cardRequest && cardRequest.el === el && cardRequest.lat === lat && cardRequest.lon === lon &&
+        cardRequest.openSeq === openSeq && sameCardRef(cardRequest.ref, ref) &&
+        cardRequest.host && (el.querySelector("[data-rb-alerts]") || el.querySelector(".wxcard")) === cardRequest.host &&
+        cardVisible(cardRequest.host, openSeq)) return;
+    cancelCardWeather();
     if (!el || !isFinite(lat) || !isFinite(lon)) return;
     // Map easing can center the strip on this waypoint after the card opens.
     if (el.querySelector(".wp-top")) { privatePoint = ll(lat, lon); return; }
@@ -1752,19 +1904,34 @@
     var body = el.querySelector(".body") || el.querySelector("[data-wa-place-card] .rb-body") || el.querySelector(".rb-body");
     if (!body) return;
     if (!existingWx) existingWx = body.querySelector(".wxcard");
-    var cardMeta = typeof dt.isMarine === "boolean" ? { isMarine: dt.isMarine } : null;
+    var ctl = typeof AbortController === "function" ? new AbortController() : null;
+    cardRequest = { el: el, lat: lat, lon: lon, openSeq: openSeq, ref: ref, ctl: ctl };
+    var cardMeta = { signal: ctl && ctl.signal, openSeq: openSeq, ref: ref, owner: el };
+    if (typeof dt.isMarine === "boolean") cardMeta.isMarine = dt.isMarine;
     if (existingWx) {
       var isHiddenWx = existingWx.hidden === true || (existingWx.getAttribute && existingWx.getAttribute("hidden") !== null);
       if (!isHiddenWx) return;
       if (el.querySelector("[data-rb-alerts]") || body.querySelector("[data-rb-alerts]")) return;
       var host = reconAlertsHost(lat, lon, cardMeta);
-      var rBefore = body.querySelector('[data-slot="now"]') || body.querySelector(".rb-actions") || body.querySelector(".rb-sources") || body.querySelector(".rb-safe");
+      cardRequest.host = host;
+      ensureCardAgeTimer();
+      var alertsSlot = isReconA() && (body.querySelector("[data-rb-alerts-slot]") || el.querySelector("[data-rb-alerts-slot]"));
+      if (alertsSlot && typeof alertsSlot.appendChild === "function") {
+        alertsSlot.hidden = false;
+        if (typeof alertsSlot.removeAttribute === "function") alertsSlot.removeAttribute("hidden");
+        alertsSlot.appendChild(host);
+        return;
+      }
+      var rBefore = body.querySelector('[data-slot="live-strip"]') || body.querySelector('[data-slot="now"]') || body.querySelector(".rb-actions") || body.querySelector(".rb-sources") || body.querySelector(".rb-safe");
+      while (rBefore && rBefore.parentNode && rBefore.parentNode !== body) rBefore = rBefore.parentNode;
       if (rBefore && rBefore.parentNode === body) body.insertBefore(host, rBefore); else body.appendChild(host);
       return;
     }
     var hasChart = !!body.querySelector("svg.chart");
     var titleEl = el.querySelector(".title h3") || el.querySelector(".ov-title") || el.querySelector(".rb-htitle h3") || el.querySelector(".rb-title") || el.querySelector("h3");
     var sec = cardSection(lat, lon, hasChart, titleEl && titleEl.textContent ? titleEl.textContent.trim() : "", cardMeta);
+    cardRequest.host = sec;
+    ensureCardAgeTimer();
     var anchor = body.querySelector(".slackbox") || body.querySelector(".chart");
     if (anchor && anchor.parentNode === body) body.insertBefore(sec, anchor.nextSibling);
     else {
@@ -1777,6 +1944,7 @@
   function start() {
     var map = window.SalishMap;
     if (!map || strip) return;
+    if (cardAgeTimer && typeof clearInterval === "function") { clearInterval(cardAgeTimer); cardAgeTimer = null; }
     buildStrip();
     // An open tab can cross midnight between network refreshes. Repaint from
     // the existing grid at the boundary, even offline. No extra fetch.
@@ -1798,7 +1966,8 @@
       if (isStatewideOverview()) { suppressForOverview(); return; }
       var now = Date.now();
       var purged = purgeExpiredAlerts(now);
-      var stripStale = !!(current && current.d && current.d.alertsCheckedAt > 0 && now - current.d.alertsCheckedAt >= TTL);
+      var stripGridStale = !!(current && current.d && current.d.grid && !isGridFresh(current.d.grid, now));
+      var stripStale = !!(current && current.d && current.d.alertsCheckedAt > 0 && now - current.d.alertsCheckedAt >= TTL) || stripGridStale;
       var obsStaleChanged = false;
       if (isLive() && windSnap) {
         var oLat = current && current.d ? (current.d.obsLat != null ? current.d.obsLat : current.d.lat) : (wxOrigin ? wxOrigin.lat : NaN);
@@ -1813,13 +1982,9 @@
         else if (strip && obsStaleChanged && !refreshing && lastObsKey) unavailable();
       }
       var anyCardStale = false;
-      document.querySelectorAll(".wxcard").forEach(function (sec) {
-        var d = sec._wxData;
-        if (d && d.alertsCheckedAt > 0 && now - d.alertsCheckedAt >= TTL) anyCardStale = true;
-      });
-      document.querySelectorAll("[data-rb-alerts]").forEach(function (host) {
+      collectOpenCardHosts().forEach(function (host) {
         var d = host._wxData;
-        if (d && d.alertsCheckedAt > 0 && now - d.alertsCheckedAt >= TTL) anyCardStale = true;
+        if (d && ((d.alertsCheckedAt > 0 && now - d.alertsCheckedAt >= TTL) || (d.grid && !isGridFresh(d.grid, now)))) anyCardStale = true;
       });
       if (purged || stripStale || anyCardStale) repaintCards(false);
     }
@@ -1852,6 +2017,7 @@
       Object.keys(cache).forEach(function (u) { if (u.indexOf("/alerts/active") >= 0) delete cache[u]; });
       if (isStatewideOverview()) { suppressForOverview(); repaintCards(true); return; }
       if (window.SalishMap) { current = null; update(window.SalishMap); repaintCards(true); }
+      if (isReconA()) condAOnOnline();
     }
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) {
@@ -1896,6 +2062,7 @@
       }
     });
     update(map);
+    if (isReconA()) condAMountFromStart(map);
     setInterval(function () {
       if (!document.hidden) sweepExpiredAlerts();
     }, 60000);
@@ -1904,11 +2071,12 @@
     }, TTL);
     window.addEventListener("pageshow", onBackNav);
     window.addEventListener("popstate", onBackNav);
-    window.addEventListener("offline", function () { degraded = true; windSnapDegraded = true; windSnapGen++; if (current && current.d) renderStrip(current.d); else unavailable(); repaintCards(); });
+    window.addEventListener("offline", function () { degraded = true; windSnapDegraded = true; windSnapGen++; if (current && current.d) renderStrip(current.d); else unavailable(); repaintCards(); if (isReconA()) condARender(); });
     window.addEventListener("online", onOnline);
     window.addEventListener("salish:online", onOnline);
   }
   window.addEventListener("salish:card", onCard);
+  window.addEventListener("salish:card-close", cancelCardWeather);
   function startAfterPaint() {
     var go = function () { start(); };
     if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(go);
@@ -1916,44 +2084,1800 @@
   }
   if (window.SalishReady && window.SalishMap) startAfterPaint();
   else window.addEventListener("salish:ready", startAfterPaint);
-  function cardVisible(sec) {
-    return sec.isConnected !== false && !(sec.closest && sec.closest("[hidden]"));
+  function cardVisible(sec, expectedOpenSeq) {
+    if (!sec || sec.isConnected === false) return false;
+    if (sec.closest && sec.closest("[hidden]")) return false;
+    var owner = sec.id === "card" ? sec : ((sec.closest && sec.closest("#card")) || sec._cardOwner || null);
+    if (owner && (owner.hidden || owner.isConnected === false)) return false;
+    if (owner && typeof owner.getAttribute === "function") {
+      var st = owner.getAttribute("data-card-state");
+      if (st === "closing" || st === "closed") return false;
+      if (expectedOpenSeq != null) {
+        var curSeq = owner.getAttribute("data-card-open-seq");
+        if (curSeq && curSeq !== String(expectedOpenSeq)) return false;
+      }
+    }
+    return true;
+  }
+  function collectOpenCardHosts() {
+    var hosts = [];
+    if (cardRequest && cardRequest.host) hosts.push(cardRequest.host);
+    if (typeof document !== "undefined" && document.querySelectorAll) {
+      document.querySelectorAll(".wxcard").forEach(function (sec) {
+        if (hosts.indexOf(sec) < 0) hosts.push(sec);
+      });
+      document.querySelectorAll("[data-rb-alerts]").forEach(function (host) {
+        if (hosts.indexOf(host) < 0) hosts.push(host);
+      });
+    }
+    return hosts;
   }
   function repaintCards(refresh) {
-    document.querySelectorAll(".wxcard").forEach(function (sec) {
-      if (!cardVisible(sec)) return;
-      var head = sec.querySelector(".wxh"), sn = sec.dataset.stationName || "";
-      if (head) head.innerHTML = (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + "<span>" + (sn ? "NWS forecast near " + esc(sn) : "NWS forecast") + "</span>";
-      if (sec._wxData && sec._wxPaint) sec._wxPaint(sec._wxData);
-      // Expire the old all-clear immediately, then check the card's own place, not map center.
-      var owner = sec.closest && sec.closest("#card");
-      if (refresh && sec._wxRefresh && !(owner && owner.querySelector(".wp-top"))) sec._wxRefresh();
-    });
-    document.querySelectorAll("[data-rb-alerts]").forEach(function (host) {
+    collectOpenCardHosts().forEach(function (host) {
       if (!cardVisible(host)) return;
+      if (host.className && String(host.className).indexOf("wxcard") >= 0) {
+        var head = host.querySelector(".wxh"), sn = (host.dataset && host.dataset.stationName) || "";
+        if (head) head.innerHTML = (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + "<span>" + (sn ? "NWS forecast near " + esc(sn) : "NWS forecast") + "</span>";
+      }
       if (host._wxData && host._wxPaint) host._wxPaint(host._wxData);
-      var owner = host.closest && host.closest("#card");
-      if (refresh && host._wxRefresh && !(owner && owner.querySelector(".wp-top"))) host._wxRefresh();
+      // Expire the old all-clear immediately, then check the card's own place, not map center.
+      var owner = (host.closest && host.closest("#card")) || host._cardOwner || null;
+      if (refresh && host._wxRefresh && !(owner && owner.querySelector && owner.querySelector(".wp-top"))) host._wxRefresh();
     });
   }
+  var cardAgeTimer = null;
+  function ensureCardAgeTimer() {
+    if (strip || cardAgeTimer || typeof setInterval !== "function") return;
+    cardAgeTimer = setInterval(function () {
+      if (strip) {
+        if (typeof clearInterval === "function") clearInterval(cardAgeTimer);
+        cardAgeTimer = null;
+        return;
+      }
+      if (typeof document !== "undefined" && document.hidden) return;
+      var now = Date.now();
+      var anyStale = false;
+      collectOpenCardHosts().forEach(function (host) {
+        var d = host._wxData;
+        if (d && ((d.alertsCheckedAt > 0 && now - d.alertsCheckedAt >= TTL) || (d.grid && !isGridFresh(d.grid, now)))) anyStale = true;
+      });
+      if (anyStale) repaintCards(false);
+    }, 60000);
+  }
+  var cardOnlinePairIgnore = null, cardOnlinePairTimer = null;
+  function clearCardOnlinePair() {
+    cardOnlinePairIgnore = null;
+    if (cardOnlinePairTimer != null && typeof clearTimeout === "function") {
+      clearTimeout(cardOnlinePairTimer);
+      cardOnlinePairTimer = null;
+    }
+  }
+  function onCardOnline(ev) {
+    if (strip) return;
+    var evType = ev && typeof ev.type === "string" ? ev.type : "";
+    if (evType && cardOnlinePairIgnore && evType === cardOnlinePairIgnore) {
+      clearCardOnlinePair();
+      return;
+    }
+    clearCardOnlinePair();
+    if (evType === "online" || evType === "salish:online") {
+      cardOnlinePairIgnore = evType === "online" ? "salish:online" : "online";
+      if (typeof setTimeout === "function") {
+        cardOnlinePairTimer = setTimeout(function () {
+          cardOnlinePairTimer = null;
+          cardOnlinePairIgnore = null;
+        }, 0);
+      }
+    }
+    repaintCards(true);
+  }
+  window.addEventListener("offline", function () { clearCardOnlinePair(); if (!strip) repaintCards(false); });
+  window.addEventListener("online", onCardOnline);
+  window.addEventListener("salish:online", onCardOnline);
   // Repaint the existing card from its own grid without fetching a different place.
   if (window.SalishTime) window.SalishTime.onChange(function () {
     lastDay = null;
     if (strip && current) renderStrip(current.d);
     else if (strip && !isLive() && strip.querySelector(".wx-obs")) unavailable();
     repaintCards();
+    if (isReconA()) condARender();
   });
   // hours(lat, lon): the NWS gridded hourly wind for a spot (app.js chop state & recon.js NOW).
   // Freshness comes from this grid fetch's own __savedAt marker, never the global strip state.
-  function hoursAt(lat, lon) {
-    return loadHourly(lat, lon).then(function (d) {
+  function hoursAt(lat, lon, owner) {
+    var sig = cardRequest && cardRequest.el === owner && cardRequest.lat === lat &&
+      cardRequest.lon === lon && cardRequest.ctl ? cardRequest.ctl.signal : null;
+    return loadHourly(lat, lon, null, sig).then(function (d) {
       if (!d.grid) throw new Error("Forecast grid unavailable");
       var savedAt = d.gridSavedAt || 0;
+      var cached = !!(d.gridFromCache || savedAt);
       return {
         hours: gridHours(d.grid), office: d.props && d.props.gridId, updated: d.grid && d.grid.updateTime,
-        degraded: !!savedAt, asOf: savedAt ? savedClock(savedAt) : ""
+        degraded: !!savedAt, cached: cached, stale: !isGridFresh(d.grid), asOf: savedAt ? savedClock(savedAt) : ""
       };
     });
   }
   window.SalishWeather = { hours: hoursAt, day: function () { return lastDay; }, hourlySeries: hourlySeries, gridHours: gridHours, isTrulyLive: isTrulyLive, isOverviewSuppressed: isStatewideOverview, isKnownSaltwater: isKnownSaltwater, resolveAlertScope: resolveAlertScope, buildAlertVerifyLink: buildAlertVerifyLink, windMarkerState: windMarkerState, normalizeAlerts: normalizeAlerts, purgeExpiredAlerts: purgeExpiredAlerts, staleAdvisoryText: staleAdvisoryText, formatWind: formatWind, pickWindObs: pickWindObs, windStaleMs: windStaleMs, windObsHTML: windObsHTML, formatWindAge: formatWindAge, formatMarineLead: formatMarineLead, refresh: function () { if (isStatewideOverview()) { suppressForOverview(); return; } current = null; lastKey = ""; windSnapDone = false; if (window.SalishMap && strip && panel) update(window.SalishMap); } };
+
+  // =========================================================================
+  // RFC-042 Conditions Overlay (ST29-RECON-01-BUILD-A)
+  // Strictly gated behind isReconA(). When OFF: zero new DOM, zero behavior
+  // or network changes. When ON: exports window.SalishConditionsA.
+  // =========================================================================
+  var COND_STALE_MS = 24 * HOUR;
+  var COND_RIVER_STALE_MS = 6 * HOUR;
+  var COND_STATION_MAX_KM = 25;
+
+  function isReconA() {
+    return !!(
+      (typeof window !== "undefined" && window.SalishReconA && typeof window.SalishReconA.isOn === "function" && window.SalishReconA.isOn()) ||
+      (typeof window !== "undefined" && window.__ST_RECON_A) ||
+      (typeof document !== "undefined" && document.documentElement && typeof document.documentElement.getAttribute === "function" && document.documentElement.getAttribute("data-st-recon-a") === "1")
+    );
+  }
+
+  var condState = {
+    mounted: false,
+    open: false,
+    barEl: null,
+    pillEl: null,
+    chunkEls: [],
+    chevEl: null,
+    anchorRowEl: null,
+    anchorEl: null,
+    centerBtnEl: null,
+    panelEl: null,
+    headEl: null,
+    eyebrowEl: null,
+    headingEl: null,
+    backBtnEl: null,
+    closeBtnEl: null,
+    metaEl: null,
+    bodyEl: null,
+    anchorGen: 0,
+    anchor: {
+      kind: "center",
+      id: "map-center",
+      name: "Map center",
+      waterType: "salt",
+      lat: null,
+      lon: null,
+      marine_area: null,
+      unmapped: false
+    },
+    anchorCtl: null,
+    wxByPoint: {},
+    wxData: null,
+    wxCheckedAt: 0,
+    wxError: "",
+    wxCanada: false,
+    lakeData: null,
+    lakeFromCache: false,
+    lakeCheckedAt: 0,
+    riverData: null,
+    riverFromCache: false,
+    riverCheckedAt: 0,
+    lakesFeed: null,
+    riversFeed: null,
+    customTide: null,
+    customCurrent: null,
+    customWindObs: null,
+    lastSnapshot: null,
+    listenersBound: false,
+    keyHandler: null,
+    timeHandler: null,
+    condReadyHandler: null,
+    offlineHandler: null,
+    onlineHandler: null
+  };
+
+  function condKm(lat1, lon1, lat2, lon2) {
+    var r = Math.PI / 180;
+    var dLat = (lat2 - lat1) * r, dLon = (lon2 - lon1) * r;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+
+  function condDistNm(kmVal) {
+    if (!Number.isFinite(kmVal) || kmVal < 0) return "";
+    var nm = kmVal / 1.852;
+    return nm >= 10 ? Math.round(nm) + " nm" : nm.toFixed(1) + " nm";
+  }
+
+  function condIsOnline() {
+    return typeof navigator === "undefined" || navigator.onLine !== false;
+  }
+
+  function condNormalizeWaterType(ctx) {
+    if (!ctx || typeof ctx !== "object") return "salt";
+    var explicit = String(ctx.waterType || ctx.water_type || "").toLowerCase().trim();
+    if (explicit === "lake" || explicit === "reservoir" || explicit === "pond" || explicit === "freshwater_lake") return "lake";
+    if (explicit === "river" || explicit === "stream" || explicit === "creek" || explicit === "freshwater_river") return "river";
+    if (explicit === "salt" || explicit === "marine" || explicit === "saltwater") return "salt";
+    var raw = String(ctx.type || ctx.kind || "").toLowerCase().trim();
+    if (raw === "lake" || raw === "reservoir" || raw === "pond") return "lake";
+    if (raw === "river" || raw === "stream" || raw === "creek") return "river";
+    if (raw === "hole" || raw === "pier" || raw === "launch" || raw === "beach" || raw === "station" || raw === "current" || raw === "tide" || raw === "salt" || raw === "marine") {
+      if (ctx.isMarine === false || ctx.inland === true) {
+        var nm1 = String(ctx.id || ctx.name || "").toLowerCase();
+        return /\b(river|creek|fork|slough)\b|-river\b|-creek\b/.test(nm1) ? "river" : "lake";
+      }
+      return "salt";
+    }
+    if (raw === "water" || ctx.isMarine === false || ctx.inland === true) {
+      var nm2 = String(ctx.id || ctx.name || "").toLowerCase();
+      return /\b(river|creek|fork|slough)\b|-river\b|-creek\b/.test(nm2) ? "river" : "lake";
+    }
+    if (raw === "center") {
+      var home = typeof window !== "undefined" ? window.SalishHome : null;
+      if (home && home.inland === true && home.marine === false) {
+        var hName = String(home.name || "").toLowerCase();
+        if (/\b(river|creek)\b/.test(hName)) return "river";
+        if (/\b(lake|reservoir|pond|potholes)\b/.test(hName)) return "lake";
+      }
+      return "salt";
+    }
+    return "salt";
+  }
+
+  function condHasPrivateCard() {
+    if (typeof document === "undefined" || !document.getElementById) return false;
+    var cardEl = document.getElementById("card");
+    return !!(cardEl && !cardEl.hidden && cardEl.querySelector && cardEl.querySelector(".wp-top"));
+  }
+
+  function condIsPrivateCtx(ctx) {
+    if (!ctx || typeof ctx !== "object") return false;
+    if (ctx.isPrivate === true || ctx.private === true) return true;
+    var k = String(ctx.kind || ctx.type || "").toLowerCase();
+    if (k === "waypoint" || k === "private" || k === "pin" || k === "gps") return true;
+    if (ctx.el && ctx.el.querySelector && ctx.el.querySelector(".wp-top")) return true;
+    return false;
+  }
+
+  function condSafeCenterPoint() {
+    var map = typeof window !== "undefined" ? window.SalishMap : null;
+    if (map && typeof map.getCenter === "function") {
+      var c = map.getCenter();
+      if (c && Number.isFinite(+c.lat) && Number.isFinite(+c.lng)) {
+        var ptKey = ll(+c.lat, +c.lng);
+        if (!privatePoint || ptKey !== privatePoint) {
+          return { lat: +c.lat, lon: +c.lng };
+        }
+      }
+    }
+    var home = typeof window !== "undefined" ? window.SalishHome : null;
+    if (home && Number.isFinite(+home.lat) && Number.isFinite(+home.lon)) {
+      var hKey = ll(+home.lat, +home.lon);
+      if (!privatePoint || hKey !== privatePoint) {
+        return { lat: +home.lat, lon: +home.lon };
+      }
+    }
+    return { lat: null, lon: null };
+  }
+
+  function condGetPreds() {
+    if (typeof window === "undefined") return null;
+    if (typeof window.SalishGetPreds === "function") {
+      try {
+        var p = window.SalishGetPreds();
+        if (p) return p;
+      } catch (e) { /* ignore */ }
+    }
+    return window.SalishPredData || window.SalishLivePreds || window.SalishPredictions || null;
+  }
+
+  function condACacheWx(d) {
+    if (!d || !Number.isFinite(+d.lat) || !Number.isFinite(+d.lon)) return;
+    var k = ll(+d.lat, +d.lon);
+    var keys = Object.keys(condState.wxByPoint);
+    if (keys.length >= 16 && !Object.prototype.hasOwnProperty.call(condState.wxByPoint, k)) {
+      keys.sort(function (a, b) { return (condState.wxByPoint[a].t || 0) - (condState.wxByPoint[b].t || 0); });
+      delete condState.wxByPoint[keys[0]];
+    }
+    condState.wxByPoint[k] = { t: Date.now(), d: d };
+    var a = condState.anchor;
+    if (a && Number.isFinite(a.lat) && Number.isFinite(a.lon) && ll(a.lat, a.lon) === k) {
+      condState.wxData = d;
+      condState.wxCheckedAt = (d.alertsCheckedAt || (d.grid && parseTs(d.grid.updateTime)) || Date.now());
+      condState.wxError = "";
+      condState.wxCanada = false;
+      if (condState.mounted) condARender();
+    }
+  }
+
+  function condAOnStripWeather(d) {
+    if (!d) return;
+    condACacheWx(d);
+    if (condState.mounted && condState.anchor && condState.anchor.kind === "center") {
+      if (Number.isFinite(+d.lat) && Number.isFinite(+d.lon) && (!privatePoint || ll(+d.lat, +d.lon) !== privatePoint)) {
+        if (condState.anchor.lat == null || condState.anchor.lon == null) {
+          condState.anchor.lat = +d.lat;
+          condState.anchor.lon = +d.lon;
+        }
+        if (ll(condState.anchor.lat, condState.anchor.lon) === ll(+d.lat, +d.lon)) {
+          condState.wxData = d;
+          condState.wxCheckedAt = d.alertsCheckedAt || Date.now();
+          condState.wxError = "";
+          condState.wxCanada = false;
+        }
+      }
+      condARender();
+    }
+  }
+
+  function condFindCachedWx(lat, lon) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    var k = ll(lat, lon);
+    var now = Date.now();
+    var hit = condState.wxByPoint[k];
+    if (hit && hit.d && now - hit.t < TTL) return hit.d;
+    if (current && current.d && Number.isFinite(+current.d.lat) && Number.isFinite(+current.d.lon) && ll(+current.d.lat, +current.d.lon) === k) {
+      return current.d;
+    }
+    if (typeof document !== "undefined" && document.querySelectorAll) {
+      var found = null;
+      document.querySelectorAll(".wxcard, [data-rb-alerts]").forEach(function (el) {
+        if (found || !el._wxData) return;
+        var ed = el._wxData;
+        if (Number.isFinite(+ed.lat) && Number.isFinite(+ed.lon) && ll(+ed.lat, +ed.lon) === k) found = ed;
+      });
+      if (found) return found;
+    }
+    return null;
+  }
+
+  function condValueAt(series, t) {
+    if (!Array.isArray(series) || !Number.isFinite(t)) return null;
+    for (var i = 1; i < series.length; i++) {
+      var pa = series[i - 1], pb = series[i];
+      if (!Array.isArray(pa) || !Array.isArray(pb)) continue;
+      var a = parseTs(pa[0]), b = parseTs(pb[0]);
+      var va = pa[1], vb = pb[1];
+      if (!Number.isFinite(a) || !Number.isFinite(b) || b <= a || typeof va !== "number" || !Number.isFinite(va) || typeof vb !== "number" || !Number.isFinite(vb)) continue;
+      if (t >= a && t <= b) return va + (vb - va) * (t - a) / (b - a);
+    }
+    return null;
+  }
+
+  function condPickStation(table, lat, lon, maxKm) {
+    if (!isPlainObject(table)) return null;
+    var best = null;
+    var cap = Number.isFinite(maxKm) ? maxKm : COND_STATION_MAX_KM;
+    Object.keys(table).forEach(function (id) {
+      var st = table[id];
+      if (!isPlainObject(st) || (st.status != null && st.status !== "ok")) return;
+      var hasEvents = Array.isArray(st.events) && st.events.length > 0;
+      var hasSeries = (Array.isArray(st.series_ft) && st.series_ft.length > 0) || (Array.isArray(st.series_kt) && st.series_kt.length > 0);
+      if (!hasEvents && !hasSeries) return;
+      if (Number.isFinite(lat) && Number.isFinite(lon) && Number.isFinite(+st.lat) && Number.isFinite(+st.lon)) {
+        var d = condKm(lat, lon, +st.lat, +st.lon);
+        if (d > cap) return;
+        if (!best || d < best.km || (d === best.km && id < best.id)) best = { id: id, st: st, km: d };
+      } else if (!best) {
+        best = { id: id, st: st, km: NaN };
+      }
+    });
+    return best;
+  }
+
+  function condFeedStatus(feed, observedMs, staleMs, isForecast) {
+    var online = condIsOnline();
+    var now = Date.now();
+    var staleWin = staleMs || COND_STALE_MS;
+    var fromCache = !!(feed && (feed.__fromCache || feed.fromCache || feed.cached));
+    var explicitStale = !!(feed && feed.stale === true);
+    var genMs = feed && (feed.generated_utc || feed.observed_utc || feed.updated_utc) ? parseTs(feed.generated_utc || feed.observed_utc || feed.updated_utc) : NaN;
+    var refMs = Number.isFinite(observedMs) ? observedMs : genMs;
+    var ageTooOld = Number.isFinite(refMs) && (now - refMs > staleWin || refMs > now + WIND_MAX_SKEW_MS);
+    if (!online) return "offline";
+    if (explicitStale || ageTooOld) return "stale";
+    if (fromCache) return "offline";
+    return isForecast ? "forecast" : "observed";
+  }
+
+  function condBadgeLabel(status) {
+    if (status === "observed") return "Observed";
+    if (status === "forecast") return "Forecast";
+    if (status === "stale") return "Stale";
+    if (status === "offline") return "Offline";
+    return "Missing";
+  }
+
+  function condBadgeHTML(status, extraText) {
+    var st = status || "missing";
+    var label = condBadgeLabel(st) + (extraText ? " · " + extraText : "");
+    return '<span class="st-cond-badge is-' + esc(st) + ' st-cond-badge--' + esc(st) + '" data-status="' + esc(st) + '" data-cond-status="' + esc(st) + '">' + esc(label) + "</span>";
+  }
+
+  // ---- Saltwater Tides (strictly separate from Currents; exact NOAA instants) ----
+  function condResolveTide(anchor, at) {
+    if (!anchor || anchor.waterType !== "salt") return null;
+    var preds = condGetPreds();
+    var pick = null;
+    if (condState.customTide) {
+      pick = { id: condState.customTide.station_id || condState.customTide.id || "tide", st: condState.customTide, km: Number.isFinite(condState.customTide.dist_km) ? condState.customTide.dist_km : NaN };
+    } else if (preds && isPlainObject(preds.tides)) {
+      var home = typeof window !== "undefined" ? window.SalishHome : null;
+      if (anchor.lat == null && home && home.tide && preds.tides[home.tide]) {
+        pick = { id: home.tide, st: preds.tides[home.tide], km: NaN };
+      } else {
+        pick = condPickStation(preds.tides, anchor.lat, anchor.lon, COND_STATION_MAX_KM);
+      }
+    }
+    if (!pick || !pick.st) {
+      return {
+        available: false,
+        status: condIsOnline() ? "missing" : "offline",
+        pillText: "Tide —",
+        stationName: "",
+        stationId: "",
+        distText: "",
+        heightFt: null,
+        trend: "",
+        upcoming: [],
+        checkedAt: 0,
+        source: "NOAA CO-OPS"
+      };
+    }
+    var st = pick.st;
+    var status = condFeedStatus(preds || st, NaN, COND_STALE_MS, true);
+    var evs = (Array.isArray(st.events) ? st.events : []).filter(function (e) {
+      return e && (e.type === "high" || e.type === "low") && Number.isFinite(parseTs(e.time_utc)) && typeof e.height_ft_mllw === "number" && Number.isFinite(e.height_ft_mllw);
+    }).map(function (e) {
+      return { type: e.type, t: parseTs(e.time_utc), height: e.height_ft_mllw, time_utc: e.time_utc };
+    }).sort(function (a, b) { return a.t - b.t; });
+
+    var hNow = condValueAt(st.series_ft, at);
+    var prevEv = null, nextEv = null;
+    for (var i = 0; i < evs.length; i++) {
+      if (evs[i].t <= at) prevEv = evs[i];
+      if (!nextEv && evs[i].t >= at) nextEv = evs[i];
+    }
+    var trend = "";
+    if (hNow != null) {
+      var hBefore = condValueAt(st.series_ft, at - 10 * 60000);
+      var hAfter = condValueAt(st.series_ft, at + 10 * 60000);
+      if (hBefore != null && hAfter != null) {
+        trend = hAfter > hBefore + 0.01 ? "rising" : hAfter < hBefore - 0.01 ? "falling" : "";
+      }
+    }
+    if (!trend && nextEv) {
+      if (Math.abs(nextEv.t - at) <= 60000) trend = nextEv.type === "high" ? "High" : "Low";
+      else trend = nextEv.type === "high" ? "rising" : "falling";
+    }
+    var upcoming = evs.filter(function (e) { return e.t >= at; }).slice(0, 4);
+    var pillText = "Tide —";
+    if (hNow != null) {
+      pillText = hNow.toFixed(1) + " ft MLLW" + (trend ? " " + trend : "");
+    } else if (nextEv) {
+      pillText = (nextEv.type === "high" ? "High " : "Low ") + nextEv.height.toFixed(1) + " ft MLLW " + pt(nextEv.t);
+    }
+    if (hNow == null && !upcoming.length) status = condIsOnline() ? "missing" : "offline";
+    var genMs = preds && preds.generated_utc ? parseTs(preds.generated_utc) : 0;
+    return {
+      available: hNow != null || upcoming.length > 0,
+      status: status,
+      pillText: pillText,
+      stationName: st.name || st.station_name || pick.id,
+      stationId: st.station_id || pick.id,
+      distText: condDistNm(pick.km),
+      heightFt: hNow,
+      trend: trend,
+      nextEvent: nextEv,
+      upcoming: upcoming,
+      checkedAt: Number.isFinite(genMs) ? genMs : 0,
+      source: "NOAA CO-OPS"
+    };
+  }
+
+  // ---- Saltwater Currents (strictly separate from Tides; NEVER inferred from tides!) ----
+  function condResolveCurrent(anchor, at) {
+    if (!anchor || anchor.waterType !== "salt") return null;
+    var preds = condGetPreds();
+    var pick = null;
+    if (condState.customCurrent) {
+      pick = { id: condState.customCurrent.station_id || condState.customCurrent.id || "current", st: condState.customCurrent, km: Number.isFinite(condState.customCurrent.dist_km) ? condState.customCurrent.dist_km : NaN };
+    } else if (preds && isPlainObject(preds.currents)) {
+      var home = typeof window !== "undefined" ? window.SalishHome : null;
+      if (anchor.lat == null && home && home.id && preds.currents[home.id]) {
+        pick = { id: home.id, st: preds.currents[home.id], km: NaN };
+      } else {
+        pick = condPickStation(preds.currents, anchor.lat, anchor.lon, COND_STATION_MAX_KM);
+      }
+    }
+    if (!pick || !pick.st) {
+      return {
+        available: false,
+        status: condIsOnline() ? "missing" : "offline",
+        pillText: "Current n/a",
+        message: "No representative current station",
+        stationName: "",
+        stationId: "",
+        distText: "",
+        speedKt: null,
+        phase: "",
+        nextSlack: null,
+        slackWindow: null,
+        upcoming: [],
+        checkedAt: 0,
+        source: "NOAA CO-OPS"
+      };
+    }
+    var st = pick.st;
+    var status = condFeedStatus(preds || st, NaN, COND_STALE_MS, true);
+    var evs = (Array.isArray(st.events) ? st.events : []).filter(function (e) {
+      return e && (e.type === "slack" || e.type === "flood" || e.type === "ebb") && Number.isFinite(parseTs(e.time_utc));
+    }).map(function (e) {
+      return {
+        type: e.type,
+        t: parseTs(e.time_utc),
+        time_utc: e.time_utc,
+        label: e.label || "",
+        speed_kt: typeof e.speed_kt === "number" && Number.isFinite(e.speed_kt) ? e.speed_kt : null
+      };
+    }).sort(function (a, b) { return a.t - b.t; });
+
+    var speed = condValueAt(st.series_kt, at);
+    var prevEv = null, nextEv = null, nextSlack = null, prevSlack = null;
+    for (var i = 0; i < evs.length; i++) {
+      if (evs[i].t <= at) {
+        prevEv = evs[i];
+        if (evs[i].type === "slack") prevSlack = evs[i];
+      }
+      if (!nextEv && evs[i].t >= at) nextEv = evs[i];
+      if (!nextSlack && evs[i].type === "slack" && evs[i].t >= at) nextSlack = evs[i];
+    }
+    var phase = "";
+    if (speed != null && Number.isFinite(speed)) {
+      if (Math.abs(speed) < 0.05) phase = "slack";
+      else phase = speed > 0 ? "flood" : "ebb";
+    } else if (prevEv) {
+      if (prevEv.type === "flood" || prevEv.type === "ebb") phase = prevEv.type;
+      else if (prevEv.label === "before flood") phase = "flood";
+      else if (prevEv.label === "before ebb") phase = "ebb";
+      else if (Math.abs(at - prevEv.t) <= 60000) phase = "slack";
+    } else if (nextEv) {
+      if (nextEv.type === "slack" && nextEv.label === "before ebb") phase = "flood";
+      else if (nextEv.type === "slack" && nextEv.label === "before flood") phase = "ebb";
+      else if (nextEv.type === "flood" || nextEv.type === "ebb") phase = nextEv.type;
+    }
+
+    var slackForWindow = null;
+    var slackWindow = null;
+    if (window.SalishSlack && typeof window.SalishSlack.fishingWindow === "function") {
+      var prevWin = prevSlack ? window.SalishSlack.fishingWindow(prevSlack) : null;
+      var nextWin = nextSlack ? window.SalishSlack.fishingWindow(nextSlack) : null;
+      if (prevWin && at >= prevWin[0] && at <= prevWin[1]) {
+        slackForWindow = prevSlack;
+        slackWindow = prevWin;
+      } else if (nextWin) {
+        slackForWindow = nextSlack;
+        slackWindow = nextWin;
+      }
+    }
+    var upcoming = evs.filter(function (e) { return e.t >= at; }).slice(0, 4);
+    var pillText = "Current n/a";
+    if (speed != null && Number.isFinite(speed)) {
+      pillText = Math.abs(speed).toFixed(1) + " kt" + (phase ? " " + phase : "");
+    } else if (nextSlack) {
+      pillText = "Slack " + pt(nextSlack.t);
+    } else if (phase) {
+      pillText = phase;
+    }
+    var available = speed != null || upcoming.length > 0;
+    if (!available) status = condIsOnline() ? "missing" : "offline";
+    var genMs = preds && preds.generated_utc ? parseTs(preds.generated_utc) : 0;
+    return {
+      available: available,
+      status: status,
+      pillText: pillText,
+      message: available ? "" : "No representative current station",
+      stationName: st.spot || st.station_name || st.name || pick.id,
+      stationId: st.station_id || pick.id,
+      distText: condDistNm(pick.km),
+      speedKt: speed,
+      phase: phase,
+      nextSlack: nextSlack || slackForWindow,
+      slackWindow: slackWindow,
+      upcoming: upcoming,
+      checkedAt: Number.isFinite(genMs) ? genMs : 0,
+      source: "NOAA CO-OPS"
+    };
+  }
+
+  // ---- Daylight (NOAA solar zenith via window.SalishSlack) ----
+  function condResolveDaylight(anchor, at) {
+    if (!anchor || anchor.unmapped || !Number.isFinite(anchor.lat) || !Number.isFinite(anchor.lon)) {
+      return { available: false, status: "missing", pillText: "Daylight —", sunriseMs: NaN, sunsetMs: NaN, durationText: "", isDay: null, dayPctStart: 0, dayPctWidth: 0, nowPct: 0 };
+    }
+    var slackApi = typeof window !== "undefined" ? window.SalishSlack : null;
+    if (!slackApi || typeof slackApi.sun !== "function") {
+      return { available: false, status: "missing", pillText: "Daylight —", sunriseMs: NaN, sunsetMs: NaN, durationText: "", isDay: null, dayPctStart: 0, dayPctWidth: 0, nowPct: 0 };
+    }
+    var s = slackApi.sun(at, anchor.lat, anchor.lon);
+    if (!s || !Number.isFinite(s.rise) || !Number.isFinite(s.set) || s.set <= s.rise) {
+      return { available: false, status: "missing", pillText: "Daylight —", sunriseMs: NaN, sunsetMs: NaN, durationText: "", isDay: null, dayPctStart: 0, dayPctWidth: 0, nowPct: 0 };
+    }
+    var durMin = Math.max(0, Math.round((s.set - s.rise) / 60000));
+    var dh = Math.floor(durMin / 60), dm = durMin % 60;
+    var durText = dh + "h " + (dm < 10 ? "0" : "") + dm + "m";
+    var dayStart = s.rise;
+    var dayEnd = s.set;
+    var p = window.SalishTime && typeof window.SalishTime.pt === "function" && typeof window.SalishTime.fromPT === "function" ? window.SalishTime.pt(at) : null;
+    var midnight = p ? window.SalishTime.fromPT(p.y, p.m, p.d, 0, 0) : (Math.floor(at / (24 * HOUR)) * 24 * HOUR);
+    var spanDay = 24 * HOUR;
+    var pct = function (ms) { return Math.max(0, Math.min(100, ((ms - midnight) / spanDay) * 100)); };
+    var pRise = pct(dayStart), pSet = pct(dayEnd), pNow = pct(at);
+    return {
+      available: true,
+      status: "forecast",
+      pillText: durText + " daylight",
+      sunriseMs: dayStart,
+      sunsetMs: dayEnd,
+      sunriseText: pt(dayStart),
+      sunsetText: pt(dayEnd),
+      durationText: durText,
+      isDay: at >= dayStart && at < dayEnd,
+      dayPctStart: pRise,
+      dayPctWidth: Math.max(2, pSet - pRise),
+      nowPct: pNow,
+      source: "NOAA solar zenith (90.833°)"
+    };
+  }
+
+  // ---- Wind & NWS Alerts (reuses weather.js cache + windSnap) ----
+  function condResolveWind(anchor, at) {
+    var d = condState.wxData;
+    var online = condIsOnline();
+    var obs = condState.customWindObs || (isLive() && anchor && Number.isFinite(anchor.lat) && Number.isFinite(anchor.lon) ? pickWindObs(windSnap, anchor.lat, anchor.lon, Date.now()) : null);
+    var obsOk = !!(isPlainObject(obs) && validWindKt(obs.wind_kt) && (obs.status == null || obs.status === "ok") && Number.isFinite(obs.obsMs) && obs.obsMs <= Date.now() + WIND_MAX_SKEW_MS);
+    var obsDeg = !!(degraded || windSnapDegraded || (obsOk && obs.degraded));
+    var obsSaved = !!(showingSaved || windSnapSaved || (obsOk && obs.fromCache) || (windSnap && windSnap.__fromCache));
+    var obsLive = !!(obsOk && isTrulyLive({ online: online, degraded: obsDeg, showingSaved: obsSaved, freshWithinWindow: !obs.stale }));
+    var obsStatus = !obsOk ? "missing" : (!online || obsDeg) ? "offline" : obs.stale ? "stale" : obsSaved ? "offline" : (obsLive ? "observed" : "stale");
+    var obsDir = obsOk && validWindDir(obs.wind_dir_deg) ? dirName(obs.wind_dir_deg) : "";
+    var obsW = obsOk ? roundKt(obs.wind_kt) : null;
+    var obsG = obsOk && validWindKt(obs.gust_kt) ? roundKt(obs.gust_kt) : null;
+    var obsText = obsOk ? (obsDir ? obsDir + " " : "") + obsW + (obsG != null && obsG > obsW ? "/" + obsG : "") + " kt" : "";
+
+    var hrs = d && d.grid ? gridHours(d.grid) : [];
+    var nowH = hrs.length ? (hrs.find(function (h) { return h.t <= at && at < h.t + HOUR; }) || hrs.filter(function (h) { return h.t <= at; }).slice(-1)[0] || hrs[0]) : null;
+    var fcSaved = !!(d && (d.gridSavedAt || d.pointSavedAt || d.__savedAt));
+    var updMs = d && d.grid && d.grid.updateTime ? parseTs(d.grid.updateTime) : NaN;
+    var fcAgeStale = Number.isFinite(updMs) && (Date.now() - updMs > COND_STALE_MS);
+    var fcStatus = !nowH ? (online ? "missing" : "offline") : (!online ? "offline" : (fcAgeStale || (d && d.stale === true)) ? "stale" : fcSaved ? "offline" : "forecast");
+    var fcDir = nowH && nowH.dir != null ? dirName(nowH.dir) : "";
+    var fcText = nowH && nowH.kt != null ? (fcDir ? fcDir + " " : "") + nowH.kt + (nowH.gust != null && nowH.gust > nowH.kt ? "/" + nowH.gust : "") + " kt" : "";
+
+    var pillText = "Wind —";
+    var primaryStatus = online ? "missing" : "offline";
+    if (obsOk && isLive()) {
+      pillText = obsText;
+      primaryStatus = obsStatus;
+    } else if (fcText) {
+      pillText = fcText;
+      primaryStatus = fcStatus;
+    }
+
+    var alView = d ? alertView(d, true) : null;
+    return {
+      available: !!(obsOk || nowH),
+      status: primaryStatus,
+      pillText: pillText,
+      obs: obsOk ? {
+        id: obs.id,
+        name: obs.name || obs.id,
+        text: obsText,
+        distText: Number.isFinite(obs.dist_nm) ? obs.dist_nm + " nm" : "",
+        obsMs: obs.obsMs,
+        ageText: formatWindAge(obs.ageMs, obs.stale),
+        status: obsStatus
+      } : null,
+      forecast: nowH ? {
+        text: fcText,
+        kt: nowH.kt,
+        gust: nowH.gust,
+        dir: fcDir,
+        pop: nowH.pop,
+        tempF: nowH.tempF,
+        status: fcStatus,
+        office: d && d.props && d.props.gridId ? d.props.gridId : "",
+        updatedMs: Number.isFinite(updMs) ? updMs : 0
+      } : null,
+      hours: hrs.filter(function (h) { return h.t >= at - HOUR && h.t <= at + 18 * HOUR; }).slice(0, 8),
+      alertsView: alView,
+      canada: !!condState.wxCanada,
+      checkedAt: condState.wxCheckedAt || (Number.isFinite(updMs) ? updMs : 0),
+      source: obsOk && isLive() ? "NOAA NDBC / NWS" : "NWS gridded forecast"
+    };
+  }
+
+  // ---- Freshwater Lake (lake_profiles.json / SalishConditions; ZERO coastal tides!) ----
+  function condParseLakeFromHTML(html) {
+    if (!html || typeof html !== "string") return null;
+    var text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    if (!text) return null;
+    var mTemp = /(\d+(?:\.\d+)?)\s*°F/i.exec(text);
+    var mBand = /(\d+)\s*[–-]\s*(\d+)\s*ft/i.exec(text);
+    var stale = /\b(stale|no fresh profile)\b/i.test(text);
+    var offline = /\b(offline|cached)\b/i.test(text);
+    if (!mTemp && !mBand) return null;
+    return {
+      status: "ok",
+      surface_f: mTemp ? Number(mTemp[1]) : null,
+      band_ft: mBand ? [Number(mBand[1]), Number(mBand[2])] : null,
+      stale: stale,
+      __fromCache: offline,
+      summaryText: text,
+      source: "King County buoy"
+    };
+  }
+
+  function condStripWaterPrefix(id) {
+    return String(id == null ? "" : id).replace(/^water:/i, "");
+  }
+
+  function condLookupLakeSync(anchor) {
+    if (!anchor || anchor.waterType !== "lake") return null;
+    if (condState.lakeData) return condState.lakeData;
+    var id = condStripWaterPrefix(anchor.id);
+    var C = typeof window !== "undefined" ? window.SalishConditions : null;
+    if (C) {
+      if (typeof C.getLake === "function") {
+        var l1 = C.getLake(id);
+        if (l1) return l1;
+      }
+      if (C.lakes && C.lakes.lakes && C.lakes.lakes[id]) return C.lakes.lakes[id];
+      if (C.lakes && C.lakes[id] && C.lakes[id].status) return C.lakes[id];
+    }
+    if (condState.lakesFeed && condState.lakesFeed.lakes && condState.lakesFeed.lakes[id]) {
+      return condState.lakesFeed.lakes[id];
+    }
+    if (C && typeof C.waterHTML === "function" && id) {
+      var parsed = condParseLakeFromHTML(C.waterHTML(id));
+      if (parsed) return parsed;
+    }
+    return null;
+  }
+
+  function condResolveLake(anchor) {
+    if (!anchor || anchor.waterType !== "lake") return null;
+    var L = condLookupLakeSync(anchor);
+    if (!L || (L.status != null && L.status !== "ok")) {
+      return {
+        available: false,
+        status: condIsOnline() ? "missing" : "offline",
+        pillText: "No live sensor",
+        surfaceF: null,
+        bottomF: null,
+        bandFt: null,
+        profile: [],
+        observedMs: 0,
+        source: "King County buoy"
+      };
+    }
+    var obsMs = L.observed_utc ? parseTs(L.observed_utc) : NaN;
+    var fromCache = !!(L.__fromCache || condState.lakeFromCache || (condState.lakesFeed && condState.lakesFeed.__fromCache));
+    var status = condFeedStatus({ __fromCache: fromCache, stale: L.stale }, obsMs, COND_STALE_MS, false);
+    var surf = Number.isFinite(L.surface_f) ? Math.round(L.surface_f) : (Array.isArray(L.profile) && L.profile[0] && Number.isFinite(L.profile[0][1]) ? Math.round(L.profile[0][1]) : null);
+    var bot = Number.isFinite(L.bottom_f) ? Math.round(L.bottom_f) : null;
+    var band = (L.layer && Array.isArray(L.layer.band_ft) && L.layer.band_ft.length === 2) ? L.layer.band_ft : (Array.isArray(L.band_ft) ? L.band_ft : null);
+    var pillText = surf != null ? (surf + "°F" + (band ? " · " + band[0] + "–" + band[1] + " ft" : "")) : (band ? band[0] + "–" + band[1] + " ft" : "No live sensor");
+    return {
+      available: surf != null || !!band,
+      status: surf != null || !!band ? status : (condIsOnline() ? "missing" : "offline"),
+      pillText: pillText,
+      surfaceF: surf,
+      bottomF: bot,
+      bandFt: band,
+      profile: Array.isArray(L.profile) ? L.profile.slice(0, 12) : [],
+      observedMs: Number.isFinite(obsMs) ? obsMs : (condState.lakeCheckedAt || 0),
+      buoyName: L.buoy_name || L.station_name || L.name || "King County buoy",
+      source: L.source || "King County buoy"
+    };
+  }
+
+  // ---- Freshwater River (rivers.json / USGS via SalishConditions; ZERO coastal tides!) ----
+  function condParseRiverFromHTML(html) {
+    if (!html || typeof html !== "string") return null;
+    var text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    if (!text) return null;
+    var mFlow = /([\d,]+)\s*cfs/i.exec(text);
+    var mStage = /(\d+(?:\.\d+)?)\s*ft\s*stage/i.exec(text);
+    var mTemp = /(\d+(?:\.\d+)?)\s*°F\s*water/i.exec(text);
+    var stale = /\bstale\b/i.test(text);
+    var offline = /\b(offline|cached)\b/i.test(text);
+    if (!mFlow && !mStage && !mTemp) return null;
+    return {
+      status: "ok",
+      name: "",
+      readings: {
+        flow_cfs: mFlow ? { value: Number(mFlow[1].replace(/,/g, "")), status: "ok" } : null,
+        stage_ft: mStage ? { value: Number(mStage[1]), status: "ok" } : null,
+        water_temp_c: mTemp ? { value: (Number(mTemp[1]) - 32) * 5 / 9, status: "ok" } : null
+      },
+      stale: stale,
+      __fromCache: offline
+    };
+  }
+
+  function condExtractRiverGauge(feed, id) {
+    if (!isPlainObject(feed)) return null;
+    if (feed.readings || Number.isFinite(feed.flow_cfs) || Number.isFinite(feed.stage_ft)) return feed;
+    var wEntry = feed.waters && feed.waters[id];
+    var gauges = feed.gauges || {};
+    if (wEntry && wEntry.primary && gauges[wEntry.primary]) return gauges[wEntry.primary];
+    if (gauges[id]) return gauges[id];
+    return null;
+  }
+
+  function condLookupRiverSync(anchor) {
+    if (!anchor || anchor.waterType !== "river") return null;
+    var id = condStripWaterPrefix(anchor.id);
+    if (condState.riverData) return condExtractRiverGauge(condState.riverData, id) || condState.riverData;
+    var C = typeof window !== "undefined" ? window.SalishConditions : null;
+    if (C) {
+      if (typeof C.getRiver === "function") {
+        var r1 = C.getRiver(id);
+        if (r1) return condExtractRiverGauge(r1, id) || r1;
+      }
+      if (C.rivers) {
+        var r2 = condExtractRiverGauge(C.rivers, id);
+        if (r2) return r2;
+      }
+    }
+    if (condState.riversFeed) {
+      var r3 = condExtractRiverGauge(condState.riversFeed, id);
+      if (r3) return r3;
+    }
+    if (C && typeof C.waterHTML === "function" && id) {
+      var parsed = condParseRiverFromHTML(C.waterHTML(id));
+      if (parsed) return parsed;
+    }
+    return null;
+  }
+
+  function condResolveRiver(anchor) {
+    if (!anchor || anchor.waterType !== "river") return null;
+    var g = condLookupRiverSync(anchor);
+    if (!g || (g.status != null && g.status !== "ok")) {
+      return {
+        available: false,
+        status: condIsOnline() ? "missing" : "offline",
+        pillText: "No gauge data",
+        gaugeName: "",
+        flowCfs: null,
+        stageFt: null,
+        waterTempF: null,
+        trend: "",
+        observedMs: 0,
+        source: "USGS Water Data"
+      };
+    }
+    var rd = g.readings || {};
+    var fObj = rd.flow_cfs && (rd.flow_cfs.status == null || rd.flow_cfs.status === "ok") && Number.isFinite(rd.flow_cfs.value) ? rd.flow_cfs : (Number.isFinite(g.flow_cfs) ? { value: g.flow_cfs, observed_utc: g.observed_utc } : null);
+    var sObj = rd.stage_ft && (rd.stage_ft.status == null || rd.stage_ft.status === "ok") && Number.isFinite(rd.stage_ft.value) ? rd.stage_ft : (Number.isFinite(g.stage_ft) ? { value: g.stage_ft, observed_utc: g.observed_utc } : null);
+    var tObj = rd.water_temp_c && (rd.water_temp_c.status == null || rd.water_temp_c.status === "ok") && Number.isFinite(rd.water_temp_c.value) ? rd.water_temp_c : null;
+    var flow = fObj ? Math.round(fObj.value) : null;
+    var stage = sObj ? Number(sObj.value) : null;
+    var wTempF = tObj ? Math.round(tObj.value * 9 / 5 + 32) : (Number.isFinite(g.water_temp_f) ? Math.round(g.water_temp_f) : null);
+    var obsIso = (fObj && fObj.observed_utc) || (sObj && sObj.observed_utc) || (tObj && tObj.observed_utc) || g.observed_utc || "";
+    var obsMs = obsIso ? parseTs(obsIso) : NaN;
+    var fromCache = !!(g.__fromCache || condState.riverFromCache || (condState.riversFeed && condState.riversFeed.__fromCache));
+    var status = condFeedStatus({ __fromCache: fromCache, stale: g.stale }, obsMs, COND_RIVER_STALE_MS, false);
+    var avail = flow != null || stage != null || wTempF != null;
+    var parts = [];
+    if (flow != null) parts.push(flow.toLocaleString("en-US") + " cfs");
+    if (stage != null) parts.push(stage.toFixed(1) + " ft");
+    var pillText = parts.length ? parts.join(" · ") : (wTempF != null ? wTempF + "°F water" : "No gauge data");
+    var trend = (!g.tidal && g.trend_24h && g.trend_24h.direction) ? String(g.trend_24h.direction) : "";
+    return {
+      available: avail,
+      status: avail ? status : (condIsOnline() ? "missing" : "offline"),
+      pillText: pillText,
+      gaugeName: g.name || "",
+      flowCfs: flow,
+      stageFt: stage,
+      waterTempF: wTempF,
+      trend: trend,
+      tidal: !!g.tidal,
+      observedMs: Number.isFinite(obsMs) ? obsMs : (condState.riverCheckedAt || 0),
+      source: "USGS Water Data"
+    };
+  }
+
+  // ---- Overall Status Rollup (never fakes live when offline/stale) ----
+  function condOverallStatus(statuses) {
+    var list = (statuses || []).filter(Boolean);
+    if (!condIsOnline() || list.indexOf("offline") >= 0) return "offline";
+    if (list.indexOf("stale") >= 0) return "stale";
+    if (list.indexOf("observed") >= 0) return "observed";
+    if (list.indexOf("forecast") >= 0) return "forecast";
+    return "missing";
+  }
+
+  function condDaylightRailHTML(dl) {
+    if (!dl || !dl.available) {
+      return '<section class="st-cond-block st-cond-section st-cond-daylight" data-cond-section="daylight">' +
+        '<div class="st-cond-block-head"><span>Daylight</span>' + condBadgeHTML("missing") + '</div>' +
+        '<p class="st-cond-sub">Daylight times unavailable without coordinates.</p></section>';
+    }
+    var tailPct = Math.max(0, 100 - (dl.dayPctStart + dl.dayPctWidth));
+    return '<section class="st-cond-block st-cond-section st-cond-daylight" data-cond-section="daylight">' +
+      '<div class="st-cond-daylight-info"><strong>Daylight · ' + esc(dl.durationText) + '</strong>' + condBadgeHTML("forecast", dl.isDay ? "Daylight" : "Night") + '</div>' +
+      '<div class="st-cond-rail" role="img" aria-label="Daylight from ' + esc(dl.sunriseText) + " to " + esc(dl.sunsetText) + ' PT (' + esc(dl.durationText) + ')" style="--rise:' + dl.dayPctStart.toFixed(1) + '%;--tail:' + tailPct.toFixed(1) + '%;--now-pct:' + dl.nowPct.toFixed(1) + '%">' +
+        '<div class="st-cond-rail-day" style="left:' + dl.dayPctStart.toFixed(1) + "%;width:" + dl.dayPctWidth.toFixed(1) + '%"></div>' +
+        '<div class="st-cond-sun' + (dl.isDay ? "" : " night") + '" style="left:' + dl.nowPct.toFixed(1) + '%"></div>' +
+      "</div>" +
+      '<div class="st-cond-bounds"><span>Sunrise <b>' + esc(dl.sunriseText) + '</b></span><span>Sunset <b>' + esc(dl.sunsetText) + "</b></span></div>" +
+      "</section>";
+  }
+
+  function condTableHTML(snap) {
+    var wt = snap.waterType;
+    var rows = "";
+    if (wt === "salt") {
+      var tideEvents = snap.tide && snap.tide.upcoming ? snap.tide.upcoming : [];
+      var curEvents = snap.current && snap.current.upcoming ? snap.current.upcoming : [];
+      var hrs = snap.wind && snap.wind.hours ? snap.wind.hours : [];
+      var maxLen = Math.max(hrs.length, tideEvents.length, curEvents.length, 1);
+      for (var i = 0; i < Math.min(maxLen, 8); i++) {
+        var h = hrs[i], te = tideEvents[i], ce = curEvents[i];
+        var tCell = h ? pt(h.t) : (te ? pt(te.t) : (ce ? pt(ce.t) : snap.clockText));
+        var wCell = h && h.kt != null ? ((h.dir != null ? dirName(h.dir) + " " : "") + h.kt + " kt") : (i === 0 ? snap.wind.pillText : "—");
+        var tdCell = te ? ((te.type === "high" ? "High " : "Low ") + te.height.toFixed(1) + " ft MLLW (" + pt(te.t) + ")") : (i === 0 && snap.tide ? snap.tide.pillText : "—");
+        var cuCell = ce ? ((ce.type === "slack" ? "Slack" : ce.type + (ce.speed_kt != null ? " " + ce.speed_kt.toFixed(1) + " kt" : "")) + " (" + pt(ce.t) + ")") : (i === 0 && snap.current ? (snap.current.available ? snap.current.pillText : "No representative current station") : "—");
+        var dlCell = i === 0 && snap.daylight && snap.daylight.available ? (snap.daylight.sunriseText + "–" + snap.daylight.sunsetText) : "—";
+        rows += "<tr><td>" + esc(tCell) + "</td><td>" + esc(wCell) + "</td><td>" + esc(tdCell) + "</td><td>" + esc(cuCell) + "</td><td>" + esc(dlCell) + "</td></tr>";
+      }
+      return '<details class="st-cond-more"><summary>Read the values as a table</summary>' +
+        '<div class="st-cond-table-wrap"><table class="st-cond-table"><thead><tr>' +
+        '<th scope="col">Time (PT)</th><th scope="col">Wind</th><th scope="col">Tide (ft MLLW)</th><th scope="col">Current (kt)</th><th scope="col">Daylight</th>' +
+        "</tr></thead><tbody>" + rows + "</tbody></table></div></details>";
+    }
+    if (wt === "lake") {
+      var lHrs = snap.wind && snap.wind.hours ? snap.wind.hours : [];
+      var prof = snap.lake && Array.isArray(snap.lake.profile) ? snap.lake.profile : [];
+      var lRows = "";
+      if (lHrs.length) {
+        lHrs.forEach(function (h, idx) {
+          var wStr = h.kt != null ? ((h.dir != null ? dirName(h.dir) + " " : "") + h.kt + " kt") : "—";
+          var tStr = h.tempF != null ? h.tempF + "°F" : "—";
+          var dStr = idx === 0 && snap.daylight && snap.daylight.available ? (snap.daylight.sunriseText + "–" + snap.daylight.sunsetText) : "—";
+          var wTemp = idx === 0 && snap.lake ? snap.lake.pillText : "—";
+          lRows += "<tr><td>" + esc(pt(h.t)) + "</td><td>" + esc(wStr) + "</td><td>" + esc(tStr) + "</td><td>" + esc(wTemp) + "</td><td>" + esc(dStr) + "</td></tr>";
+        });
+      } else {
+        lRows = "<tr><td>" + esc(snap.clockText) + "</td><td>" + esc(snap.wind.pillText) + "</td><td>—</td><td>" + esc(snap.lake ? snap.lake.pillText : "No live sensor") + "</td><td>" + esc(snap.daylight && snap.daylight.available ? snap.daylight.sunriseText + "–" + snap.daylight.sunsetText : "—") + "</td></tr>";
+      }
+      var profTable = "";
+      if (prof.length) {
+        profTable = '<table class="st-cond-table st-cond-profile-table"><thead><tr><th scope="col">Depth (ft)</th><th scope="col">Water Temp (°F)</th></tr></thead><tbody>' +
+          prof.map(function (ptRow) { return "<tr><td>" + esc(ptRow[0]) + " ft</td><td>" + esc(ptRow[1]) + "°F</td></tr>"; }).join("") + "</tbody></table>";
+      }
+      return '<details class="st-cond-more"><summary>Read the values as a table</summary>' +
+        '<div class="st-cond-table-wrap"><table class="st-cond-table"><thead><tr>' +
+        '<th scope="col">Time (PT)</th><th scope="col">Wind</th><th scope="col">Air Temp</th><th scope="col">Water Temp / Profile</th><th scope="col">Daylight</th>' +
+        "</tr></thead><tbody>" + lRows + "</tbody></table>" + profTable + "</div></details>";
+    }
+    // River table
+    var rHrs = snap.wind && snap.wind.hours ? snap.wind.hours : [];
+    var rRows = "";
+    var flowStageStr = snap.river ? snap.river.pillText : "No gauge data";
+    if (rHrs.length) {
+      rHrs.forEach(function (h, idx) {
+        var wStr = h.kt != null ? ((h.dir != null ? dirName(h.dir) + " " : "") + h.kt + " kt") : "—";
+        var dStr = idx === 0 && snap.daylight && snap.daylight.available ? (snap.daylight.sunriseText + "–" + snap.daylight.sunsetText) : "—";
+        rRows += "<tr><td>" + esc(pt(h.t)) + "</td><td>" + esc(wStr) + "</td><td>" + esc(idx === 0 ? flowStageStr : "—") + "</td><td>" + esc(dStr) + "</td></tr>";
+      });
+    } else {
+      rRows = "<tr><td>" + esc(snap.clockText) + "</td><td>" + esc(snap.wind.pillText) + "</td><td>" + esc(flowStageStr) + "</td><td>" + esc(snap.daylight && snap.daylight.available ? snap.daylight.sunriseText + "–" + snap.daylight.sunsetText : "—") + "</td></tr>";
+    }
+    return '<details class="st-cond-more"><summary>Read the values as a table</summary>' +
+      '<div class="st-cond-table-wrap"><table class="st-cond-table"><thead><tr>' +
+      '<th scope="col">Time (PT)</th><th scope="col">Wind</th><th scope="col">Flow / Stage</th><th scope="col">Daylight</th>' +
+      "</tr></thead><tbody>" + rRows + "</tbody></table></div></details>";
+  }
+
+  function condBuildSnapshot() {
+    var anchor = condState.anchor;
+    var at = VIEW();
+    var liveClock = isLive();
+    var clockText = pt(at, { weekday: true }) + " PT" + (liveClock ? " · Live" : " · Selected time");
+    var wt = anchor.waterType;
+    var wind = condResolveWind(anchor, at);
+    var daylight = condResolveDaylight(anchor, at);
+    var tide = wt === "salt" ? condResolveTide(anchor, at) : null;
+    var cur = wt === "salt" ? condResolveCurrent(anchor, at) : null;
+    var lake = wt === "lake" ? condResolveLake(anchor) : null;
+    var river = wt === "river" ? condResolveRiver(anchor) : null;
+
+    var chunks, statuses, sources = [];
+    if (wt === "salt") {
+      chunks = [
+        { label: "Wind", value: wind.pillText, status: wind.status },
+        { label: "Tide", value: tide.pillText, status: tide.status },
+        { label: "Current", value: cur.pillText, status: cur.status }
+      ];
+      statuses = [wind.status, tide.status, cur.status];
+      sources = ["NOAA CO-OPS", "NWS", "NOAA solar"];
+      if (wind.obs) sources.unshift("NOAA NDBC");
+    } else if (wt === "lake") {
+      chunks = [
+        { label: "Wind", value: wind.pillText, status: wind.status },
+        { label: "Water", value: lake.pillText, status: lake.status },
+        { label: "Daylight", value: daylight.pillText, status: daylight.status }
+      ];
+      statuses = [wind.status, lake.status];
+      sources = ["NWS", "King County buoy", "NOAA solar"];
+    } else {
+      chunks = [
+        { label: "Wind", value: wind.pillText, status: wind.status },
+        { label: "Flow", value: river.pillText, status: river.status },
+        { label: "Daylight", value: daylight.pillText, status: daylight.status }
+      ];
+      statuses = [wind.status, river.status];
+      sources = ["NWS", "USGS Water Data", "NOAA solar"];
+    }
+
+    var overallStatus = condOverallStatus(statuses);
+    var checkedTimes = [
+      wind.checkedAt,
+      tide && tide.checkedAt,
+      cur && cur.checkedAt,
+      lake && lake.observedMs,
+      river && river.observedMs
+    ].filter(function (t) { return Number.isFinite(t) && t > 0; });
+    var latestChecked = checkedTimes.length ? Math.max.apply(null, checkedTimes) : 0;
+
+    return {
+      gen: condState.anchorGen,
+      open: condState.open,
+      anchor: Object.assign({}, anchor),
+      waterType: wt,
+      at: at,
+      live: liveClock,
+      clockText: clockText,
+      status: overallStatus,
+      chunks: chunks,
+      wind: wind,
+      daylight: daylight,
+      tide: tide,
+      current: cur,
+      lake: lake,
+      river: river,
+      sources: sources,
+      checkedAt: latestChecked
+    };
+  }
+
+  function condRenderPanelBody(snap) {
+    var html = "";
+    if (snap.waterType === "lake") {
+      html += '<div class="st-cond-fresh-note" data-cond-hydro="freshwater-lake"><p>Freshwater lake — coastal tides and marine currents do not apply.</p></div>';
+      html += condDaylightRailHTML(snap.daylight);
+      var l = snap.lake;
+      html += '<section class="st-cond-block st-cond-section st-cond-lake" data-cond-section="lake">' +
+        '<div class="st-cond-block-head"><span>Water temperature &amp; depth</span>' + condBadgeHTML(l.status) + "</div>";
+      if (l.available) {
+        html += '<div class="st-cond-row"><span>Surface / profile</span><strong>' + esc(l.pillText) + (l.bottomF != null ? " · bottom " + esc(l.bottomF) + "°F" : "") + "</strong></div>";
+        if (l.bandFt) html += '<div class="st-cond-row"><span>Cooling zone at buoy</span><strong>' + esc(l.bandFt[0]) + "–" + esc(l.bandFt[1]) + " ft</strong></div>";
+        html += '<p class="st-cond-sub">' + esc(l.buoyName) + (l.observedMs ? " · cast " + esc(pt(l.observedMs, { weekday: true })) + " PT" : "") + "</p>";
+      } else {
+        html += '<p class="st-cond-sub">No live sensor for this lake.</p>';
+      }
+      html += "</section>";
+    } else if (snap.waterType === "river") {
+      html += '<div class="st-cond-fresh-note" data-cond-hydro="freshwater-river"><p>Freshwater river — coastal tides and marine currents do not apply.</p></div>';
+      html += condDaylightRailHTML(snap.daylight);
+      var r = snap.river;
+      html += '<section class="st-cond-block st-cond-section st-cond-river" data-cond-section="river">' +
+        '<div class="st-cond-block-head"><span>River flow &amp; stage</span>' + condBadgeHTML(r.status) + "</div>";
+      if (r.available) {
+        html += '<div class="st-cond-row"><span>Flow / stage</span><strong>' + esc(r.pillText) + (r.waterTempF != null ? " · " + esc(r.waterTempF) + "°F water" : "") + "</strong></div>";
+        if (r.trend) html += '<div class="st-cond-row"><span>24h trend</span><strong>' + esc(r.trend) + "</strong></div>";
+        if (r.tidal) html += '<p class="st-cond-sub">Tidal reach · flow can reverse</p>';
+        html += '<p class="st-cond-sub">' + esc(r.gaugeName || "USGS gauge") + (r.observedMs ? " · observed " + esc(pt(r.observedMs, { weekday: true })) + " PT" : "") + (!snap.live ? " · Current observation only — not extrapolated." : "") + "</p>";
+      } else {
+        html += '<p class="st-cond-sub">No gauge data available for this river.</p>';
+      }
+      html += "</section>";
+    } else {
+      // Saltwater: Daylight rail + STRICTLY SEPARATE Tides & Currents sections
+      html += condDaylightRailHTML(snap.daylight);
+      var t = snap.tide;
+      html += '<section class="st-cond-block st-cond-section st-cond-tides" data-cond-section="tides">' +
+        '<div class="st-cond-block-head"><span>Tides</span>' + condBadgeHTML(t.status) + "</div>";
+      if (t.available) {
+        html += '<div class="st-cond-row"><span>Height (MLLW)</span><strong>' + esc(t.pillText) + "</strong></div>";
+        html += '<p class="st-cond-sub">' + esc(t.stationName) + (t.stationId ? " (" + esc(t.stationId) + ")" : "") + (t.distText ? " · " + esc(t.distText) : "") + " · Datum MLLW</p>";
+        if (t.upcoming.length) {
+          html += t.upcoming.map(function (ev) {
+            return '<div class="st-cond-row"><span>' + (ev.type === "high" ? "High" : "Low") + " · " + esc(pt(ev.t, { weekday: dayKey(ev.t) !== dayKey(snap.at) })) + "</span><strong>" + esc(ev.height.toFixed(1)) + " ft MLLW</strong></div>";
+          }).join("");
+        }
+      } else {
+        html += '<p class="st-cond-sub">NOAA tide predictions unavailable for this location.</p>';
+      }
+      html += "</section>";
+
+      var c = snap.current;
+      html += '<section class="st-cond-block st-cond-section st-cond-currents" data-cond-section="currents">' +
+        '<div class="st-cond-block-head"><span>Currents</span>' + condBadgeHTML(c.status) + "</div>";
+      if (c.available) {
+        html += '<div class="st-cond-row"><span>Velocity</span><strong>' + esc(c.pillText) + "</strong></div>";
+        html += '<p class="st-cond-sub">' + esc(c.stationName) + (c.stationId ? " (" + esc(c.stationId) + ")" : "") + (c.distText ? " · " + esc(c.distText) : "") + "</p>";
+        if (c.nextSlack) {
+          html += '<div class="st-cond-row"><span>Next NOAA slack</span><strong>' + esc(pt(c.nextSlack.t, { weekday: dayKey(c.nextSlack.t) !== dayKey(snap.at) })) + (c.nextSlack.label ? " (" + esc(c.nextSlack.label) + ")" : "") + "</strong></div>";
+        }
+        if (c.slackWindow) {
+          html += '<p class="st-cond-sub">Angling convention (±30 min around NOAA predicted slack): <b>' + esc(pt(c.slackWindow[0])) + "–" + esc(pt(c.slackWindow[1])) + " PT</b> (current can still move).</p>";
+        }
+        if (c.upcoming.length) {
+          html += c.upcoming.map(function (ev) {
+            var lbl = ev.type === "slack" ? "Slack" : (ev.type.charAt(0).toUpperCase() + ev.type.slice(1));
+            var spd = ev.speed_kt != null ? ev.speed_kt.toFixed(1) + " kt" : (ev.label || "—");
+            return '<div class="st-cond-row"><span>' + esc(lbl) + " · " + esc(pt(ev.t, { weekday: dayKey(ev.t) !== dayKey(snap.at) })) + "</span><strong>" + esc(spd) + "</strong></div>";
+          }).join("");
+        }
+      } else {
+        html += '<p class="st-cond-sub">' + esc(c.message || "No representative current station") + "</p>";
+      }
+      html += "</section>";
+    }
+
+    // Wind & NWS Alerts
+    var w = snap.wind;
+    html += '<section class="st-cond-block st-cond-section st-cond-wind" data-cond-section="wind">' +
+      '<div class="st-cond-block-head"><span>Wind &amp; NWS alerts</span>' + condBadgeHTML(w.status) + "</div>";
+    if (w.canada) {
+      html += '<p class="st-cond-sub">Canadian waters — NWS forecasts cover U.S. waters only; check ' + EC + ".</p>";
+    } else {
+      if (w.obs) {
+        html += '<div class="st-cond-row"><span>Wind obs</span><strong>' + esc(w.obs.text) + " " + condBadgeHTML(w.obs.status) + "</strong></div>" +
+          '<p class="st-cond-sub">' + esc(w.obs.name) + " (" + esc(w.obs.id) + (w.obs.distText ? ", " + esc(w.obs.distText) : "") + ") · " + esc(pt(w.obs.obsMs)) + " (" + esc(w.obs.ageText) + ")" + (!snap.live ? " · Current observation only — not extrapolated." : "") + "</p>";
+      }
+      if (w.forecast) {
+        html += '<div class="st-cond-row"><span>NWS forecast</span><strong>' + esc(w.forecast.text || "—") +
+          (w.forecast.pop != null ? " · " + esc(w.forecast.pop) + "% rain" : "") +
+          (w.forecast.tempF != null ? " · " + esc(w.forecast.tempF) + "°F" : "") +
+          " " + condBadgeHTML(w.forecast.status) + "</strong></div>";
+      } else if (!w.obs) {
+        html += '<p class="st-cond-sub">Wind forecast unavailable.</p>';
+      }
+      if (w.alertsView) {
+        html += '<div class="st-cond-alerts' + (w.alertsView.list && w.alertsView.list.length ? " st-cond-alert" : "") + '">' + alertsHTML(w.alertsView) + "</div>";
+      } else {
+        html += '<p class="st-cond-sub">NWS alerts unavailable — verify at <a href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer">weather.gov ↗</a>.</p>';
+      }
+    }
+    html += "</section>";
+
+    html += condTableHTML(snap);
+
+    var checkedStr = snap.checkedAt ? "Checked " + pt(snap.checkedAt, { weekday: true }) + " PT" : "Not yet checked";
+    html += '<footer class="st-cond-sources st-cond-foot">' +
+      '<div><p class="st-cond-src">Sources: ' + esc(snap.sources.join(" · ")) + " · " + esc(checkedStr) + "</p>" +
+      '<p class="st-cond-note">Planning only — not for navigation.</p></div>' +
+      "</footer>";
+    return html;
+  }
+
+  function condARender() {
+    if (!isReconA()) return null;
+    var snap = condBuildSnapshot();
+    condState.lastSnapshot = snap;
+    if (!condState.mounted) return snap;
+
+    var anchorName = snap.anchor.name || "Map center";
+    var anchorLabel = "Conditions · " + anchorName;
+    var isCenter = snap.anchor.kind === "center";
+    if (condState.anchorEl) {
+      condState.anchorEl.innerHTML = "Conditions · <b>" + esc(anchorName) + "</b>";
+    }
+    if (condState.centerBtnEl) {
+      condState.centerBtnEl.disabled = isCenter;
+      if (condState.centerBtnEl.setAttribute) {
+        condState.centerBtnEl.setAttribute("aria-disabled", String(isCenter));
+      }
+    }
+    if (condState.chunkEls && condState.chunkEls.length === 3) {
+      snap.chunks.forEach(function (ch, idx) {
+        var el = condState.chunkEls[idx];
+        if (!el) return;
+        if (el.setAttribute) el.setAttribute("data-cond-status", ch.status);
+        el.innerHTML = "<small>" + esc(ch.label) + "</small><b>" + esc(ch.value) + "</b>";
+      });
+    }
+    if (condState.pillEl && condState.pillEl.setAttribute) {
+      condState.pillEl.setAttribute("aria-expanded", String(!!condState.open));
+      condState.pillEl.setAttribute("aria-label", anchorLabel + ": " + snap.chunks.map(function (c) { return c.label + " " + c.value; }).join(", ") + ". " + condBadgeLabel(snap.status) + ".");
+    }
+    if (condState.headingEl) condState.headingEl.textContent = anchorLabel;
+    if (condState.backBtnEl) condState.backBtnEl.hidden = isCenter;
+    if (condState.metaEl) {
+      condState.metaEl.innerHTML = '<span class="st-cond-clock-time" data-cond-clock="1">' + esc(snap.clockText) + "</span>" + condBadgeHTML(snap.status);
+    }
+    if (condState.bodyEl) {
+      condState.bodyEl.innerHTML = condRenderPanelBody(snap);
+    }
+    if (condState.panelEl) {
+      condState.panelEl.hidden = !condState.open;
+      if (condState.panelEl.setAttribute) condState.panelEl.setAttribute("data-cond-water", snap.waterType);
+    }
+    return snap;
+  }
+
+  function condTriggerUseMapCenter() {
+    if (!isReconA()) return null;
+    if (window.SalishReconA && typeof window.SalishReconA.useMapCenter === "function") {
+      return window.SalishReconA.useMapCenter();
+    }
+    return condA.useMapCenter();
+  }
+
+  function condTriggerOpen() {
+    if (!isReconA()) return false;
+    if (window.SalishReconA && typeof window.SalishReconA.openConditions === "function") {
+      return window.SalishReconA.openConditions(condA.getAnchor());
+    }
+    return condA.open();
+  }
+
+  function condTriggerClose(restoreSpot) {
+    if (!isReconA()) return false;
+    if (window.SalishReconA && typeof window.SalishReconA.closeConditions === "function") {
+      return window.SalishReconA.closeConditions(!!restoreSpot);
+    }
+    return condA.close(!!restoreSpot);
+  }
+
+  function condBindListeners() {
+    if (condState.listenersBound) return;
+    condState.listenersBound = true;
+    condState.keyHandler = function (e) {
+      if (!isReconA() || !condState.open) return;
+      if (e && e.key === "Escape") {
+        if (typeof e.preventDefault === "function") e.preventDefault();
+        if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+        else if (typeof e.stopPropagation === "function") e.stopPropagation();
+        condTriggerClose(condState.anchor && condState.anchor.kind !== "center");
+      }
+    };
+    condState.timeHandler = function () {
+      if (isReconA() && condState.mounted) condARender();
+    };
+    condState.condReadyHandler = function () {
+      if (isReconA() && condState.mounted) condARender();
+    };
+    condState.offlineHandler = function () {
+      if (isReconA() && condState.mounted) condARender();
+    };
+    condState.onlineHandler = function () {
+      if (isReconA() && condState.mounted) condAOnOnline();
+    };
+    if (typeof document !== "undefined" && document.addEventListener) {
+      document.addEventListener("keydown", condState.keyHandler);
+    }
+    if (typeof window !== "undefined" && window.addEventListener) {
+      window.addEventListener("salish:time", condState.timeHandler);
+      window.addEventListener("salish:conditions", condState.condReadyHandler);
+      window.addEventListener("offline", condState.offlineHandler);
+      window.addEventListener("online", condState.onlineHandler);
+      window.addEventListener("salish:online", condState.onlineHandler);
+    }
+  }
+
+  function condUnbindListeners() {
+    if (!condState.listenersBound) return;
+    condState.listenersBound = false;
+    if (typeof document !== "undefined" && document.removeEventListener && condState.keyHandler) {
+      document.removeEventListener("keydown", condState.keyHandler);
+    }
+    if (typeof window !== "undefined" && window.removeEventListener) {
+      if (condState.timeHandler) window.removeEventListener("salish:time", condState.timeHandler);
+      if (condState.condReadyHandler) window.removeEventListener("salish:conditions", condState.condReadyHandler);
+      if (condState.offlineHandler) window.removeEventListener("offline", condState.offlineHandler);
+      if (condState.onlineHandler) window.removeEventListener("online", condState.onlineHandler);
+      if (condState.onlineHandler) window.removeEventListener("salish:online", condState.onlineHandler);
+    }
+    condState.keyHandler = condState.timeHandler = condState.condReadyHandler = condState.offlineHandler = condState.onlineHandler = null;
+  }
+
+  function condMount() {
+    if (!isReconA()) return null;
+    if (condState.mounted) return { bar: condState.barEl, pill: condState.pillEl, anchor: condState.anchorEl, centerBtn: condState.centerBtnEl, panel: condState.panelEl };
+    if (typeof document === "undefined" || !document.createElement) return null;
+
+    var barEl = document.createElement("div");
+    barEl.id = "stCondBar";
+    barEl.className = "st-cond-bar";
+    if (barEl.setAttribute) {
+      barEl.setAttribute("role", "region");
+      barEl.setAttribute("aria-label", "Conditions summary");
+    }
+
+    var pillEl = document.createElement("button");
+    pillEl.id = "stCondPill";
+    pillEl.className = "st-cond-pill";
+    pillEl.type = "button";
+    if (pillEl.setAttribute) {
+      pillEl.setAttribute("aria-expanded", "false");
+      pillEl.setAttribute("aria-controls", "stCondPanel");
+    }
+
+    var chunkEls = [];
+    for (var ci = 0; ci < 3; ci++) {
+      var chEl = document.createElement("span");
+      chEl.className = "st-cond-chunk";
+      if (chEl.setAttribute) chEl.setAttribute("data-cond-chunk", String(ci));
+      pillEl.appendChild(chEl);
+      chunkEls.push(chEl);
+    }
+
+    var chevEl = document.createElement("span");
+    chevEl.className = "st-cond-chev";
+    if (chevEl.setAttribute) chevEl.setAttribute("aria-hidden", "true");
+    chevEl.textContent = "▾";
+    pillEl.appendChild(chevEl);
+
+    var anchorRowEl = document.createElement("div");
+    anchorRowEl.className = "st-cond-anchor-row";
+
+    var anchorEl = document.createElement("span");
+    anchorEl.id = "stCondAnchor";
+    anchorEl.className = "st-cond-anchor";
+    anchorEl.innerHTML = "Conditions · <b>Map center</b>";
+
+    var centerBtnEl = document.createElement("button");
+    centerBtnEl.id = "stCondCenterBtn";
+    centerBtnEl.className = "st-cond-center-btn";
+    centerBtnEl.type = "button";
+    centerBtnEl.textContent = "Use map center";
+    centerBtnEl.disabled = true;
+    if (centerBtnEl.setAttribute) centerBtnEl.setAttribute("aria-disabled", "true");
+
+    anchorRowEl.appendChild(anchorEl);
+    anchorRowEl.appendChild(centerBtnEl);
+
+    barEl.appendChild(pillEl);
+    barEl.appendChild(anchorRowEl);
+
+    var panelEl = document.createElement("aside");
+    panelEl.id = "stCondPanel";
+    panelEl.className = "st-cond-panel";
+    panelEl.hidden = true;
+    if (panelEl.setAttribute) {
+      panelEl.setAttribute("role", "region");
+      panelEl.setAttribute("aria-labelledby", "stCondHeading");
+    }
+
+    var headEl = document.createElement("div");
+    headEl.className = "st-cond-head";
+
+    var eyebrowEl = document.createElement("span");
+    eyebrowEl.className = "st-cond-eyebrow";
+    eyebrowEl.textContent = "Conditions";
+
+    var headActsEl = document.createElement("div");
+    headActsEl.className = "st-cond-head-acts";
+
+    var backBtnEl = document.createElement("button");
+    backBtnEl.id = "stCondBack";
+    backBtnEl.className = "st-cond-back";
+    backBtnEl.type = "button";
+    backBtnEl.textContent = "← Back to spot";
+    backBtnEl.hidden = true;
+
+    var closeBtnEl = document.createElement("button");
+    closeBtnEl.id = "stCondClose";
+    closeBtnEl.className = "st-cond-close";
+    closeBtnEl.type = "button";
+    closeBtnEl.textContent = "×";
+    if (closeBtnEl.setAttribute) closeBtnEl.setAttribute("aria-label", "Close conditions");
+
+    headActsEl.appendChild(backBtnEl);
+    headActsEl.appendChild(closeBtnEl);
+    headEl.appendChild(eyebrowEl);
+    headEl.appendChild(headActsEl);
+
+    var bodyWrapEl = document.createElement("div");
+    bodyWrapEl.className = "st-cond-body";
+
+    var headingEl = document.createElement("h2");
+    headingEl.id = "stCondHeading";
+    headingEl.className = "st-cond-title";
+    if (headingEl.setAttribute) {
+      headingEl.setAttribute("tabindex", "-1");
+      headingEl.setAttribute("data-st-cond-heading", "1");
+    }
+    headingEl.textContent = "Conditions · Map center";
+
+    var metaEl = document.createElement("div");
+    metaEl.className = "st-cond-clock";
+
+    var bodyEl = document.createElement("div");
+    bodyEl.className = "st-cond-sections";
+
+    bodyWrapEl.appendChild(headingEl);
+    bodyWrapEl.appendChild(metaEl);
+    bodyWrapEl.appendChild(bodyEl);
+
+    panelEl.appendChild(headEl);
+    panelEl.appendChild(bodyWrapEl);
+
+    if (pillEl.addEventListener) {
+      pillEl.addEventListener("click", function () {
+        if (condState.open) condTriggerClose(false);
+        else condTriggerOpen();
+      });
+    }
+    if (centerBtnEl.addEventListener) {
+      centerBtnEl.addEventListener("click", function () {
+        if (centerBtnEl.disabled) return;
+        condTriggerUseMapCenter();
+      });
+    }
+    if (backBtnEl.addEventListener) {
+      backBtnEl.addEventListener("click", function () {
+        condTriggerClose(true);
+      });
+    }
+    if (closeBtnEl.addEventListener) {
+      closeBtnEl.addEventListener("click", function () {
+        condTriggerClose(false);
+        if (pillEl && typeof pillEl.focus === "function") pillEl.focus();
+      });
+    }
+
+    var hostParent = document.body || document.documentElement;
+    if (hostParent && typeof hostParent.appendChild === "function") {
+      hostParent.appendChild(barEl);
+      hostParent.appendChild(panelEl);
+    }
+
+    condState.mounted = true;
+    condState.barEl = barEl;
+    condState.pillEl = pillEl;
+    condState.chunkEls = chunkEls;
+    condState.chevEl = chevEl;
+    condState.anchorRowEl = anchorRowEl;
+    condState.anchorEl = anchorEl;
+    condState.centerBtnEl = centerBtnEl;
+    condState.panelEl = panelEl;
+    condState.headEl = headEl;
+    condState.eyebrowEl = eyebrowEl;
+    condState.headingEl = headingEl;
+    condState.backBtnEl = backBtnEl;
+    condState.closeBtnEl = closeBtnEl;
+    condState.metaEl = metaEl;
+    condState.bodyEl = bodyEl;
+
+    condBindListeners();
+    condARender();
+    return { bar: barEl, pill: pillEl, anchor: anchorEl, centerBtn: centerBtnEl, panel: panelEl };
+  }
+
+  function condUnmount() {
+    if (condState.anchorCtl) {
+      try { condState.anchorCtl.abort(); } catch (e) { /* ignore */ }
+      condState.anchorCtl = null;
+    }
+    condState.anchorGen++;
+    condState.open = false;
+    condUnbindListeners();
+    [condState.barEl, condState.panelEl].forEach(function (el) {
+      if (!el) return;
+      if (typeof el.remove === "function") el.remove();
+      else if (el.parentNode && typeof el.parentNode.removeChild === "function") el.parentNode.removeChild(el);
+    });
+    condState.mounted = false;
+    condState.barEl = condState.pillEl = condState.anchorRowEl = condState.anchorEl = condState.chevEl = condState.centerBtnEl = null;
+    condState.chunkEls = [];
+    condState.panelEl = condState.headEl = condState.eyebrowEl = condState.headingEl = condState.backBtnEl = condState.closeBtnEl = condState.metaEl = condState.bodyEl = null;
+  }
+
+  function condEnrichAnchor(myGen, myId, myWaterType, anchor, sig, ctx) {
+    // 1. Weather/NWS enrichment: strictly reuse existing in-memory cache/strip/card first
+    if (!condState.wxData && !anchor.unmapped && Number.isFinite(anchor.lat) && Number.isFinite(anchor.lon)) {
+      var cachedWx = condFindCachedWx(anchor.lat, anchor.lon);
+      if (cachedWx) {
+        condState.wxData = cachedWx;
+        condState.wxCheckedAt = cachedWx.alertsCheckedAt || (cachedWx.grid && parseTs(cachedWx.grid.updateTime)) || Date.now();
+        condState.wxError = "";
+        condState.wxCanada = false;
+      } else if (condIsOnline() && typeof fetch === "function") {
+        // Avoid duplicating an in-flight map-center daily fetch for the exact same coordinates
+        var centerInFlight = anchor.kind === "center" && refreshing && wxOrigin && ll(wxOrigin.lat, wxOrigin.lon) === ll(anchor.lat, anchor.lon);
+        var inWaBounds = anchor.lat >= 45.5 && anchor.lat <= 49.1 && anchor.lon >= -125.5 && anchor.lon <= -116.8;
+        if (!centerInFlight && inWaBounds) {
+          loadHourly(anchor.lat, anchor.lon, { isMarine: myWaterType === "salt" }, sig).then(function (d) {
+            if (myGen !== condState.anchorGen || !condState.anchor || condState.anchor.id !== myId || condState.anchor.waterType !== myWaterType) return;
+            condState.wxData = d;
+            condState.wxCheckedAt = (d && d.alertsCheckedAt) || Date.now();
+            condState.wxError = "";
+            condState.wxCanada = false;
+            condARender();
+          }).catch(function (err) {
+            if (myGen !== condState.anchorGen || !condState.anchor || condState.anchor.id !== myId || condState.anchor.waterType !== myWaterType) return;
+            if (err && err.placeAbort) return;
+            if (err && err.canada) condState.wxCanada = true;
+            else condState.wxError = "unavailable";
+            condARender();
+          });
+        }
+      }
+    }
+
+    // 2. Freshwater Lake enrichment (lake_profiles.json via SalishConditions / fetchOnce cache)
+    if (myWaterType === "lake") {
+      if (ctx && ctx.lakePromise && typeof ctx.lakePromise.then === "function") {
+        ctx.lakePromise.then(function (payload) {
+          condA.acceptReply({ gen: myGen, id: myId, waterType: "lake" }, { lake: payload });
+        }).catch(function () {});
+      } else if (!condLookupLakeSync(anchor)) {
+        var C = typeof window !== "undefined" ? window.SalishConditions : null;
+        if (C && C.ready && typeof C.ready.then === "function") {
+          C.ready.then(function () {
+            if (myGen !== condState.anchorGen || !condState.anchor || condState.anchor.id !== myId || condState.anchor.waterType !== "lake") return;
+            condARender();
+          }).catch(function () {});
+        }
+        if (typeof window !== "undefined" && typeof window.fetchOnce === "function" && !condState.lakesFeed) {
+          window.fetchOnce("./data/lake_profiles.json").then(function (feed) {
+            if (feed && typeof feed === "object") condState.lakesFeed = feed;
+            if (myGen !== condState.anchorGen || !condState.anchor || condState.anchor.id !== myId || condState.anchor.waterType !== "lake") return;
+            condState.lakeFromCache = !!(feed && feed.__fromCache);
+            condState.lakeCheckedAt = Date.now();
+            condARender();
+          }).catch(function () {});
+        }
+      }
+    }
+
+    // 3. Freshwater River enrichment (rivers.json via SalishConditions / fetchOnce cache)
+    if (myWaterType === "river") {
+      if (ctx && ctx.riverPromise && typeof ctx.riverPromise.then === "function") {
+        ctx.riverPromise.then(function (payload) {
+          condA.acceptReply({ gen: myGen, id: myId, waterType: "river" }, { river: payload });
+        }).catch(function () {});
+      } else if (!condLookupRiverSync(anchor)) {
+        var Cr = typeof window !== "undefined" ? window.SalishConditions : null;
+        if (Cr && Cr.ready && typeof Cr.ready.then === "function") {
+          Cr.ready.then(function () {
+            if (myGen !== condState.anchorGen || !condState.anchor || condState.anchor.id !== myId || condState.anchor.waterType !== "river") return;
+            condARender();
+          }).catch(function () {});
+        }
+        if (typeof window !== "undefined" && typeof window.fetchOnce === "function" && !condState.riversFeed) {
+          window.fetchOnce("./data/rivers.json").then(function (feed) {
+            if (feed && typeof feed === "object") condState.riversFeed = feed;
+            if (myGen !== condState.anchorGen || !condState.anchor || condState.anchor.id !== myId || condState.anchor.waterType !== "river") return;
+            condState.riverFromCache = !!(feed && feed.__fromCache);
+            condState.riverCheckedAt = Date.now();
+            condARender();
+          }).catch(function () {});
+        }
+      }
+    }
+  }
+
+  function condAOnOnline() {
+    if (!isReconA() || !condState.mounted) return;
+    var a = condState.anchor;
+    if (!a) return;
+    var myGen = condState.anchorGen;
+    condEnrichAnchor(myGen, a.id, a.waterType, a, condState.anchorCtl && condState.anchorCtl.signal, null);
+    condARender();
+  }
+
+  function condAMountFromStart(map) {
+    if (!isReconA()) return;
+    condMount();
+    var c = map && typeof map.getCenter === "function" ? map.getCenter() : null;
+    if (c && Number.isFinite(+c.lat) && Number.isFinite(+c.lng) && condState.anchor.kind === "center") {
+      condState.anchor.lat = +c.lat;
+      condState.anchor.lon = +c.lng;
+      condARender();
+    }
+  }
+
+  var condA = {
+    isOn: isReconA,
+    mount: condMount,
+    unmount: condUnmount,
+    destroy: condUnmount,
+    getGen: function () { return condState.anchorGen; },
+    getAnchor: function () { return Object.assign({}, condState.anchor); },
+    isOpen: function () { return !!condState.open; },
+    getSnapshot: function () { return condState.lastSnapshot || condBuildSnapshot(); },
+    render: condARender,
+    refresh: condARender,
+
+    setAnchor: function (ctx) {
+      if (!isReconA()) return null;
+      if (!condState.mounted) condMount();
+
+      // Private waypoints NEVER leak private name or coordinates into Conditions!
+      if (condIsPrivateCtx(ctx) || (!ctx && condHasPrivateCard())) {
+        if (ctx && Number.isFinite(+ctx.lat) && Number.isFinite(+ctx.lon)) {
+          privatePoint = ll(+ctx.lat, +ctx.lon);
+        }
+        var safePt = condSafeCenterPoint();
+        return condA.setAnchor({
+          kind: "center",
+          id: "map-center",
+          name: "Map center",
+          waterType: "salt",
+          lat: safePt.lat,
+          lon: safePt.lon
+        });
+      }
+
+      if (condState.anchorCtl) {
+        try { condState.anchorCtl.abort(); } catch (e) { /* ignore */ }
+      }
+      condState.anchorCtl = typeof AbortController === "function" ? new AbortController() : null;
+      var myGen = ++condState.anchorGen;
+      var c = ctx && typeof ctx === "object" ? ctx : {};
+      var kind = String(c.kind || "spot").toLowerCase();
+      var isCenter = kind === "center" || c.id === "map-center";
+      var wt = condNormalizeWaterType(c);
+      var lat = c.lat != null && Number.isFinite(+c.lat) ? +c.lat : null;
+      var lon = c.lon != null && Number.isFinite(+c.lon) ? +c.lon : null;
+      // If coordinates match a previously marked private waypoint, never attach them
+      if (lat != null && lon != null && privatePoint && ll(lat, lon) === privatePoint) {
+        lat = null;
+        lon = null;
+      }
+      var rawId = isCenter ? "map-center" : String(c.id || c.name || "spot");
+      var normId = (!isCenter && (wt === "lake" || wt === "river")) ? condStripWaterPrefix(rawId) : rawId;
+      var anchor = {
+        kind: isCenter ? "center" : kind,
+        id: normId,
+        name: isCenter ? "Map center" : String(c.name || c.title || "Selected spot"),
+        waterType: wt,
+        lat: lat,
+        lon: lon,
+        marine_area: c.marine_area || c.marineArea || null,
+        unmapped: !!(c.unmapped || lat == null || lon == null)
+      };
+
+      // Reset anchor-scoped data so stale data from previous spot/waterType NEVER bleeds
+      condState.anchor = anchor;
+      condState.wxData = c.weather || null;
+      condState.wxCheckedAt = (c.weather && c.weather.alertsCheckedAt) || 0;
+      condState.wxError = "";
+      condState.wxCanada = false;
+      condState.lakeData = wt === "lake" ? (c.lakeProfile || c.lake || null) : null;
+      condState.lakeFromCache = !!(condState.lakeData && condState.lakeData.__fromCache);
+      condState.lakeCheckedAt = condState.lakeData ? Date.now() : 0;
+      condState.riverData = wt === "river" ? (c.river || c.gauge || null) : null;
+      condState.riverFromCache = !!(condState.riverData && condState.riverData.__fromCache);
+      condState.riverCheckedAt = condState.riverData ? Date.now() : 0;
+      condState.customTide = wt === "salt" ? (c.tideStation || c.tide || null) : null;
+      condState.customCurrent = wt === "salt" ? (c.currentStation || c.current || null) : null;
+      condState.customWindObs = c.windObs || null;
+
+      condEnrichAnchor(myGen, anchor.id, anchor.waterType, anchor, condState.anchorCtl && condState.anchorCtl.signal, c);
+      condARender();
+      return { gen: myGen, anchor: Object.assign({}, anchor) };
+    },
+
+    acceptReply: function (meta, payload) {
+      if (!isReconA()) return false;
+      if (!meta || typeof meta !== "object" || !payload || typeof payload !== "object") return false;
+      // Strict monotonic generation, anchor ID, and waterType guards
+      if (meta.gen !== condState.anchorGen) return false;
+      if (!condState.anchor) return false;
+      var curWt = condState.anchor.waterType;
+      if (meta.id != null) {
+        var normMetaId = (curWt === "lake" || curWt === "river") ? condStripWaterPrefix(meta.id) : String(meta.id);
+        var normCurId = (curWt === "lake" || curWt === "river") ? condStripWaterPrefix(condState.anchor.id) : String(condState.anchor.id);
+        if (normMetaId !== normCurId) return false;
+      }
+      if (meta.waterType != null && meta.waterType !== curWt) return false;
+      // Reject hydrologically incompatible payloads (e.g., lake reply onto salt, tide reply onto lake/river)
+      if (payload.lake && curWt !== "lake") return false;
+      if (payload.river && curWt !== "river") return false;
+      if ((payload.tide || payload.current) && curWt !== "salt") return false;
+
+      if (payload.weather) {
+        condState.wxData = payload.weather;
+        condState.wxCheckedAt = payload.weather.alertsCheckedAt || Date.now();
+        condState.wxError = "";
+        condState.wxCanada = false;
+      }
+      if (payload.lake && curWt === "lake") {
+        condState.lakeData = payload.lake;
+        condState.lakeFromCache = !!(payload.lake.__fromCache || payload.fromCache);
+        condState.lakeCheckedAt = Date.now();
+      }
+      if (payload.river && curWt === "river") {
+        condState.riverData = payload.river;
+        condState.riverFromCache = !!(payload.river.__fromCache || payload.fromCache);
+        condState.riverCheckedAt = Date.now();
+      }
+      if (payload.tide && curWt === "salt") condState.customTide = payload.tide;
+      if (payload.current && curWt === "salt") condState.customCurrent = payload.current;
+      if (payload.windObs) condState.customWindObs = payload.windObs;
+      condARender();
+      return true;
+    },
+
+    open: function (anchorCtx) {
+      if (!isReconA()) return false;
+      if (!condState.mounted) condMount();
+      if (anchorCtx && typeof anchorCtx === "object") {
+        if (condIsPrivateCtx(anchorCtx)) {
+          condA.setAnchor(anchorCtx);
+        } else {
+          var nextWt = condNormalizeWaterType(anchorCtx);
+          var rawNextId = anchorCtx.kind === "center" ? "map-center" : String(anchorCtx.id || anchorCtx.name || "spot");
+          var nextId = (anchorCtx.kind !== "center" && (nextWt === "lake" || nextWt === "river")) ? condStripWaterPrefix(rawNextId) : rawNextId;
+          var hasPayload = !!(anchorCtx.weather || anchorCtx.lakeProfile || anchorCtx.lake || anchorCtx.river || anchorCtx.tide || anchorCtx.current || anchorCtx.windObs);
+          if (hasPayload || nextId !== condState.anchor.id || nextWt !== condState.anchor.waterType) {
+            condA.setAnchor(anchorCtx);
+          }
+        }
+      }
+      condState.open = true;
+      condARender();
+      if (condState.headingEl && typeof condState.headingEl.focus === "function") {
+        try { condState.headingEl.focus(); } catch (e) { /* ignore */ }
+      }
+      return true;
+    },
+
+    close: function () {
+      if (!isReconA() && !condState.open) return false;
+      condState.open = false;
+      if (condState.panelEl) condState.panelEl.hidden = true;
+      if (condState.pillEl && condState.pillEl.setAttribute) {
+        condState.pillEl.setAttribute("aria-expanded", "false");
+      }
+      return true;
+    },
+
+    useMapCenter: function (centerOverride) {
+      if (!isReconA()) return null;
+      var ptCenter = centerOverride && Number.isFinite(+centerOverride.lat) && Number.isFinite(+centerOverride.lon)
+        ? { lat: +centerOverride.lat, lon: +centerOverride.lon }
+        : condSafeCenterPoint();
+      return condA.setAnchor({
+        kind: "center",
+        id: "map-center",
+        name: "Map center",
+        waterType: condNormalizeWaterType({ kind: "center" }),
+        lat: ptCenter.lat,
+        lon: ptCenter.lon
+      });
+    }
+  };
+
+  var condAOverride;
+  if (typeof window !== "undefined") {
+    try {
+      Object.defineProperty(window, "SalishConditionsA", {
+        configurable: true,
+        enumerable: true,
+        get: function () {
+          if (condAOverride !== undefined) return condAOverride;
+          return isReconA() ? condA : undefined;
+        },
+        set: function (v) { condAOverride = v; }
+      });
+    } catch (e) {
+      if (isReconA()) window.SalishConditionsA = condA;
+    }
+  }
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = {
+      SalishWeather: window.SalishWeather,
+      SalishConditionsA: condA,
+      isReconA: isReconA
+    };
+  }
 })();

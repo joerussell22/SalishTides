@@ -16,6 +16,9 @@
   var UNAVAILABLE_COPY = "Emergency status unavailable \u2014 check WDFW Emergency Rules \u2197 now";
   var ACTIVE_COPY = "Emergency rule active \u2014 check WDFW \u2197";
   var SCHEDULED_COPY = "Scheduled rule change";
+  var COVERAGE_COPY = "Some WDFW notices have unresolved locations or dates. Verify the rules for this water.";
+  var DATE_UNVERIFIED_COPY = "Trip date is invalid or unverified \u2014 rules could not be checked for that day.";
+  var MONTHS_SHORT = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
   var MA_ORDER = ["1", "2", "2-1", "2-2", "3", "4", "5", "6", "7", "8-1", "8-2", "9", "10", "11", "12", "13"];
   var MA_INDEX = Object.create(null);
@@ -40,6 +43,7 @@
   var cachedFeed = null;
   var cachedFeedAt = 0;
   var inflightFeed = null;
+  var inflightIsReconnect = false;
   var inflightAbort = null;
   var feedGen = 0;
   var FEED_TTL_MS = 5 * 60 * 1000;
@@ -60,11 +64,152 @@
   function safeWdfwUrl(u) {
     try {
       var parsed = new URL(String(u || ""));
-      if (parsed.protocol === "https:" && parsed.hostname === "wdfw.wa.gov" && parsed.pathname !== "/") {
+      if (parsed.protocol === "https:" && parsed.pathname !== "/" &&
+          (parsed.hostname === "wdfw.wa.gov" ||
+           (parsed.hostname === "lawfilesext.leg.wa.gov" && parsed.pathname.indexOf("/law/wsr/") === 0))) {
         return parsed.href;
       }
     } catch (e) { /* ignore */ }
     return SOURCE_URL;
+  }
+
+  function isDateUnverifiedReason(reason) {
+    return reason === "invalid_date" || reason === "missing_date";
+  }
+
+  function parseDateSearch(search) {
+    if (!search || typeof search !== "string") return { state: "absent", reason: null, date: null };
+    try {
+      if (root && root.SalishMapIntent && typeof root.SalishMapIntent.parseDateQuery === "function") {
+        var parsed = root.SalishMapIntent.parseDateQuery(search);
+        if (parsed && (parsed.state === "absent" || parsed.state === "valid" || parsed.state === "unverified")) {
+          return {
+            state: parsed.state,
+            reason: parsed.state === "unverified" ? (parsed.reason || "invalid_date") : null,
+            date: parsed.state === "valid" && isValidDateString(parsed.date) ? parsed.date : null
+          };
+        }
+      }
+    } catch (e) { /* fall through to local parser */ }
+    var q = new URLSearchParams(search);
+    var allDates = q.getAll("date");
+    var allStatuses = q.getAll("date_status");
+    var hasUnverifiedStatus = allStatuses.some(function (v) { return typeof v === "string" && v.trim().toLowerCase() === "unverified"; });
+    if (allDates.length === 0) {
+      return hasUnverifiedStatus
+        ? { state: "unverified", reason: "invalid_date", date: null }
+        : { state: "absent", reason: null, date: null };
+    }
+    if (hasUnverifiedStatus || allDates.length !== 1) {
+      return { state: "unverified", reason: "invalid_date", date: null };
+    }
+    var raw = allDates[0];
+    if (raw === "" || !String(raw).trim()) {
+      return { state: "unverified", reason: "missing_date", date: null };
+    }
+    if (!isValidDateString(raw)) {
+      return { state: "unverified", reason: "invalid_date", date: null };
+    }
+    var allMonths = q.getAll("month");
+    if (allMonths.length > 1) {
+      return { state: "unverified", reason: "invalid_date", date: null };
+    }
+    if (allMonths.length === 1 && allMonths[0] !== "") {
+      var expectedMonth = MONTHS_SHORT[Number(raw.slice(5, 7)) - 1];
+      if (String(allMonths[0] || "").trim().toLowerCase() !== expectedMonth) {
+        return { state: "unverified", reason: "invalid_date", date: null };
+      }
+    }
+    return { state: "valid", reason: null, date: raw };
+  }
+
+  function resolveTripDate(spec, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var s = spec && typeof spec === "object" ? spec : null;
+    if (Object.prototype.hasOwnProperty.call(o, "targetDate") || Object.prototype.hasOwnProperty.call(o, "tripDate")) {
+      var rawOpt = Object.prototype.hasOwnProperty.call(o, "targetDate") ? o.targetDate : o.tripDate;
+      if (rawOpt == null || rawOpt === "") return { ok: false, reason: "missing_date", date: null, source: "explicit" };
+      var strOpt = String(rawOpt);
+      if (!strOpt.trim()) return { ok: false, reason: "missing_date", date: null, source: "explicit" };
+      return isValidDateString(strOpt)
+        ? { ok: true, reason: null, date: strOpt, source: "explicit" }
+        : { ok: false, reason: "invalid_date", date: null, source: "explicit" };
+    }
+    if (s && (Object.prototype.hasOwnProperty.call(s, "targetDate") || Object.prototype.hasOwnProperty.call(s, "tripDate"))) {
+      var rawSpec = Object.prototype.hasOwnProperty.call(s, "targetDate") ? s.targetDate : s.tripDate;
+      if (rawSpec == null || rawSpec === "") return { ok: false, reason: "missing_date", date: null, source: "spec" };
+      var strSpec = String(rawSpec);
+      if (!strSpec.trim()) return { ok: false, reason: "missing_date", date: null, source: "spec" };
+      return isValidDateString(strSpec)
+        ? { ok: true, reason: null, date: strSpec, source: "spec" }
+        : { ok: false, reason: "invalid_date", date: null, source: "spec" };
+    }
+    if (o.requireTargetDate === true) {
+      return { ok: false, reason: "missing_date", date: null, source: "required" };
+    }
+    if (o.useContext === true) {
+      try {
+        var search = root && root.location && typeof root.location.search === "string" ? root.location.search : "";
+        if (search) {
+          var urlParsed = parseDateSearch(search);
+          if (urlParsed.state === "unverified") {
+            return { ok: false, reason: urlParsed.reason || "invalid_date", date: null, source: "url" };
+          }
+          if (urlParsed.state === "valid" && urlParsed.date) {
+            return { ok: true, reason: null, date: urlParsed.date, source: "url" };
+          }
+        }
+      } catch (e) { /* ignore */ }
+      var navPlan = null;
+      var intentPlan = null;
+      try {
+        if (root && root.SalishPlan && typeof root.SalishPlan.get === "function") navPlan = root.SalishPlan.get();
+      } catch (e) { navPlan = null; }
+      try {
+        if (root && root.SalishIntent && typeof root.SalishIntent.read === "function") {
+          var intentRead = root.SalishIntent.read();
+          intentPlan = intentRead && intentRead.plan ? intentRead.plan : null;
+        }
+      } catch (e) { intentPlan = null; }
+      if ((navPlan && navPlan.dateStatus === "unverified") || (intentPlan && intentPlan.dateStatus === "unverified")) {
+        return { ok: false, reason: "invalid_date", date: null, source: "plan" };
+      }
+      var rawPlanDate = (navPlan && navPlan.date != null && navPlan.date !== "")
+        ? navPlan.date
+        : (intentPlan && intentPlan.date != null && intentPlan.date !== "" ? intentPlan.date : null);
+      if (rawPlanDate != null) {
+        var strPlan = String(rawPlanDate);
+        if (!strPlan.trim()) return { ok: false, reason: "missing_date", date: null, source: "plan" };
+        return isValidDateString(strPlan)
+          ? { ok: true, reason: null, date: strPlan, source: "plan" }
+          : { ok: false, reason: "invalid_date", date: null, source: "plan" };
+      }
+      var planMonth = (navPlan && navPlan.month) || (intentPlan && intentPlan.month) || null;
+      if (planMonth) {
+        var isHomePage = false;
+        try { isHomePage = !!(root && root.document && root.document.getElementById && root.document.getElementById("planArea")); } catch (e) {}
+        var clockLive = !root || !root.SalishTime || typeof root.SalishTime.live !== "function" || root.SalishTime.live();
+        if (!isHomePage && o.viewMs == null && clockLive) {
+          return { ok: false, reason: "missing_date", date: null, source: "month_only" };
+        }
+      }
+      if (o.viewMs != null) {
+        var viewDay = ptDate(o.viewMs);
+        return viewDay
+          ? { ok: true, reason: null, date: viewDay, source: "view" }
+          : { ok: false, reason: "invalid_date", date: null, source: "view" };
+      }
+      if (root && root.SalishTime && typeof root.SalishTime.now === "function") {
+        var clockDay = ptDate(root.SalishTime.now());
+        if (clockDay) return { ok: true, reason: null, date: clockDay, source: "clock" };
+        return { ok: false, reason: "invalid_date", date: null, source: "clock" };
+      }
+    }
+    var fallbackNow = o.freshnessNow != null ? Number(o.freshnessNow) : (o.now != null ? Number(o.now) : Date.now());
+    var fallbackDay = ptDate(fallbackNow);
+    return fallbackDay
+      ? { ok: true, reason: null, date: fallbackDay, source: "now" }
+      : { ok: false, reason: "invalid_date", date: null, source: "now" };
   }
 
   function ptDate(nowMs) {
@@ -74,7 +219,7 @@
   }
 
   function isValidDateString(str) {
-    if (typeof str !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
+    if (typeof str !== "string" || !/^20\d\d-\d\d-\d\d$/.test(str)) return false;
     var parts = str.split("-").map(Number);
     var d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
     return Number.isFinite(+d) && d.toISOString().slice(0, 10) === str;
@@ -242,13 +387,20 @@
       }
     }
 
-    var rawSubAreas = asList(src.sub_area_ids).concat(asList(src.sub_area_id));
+    var rawSubAreas = asList(src.sub_area_ids).concat(asList(src.sub_area_id), src === input ? [] : asList(input.sub_area_id), asList(input.subArea));
     for (var si = 0; si < rawSubAreas.length; si++) {
       var sub = String(rawSubAreas[si] || "").trim().toLowerCase();
       if (/^ma:(?:(?:2|8)-[12]|1[0-3]|[1-9])\/[a-z0-9-]+$/.test(sub)) {
         subAreaIds.push(sub);
         unitIds.push(sub);
       }
+    }
+
+    var partialAreas = [];
+    var rawPartial = asList(src.partial_areas).concat(src === input ? [] : asList(input.partial_areas));
+    for (var pai = 0; pai < rawPartial.length; pai++) {
+      var pa = normalizeMaCode(rawPartial[pai]);
+      if (pa) partialAreas.push("ma:" + pa);
     }
 
     var rawMas = asList(src.marine_area_codes).concat(
@@ -310,6 +462,12 @@
       } else if (/^(?:pier|mpa|group):[a-z0-9-]+$/.test(rawU)) {
         placeUnitIds.push(rawU);
         unitIds.push(rawU);
+      } else if (/^pier:/.test(rawU)) {
+        var pierSlug = rawU.slice(5).replace(/\bfishing\b/g, " ").replace(/\bpier\b/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        if (pierSlug) {
+          placeUnitIds.push("pier:" + pierSlug);
+          unitIds.push("pier:" + pierSlug);
+        }
       }
     }
 
@@ -333,17 +491,28 @@
     for (var rp = 0; rp < reachIds.length; rp++) {
       reachParents[reachIds[rp].split("/")[0]] = 1;
     }
+    // If explicit sub_area_ids exist for a marine area, strip bare parent ma:<code>
+    // so sub-area notices/targets never blur into sibling sub-areas or whole MA.
+    var subParents = Object.create(null);
+    for (var sp = 0; sp < subAreaIds.length; sp++) {
+      subParents[subAreaIds[sp].split("/")[0]] = 1;
+    }
     var filteredUnitIds = [];
     for (var fu = 0; fu < unitIds.length; fu++) {
-      if (!reachParents[unitIds[fu]]) filteredUnitIds.push(unitIds[fu]);
+      if (!reachParents[unitIds[fu]] && !subParents[unitIds[fu]]) filteredUnitIds.push(unitIds[fu]);
+    }
+    var filteredMaCodes = [];
+    for (var fm = 0; fm < maCodes.length; fm++) {
+      if (!subParents["ma:" + maCodes[fm]]) filteredMaCodes.push(maCodes[fm]);
     }
 
     var outUnits = uniqueSorted(filteredUnitIds);
     var outWaters = uniqueSorted(waterIds);
     var outReaches = uniqueSorted(reachIds);
     var outSubAreas = uniqueSorted(subAreaIds);
+    var outPartial = uniqueSorted(partialAreas);
     var outPlaces = uniqueSorted(placeUnitIds);
-    var outMas = uniqueSorted(maCodes);
+    var outMas = uniqueSorted(filteredMaCodes);
     var outWsrs = uniqueSorted(wsrNumbers);
 
     return {
@@ -351,9 +520,12 @@
       water_ids: outWaters,
       reach_ids: outReaches,
       sub_area_ids: outSubAreas,
+      partial_areas: outPartial,
       place_unit_ids: outPlaces,
       marine_area_codes: outMas,
       wsr_numbers: outWsrs,
+      location_missing: !!(src.location_missing || input.location_missing),
+      location_source: src.location_source || input.location_source || null,
       unresolved: unresolved,
       mapped: !unresolved && (outUnits.length > 0 || outReaches.length > 0 || outSubAreas.length > 0 || outPlaces.length > 0 || outMas.length > 0)
     };
@@ -364,6 +536,7 @@
     if (notice.unmapped === true || notice.unresolved === true) return false;
     if (notice.scope && typeof notice.scope === "object") {
       if (notice.scope.unmapped === true || notice.scope.unresolved === true ||
+          notice.scope.location_missing === true ||
           notice.scope.scope_level === "unmapped" || notice.scope.scope_level === "unverified") {
         return false;
       }
@@ -374,6 +547,15 @@
       return notice.flags.units.length > 0;
     }
     return false;
+  }
+
+  function isLegacyProseFeed(feed) {
+    if (!feed || typeof feed !== "object" || typeof feed.generated_utc !== "string") return false;
+    if (Number(feed.schema_version) >= 2) return false;
+    if (!Array.isArray(feed.notices) || !feed.notices.length) return false;
+    return feed.notices.some(function (n) {
+      return n && n.scope && n.scope.location_source !== "explicit_field";
+    });
   }
 
   function isFeedFresh(feed, nowMs) {
@@ -394,7 +576,7 @@
 
   function classifyNoticeDate(notice, targetDatePT) {
     if (!isValidDateString(targetDatePT)) return "unverified";
-    if (!notice || notice.date_status === "unverified") return "unverified";
+    if (!notice || notice.date_status === "unverified" || notice.date_unresolved === true) return "unverified";
     var start = notice.effective_start != null ? notice.effective_start : notice.effective_date;
     var end = notice.effective_end != null ? notice.effective_end : notice.expires_on;
 
@@ -455,8 +637,8 @@
       return false;
     }
 
-    // 5. Target with marine sub_area_ids (e.g. ma:8-2/tulalip-terminal):
-    //    matches exact sub_area_id OR whole parent marine_area_code (ma:8-2).
+    // 5. Target with marine sub_area_ids (e.g. ma:8-2/tulalip-terminal, ma:4/east-of-bonilla-tatoosh):
+    //    matches exact sub_area_id OR whole parent marine_area_code (ma:4).
     if (ts.sub_area_ids.length > 0) {
       for (var tsa = 0; tsa < ts.sub_area_ids.length; tsa++) {
         if (ns.sub_area_ids.indexOf(ts.sub_area_ids[tsa]) >= 0) return true;
@@ -494,10 +676,198 @@
         if (targetScope.water_ids.indexOf(parentWater) >= 0) return true;
       }
     }
+    // Generic marine area target (unknown side of partial boundary, e.g. ma:4 or ma:12)
+    // when notice targets a sub-area of that MA or marks that MA in partial_areas -> unresolved!
+    if (targetScope.marine_area_codes.length > 0 && targetScope.sub_area_ids.length === 0) {
+      for (var si = 0; si < ns.sub_area_ids.length; si++) {
+        var parentMa = ns.sub_area_ids[si].slice(3).split("/")[0];
+        if (targetScope.marine_area_codes.indexOf(parentMa) >= 0) return true;
+      }
+      for (var pi = 0; pi < ns.partial_areas.length; pi++) {
+        var pCode = ns.partial_areas[pi].slice(3);
+        if (targetScope.marine_area_codes.indexOf(pCode) >= 0) return true;
+      }
+    }
+    // Specific marine sub-area target when feed has an unmapped partial boundary in the same MA
+    if (targetScope.sub_area_ids.length > 0 && ns.partial_areas.length > 0) {
+      for (var tsi = 0; tsi < targetScope.sub_area_ids.length; tsi++) {
+        var tParent = targetScope.sub_area_ids[tsi].split("/")[0];
+        if (ns.partial_areas.indexOf(tParent) >= 0) return true;
+      }
+    }
     return false;
   }
 
-  function unverifiedResult(reason, targetDatePT, feed) {
+  function ruleMatchesSpecies(ruleSpecies, filterSpecies) {
+    if (!filterSpecies) return true;
+    var r = String(ruleSpecies || "").toLowerCase();
+    var f = String(filterSpecies || "").toLowerCase();
+    if (!r || r === f) return true;
+    if (f === "crab" && /crab|dungeness/.test(r)) return true;
+    if (f === "dungeness" && (r === "dungeness" || r === "crab")) return true;
+    if (f === "salmon" && /chinook|coho|chum|sockeye|pink|salmon/.test(r)) return true;
+    return false;
+  }
+
+  function collectExplicitClosures(targetScope, targetDatePT, opts, target) {
+    var out = [];
+    if (!isValidDateString(targetDatePT) || !targetScope || !targetScope.mapped) return out;
+    var wd = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][new Date(targetDatePT + "T12:00:00Z").getUTCDay()];
+    var wantSpecies = (opts && opts.species) || (target && target.species) || null;
+    var rawList = [];
+    if (opts && Array.isArray(opts.explicitClosures)) rawList = rawList.concat(opts.explicitClosures);
+    if (opts && Array.isArray(opts.baselineRules)) rawList = rawList.concat(opts.baselineRules);
+    for (var i = 0; i < rawList.length; i++) {
+      var r = rawList[i];
+      if (!r || (r.status !== "closed" && r.status !== "restricted")) continue;
+      if (r.start && targetDatePT < r.start) continue;
+      if (r.end && targetDatePT > r.end) continue;
+      if (Array.isArray(r.weekdays) && r.weekdays.length && r.weekdays.indexOf(wd) < 0) continue;
+      if (!ruleMatchesSpecies(r.species, wantSpecies)) continue;
+      var ru = String(r.unit || "").trim().toLowerCase();
+      if (!ru) continue;
+      var hit = false;
+      if (targetScope.sub_area_ids.length > 0) {
+        if (targetScope.sub_area_ids.indexOf(ru) >= 0) hit = true;
+        else {
+          for (var s = 0; s < targetScope.sub_area_ids.length; s++) {
+            if (targetScope.sub_area_ids[s].split("/")[0] === ru) { hit = true; break; }
+          }
+        }
+      } else if (targetScope.reach_ids.length > 0) {
+        if (targetScope.reach_ids.indexOf(ru) >= 0) hit = true;
+        else {
+          for (var k = 0; k < targetScope.reach_ids.length; k++) {
+            if (targetScope.reach_ids[k].split("/")[0] === ru) { hit = true; break; }
+          }
+        }
+      } else if (targetScope.unit_ids.indexOf(ru) >= 0) {
+        hit = true;
+      }
+      if (!hit) continue;
+      out.push({
+        id: r.id || null,
+        unit: ru,
+        species: r.species || null,
+        status: r.status,
+        start: r.start || null,
+        end: r.end || null,
+        checked_on: r.checked_on || null,
+        source_url: safeWdfwUrl(r.source_url),
+        rule_text: r.rule_text || ""
+      });
+    }
+    return out;
+  }
+
+  function noticeOrderId(notice) {
+    if (!notice || typeof notice !== "object") return null;
+    if (typeof notice.order_id === "string" && /^\d{2}-\d{2,4}$/.test(notice.order_id.trim())) {
+      return notice.order_id.trim().toLowerCase();
+    }
+    var m = /^(\d{2}-\d{2,4})(?=-|$)/.exec(String(notice.guid || "").trim());
+    return m ? m[1].toLowerCase() : null;
+  }
+
+  function validateWsrRecords(wsrRecords) {
+    var valid = [];
+    var conflict = false;
+    if (!Array.isArray(wsrRecords) || !wsrRecords.length) return { records: valid, conflict: false };
+    var seenRepeals = Object.create(null);
+    for (var i = 0; i < wsrRecords.length; i++) {
+      var rec = wsrRecords[i];
+      if (!rec || typeof rec !== "object") { conflict = true; continue; }
+      var wsrNum = typeof rec.wsr_number === "string" && /^\d{2}-\d{2}-\d{3}$/.test(rec.wsr_number.trim()) ? rec.wsr_number.trim() : null;
+      var ordId = typeof rec.order_id === "string" && /^\d{2}-\d{2,4}$/.test(rec.order_id.trim()) ? rec.order_id.trim().toLowerCase() : null;
+      var effDate = isValidDateString(rec.effective_date) ? rec.effective_date : null;
+      var safeSrc = safeWdfwUrl(rec.source_url);
+      if (!wsrNum || !ordId || !effDate || safeSrc === SOURCE_URL) {
+        conflict = true;
+        continue;
+      }
+      var reps = Array.isArray(rec.repealers) ? rec.repealers : [];
+      var cleanReps = [];
+      for (var ri = 0; ri < reps.length; ri++) {
+        var rep = reps[ri];
+        if (!rep || typeof rep !== "object") { conflict = true; continue; }
+        var rOrd = typeof rep.order_id === "string" && /^\d{2}-\d{2,4}$/.test(rep.order_id.trim()) ? rep.order_id.trim().toLowerCase() : null;
+        var rWac = typeof rep.wac === "string" && /^wac\s+\d{3}-\d{3}-\d{5}[a-z0-9]*$/i.test(rep.wac.trim()) ? rep.wac.trim().toLowerCase() : null;
+        var rEff = isValidDateString(rep.effective_date) ? rep.effective_date : null;
+        if ((!rOrd && !rWac) || !rEff) { conflict = true; continue; }
+        if (rOrd) {
+          if (seenRepeals["ord:" + rOrd] && seenRepeals["ord:" + rOrd] !== rEff) conflict = true;
+          seenRepeals["ord:" + rOrd] = rEff;
+        }
+        if (rWac) {
+          if (seenRepeals["wac:" + rWac] && seenRepeals["wac:" + rWac] !== rEff) conflict = true;
+          seenRepeals["wac:" + rWac] = rEff;
+        }
+        cleanReps.push({ order_id: rOrd, wac: rWac, effective_date: rEff });
+      }
+      valid.push({
+        wsr_number: wsrNum,
+        order_id: ordId,
+        effective_date: effDate,
+        adopts_wac: typeof rec.adopts_wac === "string" ? rec.adopts_wac.trim() : null,
+        source_url: safeSrc,
+        repealers: cleanReps,
+        clauses: Array.isArray(rec.clauses) ? rec.clauses : []
+      });
+    }
+    return { records: valid, conflict: conflict };
+  }
+
+  function buildSupersededSet(notices, targetDatePT, wsrRecords) {
+    var set = Object.create(null);
+    if (!isValidDateString(targetDatePT)) return set;
+    if (Array.isArray(notices)) {
+      for (var i = 0; i < notices.length; i++) {
+        var n = notices[i];
+        if (!n || typeof n !== "object") continue;
+        var refs = asList(n.supersedes).concat(asList(n.repeals));
+        if (!refs.length) continue;
+        var dClass = classifyNoticeDate(n, targetDatePT);
+        if (dClass !== "active" && dClass !== "expired") continue;
+        for (var j = 0; j < refs.length; j++) {
+          var id = String(refs[j] || "").trim().toLowerCase();
+          if (id) set[id] = 1;
+        }
+      }
+    }
+    if (Array.isArray(wsrRecords)) {
+      for (var wi = 0; wi < wsrRecords.length; wi++) {
+        var rec = wsrRecords[wi];
+        if (!rec || !Array.isArray(rec.repealers)) continue;
+        for (var rj = 0; rj < rec.repealers.length; rj++) {
+          var rep = rec.repealers[rj];
+          if (!rep || !isValidDateString(rep.effective_date) || targetDatePT < rep.effective_date) continue;
+          if (rep.order_id) set[rep.order_id] = 1;
+          if (rep.wac) set[rep.wac] = 1;
+        }
+      }
+    }
+    return set;
+  }
+
+  function isNoticeSuperseded(notice, supersededSet) {
+    if (!notice || !supersededSet) return false;
+    var guid = String(notice.guid || "").trim().toLowerCase();
+    if (guid && supersededSet[guid]) return true;
+    var ord = noticeOrderId(notice);
+    if (ord && supersededSet[ord]) return true;
+    if (typeof notice.wac === "string" && supersededSet[notice.wac.trim().toLowerCase()]) return true;
+    var wsrs = notice.scope && Array.isArray(notice.scope.wsr_numbers) ? notice.scope.wsr_numbers : [];
+    for (var i = 0; i < wsrs.length; i++) {
+      if (supersededSet[String(wsrs[i]).toLowerCase()]) return true;
+    }
+    return false;
+  }
+
+  function suppressesOpenText(text) {
+    return /\b(?:open|clear|no\s+restrictions?)\b/i.test(String(text || ""));
+  }
+
+  function unverifiedResult(reason, targetDatePT, feed, explicitClosures) {
     return {
       status: "unverified",
       verified: false,
@@ -511,61 +881,110 @@
       source_url: SOURCE_URL,
       active: [],
       scheduled: [],
+      unresolved: [],
+      explicitClosures: explicitClosures || [],
+      ambiguousBoundary: false,
+      supersededCount: 0,
+      unmappedCount: 0,
+      coverageWarning: "",
       expiredCount: 0
     };
   }
 
   function evaluate(target, feed, opts) {
-    // True wall-clock now is used for <24h feed freshness; scrubber/targetDate applies to target date ONLY.
+    // True wall-clock now is used for <24h feed freshness; selected Pacific trip day applies to rule date ONLY.
     var freshnessNowMs = opts && opts.freshnessNow != null
       ? Number(opts.freshnessNow)
       : (opts && opts.now != null ? Number(opts.now) : Date.now());
-    var targetDatePT = (opts && opts.targetDate) ? String(opts.targetDate) : ptDate(freshnessNowMs);
-    if (!isValidDateString(targetDatePT)) {
-      return unverifiedResult("invalid_date", null, feed);
+    var dateInfo = resolveTripDate(target, opts);
+    if (!dateInfo.ok) {
+      return unverifiedResult(dateInfo.reason || "invalid_date", null, feed, []);
     }
+    var targetDatePT = dateInfo.date;
 
     var targetScope = normalizeScope(target);
+    var explicitClosures = collectExplicitClosures(targetScope, targetDatePT, opts, target);
     if (!targetScope.mapped) {
-      return unverifiedResult("unmapped_target", targetDatePT, feed);
+      return unverifiedResult("unmapped_target", targetDatePT, feed, explicitClosures);
     }
 
     if (!feed || typeof feed !== "object") {
-      return unverifiedResult("missing_feed", targetDatePT, null);
+      return unverifiedResult("missing_feed", targetDatePT, null, explicitClosures);
     }
     if (feed.status === "unmapped" || feed.mapped === false) {
-      return unverifiedResult("unmapped_feed", targetDatePT, feed);
+      return unverifiedResult("unmapped_feed", targetDatePT, feed, explicitClosures);
     }
     if (!isFeedFresh(feed, freshnessNowMs)) {
       var reason = feed.status === "stale" || (feed.fetched_ok_at && !isFreshTimestamp(feed.fetched_ok_at, freshnessNowMs))
         ? "stale_feed"
         : "invalid_feed";
-      return unverifiedResult(reason, targetDatePT, feed);
+      return unverifiedResult(reason, targetDatePT, feed, explicitClosures);
     }
 
+    // Pre-R2 prose-scraped snapshots lack explicit Location:/Locations: provenance -> fail closed!
+    if (isLegacyProseFeed(feed)) {
+      var legacyRes = unverifiedResult("legacy_prose_scope", targetDatePT, feed, explicitClosures);
+      legacyRes.unmappedCount = feed.notices.length;
+      legacyRes.coverageWarning = COVERAGE_COPY;
+      return legacyRes;
+    }
+
+    var rawWsr = (opts && Object.prototype.hasOwnProperty.call(opts, "wsrRecords"))
+      ? opts.wsrRecords
+      : (Array.isArray(feed.wsr_records) ? feed.wsr_records : []);
+    var wsrCheck = validateWsrRecords(rawWsr);
+    var wsrRecords = wsrCheck.conflict ? [] : wsrCheck.records;
+    var supersededSet = buildSupersededSet(feed.notices, targetDatePT, wsrRecords);
     var active = [];
     var scheduled = [];
-    var expiredCount = 0;
+    var unresolved = [], unmappedCount = 0, ambiguousCount = 0;
+    var expiredCount = 0, supersededCount = 0;
+    var ambiguousBoundary = false;
+    var isPierWithoutMa = targetScope.place_unit_ids.some(function (u) { return u.indexOf("pier:") === 0; }) &&
+      targetScope.marine_area_codes.length === 0 &&
+      targetScope.sub_area_ids.length === 0 &&
+      targetScope.water_ids.length === 0;
+    var unmappedParentPier = false;
 
     for (var i = 0; i < feed.notices.length; i++) {
       var notice = feed.notices[i];
+      if (isNoticeSuperseded(notice, supersededSet)) {
+        supersededCount++;
+        continue;
+      }
       if (!isNoticeMapped(notice)) {
-        return unverifiedResult("unmapped_feed", targetDatePT, feed);
+        if (hasAmbiguousParentScope(notice, targetScope)) {
+          var unmAmbClass = classifyNoticeDate(notice, targetDatePT);
+          if (unmAmbClass !== "expired") {
+            ambiguousCount++;
+            ambiguousBoundary = true;
+          }
+        }
+        unmappedCount++;
+        continue;
       }
       if (hasAmbiguousParentScope(notice, targetScope)) {
         var ambClass = classifyNoticeDate(notice, targetDatePT);
         if (ambClass !== "expired") {
-          return unverifiedResult("ambiguous_reach", targetDatePT, feed);
+          ambiguousCount++;
+          ambiguousBoundary = true;
+          continue;
         }
         expiredCount++;
         continue;
       }
-      if (!noticeMatchesTarget(notice, targetScope)) continue;
+      if (!noticeMatchesTarget(notice, targetScope)) {
+        if (isPierWithoutMa) {
+          var pierNs = normalizeScope(notice);
+          if ((pierNs.marine_area_codes.length > 0 || pierNs.sub_area_ids.length > 0 || pierNs.partial_areas.length > 0) &&
+              classifyNoticeDate(notice, targetDatePT) !== "expired") {
+            unmappedParentPier = true;
+          }
+        }
+        continue;
+      }
 
       var dateClass = classifyNoticeDate(notice, targetDatePT);
-      if (dateClass === "unverified") {
-        return unverifiedResult("invalid_notice_date", targetDatePT, feed);
-      }
       if (dateClass === "expired") {
         expiredCount++;
         continue;
@@ -573,68 +992,148 @@
 
       var entry = {
         guid: notice.guid,
+        order_id: noticeOrderId(notice),
         title: notice.title,
         link: safeWdfwUrl(notice.link),
         pub_date: notice.pub_date || null,
         effective_start: notice.effective_start || notice.effective_date || null,
         effective_end: notice.effective_end || notice.expires_on || null,
+        action: notice.action || "unknown",
+        species: notice.flags && Array.isArray(notice.flags.species) ? notice.flags.species.slice() : [],
         scope: normalizeScope(notice),
         status: dateClass,
         badge: dateClass === "scheduled" ? SCHEDULED_COPY : "Emergency rule"
       };
-      if (dateClass === "scheduled") scheduled.push(entry);
+      if (dateClass === "unverified" || notice.species_unresolved === true) {
+        entry.status = "unverified";
+        entry.badge = notice.species_unresolved === true ? "Species unverified" : "Dates unverified";
+        unresolved.push(entry);
+      } else if (dateClass === "scheduled") scheduled.push(entry);
       else active.push(entry);
     }
 
-    if (active.length > 0) {
-      return {
-        status: "active_rule",
-        verified: true,
-        suppressOpen: true,
-        reason: "active_emergency_rule",
-        label: ACTIVE_COPY,
-        badge: "Emergency rule",
-        targetDatePT: targetDatePT,
-        fetched_ok_at: feed.fetched_ok_at,
-        snapshot_hash: feed.snapshot_hash,
-        source_url: active[0].link || SOURCE_URL,
-        active: active,
-        scheduled: scheduled,
-        expiredCount: expiredCount
-      };
+    // Separately evaluate successor clauses from saved, cited WSR orders (without mutating RSS Locations).
+    var activeOrderIds = Object.create(null);
+    for (var ao = 0; ao < active.length; ao++) {
+      if (active[ao].order_id) activeOrderIds[active[ao].order_id] = 1;
+    }
+    var wantSpecies = (opts && opts.species) || (target && target.species) || null;
+    for (var wi = 0; wi < wsrRecords.length; wi++) {
+      var rec = wsrRecords[wi];
+      if (targetDatePT < rec.effective_date) continue;
+      for (var ci = 0; ci < rec.clauses.length; ci++) {
+        var cl = rec.clauses[ci];
+        if (!cl || typeof cl !== "object") continue;
+        if (hasAmbiguousParentScope(cl, targetScope)) {
+          var clAmbClass = classifyNoticeDate(cl, targetDatePT);
+          if (clAmbClass !== "expired") {
+            ambiguousCount++;
+            ambiguousBoundary = true;
+          } else {
+            expiredCount++;
+          }
+          continue;
+        }
+        if (!noticeMatchesTarget(cl, targetScope)) {
+          if (isPierWithoutMa) {
+            var clNs = normalizeScope(cl);
+            if ((clNs.marine_area_codes.length > 0 || clNs.sub_area_ids.length > 0 || clNs.partial_areas.length > 0) &&
+                classifyNoticeDate(cl, targetDatePT) !== "expired") {
+              unmappedParentPier = true;
+            }
+          }
+          continue;
+        }
+        var clClass = classifyNoticeDate(cl, targetDatePT);
+        if (clClass === "expired") {
+          expiredCount++;
+          continue;
+        }
+        if (clClass === "scheduled") continue;
+        if (clClass === "unverified") {
+          unresolved.push({
+            guid: cl.id || ("wsr-" + rec.wsr_number),
+            order_id: rec.order_id,
+            wsr_number: rec.wsr_number,
+            wac: rec.adopts_wac,
+            source: "wsr_clause",
+            title: cl.title || ("WSR " + rec.wsr_number),
+            link: rec.source_url,
+            effective_start: cl.effective_start || null,
+            effective_end: cl.effective_end || null,
+            action: cl.action || "unknown",
+            species: Array.isArray(cl.species) ? cl.species.slice() : [],
+            scope: normalizeScope(cl),
+            status: "unverified",
+            badge: "Dates unverified"
+          });
+          continue;
+        }
+        var clSpecies = Array.isArray(cl.species) ? cl.species : [];
+        if (wantSpecies && clSpecies.length && !clSpecies.some(function (sp) { return ruleMatchesSpecies(sp, wantSpecies); })) {
+          continue;
+        }
+        if (cl.action === "closure") {
+          var clId = cl.id || ("wsr-" + rec.wsr_number + "-closure");
+          if (!explicitClosures.some(function (c) { return c.id === clId; })) {
+            explicitClosures.push({
+              id: clId,
+              unit: targetScope.sub_area_ids[0] || targetScope.unit_ids[0] || "",
+              species: clSpecies[0] || null,
+              status: "closed",
+              start: cl.effective_start || null,
+              end: cl.effective_end || null,
+              checked_on: rec.effective_date,
+              source_url: rec.source_url,
+              rule_text: cl.rule_text || cl.title || ("Closed under WSR " + rec.wsr_number)
+            });
+          }
+        } else if (!activeOrderIds[rec.order_id]) {
+          active.push({
+            guid: cl.id || ("wsr-" + rec.wsr_number),
+            order_id: rec.order_id,
+            wsr_number: rec.wsr_number,
+            wac: rec.adopts_wac,
+            source: "wsr_clause",
+            title: cl.title || ("WSR " + rec.wsr_number + " (Order " + rec.order_id + ")"),
+            link: rec.source_url,
+            pub_date: null,
+            effective_start: cl.effective_start || null,
+            effective_end: cl.effective_end || null,
+            action: cl.action || "unknown",
+            species: clSpecies.slice(),
+            scope: normalizeScope(cl),
+            status: "active",
+            badge: "Emergency rule"
+          });
+        }
+      }
     }
 
-    if (scheduled.length > 0) {
-      return {
-        status: "scheduled_change",
-        verified: true,
-        suppressOpen: false,
-        reason: "scheduled_rule_change",
-        label: SCHEDULED_COPY,
-        badge: SCHEDULED_COPY,
-        targetDatePT: targetDatePT,
-        fetched_ok_at: feed.fetched_ok_at,
-        snapshot_hash: feed.snapshot_hash,
-        source_url: scheduled[0].link || SOURCE_URL,
-        active: [],
-        scheduled: scheduled,
-        expiredCount: expiredCount
-      };
-    }
-
+    // A confirmed date range and complete coverage are separate questions.
+    // An unresolved row or conflicting WSR repeal blocks permissions without erasing other notices.
+    var gap = wsrCheck.conflict ? "conflicting_repeal" : unresolved.length ? "invalid_notice_date" : ambiguousCount ? "ambiguous_reach" : unmappedCount ? "unmapped_feed" : unmappedParentPier ? "unmapped_pier_area" : null;
+    var first = active[0] || scheduled[0];
     return {
-      status: "clear",
-      verified: true,
-      suppressOpen: false,
-      reason: null,
-      label: "",
-      badge: null,
+      status: active.length ? "active_rule" : scheduled.length ? "scheduled_change" : gap ? "unverified" : "clear",
+      verified: !gap && explicitClosures.length === 0,
+      suppressOpen: !!gap || active.length > 0 || explicitClosures.length > 0,
+      reason: active.length ? "active_emergency_rule" : scheduled.length ? "scheduled_rule_change" : gap,
+      label: active.length ? ACTIVE_COPY : scheduled.length ? SCHEDULED_COPY : gap ? UNVERIFIED_COPY : "",
+      badge: first ? first.badge : gap ? "Unverified" : null,
       targetDatePT: targetDatePT,
       fetched_ok_at: feed.fetched_ok_at,
       snapshot_hash: feed.snapshot_hash,
-      source_url: SOURCE_URL,
-      active: [],
-      scheduled: [],
+      source_url: first ? first.link : SOURCE_URL,
+      active: active,
+      scheduled: scheduled,
+      unresolved: unresolved,
+      explicitClosures: explicitClosures,
+      ambiguousBoundary: ambiguousBoundary,
+      repealConflict: wsrCheck.conflict,
+      supersededCount: supersededCount,
+      unmappedCount: unmappedCount,
+      coverageWarning: gap ? COVERAGE_COPY : "",
       expiredCount: expiredCount
     };
   }
@@ -655,6 +1154,12 @@
       sourceUrl: res.source_url,
       active: res.active,
       scheduled: res.scheduled,
+      unresolved: res.unresolved,
+      explicitClosures: res.explicitClosures,
+      ambiguousBoundary: res.ambiguousBoundary,
+      supersededCount: res.supersededCount,
+      unmappedCount: res.unmappedCount,
+      coverageWarning: res.coverageWarning,
       targetDatePT: res.targetDatePT,
       fetched_ok_at: res.fetched_ok_at,
       snapshot_hash: res.snapshot_hash
@@ -665,11 +1170,13 @@
     if (!spec || typeof spec !== "object") return {};
     var out = {};
     if (spec.unit_id || spec.unitId || spec.unit) out.unit_id = spec.unit_id || spec.unitId || spec.unit;
+    if (spec.sub_area_id || spec.subArea) out.sub_area_id = spec.sub_area_id || spec.subArea;
     if (spec.water_id || spec.waterId) out.water_id = spec.water_id || spec.waterId;
     if (spec.reach_id || spec.reachId) out.reach_id = spec.reach_id || spec.reachId;
     if (spec.marine_area_code || spec.marineArea || spec.marine_area) {
       out.marine_area_code = spec.marine_area_code || spec.marineArea || spec.marine_area;
     }
+    if (spec.species && typeof spec.species === "string") out.species = spec.species;
     // Preserve exact pier:*, mpa:*, water:*, ma:* identity from spec.id even when marineArea is also present.
     if (!out.unit_id && typeof spec.id === "string") {
       if (/^(?:pier|mpa|water|ma):/i.test(spec.id)) {
@@ -684,44 +1191,95 @@
   function evaluateForSpec(spec, feed, opts) {
     var resolvedFeed = feed !== undefined ? feed : (cachedFeed || root.SalishEmergencyFeed || null);
     var evalOpts = opts ? Object.assign({}, opts) : {};
-    // Scrubber SalishTime.now() applies to targetDate ONLY; feed freshness uses true Date.now() (or explicit opts.freshnessNow / opts.now).
+    // Capture clock (freshnessNow) stays strictly separate from selected Pacific trip day.
     if (evalOpts.freshnessNow == null && evalOpts.now == null) {
       evalOpts.freshnessNow = Date.now();
     }
-    if (!evalOpts.targetDate && root.SalishTime && typeof root.SalishTime.now === "function") {
-      var scrubbed = ptDate(root.SalishTime.now());
-      if (scrubbed) evalOpts.targetDate = scrubbed;
+    if (spec && Array.isArray(spec.baselineRules) && !evalOpts.baselineRules) {
+      evalOpts.baselineRules = spec.baselineRules;
     }
-    return evaluate(targetFromReconSpec(spec), resolvedFeed, evalOpts);
+    if (spec && Array.isArray(spec.wsrRecords) && !Object.prototype.hasOwnProperty.call(evalOpts, "wsrRecords")) {
+      evalOpts.wsrRecords = spec.wsrRecords;
+    }
+    evalOpts.useContext = true;
+    var dateInfo = resolveTripDate(spec, evalOpts);
+    evalOpts.targetDate = dateInfo.ok ? dateInfo.date : (dateInfo.reason === "missing_date" ? "" : "__invalid__");
+    var res = evaluate(targetFromReconSpec(spec), resolvedFeed, evalOpts);
+    if (spec && (isInlandKind(spec.kind) || isInlandKind(spec.waterType) || isInlandKind(spec.water_type) || spec.is_marine === false)) {
+      res.inland = true;
+    }
+    return res;
   }
 
   function renderBannerHTML(result) {
-    if (!result || result.status === "clear") return "";
+    if (!result || (result.status === "clear" && !(result.explicitClosures && result.explicitClosures.length))) return "";
     if (result.status === "unavailable") {
       return '<div class="rb-banner closed" data-rb-emergency="unavailable" role="alert"><b>Emergency rules</b>' +
         '<a class="rb-link" href="' + esc(safeWdfwUrl(result.source_url)) +
         '" target="_blank" rel="noopener noreferrer">' + esc(UNAVAILABLE_COPY) + "</a></div>";
     }
-    if (result.status === "unverified") {
-      return '<div class="rb-banner" data-rb-emergency="unverified" role="status"><b>Emergency rules</b>' +
-        '<a class="rb-link" href="' + esc(safeWdfwUrl(result.source_url)) +
+    var html = "";
+    function append(rows, kind, heading) {
+      (rows || []).forEach(function (entry) {
+        var range = kind === "unresolved" ? "" : " (" + entry.effective_start + " through " + entry.effective_end + " PT)";
+        var unresKind = kind === "unresolved" && entry.badge === "Species unverified" ? "WDFW notice · species unverified" : heading;
+        html += '<div class="rb-banner' + (kind === "active" ? " closed" : "") + '" data-rb-emergency="' + kind +
+          '" role="status"><b>' + esc(unresKind) + "</b>" + esc(entry.title + range) +
+          ' <a class="rb-link" href="' + esc(safeWdfwUrl(entry.link)) +
+          '" target="_blank" rel="noopener noreferrer">WDFW notice \u2197</a></div>';
+      });
+    }
+    (result.explicitClosures || []).forEach(function (c) {
+      var span = c.start && c.end ? " (" + c.start + " through " + c.end + " PT)" : "";
+      html += '<div class="rb-banner closed" data-rb-emergency="closure" role="status"><b>Closure/restriction</b>' +
+        esc((c.species ? c.species + " · " : "") + (c.rule_text || c.status) + span) +
+        ' <a class="rb-link" href="' + esc(safeWdfwUrl(c.source_url)) +
+        '" target="_blank" rel="noopener noreferrer">WDFW source \u2197</a></div>';
+    });
+    append(result.active, "active", "Emergency rule active");
+    append(result.scheduled, "scheduled", SCHEDULED_COPY);
+    append(result.unresolved, "unresolved", "WDFW notice · dates unverified");
+    if (result.status === "unverified" || result.coverageWarning) {
+      var dateUnverified = isDateUnverifiedReason(result.reason);
+      var warningText = dateUnverified ? DATE_UNVERIFIED_COPY : (result.coverageWarning || "");
+      html += '<div class="rb-banner" data-rb-emergency="unverified" role="status"><b>Emergency rules</b>' +
+        (warningText ? esc(warningText) + " " : "") +
+        '<a class="rb-link" href="' + SOURCE_URL +
         '" target="_blank" rel="noopener noreferrer">' + esc(UNVERIFIED_COPY) + "</a></div>";
     }
-    if (result.status === "scheduled_change" && result.scheduled && result.scheduled.length > 0) {
-      var s0 = result.scheduled[0];
-      var sWhen = s0.effective_start ? " (effective " + s0.effective_start + " PT)" : "";
-      return '<div class="rb-banner" data-rb-emergency="scheduled" role="status"><b>' + esc(SCHEDULED_COPY) + "</b>" +
-        esc(s0.title + sWhen) + ' <a class="rb-link" href="' + esc(safeWdfwUrl(s0.link)) +
-        '" target="_blank" rel="noopener noreferrer">WDFW notice \u2197</a></div>';
+    return html;
+  }
+
+  function isInlandTarget(res, specOrOpts) {
+    if (res && (res.inland === true || isInlandKind(res.kind) || isInlandKind(res.targetKind))) return true;
+    if (typeof specOrOpts === "string") return isInlandKind(specOrOpts);
+    if (specOrOpts && typeof specOrOpts === "object") {
+      if (specOrOpts.inland === true || specOrOpts.is_marine === false) return true;
+      if (isInlandKind(specOrOpts.kind) || isInlandKind(specOrOpts.waterType) || isInlandKind(specOrOpts.water_type)) return true;
     }
-    if (result.status === "active_rule" && result.active && result.active.length > 0) {
-      var a0 = result.active[0];
-      var aEnd = a0.effective_end ? " (through " + a0.effective_end + " PT)" : "";
-      return '<div class="rb-banner closed" data-rb-emergency="active" role="status"><b>Emergency rule active</b>' +
-        esc(a0.title + aEnd) + ' <a class="rb-link" href="' + esc(safeWdfwUrl(a0.link)) +
-        '" target="_blank" rel="noopener noreferrer">Check WDFW \u2197</a></div>';
-    }
-    return "";
+    return false;
+  }
+
+  function reconSummary(result, offline, specOrOpts) {
+    var res = result || {}, active = res.active || [], scheduled = res.scheduled || [];
+    var dateUnverified = isDateUnverifiedReason(res.reason);
+    var chip = offline ? "Offline" : active.length ? "Active" : scheduled.length ? "Scheduled" : "Check";
+    var notes = [];
+    if (dateUnverified) notes.push(DATE_UNVERIFIED_COPY);
+    if (active.length) notes.push("WDFW · " + active[0].title);
+    if (scheduled.length) notes.push("Scheduled · " + scheduled[0].title);
+    if (!active.length && !scheduled.length && res.unresolved && res.unresolved.length)
+      notes.push("Dates unverified · " + res.unresolved[0].title);
+    if (res.coverageWarning && res.coverageWarning !== DATE_UNVERIFIED_COPY) notes.push(res.coverageWarning);
+    if (res.status === "unavailable") notes.push("WDFW notices unavailable.");
+    var inland = isInlandTarget(res, specOrOpts);
+    notes.push(offline ? "Offline — check NWS directly" : (inland ? "Check local NWS forecast" : "Check NWS marine forecast"));
+    return {
+      chip: chip, alert: notes.join(" · "),
+      date: dateUnverified
+        ? "Trip date unverified"
+        : (res.targetDatePT && (active.length || scheduled.length || res.verified) ? "For " + res.targetDatePT + " PT" : "Check before going")
+    };
   }
 
   function invalidateInflight() {
@@ -731,6 +1289,7 @@
       inflightAbort = null;
     }
     inflightFeed = null;
+    inflightIsReconnect = false;
   }
 
   function setFeed(feed) {
@@ -747,6 +1306,27 @@
     return cachedFeed;
   }
 
+  function readHeader(headers, name) {
+    if (!headers) return null;
+    var lower = name.toLowerCase();
+    if (typeof headers.get === "function") {
+      var direct = headers.get(lower);
+      if (direct != null) return direct;
+      if (name !== lower) {
+        direct = headers.get(name);
+        if (direct != null) return direct;
+      }
+    }
+    if (typeof headers.forEach === "function") {
+      var found = null;
+      headers.forEach(function (val, key) {
+        if (found == null && String(key).toLowerCase() === lower) found = val;
+      });
+      if (found != null) return found;
+    }
+    return null;
+  }
+
   function hasCacheHeader(headers) {
     if (!headers) return false;
     if (typeof headers.get === "function") {
@@ -756,6 +1336,25 @@
     if (typeof headers.has === "function") {
       if (headers.has("x-st-from-cache") || headers.has("X-St-From-Cache") ||
           headers.has("x-salish-cached") || headers.has("X-Salish-Cached")) return true;
+    }
+    if (readHeader(headers, "x-st-from-cache") || readHeader(headers, "x-salish-cached")) return true;
+    var ageVal = readHeader(headers, "age");
+    if (ageVal != null && String(ageVal).trim() !== "") {
+      var ageParts = String(ageVal).split(",");
+      for (var ai = 0; ai < ageParts.length; ai++) {
+        var agePart = ageParts[ai].trim();
+        if (!agePart) continue;
+        var ageNum = Number(agePart);
+        if (Number.isFinite(ageNum) && ageNum > 0) return true;
+      }
+    }
+    var cfStatus = readHeader(headers, "cf-cache-status");
+    if (cfStatus != null && String(cfStatus).trim() !== "") {
+      var cfParts = String(cfStatus).split(",");
+      for (var ci = 0; ci < cfParts.length; ci++) {
+        var cfNorm = cfParts[ci].trim().toLowerCase();
+        if (cfNorm === "stale" || cfNorm === "updating" || cfNorm === "hit") return true;
+      }
     }
     return false;
   }
@@ -871,7 +1470,10 @@
         if (fromReconnect || (outcome && outcome.timedOut)) reconnectFailed = true;
       }
       if (inflightAbort === controller) inflightAbort = null;
-      if (inflightFeed === p) inflightFeed = null;
+      if (inflightFeed === p) {
+        inflightFeed = null;
+        inflightIsReconnect = false;
+      }
       return cachedFeed;
     }).catch(function () {
       if (myGen !== feedGen) return cachedFeed;
@@ -880,10 +1482,14 @@
       feedInvalidated = true;
       if (fromReconnect) reconnectFailed = true;
       if (inflightAbort === controller) inflightAbort = null;
-      if (inflightFeed === p) inflightFeed = null;
+      if (inflightFeed === p) {
+        inflightFeed = null;
+        inflightIsReconnect = false;
+      }
       return null;
     });
     inflightFeed = p;
+    inflightIsReconnect = fromReconnect;
     return p;
   }
 
@@ -904,9 +1510,54 @@
     return a.replace(/\s{2,}/g, " ").replace(/\s+\u00b7\s+$/g, "").trim();
   }
 
+  function resolveCardHost(rootEl) {
+    if (!rootEl) return null;
+    if (rootEl.id === "card") return rootEl;
+    if (typeof rootEl.closest === "function") {
+      var found = rootEl.closest("#card");
+      if (found) return found;
+    }
+    if (rootEl.parentNode && rootEl.parentNode.id === "card") return rootEl.parentNode;
+    return null;
+  }
+
+  function isOpeningCardHost(rootEl, cardEl) {
+    if (!cardEl || cardEl.hidden || cardEl.isConnected === false) return false;
+    var opening = (cardEl.dataset && cardEl.dataset.opening === "1") ||
+      (typeof cardEl.getAttribute === "function" && cardEl.getAttribute("data-opening") === "1");
+    if (!opening) return false;
+    if (cardEl !== rootEl && typeof cardEl.contains === "function" && !cardEl.contains(rootEl)) return false;
+    if (typeof cardEl.getAttribute === "function" && typeof rootEl.getAttribute === "function") {
+      var cTok = cardEl.getAttribute("data-rb-token");
+      var rTok = rootEl.getAttribute("data-rb-token");
+      if (cTok && rTok && cTok !== rTok) return false;
+      var cPid = cardEl.getAttribute("data-rb-place-id");
+      var rPid = rootEl.getAttribute("data-rb-place-id");
+      if (cPid && rPid && cPid !== rPid) return false;
+    }
+    return true;
+  }
+
   function isCardCurrent(b) {
     if (!b || !b.rootEl || b.rootEl.isConnected === false) return false;
-    if (typeof b.isStillCurrent === "function" && !b.isStillCurrent()) return false;
+    if (b.host && b.host.isConnected === false) return false;
+    var container = typeof b.rootEl.closest === "function" ? b.rootEl.closest("#card") : null;
+    if (container) {
+      if (container.hidden || container.isConnected === false) return false;
+      var cState = typeof container.getAttribute === "function" ? container.getAttribute("data-card-state") : null;
+      if (cState != null && cState !== "" && cState !== "opening" && cState !== "open") return false;
+    }
+    var cardEl = b.cardEl || resolveCardHost(b.rootEl);
+    if (typeof b.isStillCurrent === "function") {
+      if (b.isStillCurrent()) return true;
+      return !!(cardEl && isOpeningCardHost(b.rootEl, cardEl));
+    }
+    if (cardEl && cardEl !== container) {
+      if (cardEl.hidden || cardEl.isConnected === false) return false;
+      if (cardEl.classList && typeof cardEl.classList.contains === "function") {
+        if (!cardEl.classList.contains("open") && !isOpeningCardHost(b.rootEl, cardEl)) return false;
+      }
+    }
     return true;
   }
 
@@ -925,9 +1576,9 @@
     var isOffline = typeof navigator !== "undefined" && navigator && navigator.onLine === false;
     var pendingRevalidation = usesLiveFeed && (isOffline || feedInvalidated || !!inflightFeed);
     var feedArg = b.spec.emergencyFeed !== undefined ? b.spec.emergencyFeed : (pendingRevalidation ? null : explicitFeed);
-    var res = evaluateForSpec(b.spec, feedArg);
+    var res = evaluateForSpec(b.spec, feedArg, b.spec.emergencyOpts);
     var useUnavailable = usesLiveFeed && reconnectFailed && !cachedFeed;
-    if (useUnavailable && res.status === "unverified") {
+    if (useUnavailable && res.status === "unverified" && !isDateUnverifiedReason(res.reason)) {
       res = Object.assign({}, res, {
         status: "unavailable",
         unavailable: true,
@@ -937,26 +1588,57 @@
     }
     var nextHtml = renderBannerHTML(res);
     if (b.host.innerHTML !== nextHtml) b.host.innerHTML = nextHtml;
-    var ans = b.ans || (b.rootEl.querySelector ? b.rootEl.querySelector("[data-rb-answer]") : null);
+    var summary = reconSummary(res, isOffline, b.spec);
+    var chip = b.rootEl.querySelector("[data-rb-rules-chip]");
+    var alert = b.rootEl.querySelector("[data-rb-cond-alert]");
+    var date = b.rootEl.querySelector("[data-rb-rules-date]");
+    if (chip) {
+      chip.innerHTML = "<b>Rules</b> " + esc(summary.chip);
+      chip.className = "rb-lchip " + (summary.chip === "Active" ? "alert" : "warn");
+    }
+    if (alert) alert.textContent = summary.alert;
+    if (date) date.textContent = summary.date;
+    var ans = (b.ans && b.ans.isConnected !== false)
+      ? b.ans
+      : (b.rootEl.querySelector ? b.rootEl.querySelector("[data-rb-answer]") : null);
     if (ans) {
       b.ans = ans;
       if (isInlandKind(b.spec.kind)) {
         var specClosed = !!(b.spec.answerTone === "closed" || (b.spec.when && b.spec.when.banner && b.spec.when.banner.closed));
         var restricted = specClosed || res.status === "active_rule" || res.status === "unavailable";
-        var nextInland = res.status === "unavailable"
-          ? UNAVAILABLE_COPY
-          : (restricted ? "Restriction noted. Verify this reach with WDFW." : "Check local WDFW rules before fishing.");
+        var curInland = ans.textContent || "";
+        if (!b.baseAnswer && curInland && curInland !== UNAVAILABLE_COPY && curInland !== UNVERIFIED_COPY &&
+            curInland !== ACTIVE_COPY && curInland !== SCHEDULED_COPY &&
+            curInland !== "Restriction noted. Verify this reach with WDFW." &&
+            curInland !== "Check local WDFW rules before fishing.") {
+          b.baseAnswer = curInland;
+        }
+        var nextInland;
+        if (res.status === "unavailable") {
+          nextInland = UNAVAILABLE_COPY;
+        } else if (restricted) {
+          nextInland = "Restriction noted. Verify this reach with WDFW.";
+        } else if (res.status === "unverified") {
+          var preserved = b.baseAnswer || curInland;
+          if (preserved && !(res.suppressOpen && suppressesOpenText(preserved))) {
+            nextInland = preserved;
+          } else {
+            nextInland = "Check local WDFW rules before fishing.";
+          }
+        } else {
+          nextInland = "Check local WDFW rules before fishing.";
+        }
         if (ans.textContent !== nextInland) ans.textContent = nextInland;
         if (ans.classList && typeof ans.classList.toggle === "function") ans.classList.toggle("closed", restricted);
       } else if (res.suppressOpen) {
         var cur = ans.textContent || "";
-        if (/\b(?:open|clear|no\s+restrictions?)\b/i.test(cur)) {
+        if (suppressesOpenText(cur)) {
           if (!b.baseAnswer) b.baseAnswer = cur;
           ans.textContent = res.label;
-        } else if ((cur === UNVERIFIED_COPY || cur === ACTIVE_COPY || cur === UNAVAILABLE_COPY) && b.baseAnswer) {
+        } else if ((cur === UNVERIFIED_COPY || cur === ACTIVE_COPY || cur === UNAVAILABLE_COPY || cur === SCHEDULED_COPY) && b.baseAnswer) {
           ans.textContent = res.label;
         }
-      } else if (b.baseAnswer && (ans.textContent === UNVERIFIED_COPY || ans.textContent === ACTIVE_COPY || ans.textContent === UNAVAILABLE_COPY)) {
+      } else if (b.baseAnswer && (ans.textContent === UNVERIFIED_COPY || ans.textContent === ACTIVE_COPY || ans.textContent === UNAVAILABLE_COPY || ans.textContent === SCHEDULED_COPY)) {
         ans.textContent = b.baseAnswer;
       }
     }
@@ -1000,7 +1682,10 @@
     }
     var isOnline = typeof navigator === "undefined" || !navigator || navigator.onLine !== false;
     if (needFetch && isOnline) {
-      loadFeed(null, { force: !!o.force, fromReconnect: !!o.fromReconnect }).then(function () {
+      var rp = loadFeed(null, { force: !!o.force, fromReconnect: !!o.fromReconnect });
+      var rGen = feedGen;
+      rp.then(function () {
+        if (rGen !== feedGen) return;
         var current = pruneActiveCards();
         for (var j = 0; j < current.length; j++) {
           applyCardEval(current[j]);
@@ -1011,10 +1696,11 @@
 
   var onlineRefreshPending = false;
   function onEmergencyOnline() {
+    if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) return;
+    if (inflightFeed && inflightIsReconnect) return;
     if (onlineRefreshPending) return;
     onlineRefreshPending = true;
     Promise.resolve().then(function () { onlineRefreshPending = false; });
-    if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) return;
     pruneActiveCards();
     if (!activeCards.length && !cachedFeed && !reconnectFailed && !feedInvalidated && !inflightFeed) return;
     invalidateInflight();
@@ -1030,10 +1716,13 @@
       lifecycleWired = true;
       if (root && typeof root.addEventListener === "function") {
         root.addEventListener("salish:time", function () { refreshActiveCards(false); });
+        root.addEventListener("salish:plan", function () { refreshActiveCards(false); });
+        root.addEventListener("popstate", function () { refreshActiveCards(false); });
         root.addEventListener("pageshow", onEmergencyOnline);
         root.addEventListener("online", onEmergencyOnline);
         root.addEventListener("salish:online", onEmergencyOnline);
         root.addEventListener("offline", function () {
+          onlineRefreshPending = false;
           invalidateInflight();
           feedInvalidated = true;
           cachedFeedAt = 0;
@@ -1068,7 +1757,7 @@
     var ans = rootEl.querySelector("[data-rb-answer]");
     var curAns = (ans && ans.textContent) || "";
     var baseAnswer = "";
-    if (curAns && curAns !== UNVERIFIED_COPY && curAns !== ACTIVE_COPY && curAns !== UNAVAILABLE_COPY) {
+    if (curAns && curAns !== UNVERIFIED_COPY && curAns !== ACTIVE_COPY && curAns !== UNAVAILABLE_COPY && curAns !== SCHEDULED_COPY) {
       baseAnswer = curAns;
     } else if (/\b(?:open|clear|no\s+restrictions?)\b/i.test(String(spec.answer || ""))) {
       baseAnswer = cleanSpecAnswer(spec);
@@ -1081,6 +1770,7 @@
     }
     var binding = {
       rootEl: rootEl,
+      cardEl: resolveCardHost(rootEl),
       host: host,
       ans: ans,
       baseAnswer: baseAnswer,
@@ -1093,9 +1783,11 @@
     applyCardEval(binding);
     if (spec.emergencyFeed !== undefined || root.SalishEmergencyFeed) return;
     var isOnline = typeof navigator === "undefined" || !navigator || navigator.onLine !== false;
-    if (!isOnline || !feedNeedsRefresh(Date.now())) return;
-    loadFeed().then(function () {
-      if (!isCardCurrent(binding)) return;
+    if (!isOnline || (!inflightFeed && !feedNeedsRefresh(Date.now()))) return;
+    var p = loadFeed();
+    var reqFeedGen = feedGen;
+    p.then(function () {
+      if (reqFeedGen !== feedGen || !isCardCurrent(binding)) return;
       applyCardEval(binding);
     }).catch(function () {});
   }
@@ -1107,7 +1799,9 @@
     UNVERIFIED_COPY: UNVERIFIED_COPY,
     UNAVAILABLE_COPY: UNAVAILABLE_COPY,
     SCHEDULED_COPY: SCHEDULED_COPY,
+    DATE_UNVERIFIED_COPY: DATE_UNVERIFIED_COPY,
     ptDate: ptDate,
+    resolveTripDate: resolveTripDate,
     isValidDateString: isValidDateString,
     isFeedFresh: isFeedFresh,
     isNoticeMapped: isNoticeMapped,
@@ -1121,9 +1815,11 @@
     targetFromReconSpec: targetFromReconSpec,
     evaluateForSpec: evaluateForSpec,
     renderBannerHTML: renderBannerHTML,
+    reconSummary: reconSummary,
     setFeed: setFeed,
     getFeed: getFeed,
     loadFeed: loadFeed,
-    hydrateReconCard: hydrateReconCard
+    hydrateReconCard: hydrateReconCard,
+    suppressesOpenText: suppressesOpenText
   };
 })(typeof window !== "undefined" ? window : globalThis);

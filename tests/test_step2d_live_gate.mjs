@@ -421,9 +421,10 @@ test("Conditions cards suppress live labels when cached/offline, preserve neutra
   assert.ok(read("site/conditions.js").includes("Latest USGS readings unavailable in SalishTides"));
 });
 
-test("Verdict headers suppress 'Slack now' when offline, degraded, cached, or stale, and restore on reconnect", () => {
+test("Verdict headers suppress 'now' when offline, degraded, cached, or stale, and restore on reconnect", () => {
   const noop = () => {};
   const sb = {
+    Date: makeFrozenDate(() => Date.parse("2026-12-28T22:10:00Z")),
     document: { getElementById: () => null, addEventListener: noop },
     navigator: { onLine: true },
     console
@@ -431,10 +432,11 @@ test("Verdict headers suppress 'Slack now' when offline, degraded, cached, or st
   sb.window = sb;
   sb.window.addEventListener = noop;
   vm.runInNewContext(read("site/time.js"), sb, { filename: "site/time.js" });
+  vm.runInNewContext(read("site/slack.js"), sb, { filename: "site/slack.js" });
   vm.runInNewContext(read("site/verdict.js"), sb, { filename: "site/verdict.js" });
 
   const V = sb.SalishVerdict, T = sb.SalishTime;
-  const p = T.pt(Date.now()), at = (h, mi) => T.fromPT(p.y, p.m, p.d, h, mi);
+  const p = T.pt(sb.Date.now()), at = (h, mi) => T.fromPT(p.y, p.m, p.d, h, mi);
   const ev = {
     type: "slack", time_utc: new Date(at(14, 38)).toISOString(), label: "before ebb", weak_min: 120,
     win_start_utc: new Date(at(13, 38)).toISOString(), win_end_utc: new Date(at(15, 38)).toISOString()
@@ -445,36 +447,36 @@ test("Verdict headers suppress 'Slack now' when offline, degraded, cached, or st
     windDegraded: false, windAsOf: "", windUpdated: at(10, 26), predAt: at(8, 46), predStale: false
   };
 
-  // Online + live inside slack window -> "Slack now"
+  // Online + live inside the fishing window -> "now"
   const liveOut = V.build(Object.assign({}, base, { offline: false, predCached: false }));
-  assert.match(liveOut.text, /^Slack now 1:38–3:38 PM/);
+  assert.match(liveOut.text, /^Slack fishing window 2:08–3:08 PM · now · Next slack 2:38 PM predicted/);
   assert.match(liveOut.text, /NOAA 8:46 AM/);
 
-  // Offline inside slack window with fresh predAt -> "Slack window" + "Offline · last obs"
+  // Offline inside the fishing window with fresh predAt -> the fishing window + "Offline · NOAA prediction"
   const offOut = V.build(Object.assign({}, base, { offline: true, predCached: false }));
-  assert.match(offOut.text, /^Slack window 1:38–3:38 PM/);
-  assert.doesNotMatch(offOut.text, /Slack now/);
-  assert.match(offOut.text, /Offline · last obs 8:46 AM/);
+  assert.match(offOut.text, /^Slack fishing window 2:08–3:08 PM · Next slack 2:38 PM predicted/);
+  assert.doesNotMatch(offOut.text, /Slack now|· now/);
+  assert.match(offOut.text, /Offline · NOAA prediction 8:46 AM/);
 
-  // Cached predictions inside slack window -> "Slack window" + "Cached ·"
+  // Cached predictions inside the fishing window -> the fishing window + "Cached ·"
   const cachedOut = V.build(Object.assign({}, base, { offline: false, predCached: true }));
-  assert.match(cachedOut.text, /^Slack window 1:38–3:38 PM/);
-  assert.doesNotMatch(cachedOut.text, /Slack now/);
+  assert.match(cachedOut.text, /^Slack fishing window 2:08–3:08 PM · Next slack 2:38 PM predicted/);
+  assert.doesNotMatch(cachedOut.text, /Slack now|· now/);
   assert.match(cachedOut.text, /Cached · 8:46 AM/);
 
-  // Degraded inside slack window -> "Slack window" + "Offline · last obs"
+  // Degraded inside the fishing window -> the fishing window + "Offline · NOAA prediction"
   const degOut = V.build(Object.assign({}, base, { offline: false, degraded: true }));
-  assert.match(degOut.text, /^Slack window 1:38–3:38 PM/);
-  assert.doesNotMatch(degOut.text, /Slack now/);
-  assert.match(degOut.text, /Offline · last obs 8:46 AM/);
+  assert.match(degOut.text, /^Slack fishing window 2:08–3:08 PM · Next slack 2:38 PM predicted/);
+  assert.doesNotMatch(degOut.text, /Slack now|· now/);
+  assert.match(degOut.text, /Offline · NOAA prediction 8:46 AM/);
 
-  // Stale predictions (>24 h) -> "Slack window" + "stale"
+  // Stale predictions (>24 h) -> the fishing window + "stale"
   const staleOut = V.build(Object.assign({}, base, { predStale: true }));
-  assert.match(staleOut.text, /^Slack window 1:38–3:38 PM/);
-  assert.doesNotMatch(staleOut.text, /Slack now/);
+  assert.match(staleOut.text, /^Slack fishing window 2:08–3:08 PM · Next slack 2:38 PM predicted/);
+  assert.doesNotMatch(staleOut.text, /Slack now|· now/);
   assert.match(staleOut.text, /stale/);
 
-  // Reconnect -> "Slack now" restored
+  // Reconnect -> "now" restored
   const recOut = V.build(Object.assign({}, base, { offline: false, predCached: false, degraded: false, predStale: false }));
-  assert.match(recOut.text, /^Slack now 1:38–3:38 PM/);
+  assert.match(recOut.text, /^Slack fishing window 2:08–3:08 PM · now · Next slack 2:38 PM predicted/);
 });

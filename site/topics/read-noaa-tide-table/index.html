@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;self&#x27;; script-src &#x27;self&#x27; https://static.cloudflareinsights.com; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob: https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; connect-src &#x27;self&#x27; https://api.weather.gov https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://cloudflareinsights.com; font-src &#x27;self&#x27;; worker-src &#x27;self&#x27; blob:; child-src &#x27;self&#x27; blob:; manifest-src &#x27;self&#x27;; frame-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; form-action &#x27;none&#x27;; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="../../frame-bust.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12362F">
+<title>How to read a NOAA tide table | Salish Tides</title>
+<meta name="description" content="Read the local tide table for the time and height of each high and low. Check a current table for slack water.">
+<link rel="canonical" href="https://joerussell22.github.io/SalishTides/topics/read-noaa-tide-table/">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<meta property="og:site_name" content="Salish Tides">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to read a NOAA tide table | Salish Tides">
+<meta property="og:description" content="Read the local tide table for the time and height of each high and low. Check a current table for slack water.">
+<meta property="og:url" content="https://joerussell22.github.io/SalishTides/topics/read-noaa-tide-table/">
+<meta property="og:image" content="https://joerussell22.github.io/SalishTides/og/book.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Salish Tides Field Book topic card for How to read a NOAA tide table">
+<meta property="article:modified_time" content="2026-12-29">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to read a NOAA tide table | Salish Tides">
+<meta name="twitter:description" content="Read the local tide table for the time and height of each high and low. Check a current table for slack water.">
+<meta name="twitter:image" content="https://joerussell22.github.io/SalishTides/og/book.png">
+<script src="../../theme.js"></script>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../../nav.css">
+<style>.disc{overflow-wrap:anywhere;max-width:960px;margin:0 auto;padding:24px 18px 56px;font-family:var(--font-sans,'Inter',system-ui,sans-serif);color:var(--ink,#1B2B27);line-height:1.55}
+.disc a{color:var(--st-tide-ink,var(--tide,#1F7F78));text-decoration-thickness:1px;text-underline-offset:2px}
+.disc a:hover{color:var(--ink,#1B2B27)}
+.disc a:focus-visible,.disc summary:focus-visible{outline:2px solid var(--brass,#C9A441);outline-offset:2px;border-radius:4px}
+.disc-crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted,#4D5F59);margin:0 0 14px}
+.disc-crumb a{color:var(--muted,#4D5F59);text-decoration:none}
+.disc-crumb a:hover{text-decoration:underline}
+.disc-hero{background:var(--surface,var(--board-elevated,#F8F3E6));border:1px solid var(--rule,#D6CBB3);border-top:4px solid var(--brass,#C9A441);border-radius:12px;padding:22px 24px;margin:0 0 22px}
+.disc-eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--brass-ink,#8A6A12);margin:0 0 6px}
+.disc h1{font-family:var(--font-display,'Fraunces',Georgia,serif);font-weight:700;font-size:clamp(28px,4vw,40px);line-height:1.12;margin:0 0 10px;color:var(--ink,#1B2B27)}
+.disc-lead{font-family:var(--font-display,'Fraunces',Georgia,serif);font-size:clamp(18px,2.2vw,21px);line-height:1.35;margin:0 0 16px;color:var(--ink,#1B2B27)}
+.disc-badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.disc-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--rule,#D6CBB3);background:var(--canvas,#EFE6D0);color:var(--ink,#1B2B27);font-variant-numeric:tabular-nums}
+.disc-badge.is-go{border-color:#2F7D52;color:#2F7D52}
+.disc-badge.is-warn{border-color:#C9573B;color:#C9573B}
+.disc-badge.is-tide{border-color:#1F7F78;color:#1F7F78}
+.disc-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.disc-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid var(--rule,#D6CBB3);background:var(--canvas,#EFE6D0);color:var(--ink,#1B2B27)}
+.disc-btn.primary{background:#12362F;border-color:#12362F;color:#F8F3E6}
+.disc-btn.primary:hover{background:#1A4A41;color:#F8F3E6}
+.disc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:0 0 22px}
+.disc-fact{background:var(--surface,var(--board-elevated,#F8F3E6));border:1px solid var(--rule,#D6CBB3);border-radius:12px;padding:12px 14px}
+.disc-fact dt{font-size:12px;color:var(--muted,#4D5F59);margin:0 0 4px}
+.disc-fact dd{font-size:15px;font-weight:600;margin:0;font-variant-numeric:tabular-nums}
+.disc-sec{margin:0 0 26px}
+.disc-sec h2{font-family:var(--font-display,'Fraunces',Georgia,serif);font-weight:700;font-size:22px;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--rule,#D6CBB3)}
+.disc-sec h3{font-size:15px;font-weight:700;margin:14px 0 6px}
+.disc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.disc-card{background:var(--surface,var(--board-elevated,#F8F3E6));border:1px solid var(--rule,#D6CBB3);border-radius:12px;padding:14px 16px}
+.disc-card p{margin:0;font-size:14px}
+.disc-callout{border-left:4px solid var(--brass,#C9A441);background:var(--surface,var(--board-elevated,#F8F3E6));border-radius:0 12px 12px 0;padding:12px 16px;margin:12px 0;font-size:14px}
+.disc-callout.warn{border-left-color:#C9573B}
+.disc-table-wrap{overflow-x:auto;border:1px solid var(--rule,#D6CBB3);border-radius:12px;background:var(--surface,var(--board-elevated,#F8F3E6))}
+.disc-table{overflow-wrap:normal;width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.disc-table th,.disc-table td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--rule,#D6CBB3);vertical-align:top}
+.disc-table tr:last-child td{border-bottom:0}
+.disc-table th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#4D5F59);background:var(--canvas,#EFE6D0)}
+.disc-months{display:grid;grid-template-columns:repeat(12,minmax(22px,1fr));gap:3px;min-width:290px}
+.disc-m{display:block;text-align:center;font-size:11px;padding:3px 0;border-radius:4px;background:var(--canvas,#EFE6D0);color:var(--muted,#4D5F59)}
+.disc-m.on-1{background:#B9D3CE;color:#12362F;font-weight:600}
+.disc-m.on-2{background:#5D948F;color:#F8F3E6;font-weight:600}
+.disc-m.on-3{background:#12362F;color:#F8F3E6;font-weight:700}
+.disc-links{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:8px 0 0}
+.disc-links a{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--rule,#D6CBB3);background:var(--surface,var(--board-elevated,#F8F3E6));text-decoration:none;font-size:13px;font-weight:500}
+.disc-sources{font-size:13px;color:var(--muted,#4D5F59);padding-left:20px;margin:8px 0}
+.disc-sources li{margin:4px 0}
+.disc .camp-sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:12px;padding:0;list-style:none}
+.disc .camp-sites li{padding:8px 16px 12px;border:1px solid var(--rule,#D6CBB3);border-radius:12px;background:var(--surface,var(--board-elevated,#F8F3E6))}
+.disc .camp-sites p{margin:2px 0;font-size:15px;line-height:1.45}
+.disc .camp-sites a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+.disc #camping{scroll-margin-top:12px}
+.disc-foot{margin-top:36px;padding-top:16px;border-top:1px solid var(--rule,#D6CBB3);font-size:13px;color:var(--muted,#4D5F59)}
+.disc-foot p{margin:4px 0}
+html[data-theme="dark"] .disc{color:#EFE7D3}
+html[data-theme="dark"] .disc a{color:#6CC9BD}
+html[data-theme="dark"] .disc-hero,html[data-theme="dark"] .disc-fact,html[data-theme="dark"] .disc-card,html[data-theme="dark"] .disc-callout,html[data-theme="dark"] .disc-table-wrap,html[data-theme="dark"] .disc-links a{background:#0F2622;border-color:#26453E}
+html[data-theme="dark"] .disc-table th,html[data-theme="dark"] .disc-badge,html[data-theme="dark"] .disc-btn{background:#12362F;border-color:#26453E;color:#EFE7D3}
+html[data-theme="dark"] .disc-eyebrow{color:#D9B44A}
+html[data-theme="dark"] .disc-badge.is-go{border-color:#7BD0A2;color:#7BD0A2}
+html[data-theme="dark"] .disc-badge.is-warn{border-color:#F08A6C;color:#F08A6C}
+html[data-theme="dark"] .disc-badge.is-tide{border-color:#6CC9BD;color:#6CC9BD}
+html[data-theme="dark"] .disc-m{background:#0A1A17;color:#93B0CC}
+html[data-theme="dark"] .disc-m.on-1{background:#1E5C5C;color:#EFE7D3}
+html[data-theme="dark"] .disc-m.on-2{background:#6CC9BD;color:#0A1A17}
+html[data-theme="dark"] .disc-m.on-3{background:#D9B44A;color:#0A1A17}</style>
+<script src="../../nav.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://joerussell22.github.io/SalishTides/#website","@type":"WebSite","name":"Salish Tides","potentialAction":{"@type":"SearchAction","query-input":"required name=search_term_string","target":"https://joerussell22.github.io/SalishTides/map.html?q={search_term_string}"},"url":"https://joerussell22.github.io/SalishTides/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://joerussell22.github.io/SalishTides/","name":"Home","position":1},{"@type":"ListItem","item":"https://joerussell22.github.io/SalishTides/book.html","name":"Field Book","position":2},{"@type":"ListItem","item":"https://joerussell22.github.io/SalishTides/topics/read-noaa-tide-table/","name":"How to read a NOAA tide table","position":3}]},{"@type":"Article","author":{"@type":"Organization","name":"Salish Tides"},"dateModified":"2026-12-29","description":"Read the local tide table for the time and height of each high and low. Check a current table for slack water.","headline":"How to read a NOAA tide table","image":"https://joerussell22.github.io/SalishTides/og/book.png","keywords":"tide, table, noaa, mllw, high, low, minus tide, datum, height, prediction","mainEntityOfPage":"https://joerussell22.github.io/SalishTides/topics/read-noaa-tide-table/","publisher":{"@type":"Organization","name":"Salish Tides","url":"https://joerussell22.github.io/SalishTides/"},"url":"https://joerussell22.github.io/SalishTides/topics/read-noaa-tide-table/"}]}</script>
+</head>
+<body>
+<header class="stnav">
+  <a class="stnav-brand" href="../../"><img src="../../icon.svg" alt="" width="24" height="24"><span>Salish Tides</span></a>
+  <button class="stnav-menu" id="stnavBtn" type="button" aria-expanded="false" aria-controls="stnavMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav aria-label="Site"><ul class="stnav-list" id="stnavMenu">
+    <li><a href="../../map.html">Chart</a></li>
+    <li><a href="../../book.html" aria-current="page">Book</a></li>
+    <li><a href="../../community.html">Dock</a></li>
+    <li><a href="../../my-water.html">My Water</a></li>
+  </ul></nav>
+</header>
+<main class="disc">
+  <nav class="disc-crumb" aria-label="Breadcrumb"><a href="../../">Home</a><span aria-hidden="true">/</span><a href="../../book.html">Field Book</a><span aria-hidden="true">/</span><span aria-current="page">How to read a NOAA tide table</span></nav>
+  <section class="disc-hero"><p class="disc-eyebrow">Field Book &middot; Puget Sound Salt</p><h1>How to read a NOAA tide table</h1><p class="disc-lead">Read the local tide table for the time and height of each high and low. Check a current table for slack water.</p><div class="disc-badges"><span class="disc-badge is-tide">Guide edition 2026-12-29</span></div><div class="disc-actions"><a class="disc-btn primary" href="../../book.html#topic-read-noaa-tide-table">Read in Field Book</a><a class="disc-btn" href="../../map.html">Open Live Chart</a></div></section><dl class="disc-grid"><div class="disc-fact"><dt>Datum</dt><dd>MLLW (Mean Lower Low Water)</dd></div><div class="disc-fact"><dt>Reference Station</dt><dd>NOAA CO-OPS (e.g., 9447130 Seattle)</dd></div><div class="disc-fact"><dt>Time Basis</dt><dd>Check the date and time zone in the table header</dd></div></dl><section class="disc-sec"><h2>What does 0 ft mean?</h2><p>On a table marked MLLW, 0 ft is the long-term average of each tidal day’s lower low. A minus tide falls below that reference. Water can cross 0 ft while rising or falling, and the current can still run strong.</p></section><section class="disc-sec"><h2>How to compare the highs and lows</h2><p>Puget Sound usually has two unequal highs and two unequal lows per tidal day. Compare the two peaks to find the higher high and lower high. Compare the two dips to find the higher low and lower low. A tidal day lasts about 24 hours and 50 minutes, so a calendar date may show fewer than four turns.</p></section><section class="disc-sec"><h2>Predictions versus observations</h2><p>Published tide tables are astronomical predictions. Barometric pressure, sustained wind, and river runoff can push actual water levels higher or lower than predicted, so pair tables with live station observations and NWS marine forecasts.</p></section><div class="disc-callout"><strong>On the water:</strong> Check the station name at the top of the table before launching. Water heights shift significantly between Admiralty Inlet, Seattle, and South Sound — never substitute a distant city&#x27;s table for your beach or bar.</div><section class="disc-sec"><h2>Official Rules &amp; Sources</h2><ul class="disc-links"><li><a href="https://tidesandcurrents.noaa.gov/tide_predictions.html" target="_blank" rel="noopener noreferrer">NOAA CO-OPS Tide Predictions ↗</a></li><li><a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">WDFW Emergency Rules ↗</a></li><li><a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">WDFW emergency rules ↗</a></li></ul><ol class="disc-sources"><li><a href="https://tidesandcurrents.noaa.gov/datums.html?id=9447130" target="_blank" rel="noopener noreferrer">NOAA CO-OPS 9447130 Seattle Datums (MLLW) ↗</a></li><li><a href="https://tidesandcurrents.noaa.gov/datum_options.html" target="_blank" rel="noopener noreferrer">NOAA Tidal Datums ↗</a></li><li><a href="https://oceanservice.noaa.gov/education/tutorial_tides/tides07_cycles.html" target="_blank" rel="noopener noreferrer">NOAA Types of Tidal Cycles ↗</a></li><li><a href="https://oceanservice.noaa.gov/education/tutorial_tides/tides05_lunarday.html" target="_blank" rel="noopener noreferrer">NOAA The Lunar Day ↗</a></li></ol></section>
+  <footer class="disc-foot">
+    <p><strong>Planning only &mdash; not for navigation.</strong></p>
+    <p>Not affiliated with WDFW, NOAA, USGS, NWS, or WA DOH. Always verify current regulations, emergency rule changes, biotoxin closures, and marine weather before heading out.</p>
+    <p><a href="../../map.html">Live Chart</a> &middot; <a href="../../book.html">Field Book</a> &middot; <a href="../../community.html">The Dock</a> &middot; <a href="../../my-water.html">My Water</a> &middot; <a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">WDFW Emergency Rules &#x2197;</a></p>
+  </footer>
+</main>
+</body>
+</html>

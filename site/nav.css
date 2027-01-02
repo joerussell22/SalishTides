@@ -1,100 +1,88 @@
-/* Global 48 px top bar (DESIGN.md §25.2), one bar on every page: emblem + SalishTides | Home · Live map · Field book · Gear · Charters · My water.
-   Search and Layers sit at the right on the map. Under 1100 px the page links fold into a Menu button. Type stays on the §25.1 12 / 14 / 16 px steps. */
-.stnav{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:var(--s1,4px);height:calc(var(--safe-t,env(safe-area-inset-top)) + 48px);margin:0;padding:var(--safe-t,env(safe-area-inset-top)) var(--s2,8px) 0;background:var(--st-nav-bg,var(--st-board-elevated));border-bottom:1px solid var(--st-nav-line,var(--st-divider-passive));color:var(--st-nav-ink,var(--st-ink-chalk));font:600 var(--st-t14,14px)/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-.stnav.is-fixed{position:fixed;left:0;right:0} /* the map has no page flow for a sticky bar to sit in */
-/* The page's scrollport stops short of the bar and of the dock. Keyboard focus and in-page links bring a component to the
-   edge of the viewport, and the bar is sticky at the top edge and the dock fixed at the bottom one, so without this a focused
-   link, a select, or the heading an anchor points at landed under one of them (WCAG 2.2 SC 2.4.11 Focus Not Obscured (Minimum)).
-   Each inset is the height of what covers that edge, by the same expression its own rule uses. */
+/* Global 48 px masthead — Salish Tides field guide edition.
+   One cover-green bar on every page: roundel + "Salish Tides" (Fraunces 700) | Chart · Book · Dock · My Water.
+   Search (Ctrl+K) and Light | Dark sit at the right (+ Runs & Layers on the map).
+   Under 900 px phones get the compact bottom dock (Chart · Book · Dock · My Water · More).
+   All colours come from tokens.css (zero hex literals here). */
+.stnav{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:var(--s1,4px);height:calc(var(--safe-t,env(safe-area-inset-top)) + 48px);margin:0;padding:var(--safe-t,env(safe-area-inset-top)) var(--s2,8px) 0;background:var(--st-nav-bg,var(--green));border-bottom:1px solid var(--st-nav-line,var(--rule));color:var(--st-nav-ink,var(--green-ink));font:600 var(--st-t14,14px)/1 var(--st-font-sans,Inter,system-ui,-apple-system,"Segoe UI",sans-serif)}
+.stnav.is-fixed{position:fixed;left:0;right:0}
 html{scroll-padding-top:calc(var(--safe-t,env(safe-area-inset-top)) + 48px)}
-@media (max-width:899px){html{scroll-padding-bottom:calc(57px + var(--safe-b,env(safe-area-inset-bottom,0px)))}} /* the room the page already keeps for the dock */
-@media (max-width:899px) and (max-height:500px){html{scroll-padding-bottom:calc(53px + var(--safe-b,env(safe-area-inset-bottom,0px)))}} /* the landscape dock */
-.stnav-brand{display:inline-flex;align-items:center;gap:var(--s2,8px);flex:none;height:44px;padding:0 var(--s3,12px) 0 var(--s1,4px);border-radius:999px;color:inherit;font-size:var(--st-t16,16px);font-weight:700;letter-spacing:-.01em;white-space:nowrap;text-decoration:none}
-.stnav-brand img{display:block}
-.stnav-brand>span:first-of-type{text-transform:uppercase;letter-spacing:.02em}
-.stnav-list{display:flex;align-items:center;gap:var(--s1,4px);margin:0 0 0 var(--s1,4px);padding:0 0 0 var(--s1,4px);border:0;border-left:1px solid var(--st-nav-line,var(--st-divider-passive));list-style:none} /* the | after the wordmark */
+@media (max-width:899px){html{scroll-padding-bottom:calc(57px + var(--safe-b,env(safe-area-inset-bottom,0px)))}}
+@media (max-width:899px) and (max-height:500px){html{scroll-padding-bottom:calc(53px + var(--safe-b,env(safe-area-inset-bottom,0px)))}}
+.stnav-brand{display:inline-flex;align-items:center;gap:var(--s2,8px);flex:none;height:44px;padding:0 var(--s3,12px) 0 var(--s1,4px);border-radius:var(--st-radius-pill,9999px);color:var(--st-nav-ink,var(--green-ink));font-family:var(--st-font-display,"Fraunces",Georgia,serif);font-size:var(--st-t16,16px);font-weight:700;letter-spacing:-.015em;line-height:1;white-space:nowrap;text-decoration:none}
+.stnav-brand img{display:block;flex:none}
+.stnav-brand>span:first-of-type{font-family:var(--st-font-display,"Fraunces",Georgia,serif);font-weight:700;letter-spacing:-.015em;text-transform:none}
+.stnav-list{display:flex;align-items:center;gap:var(--s1,4px);margin:0 0 0 var(--s1,4px);padding:0 0 0 var(--s2,8px);border:0;border-left:1px solid var(--st-nav-line,var(--rule));list-style:none}
 .stnav-list a,.stnav-list button,.stnav-brand,.stnav-menu,.stnav-theme,.stnav-theme button{transition:background .18s,color .18s,border-color .18s}
-.stnav-list a,.stnav-list button{display:inline-flex;align-items:center;height:44px;min-width:44px;padding:0 var(--s3,12px);border:0;border-radius:999px;background:transparent;color:var(--st-nav-muted,var(--st-ink-muted));font:600 var(--st-t14,14px)/1 Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;text-transform:uppercase;letter-spacing:.03em}
-.stnav-list svg{display:none} /* page links read as words */
-.stnav-brand:hover,.stnav-list a:hover,.stnav-list button:hover,.stnav-menu:hover,.stnav-theme button:not([aria-pressed="true"]):hover{background:var(--st-nav-hover,var(--st-board-pill));color:var(--st-nav-ink,var(--st-ink-chalk));text-decoration:none}
-.stnav-list [aria-current="page"],.stnav-list [aria-expanded="true"]{background:var(--st-nav-active-bg,var(--teal-soft));color:var(--st-nav-accent,var(--st-accent-cyan))}
+.stnav-list a,.stnav-list button{display:inline-flex;align-items:center;height:44px;min-width:44px;padding:0 var(--s3,12px);border:0;border-radius:var(--st-radius-pill,9999px);background:transparent;color:var(--st-nav-muted,var(--green-muted));font:600 var(--st-t14,14px)/1 var(--st-font-sans,Inter,system-ui,sans-serif);text-decoration:none;white-space:nowrap;cursor:pointer;letter-spacing:.01em}
+.stnav-list svg{display:none}
+.stnav-brand:hover,.stnav-list a:hover,.stnav-list button:hover,.stnav-menu:hover,.stnav-theme button:not([aria-pressed="true"]):hover{background:var(--st-nav-hover);color:var(--st-nav-ink);text-decoration:none}
+.stnav-list [aria-current="page"],.stnav-list [aria-expanded="true"]{background:var(--st-nav-active-bg);color:var(--st-nav-accent)}
 .stnav-list [aria-current="page"]{position:relative}
-.stnav-list [aria-current="page"]::after{content:"";position:absolute;left:var(--s3,12px);right:var(--s3,12px);bottom:-2px;height:2px;border-radius:2px;background:currentColor} /* current page is a rule, never colour alone */
+.stnav-list [aria-current="page"]::after{content:"";position:absolute;left:var(--s3,12px);right:var(--s3,12px);bottom:4px;height:2px;border-radius:2px;background:currentColor}
 .stnav-tools{display:flex;align-items:center;gap:2px;margin-left:auto}
-.stnav .btn{color:var(--st-nav-ink,var(--st-ink-chalk))}
-.stnav .btn>span{color:var(--st-nav-muted,var(--st-ink-muted))}
-.stnav .btn:hover{background:var(--st-nav-hover,var(--st-board-pill));color:var(--st-nav-ink,var(--st-ink-chalk))}
-.stnav .btn[aria-expanded="true"]{background:var(--st-nav-active-bg,var(--teal-soft));color:var(--st-nav-accent,var(--st-accent-cyan))}
-.stnav{--nav-pill:var(--st-accent-cyan);--nav-pill-ink:var(--st-canvas-obsidian)} /* the lit half of the toggle: the accent with dark ink in Dark, sea-glass with parchment ink in Light, by token */
-html[data-theme="light"] .stnav{--nav-pill:var(--st-accent-seaglass);--nav-pill-ink:var(--st-ink-on-parchment)}
-.stnav-theme{display:inline-flex;align-items:center;flex:none;height:44px;margin-left:2px;padding:0 3px;border:1px solid var(--st-nav-line,var(--st-divider-passive));border-radius:999px;background:transparent;color:var(--st-nav-muted,var(--st-ink-muted));font:600 var(--st-t12,12px)/1 Inter,system-ui,sans-serif;white-space:nowrap}
-.stnav-theme button{position:relative;display:inline-flex;align-items:center;gap:5px;height:32px;min-width:44px;padding:0 9px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}
-.stnav-theme button::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px} /* a 44 px target on a 32 px half */
+.stnav .btn{color:var(--st-nav-ink)}
+.stnav .btn>span{color:var(--st-nav-muted)}
+.stnav .btn:hover{background:var(--st-nav-hover);color:var(--st-nav-ink)}
+.stnav .btn[aria-expanded="true"]{background:var(--st-nav-active-bg);color:var(--st-nav-accent)}
+.stnav{--nav-pill:var(--brass-fill);--nav-pill-ink:var(--brass-ink)}
+.stnav-theme{display:inline-flex;align-items:center;flex:none;height:40px;margin-left:4px;padding:0 3px;border:1px solid var(--st-nav-line);border-radius:var(--st-radius-pill,9999px);background:transparent;color:var(--st-nav-muted);font:600 var(--st-t12,12px)/1 var(--st-font-sans,Inter,system-ui,sans-serif);white-space:nowrap}
+.stnav-theme button{position:relative;display:inline-flex;align-items:center;gap:5px;height:32px;min-width:44px;padding:0 10px;border:0;border-radius:var(--st-radius-pill,9999px);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.stnav-theme button::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
 .stnav-theme button svg{width:16px;height:16px;flex:none}
 .stnav-theme button[aria-pressed="true"]{background:var(--nav-pill);color:var(--nav-pill-ink)}
-/* Search on the pages without the map (nav.js adds it): a plain link to the map with its search open, styled like the map's */
-.stnav-search{display:inline-flex;align-items:center;gap:6px;height:44px;min-width:44px;padding:0 10px;border-radius:999px;background:transparent;color:var(--st-nav-muted,var(--st-ink-muted));font:600 var(--st-t14,14px)/1 Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap}
-.stnav-search svg{width:24px;height:24px;flex:none}
-.stnav-search:hover{background:var(--st-nav-hover,var(--st-board-pill));color:var(--st-nav-ink,var(--st-ink-chalk));text-decoration:none}
-.stnav-tools .stnav-theme{margin-left:2px}
+.stnav-search{display:inline-flex;align-items:center;gap:6px;height:44px;min-width:44px;padding:0 12px;border-radius:var(--st-radius-pill,9999px);background:transparent;color:var(--st-nav-muted);font:600 var(--st-t14,14px)/1 var(--st-font-sans,Inter,system-ui,sans-serif);text-decoration:none;white-space:nowrap}
+.stnav-search svg{width:20px;height:20px;flex:none}
+.stnav-search:hover{background:var(--st-nav-hover);color:var(--st-nav-ink);text-decoration:none}
+.stnav-tools .stnav-theme{margin-left:4px}
 .stnav-menu{display:none}
-.stnav :focus-visible{outline:2px solid var(--st-nav-accent,var(--st-accent-cyan));outline-offset:-2px;box-shadow:none} /* the bar keeps its one inset ring: its accent already clears 3:1 on the bar in both themes */
-@media (min-width:680px){.stnav .btn>span{color:var(--st-nav-ink,var(--st-ink-chalk))}}
+.stnav :focus-visible{outline:2px solid var(--st-nav-accent);outline-offset:-2px;box-shadow:none}
+@media (min-width:680px){.stnav .btn>span{color:var(--st-nav-ink)}}
 @media (max-width:1099px){
-  /* The Menu button sits before the link list in the DOM so Tab steps from it into the menu; `order` puts it last, and an auto margin on the link list pushes it to the right edge. On the map the tools carry their own auto margin, so this on the Menu button itself would split the free space with them and pull Search and Layers toward the middle. */
-  .stnav-menu{display:inline-flex;order:2;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:transparent;color:inherit;cursor:pointer}
+  .stnav-menu{display:inline-flex;order:2;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:var(--st-radius-pill,9999px);background:transparent;color:inherit;cursor:pointer}
   .stnav>nav{margin-left:auto}
   .stnav-menu svg{width:22px;height:22px}
   .stnav-tools{order:1}
-  .stnav-list{position:absolute;top:100%;right:var(--s2,8px);display:none;flex-direction:column;align-items:stretch;gap:2px;min-width:220px;max-width:calc(100vw - 16px);margin:0;padding:var(--s1,4px);border:1px solid var(--st-nav-line,var(--st-divider-passive));border-radius:var(--r1,12px);background:var(--st-nav-bg,var(--st-board-elevated));box-shadow:0 12px 32px rgba(0,0,0,.5)}
-  .stnav-list a,.stnav-list button{display:flex;justify-content:flex-start;width:100%;border-radius:var(--r1,12px)} /* the whole row is the target; a button sizes to its text otherwise */
+  .stnav-list{position:absolute;top:100%;right:var(--s2,8px);display:none;flex-direction:column;align-items:stretch;gap:2px;min-width:220px;max-width:calc(100vw - 16px);margin:0;padding:var(--s1,4px);border:1px solid var(--st-nav-line);border-radius:var(--st-radius-control,12px);background:var(--st-nav-bg);box-shadow:var(--shadow-lg)}
+  .stnav-list a,.stnav-list button{display:flex;justify-content:flex-start;width:100%;border-radius:var(--st-radius-control,12px)}
   .stnav[data-open] .stnav-list{display:flex}
-  .stnav[data-open]{z-index:12} /* the open menu rides above the map's side panels and phone dock (z 9) */
+  .stnav[data-open]{z-index:12}
 }
 @media (min-width:1100px){
-  /* Desktop (master design §4.1): the six tabs sit centred in the bar, clear of the wordmark and of the tools at the right. */
   .stnav>nav{position:absolute;left:50%;top:var(--safe-t,env(safe-area-inset-top));height:48px;transform:translateX(-50%)}
-  .stnav-list{height:100%;margin:0;padding:0;border-left:0}
-  .stnav .btn>span,.stnav-search span{text-transform:uppercase;letter-spacing:.03em}
+  .stnav-list{height:100%;margin:0;padding:0;border-left:0;gap:var(--s1,4px)}
 }
-/* Keep the Layers label beside its count. At compact desktop widths center
-   the page links in the space between the brand and the map controls. */
 @media (min-width:1100px){.stnav.is-fixed .btn:not(#searchBtn):not(#layersBtn)>span{display:none}}
-@media (min-width:1100px) and (max-width:1560px){
+@media (min-width:1100px) and (max-width:1440px){
   .stnav.is-fixed>nav{position:static;transform:none;margin-inline:auto}
   .stnav.is-fixed .stnav-tools{margin-left:0}
 }
-@media (min-width:1100px) and (max-width:1375px){.stnav.is-fixed .stnav-theme button span{display:none}}
-@media (min-width:1100px) and (max-width:1279px){.stnav.is-fixed .btn:not(#layersBtn)>span{display:none}.stnav.is-fixed .btn{padding:0 8px}}
+@media (min-width:1100px) and (max-width:1279px){.stnav.is-fixed .stnav-theme button span{display:none}.stnav.is-fixed .btn{padding:0 8px}}
 @media (max-width:899px){
-  /* Phone map: Search and Layers live in the bar now; the thumb dock keeps Field book and Runs, the two it has no room for. */
-  /* Phones keep one 44 px theme toggle, the half that switches the theme; Search on the other pages is its icon. */
   html body .stnav-theme button[aria-pressed="true"]{display:none}
   html body .stnav-search span{display:none}
   html body .phone-dock{grid-template-columns:repeat(2,minmax(0,1fr))}
   html body .phone-dock [data-dock="search"],html body .phone-dock [data-dock="layers"]{display:none}
   html body .stnav-tools #runsBtn{display:none}
 }
-/* ---- phones, under 900 px: the dual bar of master design §4.1 ----
-   The 48 px header keeps the wordmark, Search and the Light | Dark pill. The six tabs live in the five-icon dock and its More sheet,
-   so the Menu button and its list step aside. On the map the dock replaces the two-button thumb dock. */
+/* ---- phones, under 900 px: compact 4-destination bottom dock + More sheet ---- */
 .zdock,.zmore{display:none}
 @media (max-width:899px){
+  :root{--zdock-h:53px}
   .stnav-menu,.stnav>nav{display:none}
-  html body .stnav-theme button[aria-pressed="true"]{display:inline-flex} /* both halves again: the header has the room now */
+  html body .stnav-theme button[aria-pressed="true"]{display:inline-flex}
   html body .stnav-theme button{gap:4px;padding:0 7px}
-  .stnav.is-fixed .btn{padding:0 10px} /* the map's Search and Layers are icons here */
+  .stnav.is-fixed .btn{padding:0 10px}
   .stnav.is-fixed .btn:not(#layersBtn)>span{display:none}
   html body #phoneDock{display:none}
   html body .zdock{display:grid}
-  html body.zdock-body{padding-bottom:calc(57px + var(--safe-b,env(safe-area-inset-bottom,0px)))} /* the dock is 53 px: 4 + 44 + 4 and its top border */
+  html body.zdock-body{padding-bottom:calc(57px + var(--safe-b,env(safe-area-inset-bottom,0px)))}
   html body .zmore{display:block}
 }
-@media (max-width:439px){ /* the map's header also holds Layers: there the pill is its icons, and the More sheet's Theme rows are the fallback */
+@media (max-width:439px){
   .stnav.is-fixed .stnav-theme button span{display:none}
   .stnav.is-fixed .stnav-brand{padding-right:var(--s1,4px)}
 }
-@media (max-width:359px){ /* the narrowest phones: the pill is its icons everywhere until the wordmark, Search and the labelled pill fit, from 349 px up */
+@media (max-width:359px){
   .stnav-theme button span{display:none}
 }
 @media (max-width:352px){
@@ -103,28 +91,57 @@ html[data-theme="light"] .stnav{--nav-pill:var(--st-accent-seaglass);--nav-pill-
 #wdfwLookupLink,.filters button,footer a[href*="privacy"],footer a[href="https://wdfw.wa.gov/fishing/regulations"]{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
 .zdock{position:fixed;left:0;right:0;bottom:0;z-index:9;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;
   padding:4px max(8px,var(--safe-r,env(safe-area-inset-right,0px))) calc(var(--safe-b,env(safe-area-inset-bottom,0px)) + 4px) max(8px,var(--safe-l,env(safe-area-inset-left,0px)));
-  background:var(--st-nav-bg,var(--st-canvas-obsidian));border-top:1px solid var(--st-nav-line,var(--st-divider-passive));box-shadow:0 -4px 20px rgba(0,0,0,.42)}
-.zdock a,.zdock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:4px 2px;border:0;border-radius:12px;background:transparent;
-  color:var(--st-nav-muted,var(--st-ink-muted));font:600 var(--st-t12,12px)/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  background:var(--st-nav-bg);border-top:1px solid var(--st-nav-line);box-shadow:var(--shadow)}
+.zdock a,.zdock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:4px 2px;border:0;border-radius:var(--st-radius-control,12px);background:transparent;
+  color:var(--st-nav-muted);font:600 var(--st-t12,12px)/1 var(--st-font-sans,Inter,system-ui,sans-serif);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
 .zdock svg,.zmore svg{width:22px;height:22px;flex:none}
-.zdock [aria-current="page"],.zdock [aria-expanded="true"]{color:var(--st-nav-accent,var(--st-accent-cyan))}
-.zdock :focus-visible,.zmore :focus-visible{outline:2px solid var(--st-nav-accent,var(--st-accent-cyan));outline-offset:-2px;box-shadow:none}
-/* More: a sheet that rises over the dock; the dock's More button holds it open */
+.zdock [aria-current="page"],.zdock [aria-expanded="true"]{color:var(--st-nav-accent)}
+.zdock :focus-visible,.zmore :focus-visible{outline:2px solid var(--st-nav-accent);outline-offset:-2px;box-shadow:none}
+/* More sheet: legacy routes (Home, Derbies, Charters, Gear), map tools (Runs, Layers), and Theme */
 .zmore{position:fixed;inset:0;z-index:40}
 .zmore[hidden]{display:none}
-.zmore-bk{position:absolute;inset:0;background:rgba(0,0,0,.55)}
-.zmore-sh{position:absolute;left:0;right:0;bottom:calc(53px + var(--safe-b,env(safe-area-inset-bottom,0px))); /* the dock's height: the sheet rises from its top edge */
-  padding:0 max(8px,var(--safe-r,env(safe-area-inset-right,0px))) var(--safe-b,env(safe-area-inset-bottom,0px)) max(8px,var(--safe-l,env(safe-area-inset-left,0px)));
-  border-radius:20px 20px 0 0;background:var(--st-nav-bg,var(--st-canvas-obsidian));border-top:1px solid var(--st-nav-line,var(--st-divider-passive));box-shadow:0 -12px 32px rgba(0,0,0,.5)}
-.zmore-sh h2{margin:6px 12px 4px;color:var(--st-nav-muted,var(--st-ink-muted));font:600 var(--st-t12,12px)/1.2 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em}
-.zmore-sh a,.zmore-sh button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:var(--st-nav-ink,var(--st-ink-chalk));
-  font:600 var(--st-t16,16px)/1 Inter,system-ui,sans-serif;text-decoration:none;text-align:left;cursor:pointer}
-.zmore-sh a:hover,.zmore-sh button:hover{background:var(--st-nav-hover,var(--st-board-pill))}
-.zmore-sh [aria-pressed="true"]{color:var(--st-nav-accent,var(--st-accent-cyan))}
-@media (max-width:899px) and (max-height:500px){ /* landscape phone: the dock is a row, as the thumb dock was */
+.zmore-bk{position:absolute;inset:0;background:rgba(10,26,23,.58)}
+.zmore-sh{position:absolute;left:0;right:0;bottom:calc(var(--zdock-h,53px) + var(--safe-b,env(safe-area-inset-bottom,0px)));
+  padding:8px max(8px,var(--safe-r,env(safe-area-inset-right,0px))) calc(var(--safe-b,env(safe-area-inset-bottom,0px)) + 8px) max(8px,var(--safe-l,env(safe-area-inset-left,0px)));
+  border-radius:var(--st-radius-panel,12px) var(--st-radius-panel,12px) 0 0;background:var(--st-nav-bg);border-top:1px solid var(--st-nav-line);box-shadow:var(--shadow-lg)}
+.zmore-sh h2{margin:8px 12px 4px;color:var(--st-nav-muted);font:600 var(--st-t12,12px)/1.2 var(--st-font-sans,Inter,system-ui,sans-serif);text-transform:uppercase;letter-spacing:.08em}
+.zmore-sh a,.zmore-sh button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 12px;border:0;border-radius:var(--st-radius-control,12px);background:transparent;color:var(--st-nav-ink);
+  font:600 var(--st-t16,16px)/1 var(--st-font-sans,Inter,system-ui,sans-serif);text-decoration:none;text-align:left;cursor:pointer}
+.zmore-sh a:hover,.zmore-sh button:hover{background:var(--st-nav-hover)}
+.zmore-sh [aria-current="page"],.zmore-sh [aria-pressed="true"]{color:var(--st-nav-accent)}
+@media (max-width:899px) and (max-height:500px){
+  :root{--zdock-h:49px}
   .zdock{padding-top:2px;padding-bottom:calc(var(--safe-b,env(safe-area-inset-bottom,0px)) + 2px)}
   .zdock a,.zdock button{flex-direction:row;gap:6px}
   html body.zdock-body{padding-bottom:calc(53px + var(--safe-b,env(safe-area-inset-bottom,0px)))}
-  .zmore-sh{bottom:calc(49px + var(--safe-b,env(safe-area-inset-bottom,0px)))}
+  .zmore-sh{bottom:calc(var(--zdock-h,49px) + var(--safe-b,env(safe-area-inset-bottom,0px)))}
   .zmore-sh a,.zmore-sh button{min-height:44px}
+}
+.stnav .stnav-theme button::after{top:-7px;bottom:-7px}
+@media (max-width:360px){:root{--zdock-h:47px}.zdock{padding-top:1px;padding-bottom:calc(var(--safe-b,env(safe-area-inset-bottom,0px)) + 1px)}.zdock a,.zdock button{padding:2px}}
+@media (max-width:390px){
+  :root:has(#map){--zdock-h:44px}
+  .stnav.is-fixed{box-sizing:border-box;height:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 44px);border-bottom:0}
+  html body .stnav.is-fixed .stnav-brand{gap:4px;padding:0 4px 0 2px}
+  html body .stnav.is-fixed .stnav-brand img{width:24px;height:24px}
+  html body .stnav.is-fixed .stnav-brand span{font-size:16px;letter-spacing:-.03em}
+  html body .stnav.is-fixed .btn{min-width:44px;height:44px;padding:0}
+  html body .stnav.is-fixed .stnav-theme{height:38px;margin-left:0;padding:0;border:0;box-shadow:inset 0 0 0 1px var(--st-nav-line)}
+  html body .stnav.is-fixed .stnav-theme button{width:44px;min-width:44px;padding:0;justify-content:center}
+  html body .stnav.is-fixed .stnav-theme button::after{top:-6px;bottom:-6px}
+  html[data-theme] body .stnav.is-fixed .btn:focus-visible{outline:2px solid var(--st-nav-accent);outline-offset:-2px;box-shadow:none}
+  html:has(#map) body .zdock{box-sizing:border-box;min-height:calc(44px + var(--safe-b,env(safe-area-inset-bottom,0px)));padding-top:0;padding-bottom:var(--safe-b,env(safe-area-inset-bottom,0px));border-top:0;box-shadow:inset 0 1px 0 var(--st-nav-line),var(--shadow)}
+  html:has(#map) body .zdock a,html:has(#map) body .zdock button{box-sizing:border-box;height:44px;min-height:44px;padding:2px}
+}
+@media (max-width:360px){
+  html body .stnav.is-fixed{padding-inline:2px;gap:0}
+  html body .stnav.is-fixed .stnav-brand{gap:2px;padding:0 2px 0 0}
+  html body .stnav.is-fixed .stnav-brand img{width:20px;height:20px}
+  html body .stnav.is-fixed .stnav-brand span{font-size:16px;letter-spacing:-.04em}
+  html body .stnav.is-fixed .stnav-tools{gap:0}
+}
+@media (max-width:335px){
+  html body .stnav.is-fixed .stnav-brand{padding:0}
+  html body .stnav.is-fixed .stnav-brand img{width:18px;height:18px}
+  html body .stnav.is-fixed .stnav-brand span{font-size:13px;letter-spacing:-.03em}
 }

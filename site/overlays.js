@@ -7,7 +7,8 @@
 //    with "Check the DOH map before harvesting". If the data are more than 24 h
 //    old, of unknown age, not ok, or the app is offline, nothing is called open or
 //    closed: every zone reads "Status unknown · Check WA DOH today" and the map draws
-//    no fills. shellState() decides this on load, on tap, on resume and on/offline.
+//    no fills. A dated prior warning for that zone stays separate from current status.
+//    shellState() decides this on load, on tap, on resume and on/offline.
 //  - "Marine area lines": ./data/marine_areas.geojson (scripts/fetch_marine_areas.py)
 //    as thin quiet lines. Tapping inside an area opens its name and WDFW rules link.
 // Files load only when a toggle is first switched on.
@@ -17,23 +18,68 @@
   var HOUR = 3600000, STALE_H = 24, SHELL_TIMEOUT_MS = 10000;
   var DOH_MAP = "https://fortress.wa.gov/doh/biotoxin/biotoxin.html";
   var SH_LAYERS = ["sh-fill", "sh-neutral-case", "sh-neutral", "sh-unknown-halo", "sh-unknown-casing", "sh-unknown-edge", "sh-casing", "sh-edge", "sh-unknown-label", "sh-label", "sh-hit"], MA_LAYERS = ["ma-hit", "ma-line-casing", "ma-line"];
-  var CONTOUR_LAYERS = ["contours-minor-case", "contours-minor", "contours-case", "contours", "contours-label"];
-  var shell = null, shellMeta = null, marine = null, marineLines = null, shLoad = null, shReload = null, shReloadAbort = null, maLoad = null, want = { sh: false, ma: true };
-  var shellGen = 0, maGen = 0, shReqGen = 0, maReqGen = 0, shReconnectPending = false, shReconnectFailed = false, shRevalidating = false, shNeedLiveRetry = false, shHadLiveFetch = false, maNeedLiveRetry = false;
+  var CONTOUR_LAYERS = ["depth-bands", "depth-target", "depth-target-edge", "contours-minor-case", "contours-minor", "contours-case", "contours", "contours-label"];
+  var shell = null, shellMeta = null, marine = null, marineLines = null, shLoad = null, shLoadAbort = null, shReload = null, shReloadAbort = null, maLoad = null, want = { sh: false, ma: true };
+  var shellGen = 0, maGen = 0, shReqGen = 0, maReqGen = 0, shPairSeq = 0, shActivePairToken = 0, shReconnectPending = false, shReconnectPair = null, shReconnectFailed = false, shRevalidating = false, shNeedLiveRetry = false, shHadLiveFetch = false, maNeedLiveRetry = false;
   var shLastValidGenMs = -Infinity, shClosedAtGen = { genMs: -Infinity, keys: Object.create(null) };
+  var shWarnings = Object.create(null); // In-memory history only. Never a source of current status.
   var openZoneKey = "", openZoneFallback = null, spotChooseGen = 0, spotStatusTimer = null;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
-  function hasCacheHeader(headers) {
-    if (!headers) return false;
+  function readHeader(headers, names) {
+    if (!headers) return null;
     if (typeof headers.get === "function") {
-      if (headers.get("x-st-from-cache") || headers.get("X-St-From-Cache") ||
-          headers.get("x-salish-cached") || headers.get("X-Salish-Cached")) return true;
+      for (var i = 0; i < names.length; i++) {
+        var v = headers.get(names[i]);
+        if (v != null && v !== false) return v;
+      }
     }
+    if (typeof headers.forEach === "function") {
+      var target = names[0];
+      var found = null;
+      headers.forEach(function (val, key) {
+        if (found == null && String(key).toLowerCase() === target && val != null && val !== false) found = val;
+      });
+      if (found != null) return found;
+    }
+    return null;
+  }
+  function hasHeader(headers, names) {
+    if (!headers) return false;
     if (typeof headers.has === "function") {
-      if (headers.has("x-st-from-cache") || headers.has("X-St-From-Cache") ||
-          headers.has("x-salish-cached") || headers.has("X-Salish-Cached")) return true;
+      for (var i = 0; i < names.length; i++) {
+        if (headers.has(names[i])) return true;
+      }
+    }
+    return readHeader(headers, names) != null;
+  }
+  function hasCacheHeader(headers) {
+    if (window.SalishFetch && typeof window.SalishFetch.hasShellfishCacheHeader === "function") {
+      return window.SalishFetch.hasShellfishCacheHeader(headers);
+    }
+    if (!headers) return false;
+    if (hasHeader(headers, ["x-st-from-cache", "X-ST-From-Cache", "X-St-From-Cache"]) ||
+        hasHeader(headers, ["x-salish-cached", "X-Salish-Cached"])) return true;
+    var ageNames = ["age", "Age"];
+    if (hasHeader(headers, ageNames)) {
+      var ageVal = readHeader(headers, ageNames);
+      if (ageVal == null || String(ageVal).trim() === "") return true;
+      var ageParts = String(ageVal).split(",");
+      for (var ai = 0; ai < ageParts.length; ai++) {
+        var agePart = ageParts[ai].trim();
+        if (!agePart || !/^\d+$/.test(agePart) || Number(agePart) > 0) return true;
+      }
+    }
+    var cfNames = ["cf-cache-status", "CF-Cache-Status", "Cf-Cache-Status"];
+    if (hasHeader(headers, cfNames)) {
+      var cfVal = readHeader(headers, cfNames);
+      if (cfVal == null || String(cfVal).trim() === "") return true;
+      var cfParts = String(cfVal).split(",");
+      for (var ci = 0; ci < cfParts.length; ci++) {
+        var cfTok = cfParts[ci].trim().toUpperCase();
+        if (cfTok !== "DYNAMIC" && cfTok !== "MISS" && cfTok !== "BYPASS" && cfTok !== "EXPIRED") return true;
+      }
     }
     return false;
   }
@@ -57,22 +103,64 @@
     }
     return getJSON(u, { cache: "no-store" });
   }
+  function makeCachedError() {
+    var err = new Error("cached");
+    err.__fromCache = true;
+    return err;
+  }
   function getLiveJSON(u, signal) {
     if (typeof fetch === "function") {
       var init = signal ? { cache: "no-store", signal: signal } : { cache: "no-store" };
       return fetch(u, init).then(function (r) {
         if (!r || !r.ok || r.redirected) throw new Error("HTTP " + (r ? r.status : 0));
-        if (hasCacheHeader(r.headers)) throw new Error("cached");
+        if (hasCacheHeader(r.headers)) throw makeCachedError();
         return Promise.resolve(r.json()).then(function (d) {
-          if (!d || typeof d !== "object" || d.__fromCache === true) throw new Error("cached");
+          if (d && typeof d === "object" && d.__fromCache === true) throw makeCachedError();
+          if (!d || typeof d !== "object") throw new Error("cached");
           return d;
         });
       });
     }
     return getJSON(u, { cache: "no-store" }).then(function (d) {
-      if (!d || typeof d !== "object" || d.__fromCache === true) throw new Error("cached");
+      if (d && typeof d === "object" && d.__fromCache === true) throw makeCachedError();
+      if (!d || typeof d !== "object") throw new Error("cached");
       return d;
     });
+  }
+  function getSharedShellMeta(forceLive, signal, eventType) {
+    if (window.SalishFetch && typeof window.SalishFetch.shellfishMeta === "function") {
+      return window.SalishFetch.shellfishMeta({
+        force: !!forceLive,
+        signal: signal || null,
+        eventType: eventType || (forceLive ? "reload" : "initial"),
+        consumer: "overlays"
+      });
+    }
+    return forceLive ? getLiveJSON("./data/shellfish.json", signal) : getJSON("./data/shellfish.json");
+  }
+  function beginShellPairCheck() {
+    var tok = ++shPairSeq;
+    shActivePairToken = tok;
+    if (window.SalishFetch && typeof window.SalishFetch.beginShellfishPairCheck === "function") {
+      window.SalishFetch.beginShellfishPairCheck(tok);
+    }
+    return tok;
+  }
+  function finishShellPairCheck(tok, ok, meta) {
+    if (shActivePairToken === tok) shActivePairToken = 0;
+    if (window.SalishFetch && typeof window.SalishFetch.finishShellfishPairCheck === "function") {
+      window.SalishFetch.finishShellfishPairCheck(tok, !!ok, meta || null);
+    } else if (!ok && meta && window.SalishFetch && typeof window.SalishFetch.invalidateShellfishMeta === "function") {
+      window.SalishFetch.invalidateShellfishMeta("pair_failed", meta);
+    }
+  }
+  function cancelShellPairCheck() {
+    if (!shActivePairToken) return;
+    var tok = shActivePairToken;
+    shActivePairToken = 0;
+    if (window.SalishFetch && typeof window.SalishFetch.cancelShellfishPairCheck === "function") {
+      window.SalishFetch.cancelShellfishPairCheck(tok);
+    }
   }
   function raceShellTimeout(promise, ms, controller) {
     if (typeof setTimeout !== "function" || !(ms > 0)) return promise;
@@ -240,9 +328,9 @@
   // the summary (if any) is the same read, and we're online. Unknown or future
   // (> 1 h clock skew) read time fails closed.
   function shellFresh() {
-    if (shReconnectFailed || shRevalidating || shReload || navigator.onLine === false || !shell || shell.__fromCache === true || shell.stale === true || !!shell.error || shell.status !== "ok") return false;
+    if (shReconnectFailed || shRevalidating || shReload || shNeedLiveRetry || navigator.onLine === false || !shell || shell.__fromCache === true || shell.stale === true || !!shell.error || shell.status !== "ok") return false;
     if (!validateShellCollection(shell).ok) return false;
-    if (shellMeta && shellMeta !== shell && (shellMeta.__fromCache === true || shellMeta.stale === true || !!shellMeta.error || shellMeta.status !== shell.status || shellMeta.generated_utc !== shell.generated_utc)) return false;
+    if (!shellMeta || shellMeta === shell || !metaMatchesZones(shell, shellMeta)) return false;
     var a = ageH(shell.generated_utc);
     return a >= -1 && a < STALE_H;
   }
@@ -255,14 +343,20 @@
   }
   // Re-decide every zone and repaint the map (load, tap, resume, online/offline).
   var expT = null;
+  function shellWarning(show) {
+    var tip = document.getElementById("shellWarning");
+    if (tip) tip.hidden = !show;
+  }
   function restate() {
     if (!shell) return;
     var col = validateShellCollection(shell);
     var featCol = col.ok ? col : validateShellFeatures(shell);
     var isFresh = col.ok && shellFresh();
+    if (want.sh) shellWarning(!isFresh);
     // One timer re-decides everything when the data cross 24 h, even with nothing tapped.
     if (expT) clearTimeout(expT);
     expT = isFresh ? setTimeout(restate, Math.max(1, Date.parse(shell.generated_utc) + STALE_H * HOUR - Date.now())) : null;
+    if (expT && typeof expT.unref === "function") expT.unref();
     var rawFeats = Array.isArray(shell.features) ? shell.features : [];
     var safeFeats = [];
     for (var i = 0; i < rawFeats.length; i++) {
@@ -291,9 +385,9 @@
       var attrKey = o.getAttribute ? o.getAttribute("data-sh-zone-key") : "";
       var attrIdx = o.getAttribute ? o.getAttribute("data-sh-zone") : "";
       var key = (attrKey && attrKey !== attrIdx && attrKey.indexOf(":") >= 0) ? attrKey : openZoneKey;
-      var matches = (col.ok && key) ? safeFeats.filter(function (f) { return f && f.properties && f.properties._zoneKey === key; }) : [];
+      var matches = (featCol.ok && key) ? safeFeats.filter(function (f) { return f && f.properties && f.properties._zoneKey === key; }) : [];
       var sc = c.querySelector(".card-scroll") || c, top = sc.scrollTop;
-      var matchedFeature = (col.ok && matches.length === 1) ? matches[0] : null;
+      var matchedFeature = (featCol.ok && matches.length === 1) ? matches[0] : null;
       if (matchedFeature && openZoneFallback) {
         var prevFp = { name: openZoneFallback._zoneName || normZoneName(openZoneFallback.name), geom: openZoneFallback._zoneGeom || "" };
         if (fingerprintsConflict(prevFp, zoneFingerprint(matchedFeature))) matchedFeature = null;
@@ -336,12 +430,107 @@
   document.head.appendChild(css);
 
   // ---- data ----
-  function metaMatchesZones(z, meta) {
-    if (!z || !meta || typeof meta !== "object" || Array.isArray(meta)) return false;
-    if (meta.__fromCache === true || meta.stale === true || !!meta.error) return false;
-    if (meta.status !== z.status || meta.generated_utc !== z.generated_utc) return false;
-    if (meta.layer_last_edit_utc && z.layer_last_edit_utc && meta.layer_last_edit_utc !== z.layer_last_edit_utc) return false;
+  function inspectMetaZoneRowIdentity(row) {
+    if (!row || typeof row !== "object" || Array.isArray(row)) return { key: "", conflict: true, name: "" };
+    var rawIds = [];
+    ["zone_id", "objectid", "OBJECTID", "dsh_id", "DSH_ID", "id"].forEach(function (k) {
+      if (row[k] != null && String(row[k]).trim() !== "") rawIds.push("id:" + String(row[k]).trim().toLowerCase());
+    });
+    for (var i = 1; i < rawIds.length; i++) {
+      if (rawIds[i] !== rawIds[0]) return { key: "", conflict: true, name: "" };
+    }
+    var normName = normZoneName(row.name);
+    if (rawIds.length) return { key: rawIds[0], conflict: false, name: normName, byId: true };
+    if (normName) return { key: "name:" + normName, conflict: false, name: normName, byId: false };
+    return { key: "", conflict: true, name: "" };
+  }
+  function metaZonesMatchFeatures(z, meta) {
+    var feats = Array.isArray(z.features) ? z.features : null;
+    if (!feats) return false;
+    var closedCount = 0;
+    for (var ci = 0; ci < feats.length; ci++) {
+      var fp = feats[ci] && feats[ci].properties;
+      if (fp && fp.biotoxin_closure === true) closedCount++;
+    }
+    if (Object.prototype.hasOwnProperty.call(meta, "zone_count")) {
+      if (typeof meta.zone_count !== "number" || !Number.isInteger(meta.zone_count) || meta.zone_count !== feats.length) return false;
+    }
+    if (Object.prototype.hasOwnProperty.call(meta, "closed_count")) {
+      if (typeof meta.closed_count !== "number" || !Number.isInteger(meta.closed_count) || meta.closed_count !== closedCount) return false;
+    }
+    if (!Object.prototype.hasOwnProperty.call(meta, "zones")) return true;
+    if (!Array.isArray(meta.zones) || meta.zones.length !== feats.length) return false;
+    var byId = Object.create(null);
+    var byName = Object.create(null);
+    for (var i = 0; i < feats.length; i++) {
+      var f = feats[i];
+      var ident = inspectFeatureIdentity(f);
+      if (ident.conflict || !ident.key) return false;
+      var props = f.properties;
+      var nName = normZoneName(props.name);
+      if (ident.key.indexOf("id:") === 0) {
+        if (byId[ident.key]) return false;
+        byId[ident.key] = { props: props, name: nName, idx: i };
+      } else if (nName) {
+        var nk = "name:" + nName;
+        if (byName[nk]) byName[nk].ambiguous = true;
+        else byName[nk] = { props: props, name: nName, idx: i, ambiguous: false };
+      }
+    }
+    var seenMeta = Object.create(null);
+    var matchedIdx = Object.create(null);
+    for (var j = 0; j < meta.zones.length; j++) {
+      var row = meta.zones[j];
+      var rIdent = inspectMetaZoneRowIdentity(row);
+      if (rIdent.conflict || !rIdent.key || seenMeta[rIdent.key]) return false;
+      seenMeta[rIdent.key] = true;
+      var target = rIdent.byId ? byId[rIdent.key] : byName[rIdent.key];
+      if (!target || target.ambiguous || matchedIdx[target.idx]) return false;
+      matchedIdx[target.idx] = true;
+      if (rIdent.name && target.name && rIdent.name !== target.name) return false;
+      if (row.biotoxin_closure !== target.props.biotoxin_closure) return false;
+    }
     return true;
+  }
+  function metaMatchesZones(z, meta, historical) {
+    if (!z || typeof z !== "object" || Array.isArray(z)) return false;
+    if (!meta || typeof meta !== "object" || Array.isArray(meta)) return false;
+    if (meta === z) return false;
+    if (z.error || meta.error) return false;
+    if (!historical && (z.__fromCache === true || z.stale === true || meta.__fromCache === true || meta.stale === true)) return false;
+    if (meta.status !== "ok" || z.status !== "ok") return false;
+    if (typeof z.generated_utc !== "string" || typeof meta.generated_utc !== "string") return false;
+    if (meta.generated_utc !== z.generated_utc) return false;
+    if (meta.layer_last_edit_utc && z.layer_last_edit_utc && meta.layer_last_edit_utc !== z.layer_last_edit_utc) return false;
+    if (!isFinite(Date.parse(meta.generated_utc))) return false;
+    if (!metaZonesMatchFeatures(z, meta)) return false;
+    return true;
+  }
+  // Remember only explicit closures. A failed refresh cannot clear them or change their date.
+  // A first cached/stale read may supply history, but never a current badge or map fill.
+  function rememberWarnings(z, meta, col, valid) {
+    if (!valid && shell) return;
+    if (!col.ok || z.status !== "ok" || z.error || typeof z.generated_utc !== "string") return;
+    var t = Date.parse(z.generated_utc);
+    var maxAllowed = valid ? Date.now() + HOUR : Date.now();
+    if (!isFinite(t) || t > maxAllowed) return;
+    if (meta && !metaMatchesZones(z, meta, true)) return;
+    if (valid) shWarnings = Object.create(null);
+    z.features.forEach(function (f, i) {
+      var p = f.properties;
+      if (p.biotoxin_closure !== true) return;
+      var fp = zoneFingerprint(f);
+      shWarnings[col.keys[i]] = { fp: fp.name + "|" + fp.geom, read: t,
+        species: p.closed_species || p.doh_text || "Species not stated" };
+    });
+  }
+  function historyNote(p) {
+    var prior = shWarnings[p._zoneKey];
+    if (!prior || prior.fp !== p._zoneFp || prior.read > Date.now() + HOUR) return "";
+    var date = new Date(prior.read).toLocaleString("en-US", { timeZone: "America/Los_Angeles",
+      month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+    return '<p class="ov-warn"><b>Previous biotoxin closure</b> · ' + esc(prior.species) +
+      '<br>WA DOH data read ' + esc(date) + ' PT. Current status unknown. Do not harvest until you check WA DOH today.</p>';
   }
   function hasEqualTsContradiction(genMs, col) {
     if (!col || !col.ok || !isFinite(genMs) || genMs !== shClosedAtGen.genMs) return false;
@@ -366,10 +555,14 @@
   function isValidLiveShell(z, meta, preCol) {
     var col = preCol || validateShellCollection(z);
     if (!col.ok) return false;
-    if (meta && meta !== z && !metaMatchesZones(z, meta)) return false;
+    if (!metaMatchesZones(z, meta)) return false;
     var t = Date.parse(z.generated_utc);
     if (isNaN(t) || t < shLastValidGenMs) return false;
     if (hasEqualTsContradiction(t, col)) return false;
+    // A cached closure may predate the first live read. Only a newer matched pair can clear it.
+    if (Object.keys(shWarnings).some(function (key) {
+      return col.openKeys[key] && t <= shWarnings[key].read;
+    })) return false;
     var a = (Date.now() - t) / HOUR;
     return a >= -1 && a < STALE_H;
   }
@@ -390,8 +583,10 @@
       return Promise.reject(new Error("shellfish unavailable"));
     }
     var myGen = ++shellGen;
+    var pairToken = beginShellPairCheck();
     var controller = null;
     var work;
+    var AC = typeof AbortController === "function" ? AbortController : (window && typeof window.AbortController === "function" ? window.AbortController : null);
     if (forceLive) {
       shHadLiveFetch = true;
       shReload = null;
@@ -399,24 +594,39 @@
         try { shReloadAbort.abort(); } catch (e) { /* ignore */ }
         shReloadAbort = null;
       }
+      if (shLoadAbort) {
+        try { shLoadAbort.abort(); } catch (e) { /* ignore */ }
+        shLoadAbort = null;
+      }
       shRevalidating = true;
-      var AC = typeof AbortController === "function" ? AbortController : (window && typeof window.AbortController === "function" ? window.AbortController : null);
       controller = AC ? new AC() : null;
       shReloadAbort = controller;
       var signal = controller ? controller.signal : null;
       var liveWork = Promise.all([
         getLiveJSON("./data/shellfish_zones.geojson", signal),
-        getLiveJSON("./data/shellfish.json", signal).catch(function () { return null; })
+        getSharedShellMeta(true, signal, "reload").catch(function (err) {
+          if (err && err.__fromCache === true) throw err;
+          return null;
+        })
       ]);
       work = raceShellTimeout(liveWork, SHELL_TIMEOUT_MS, controller);
     } else {
-      work = Promise.all([
-        getJSON("./data/shellfish_zones.geojson"),
-        getJSON("./data/shellfish.json").catch(function () { return null; })
+      if (shLoadAbort) {
+        try { shLoadAbort.abort(); } catch (e) { /* ignore */ }
+        shLoadAbort = null;
+      }
+      controller = AC ? new AC() : null;
+      shLoadAbort = controller;
+      var initSignal = controller ? controller.signal : null;
+      var initWork = Promise.all([
+        getJSON("./data/shellfish_zones.geojson", initSignal ? { signal: initSignal } : undefined),
+        getSharedShellMeta(false, initSignal, "initial").catch(function () { return null; })
       ]);
+      work = raceShellTimeout(initWork, SHELL_TIMEOUT_MS, controller);
     }
     var p = work.then(function (r) {
       if (shReloadAbort === controller) shReloadAbort = null;
+      if (shLoadAbort === controller) shLoadAbort = null;
       if (myGen !== shellGen) {
         if (shLoad === p) shLoad = null;
         return shell;
@@ -427,26 +637,33 @@
       var col = validateShellCollection(nextZones);
       var featCol = col.ok ? col : validateShellFeatures(nextZones);
       var validPayload = navigator.onLine !== false && isValidLiveShell(nextZones, nextMeta, col);
-      var metaMatches = metaMatchesZones(nextZones, nextMeta);
       var nextGenMs = Date.parse(nextZones.generated_utc);
       var isRollback = !isNaN(nextGenMs) && nextGenMs < shLastValidGenMs;
       var isContradiction = hasEqualTsContradiction(nextGenMs, col);
-      var safeToDisplayUnknown = featCol.ok && nextZones.__fromCache !== true && nextZones.stale !== true && !nextZones.error && !isRollback && !isContradiction;
+      var isWarningBlock = col.ok && !isNaN(nextGenMs) && Object.keys(shWarnings).some(function (key) {
+        return col.openKeys[key] && nextGenMs <= shWarnings[key].read;
+      });
+      rememberWarnings(nextZones, nextMeta, featCol, validPayload);
+      var historyOnly = !shell && Object.keys(shWarnings).length > 0;
+      var safeToDisplayUnknown = featCol.ok && (historyOnly || (nextZones.__fromCache !== true && nextZones.stale !== true)) &&
+        !nextZones.error && !isRollback && !isContradiction && !isWarningBlock;
       shRevalidating = false;
       if (validPayload) {
         if (isFinite(nextGenMs) && nextGenMs > shLastValidGenMs) shLastValidGenMs = nextGenMs;
         recordValidatedClosures(nextGenMs, col);
         shell = nextZones;
-        shellMeta = metaMatches ? nextMeta : (nextMeta ? { source_url: safeURL(nextZones.source_url) || DOH_MAP } : shell);
+        shellMeta = nextMeta;
         shReconnectFailed = false;
         shNeedLiveRetry = false;
+        finishShellPairCheck(pairToken, true, nextMeta);
       } else {
         shReconnectFailed = true;
         shNeedLiveRetry = true;
         if (shLoad === p) shLoad = null;
+        finishShellPairCheck(pairToken, false, nextMeta);
         if (safeToDisplayUnknown) {
           shell = nextZones;
-          shellMeta = metaMatches ? nextMeta : { source_url: safeURL((nextMeta && nextMeta.source_url) || nextZones.source_url) || DOH_MAP };
+          shellMeta = { source_url: safeURL((nextMeta && nextMeta.source_url) || nextZones.source_url) || DOH_MAP };
         } else {
           if (!shell) shell = { type: "FeatureCollection", status: "unavailable", features: [] };
           shellMeta = { source_url: safeURL((shell && shell.source_url) || "") || DOH_MAP };
@@ -457,11 +674,14 @@
       return shell;
     }).catch(function () {
       if (shReloadAbort === controller) shReloadAbort = null;
+      if (shLoadAbort === controller) shLoadAbort = null;
       if (shLoad === p) shLoad = null;
       if (myGen !== shellGen) return shell;
       shNeedLiveRetry = true;
       shReconnectFailed = true;
       shRevalidating = false;
+      shellMeta = { source_url: safeURL((shell && shell.source_url) || "") || DOH_MAP };
+      finishShellPairCheck(pairToken, false, null);
       restate();
       throw new Error("shellfish unavailable");
     });
@@ -474,7 +694,12 @@
       try { shReloadAbort.abort(); } catch (e) { /* ignore */ }
       shReloadAbort = null;
     }
+    if (shLoadAbort) {
+      try { shLoadAbort.abort(); } catch (e) { /* ignore */ }
+      shLoadAbort = null;
+    }
     shReload = null;
+    shReconnectPair = null;
     shLoad = null;
   }
   function reloadShell(opts) {
@@ -484,46 +709,58 @@
     if (force) invalidateShellReload();
     else if (shReload) return shReload;
     var myGen = ++shellGen;
+    var pairToken = beginShellPairCheck();
     shRevalidating = true;
     shHadLiveFetch = true;
     var AC = typeof AbortController === "function" ? AbortController : (window && typeof window.AbortController === "function" ? window.AbortController : null);
     var controller = AC ? new AC() : null;
     var signal = controller ? controller.signal : null;
     var timeoutMs = (opts && typeof opts.timeoutMs === "number" && opts.timeoutMs > 0) ? opts.timeoutMs : SHELL_TIMEOUT_MS;
+    var eventType = (opts && typeof opts.eventType === "string" && opts.eventType) ? opts.eventType : "reload";
     shReloadAbort = controller;
 
     var work = Promise.all([
       getLiveJSON("./data/shellfish_zones.geojson", signal),
-      getLiveJSON("./data/shellfish.json", signal).catch(function () { return null; })
+      getSharedShellMeta(true, signal, eventType).catch(function (err) {
+        if (err && err.__fromCache === true) throw err;
+        return null;
+      })
     ]);
     var p = raceShellTimeout(work, timeoutMs, controller).then(function (r) {
       if (shReloadAbort === controller) shReloadAbort = null;
-      if (shReload === p) shReload = null;
+      if (shReload === p) { shReload = null; shReconnectPair = null; }
       if (myGen !== shellGen) return shell;
       var nextZones = r[0];
       var nextMeta = r[1];
       var col = validateShellCollection(nextZones);
       var featCol = col.ok ? col : validateShellFeatures(nextZones);
       var validPayload = isValidLiveShell(nextZones, nextMeta, col);
-      var metaMatches = metaMatchesZones(nextZones, nextMeta);
       var nextGenMs = nextZones && typeof nextZones === "object" ? Date.parse(nextZones.generated_utc) : NaN;
       var isRollback = !isNaN(nextGenMs) && nextGenMs < shLastValidGenMs;
       var isContradiction = hasEqualTsContradiction(nextGenMs, col);
-      var safeToDisplayUnknown = featCol.ok && nextZones.__fromCache !== true && nextZones.stale !== true && !nextZones.error && !isRollback && !isContradiction;
+      var isWarningBlock = col.ok && !isNaN(nextGenMs) && Object.keys(shWarnings).some(function (key) {
+        return col.openKeys[key] && nextGenMs <= shWarnings[key].read;
+      });
+      rememberWarnings(nextZones, nextMeta, featCol, validPayload);
+      var historyOnly = !shell && Object.keys(shWarnings).length > 0;
+      var safeToDisplayUnknown = featCol.ok && (historyOnly || (nextZones.__fromCache !== true && nextZones.stale !== true)) &&
+        !nextZones.error && !isRollback && !isContradiction && !isWarningBlock;
       if (validPayload) {
         if (isFinite(nextGenMs) && nextGenMs > shLastValidGenMs) shLastValidGenMs = nextGenMs;
         recordValidatedClosures(nextGenMs, col);
         shell = nextZones;
-        shellMeta = nextMeta || shell;
+        shellMeta = nextMeta;
         shReconnectFailed = false;
         shNeedLiveRetry = false;
         setLayerHint(document.getElementById("shLayer"), "");
+        finishShellPairCheck(pairToken, true, nextMeta);
       } else {
         shReconnectFailed = true;
         shNeedLiveRetry = true;
+        finishShellPairCheck(pairToken, false, nextMeta);
         if (safeToDisplayUnknown) {
           shell = nextZones;
-          shellMeta = metaMatches ? nextMeta : { source_url: safeURL((nextMeta && nextMeta.source_url) || nextZones.source_url) || DOH_MAP };
+          shellMeta = { source_url: safeURL((nextMeta && nextMeta.source_url) || nextZones.source_url) || DOH_MAP };
         } else {
           if (!shell) shell = { type: "FeatureCollection", status: "unavailable", features: [] };
           shellMeta = { source_url: safeURL((shell && shell.source_url) || "") || DOH_MAP };
@@ -535,23 +772,34 @@
       return validPayload ? shell : null;
     }).catch(function () {
       if (shReloadAbort === controller) shReloadAbort = null;
-      if (shReload === p) shReload = null;
+      if (shReload === p) { shReload = null; shReconnectPair = null; }
       if (myGen !== shellGen) return shell;
       shReconnectFailed = true;
       shNeedLiveRetry = true;
       shRevalidating = false;
+      shellMeta = { source_url: safeURL((shell && shell.source_url) || "") || DOH_MAP };
+      finishShellPairCheck(pairToken, false, null);
       restate();
       return null;
     });
     shReload = p;
     return p;
   }
-  function onShellReconnect() {
+  function onShellReconnect(ev) {
+    var evType = ev && typeof ev.type === "string" ? ev.type : "";
     if (navigator.onLine !== false) {
       var shBox = document.getElementById("shLayer");
       if (shBox) setLayerHint(shBox, "");
       var maBox = document.getElementById("maLayer");
       if (maBox) setLayerHint(maBox, "");
+    }
+    var isOnlinePair = !!(evType === "salish:online" && window.SalishFetch &&
+      typeof window.SalishFetch._inOnlineDispatch === "function" && window.SalishFetch._inOnlineDispatch());
+    var keepOnlinePair = !!(isOnlinePair && shReconnectPair === "online");
+    if (navigator.onLine !== false && shReload && shReconnectPair &&
+        (evType === shReconnectPair || keepOnlinePair)) {
+      if (!keepOnlinePair) shReconnectPair = null;
+      return;
     }
     if (navigator.onLine !== false && (shell || want.sh)) shRevalidating = true;
     restate();
@@ -559,7 +807,10 @@
     shReconnectPending = true;
     Promise.resolve().then(function () { shReconnectPending = false; });
     if (navigator.onLine === false) return;
-    if (shell || want.sh) reloadShell({ force: true });
+    if (shell || want.sh) {
+      reloadShell({ force: true, eventType: evType || "reload" });
+      shReconnectPair = shReload ? (evType === "online" ? "salish:online" : (evType === "salish:online" ? "online" : null)) : null;
+    }
   }
   function loadMarine(opts) {
     var forceFresh = !!(maNeedLiveRetry || (opts && opts.noStore));
@@ -802,13 +1053,22 @@
   }
   function setShellfish(on) {
     want.sh = !!on;
+    shellWarning(want.sh && !shellFresh());
     var reqGen = ++shReqGen;
     var box = document.getElementById("shLayer");
     if (box) {
       box.checked = want.sh;
       setLayerHint(box, "");
     }
-    if (!want.sh) return apply();
+    if (!want.sh) {
+      if (shReloadAbort || shLoadAbort) {
+        cancelShellPairCheck();
+        invalidateShellReload();
+        shRevalidating = false;
+        shNeedLiveRetry = true;
+      }
+      return apply();
+    }
     if (shell && shellFresh() && !shNeedLiveRetry && !shReconnectFailed && !shRevalidating) {
       restate();
       apply();
@@ -825,6 +1085,7 @@
     }).catch(function () {
       if (reqGen !== shReqGen) return;
       want.sh = false;
+      shellWarning(true);
       var curBox = document.getElementById("shLayer");
       if (curBox) {
         curBox.checked = false;
@@ -867,12 +1128,14 @@
     var s = shellState(p, forceUnknown), fresh = s.fresh, state = s.state, label = s.label;
     var species = state === "closed" ? (p.closed_species || p.doh_text || "Not stated") : state === "open" ? "None listed by DOH" : "—";
     var rawMeta = shellMeta || {};
-    var link = safeURL(rawMeta.source_url) || DOH_MAP;
-    var meta = forceUnknown ? { source_url: link } : rawMeta;
+    var link = fresh ? safeURL(rawMeta.source_url) || DOH_MAP : DOH_MAP;
+    var meta = (forceUnknown || !fresh) ? { source_url: link } : rawMeta;
     return '<div class="ov-head" data-sh-zone="' + esc(p._i) + '" data-sh-zone-key="' + esc(p._zoneKey || "") + '"><button class="x" aria-label="Close">×</button><p class="ov-kick">Shellfish · WA DOH biotoxin zone' + (p.zone_id ? " " + esc(p.zone_id) : "") + "</p>" +
       "<h3>" + esc(p.name || "Shellfish zone") + "</h3>" +
       '<span class="ov-stat ' + state + '"><i></i>' + esc(label) + "</span></div>" +
       '<div class="body" style="padding-top:0">' +
+      (!fresh && !forceUnknown ? historyNote(p) : "") +
+      '<p class="ov-note">This check covers the dated report only. Status on a future trip day is unknown. Recheck WA DOH before harvest.</p>' +
       '<div class="ov-rows">' +
         '<div class="ov-row"><span>Species</span><b>' + esc(species) + "</b></div>" +
         '<div class="ov-row"><span>DOH updated</span>' + esc(when(meta.layer_last_edit_utc)) + "</div>" +
@@ -1087,6 +1350,11 @@
       '<div class="rb-slot" data-ma-spots="' + esc(p.area) + '" hidden><h4 class="rb-tag">Named spots here</h4></div>' +
       maRunsHTML(p.area) +
       '<div class="rb-slot"><h4 class="rb-tag">When &amp; go</h4>' +
+      '<div data-rb-emergency-host>' +
+      (typeof window !== "undefined" && window.SalishEmergency && window.SalishEmergency.renderBannerHTML
+        ? window.SalishEmergency.renderBannerHTML(window.SalishEmergency.evaluateForSpec({ kind: "marine_area", id: "ma:" + p.area, marineArea: String(p.area), name: title }))
+        : "") +
+      '</div>' +
       '<div class="rb-banner"><b>Check WDFW before you fish</b>Seasons and limits change mid-season.</div>' +
       '<div class="rb-links">' +
         '<a class="rb-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">WDFW MA ' + esc(p.area) + " rules ↗</a>" +
@@ -1099,7 +1367,7 @@
       '<p class="rb-safe">Planning only — not for navigation. <a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Check WDFW rules ↗</a></p>' +
       '<span class="sp" hidden></span></div></div>';
   }
-  function openSheet(html) {
+  function openSheet(html, area) {
     if (!window.SalishOpenCard) return;
     window.SalishOpenCard(html);
     var c = document.getElementById("card");
@@ -1111,6 +1379,11 @@
           if (window.SalishRuns && window.SalishRuns.openRun) window.SalishRuns.openRun(b.getAttribute("data-ma-run"));
         });
       });
+      if (area && window.SalishEmergency && window.SalishEmergency.hydrateReconCard) {
+        window.SalishEmergency.hydrateReconCard(c, { kind: "marine_area", id: "ma:" + area, marineArea: String(area), name: "Marine Area " + area }, function () {
+          return !c.hidden && !!c.querySelector('[data-ma-spots="' + String(area) + '"]');
+        });
+      }
     }
   }
   function openMarine(area) {
@@ -1119,7 +1392,7 @@
       if (f) {
         openZoneKey = "";
         openZoneFallback = null;
-        openSheet(marineSheet(f.properties));
+        openSheet(marineSheet(f.properties), f.properties.area);
       }
     }).catch(function () {});
   }
@@ -1193,7 +1466,7 @@
       if (mf && mf.properties) {
         openZoneKey = "";
         openZoneFallback = null;
-        openSheet(marineSheet(mf.properties));
+        openSheet(marineSheet(mf.properties), mf.properties.area);
       }
     }
   }
@@ -1252,6 +1525,9 @@
   window.addEventListener("pageshow", onShellReconnect);
   window.addEventListener("online", onShellReconnect);
   window.addEventListener("salish:online", onShellReconnect);
+  window.addEventListener("salish:activity", function (event) {
+    if (!want.sh && event.detail && event.detail.activity !== "clam") shellWarning(false);
+  });
   window.addEventListener("offline", function () {
     shRevalidating = true;
     shNeedLiveRetry = true;
@@ -1260,7 +1536,7 @@
   });
   document.addEventListener("visibilitychange", function () {
     var visible = document.visibilityState ? document.visibilityState === "visible" : !document.hidden;
-    if (visible) onShellReconnect();
+    if (visible) onShellReconnect({ type: "visibilitychange" });
   });
 
   window.SalishOverlays = { setShellfish: setShellfish, setMarine: setMarine, openMarine: openMarine, syncLayerOrder: syncLayerOrder, reloadShell: reloadShell };

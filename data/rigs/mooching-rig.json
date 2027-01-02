@@ -30,7 +30,7 @@
     },
     {
       "name": "Tandem hooks",
-      "note": "2/0–4/0 barbless octopus hooks; bigger hook in front."
+      "note": "Use 2/0–4/0 octopus hooks with the bigger hook in front. Choose factory-barbless hooks."
     },
     {
       "name": "Cut-plug herring",
@@ -41,7 +41,7 @@
   "steps": [
     {
       "n": 1,
-      "text": "Snell two hooks on a 4–8 ft leader, about 3 in apart. Match hooks to the bait: 4/0 in front and 3/0 behind for green-label herring.",
+      "text": "Use two single factory-barbless hooks only where the rules for your water and species permit both hooks. Snell two hooks on a 4–8 ft leader, about 3 in apart. Match hooks to the bait: 4/0 in front and 3/0 behind for green-label herring.",
       "svg": "rigs/mooching-rig-1.svg"
     },
     {
@@ -81,7 +81,7 @@
       "source": 3
     },
     {
-      "text": "Bring 1–3 trays of herring per person per day, and pinch the barbs where barbless hooks are required.",
+      "text": "Bring 1–3 trays of herring per person per day.",
       "source": 1
     }
   ],

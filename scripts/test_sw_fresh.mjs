@@ -66,7 +66,7 @@ test("focus moving onto a non-editable element is not an edit", () => {
 test("map Search (./map#search): discover.js opens and focuses the field; an editable activeElement at handover blocks", () => {
   const ds = readFileSync(new URL("../site/discover.js", import.meta.url), "utf8");
   assert.match(ds, /<input type="search"/);
-  assert.match(ds, /ui && ui\.input\.focus\(\)/);
+  assert.match(ds, /if \(!ui \|\| ui\.el !== el\) return;[\s\S]{0,80}ui\.input\.focus\(\)/);
   assert.deepEqual(tab({ active: SEARCH }, {}), [0, 1], "focused search, no events seen (focus came before nav.js listened)");
   assert.deepEqual(tab({ events: [["focusin", SEARCH], ["input", SEARCH]] }), [0]);
 });
@@ -109,11 +109,11 @@ function workerFixture(base = "https://site.test/SalishTides/") {
   return {calls,stores,caches,get,event,respond(fn){network=fn;},offline(){network=()=>{throw Error("offline");};}};
 }
 
-test("install reloads five shell files and activation removes only this app's stale scope",async()=>{
+test("install revalidates all critical public shell files and activation removes only this app's stale scope",async()=>{
   const f=workerFixture();
   await f.event("install");
-  assert.equal(f.calls.length,5);
-  assert.ok(f.calls.every(([url,mode])=>mode==="reload" && !url.includes("/data/")));
+  assert.equal(f.calls.length,JSON.parse(worker.match(/const FILES = (\[[\s\S]*?\]);/)[1]).length);
+  assert.ok(f.calls.every(([url,mode])=>mode==="no-cache" && !url.includes("/data/")));
   const current=Array.from(f.stores.keys())[0];
   const old=current.replace("__BUILD__","abc123");
   for(const n of [old,"other-app","st-shell-current","st-shell-previous:%2Fneighbor%2F"]) await f.caches.open(n);
@@ -129,7 +129,7 @@ test("install reloads five shell files and activation removes only this app's st
 
 test("warm shell and public data use fresh network first, with an explicitly marked last good copy offline",async()=>{
   const f=workerFixture();
-  const files=["./map?area=edmonds","./nav.js","./nav.css","./book.html","./data/predictions.json","./data/places.geojson"];
+  const files=["./map?area=edmonds","./book.html","./data/predictions.json","./data/places.geojson"];
   for(const path of files) assert.equal(await (await f.get(path)).text(),"new");
   f.respond(()=>new Response("updated",{headers:{"Content-Type":"application/json","ETag":"old-time"}}));
   for(const path of files) {
@@ -138,7 +138,7 @@ test("warm shell and public data use fresh network first, with an explicitly mar
     assert.equal(await r.text(),"updated");
   }
   assert.equal(f.calls.length,2*files.length);
-  assert.ok(f.calls.every(([,mode])=>mode==="reload"));
+  assert.ok(f.calls.every(([,mode])=>mode==="no-cache"));
   f.offline();
   for(const path of files){
     const r=await f.get(path);
@@ -150,6 +150,24 @@ test("warm shell and public data use fresh network first, with an explicitly mar
   const neighbor=await f.caches.open("another-app");
   await neighbor.put("./data/missing.json",new Response("not ours"));
   assert.equal((await f.get("./data/missing.json")).status,503);
+});
+
+test("build-scoped assets hit cache without extra transfers, while static query responses stay uncached", async () => {
+  const f=workerFixture();
+  for(const file of ["./nav.js","./nav.css"]) assert.equal(await (await f.get(file)).text(),"new");
+  f.respond(()=>new Response("query"));
+  for(const file of ["./nav.js","./nav.css"]) {
+    const r=await f.get(file);
+    assert.equal(r.headers.get("x-st-from-cache"),"1");
+    assert.equal(await r.text(),"new");
+    assert.equal(await (await f.get(file+"?v=1")).text(),"query");
+  }
+  assert.equal(f.calls.length,4);
+  f.offline();
+  for(const file of ["./nav.js","./nav.css"]) {
+    assert.equal(await (await f.get(file)).text(),"new");
+    assert.equal((await f.get(file+"?v=1")).status,503);
+  }
 });
 
 test("bypassed transactions never call respondWith, network, or cache from the worker",async()=>{

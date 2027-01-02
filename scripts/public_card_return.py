@@ -69,12 +69,12 @@ def journey(browser, width, fallback=False):
         }""", POINT)
 
     def visit_book():
-        link = loc('a[href*="book.html?from_map=1"]:visible')
+        link = loc(':is(.stnav,.zdock) a[href*="read.html?from_map=1"]:visible')
         ctx_url = link.get_attribute("href")
         assert not urlsplit(ctx_url).fragment
         assert parse_qs(urlsplit(ctx_url).query) == {k:[v] for k,v in dict(expected, from_map="1").items()}
         hit(link)
-        page.wait_for_url(BASE + "book.html?from_map=1*")
+        page.wait_for_url(BASE + "read.html?from_map=1*")
         expect(loc(".bk-back")).to_be_visible()
         assert parse_qs(urlsplit(page.url).query) == {k:[v] for k,v in dict(expected, from_map="1").items()}
         back = urlsplit(loc(".bk-back").get_attribute("href"))
@@ -101,7 +101,8 @@ def journey(browser, width, fallback=False):
         visit_book()
         expect(heading).to_have_text(NAME)
         after = view()
-        assert page.url == BASE + "map?" + query
+        assert urlsplit(page.url).path == "/SalishTides/map"
+        assert parse_qs(urlsplit(page.url).query) == dict(parse_qs(query), kind=["place"], spot=["launch:" + NAME])
         assert before["mode"] == after["mode"] == {"activity": "boat", "view": "live"}
         assert before["prefs"] == after["prefs"]
         assert all(abs(x-y) < 1e-5 for x, y in zip(before["camera"], after["camera"])), (before, after)
@@ -110,6 +111,7 @@ def journey(browser, width, fallback=False):
             assert after["pin"][1] < after["top"], after
         hit("#card .card-ctrls .x")
         expect(loc("#card")).to_be_hidden()
+        assert page.url == BASE + "map?" + query
         visit_book()
         assert page.evaluate("() => !history.state?.stMapCard")
         expect(loc("#card")).to_be_hidden()

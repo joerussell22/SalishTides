@@ -48,9 +48,18 @@ test("guides.js and sponsors.js fail closed on fetch error instead of showing em
 });
 
 test("state CSS stays strictly on §25 font-size scale", () => {
-  const stateBlock = polishCss.slice(polishCss.indexOf("Run 2 Lane 10"));
+  // Test the state and offline rules, including later theme/media overrides.
+  // Unrelated widgets such as the layer legend share this stylesheet.
+  const css = polishCss.replace(/\/\*[\s\S]*?\*\//g, "");
   const allowed = new Set([12, 14, 16, 20, 28]);
-  for (const m of stateBlock.matchAll(/font-size:\s*([0-9.]+)px/g)) {
-    assert.ok(allowed.has(Number(m[1])), `off-scale font-size in state CSS: ${m[1]}px`);
+  const checked = new Set();
+  for (const [, selector, declarations] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!/\.st-(?:state|offline-bar|skel)\b/.test(selector)) continue;
+    for (const [, size] of declarations.matchAll(/font-size:\s*([0-9.]+)px/g)) {
+      assert.ok(allowed.has(Number(size)), `off-scale font-size: ${selector.trim()} uses ${size}px`);
+      for (const [, name] of selector.matchAll(/\.(st-[\w-]+)/g)) checked.add(name);
+    }
   }
+  for (const name of ["st-state", "st-state-title", "st-state-detail", "st-state-retry", "st-state-link", "st-offline-bar"])
+    assert.ok(checked.has(name), `missing font rule for .${name}`);
 });

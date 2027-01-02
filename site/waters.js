@@ -164,7 +164,8 @@
   }
   function todayLine() {
     var tp = todayPct();
-    return '<div class="rc-todaywrap"><div class="rc-today' + (tp > 88 ? " end" : tp < 8 ? " start" : "") + '" style="left:' + tp.toFixed(2) + '%"><span>Today</span></div></div>';
+    var chosen = window.SalishTime && window.SalishTime.live && !window.SalishTime.live();
+    return '<div class="rc-todaywrap"><div class="rc-today' + (tp > 88 ? " end" : tp < 8 ? " start" : "") + '" style="left:' + tp.toFixed(2) + '%"><span>' + (chosen ? "Selected" : "Today") + '</span></div></div>';
   }
   function nextRunLabel(w, filtered) {
     var n = pacificNow(), runs = filtered ? w.runs.filter(function (r) { return filter.indexOf(r.species) >= 0; }) : w.runs;
@@ -176,6 +177,7 @@
     return "";
   }
   function chipsHTML(w, max) {
+    if (!w.runs.length) return '<span class="rc-none">Seasonal timing unavailable</span>';
     var now = inNow(w), n = pacificNow();
     if (useFilter(w)) now = now.filter(function (x) { return filter.indexOf(x.run.species) >= 0; });
     if (!now.length) {
@@ -220,6 +222,28 @@
     var dt = new Date(Date.UTC(y, m - 1, d));
     return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
   }
+  function parseIsoTimestamp(s) {
+    if (typeof s !== "string") return NaN;
+    var trimmed = s.trim();
+    var m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(Z|[+-]\d{2}:?\d{2})$/i.exec(trimmed);
+    if (!m || !isValidIsoDate(m[1])) return NaN;
+    var hh = +m[2], mi = +m[3], ss = m[4] != null ? +m[4] : 0;
+    if (hh > 23 || mi > 59 || ss > 59) return NaN;
+    var tz = m[5];
+    if (tz !== "Z" && tz !== "z") {
+      var off = tz.slice(1).replace(":", "");
+      if (+off.slice(0, 2) > 23 || +off.slice(2, 4) > 59) return NaN;
+    }
+    var ms = Date.parse(trimmed);
+    return Number.isFinite(ms) ? ms : NaN;
+  }
+  function ptDateOf(ms) {
+    var p = window.SalishTime && window.SalishTime.pt ? window.SalishTime.pt(ms) : null;
+    if (p && Number.isFinite(p.y) && Number.isFinite(p.m) && Number.isFinite(p.d)) {
+      return String(p.y).padStart(4, "0") + "-" + String(p.m).padStart(2, "0") + "-" + String(p.d).padStart(2, "0");
+    }
+    return new Date(ms).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+  }
   function validateStockPayload(d) {
     if (window.SalishStocking && typeof window.SalishStocking.validatePayload === "function") {
       return window.SalishStocking.validatePayload(d);
@@ -228,12 +252,14 @@
     if (d.__fromCache === true) return { ok: false, data: null };
     if (d.status !== "ok" || d.error || d.stale === true) return { ok: false, data: null };
     if (!Array.isArray(d.waters) || !d.waters.length) return { ok: false, data: null };
-    if (d.generated_utc != null) {
-      var genMs = Date.parse(d.generated_utc);
-      if (!Number.isFinite(genMs)) return { ok: false, data: null };
-      var nowMs = window.SalishTime ? window.SalishTime.now() : Date.now();
-      if (nowMs - genMs > STOCK_STALE_DAYS * 86400000) return { ok: false, data: null };
-    }
+    var genMs = parseIsoTimestamp(d.generated_utc);
+    if (!Number.isFinite(genMs)) return { ok: false, data: null };
+    var nowMs = (window.SalishTime && typeof window.SalishTime.now === "function" &&
+      (typeof window.SalishTime.live !== "function" || window.SalishTime.live()))
+      ? window.SalishTime.now() : Date.now();
+    if (genMs > nowMs) return { ok: false, data: null };
+    if (nowMs - genMs > STOCK_STALE_DAYS * 86400000) return { ok: false, data: null };
+    var maxDate = ptDateOf(nowMs);
     var waters = [];
     for (var i = 0; i < d.waters.length; i++) {
       var w = d.waters[i];
@@ -242,17 +268,20 @@
       var plants = [];
       for (var j = 0; j < w.plants.length; j++) {
         var p = w.plants[j];
-        if (!p || typeof p !== "object" || Array.isArray(p) || !isValidIsoDate(p.date)) continue;
+        if (!p || typeof p !== "object" || Array.isArray(p) || !isValidIsoDate(p.date) || p.date > maxDate) continue;
         var cnt = Number(p.count);
         if (!Number.isFinite(cnt) || cnt <= 0) continue;
         plants.push(Object.assign({}, p, { count: cnt }));
       }
+      if (!plants.length) continue;
+      plants.sort(function (a, b) { return b.date > a.date ? 1 : b.date < a.date ? -1 : 0; });
       var county = typeof w.county === "string" ? w.county.trim() : "";
-      if (plants.length) waters.push(Object.assign({}, w, { county: county, plants: plants }));
+      var totalFish = plants.reduce(function (a, x) { return a + x.count; }, 0);
+      waters.push(Object.assign({}, w, { county: county, plants: plants, last_date: plants[0].date, total_fish: totalFish }));
     }
     if (!waters.length) return { ok: false, data: null };
     var days = Number(d.days);
-    return { ok: true, data: Object.assign({}, d, { waters: waters, days: Number.isFinite(days) && days > 0 ? days : 120, since: isValidIsoDate(d.since) ? d.since : "" }) };
+    return { ok: true, data: Object.assign({}, d, { waters: waters, days: Number.isFinite(days) && days > 0 ? days : 120, since: isValidIsoDate(d.since) && d.since <= maxDate ? d.since : "" }) };
   }
   function nameKey(n) {
     return String(n || "").toUpperCase().replace(/\(.*?\)/g, " ").replace(/'/g, "").replace(/[^A-Z0-9 ]/g, " ")
@@ -260,8 +289,7 @@
   }
   function countyOf(w) { var m = /([A-Z][A-Za-z ]+?) County/.exec(w.region || ""); return m ? m[1].trim().toUpperCase() : null; }
   function todayPT() {
-    var nowMs = window.SalishTime ? window.SalishTime.now() : Date.now();
-    return new Date(nowMs).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+    return ptDateOf(window.SalishTime ? window.SalishTime.now() : Date.now());
   }
   function dayNum(iso) { var p = iso.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; }
   function stockFor(w) {
@@ -308,6 +336,7 @@
   // One water's calendar block (embedded inside Recon Brief or stocked-lake cards).
   function calendarHTML(w, opts) {
     opts = opts || {};
+    if (!w.runs.length) return opts.embedded ? "" : '<p class="ws-fine">' + esc(w.note) + "</p>";
     var ids = useFilter(w) ? w.species.filter(function (s) { return filter.indexOf(s) >= 0; }) : w.species.slice();
     var n = pacificNow();
     var oddRuns = w.runs.some(function (r) { return r.odd_years_only; });
@@ -454,6 +483,9 @@
       var ck = /wdfw/i.test(w.coords.source) ? "WDFW" : /usgs|gnis/i.test(w.coords.source) ? "USGS" : "Agency";
       push("Position: " + w.coords.source + (w.coords.point ? " (" + w.coords.point + ")" : ""), w.coords.url, ck);
     }
+    if (w.accessPoint && w.accessPoint.source) {
+      push(w.accessPoint.source.title, w.accessPoint.source.url, "Agency");
+    }
     if (w.lat != null) push("USGS The National Map imagery", "https://apps.nationalmap.gov/", "USGS");
     return out;
   }
@@ -548,6 +580,7 @@
   // Seasonal timing copy explicitly separated from WDFW/tribal legal opening status.
   // Never returns green "active" tone and never uses the word "check" (so recon.js keeps caveat banners visible).
   function waterSeasonalAnswer(w, now, n, bannerInfo) {
+    if (!w.runs.length && !(bannerInfo && bannerInfo.demoteDirections)) return { tone: "", text: "Seasonal timing unavailable. Verify current WDFW rules." };
     var nxt = !now.length ? nextRunLabel(w, false) : "";
     var restricted = !!(bannerInfo && (bannerInfo.closed || bannerInfo.demoteDirections));
     var runList = now.slice(0, 3).map(function (x) { return x.run.name + (!restricted && x.s === 3 ? " (peak)" : ""); }).join(", ");
@@ -603,7 +636,7 @@
     } : {};
     // Never mark inland species pills with green .now active glow (seasonal timing != legal opening).
     var species = w.species.map(function (id) {
-      return { label: SP[id] ? SP[id].name : id, inSeason: false, waterSp: id };
+      return { label: SP[id] ? SP[id].name : id, inSeason: false, waterSp: w.runs.length ? id : "" };
     });
     var rigMatch = matchRigsForWater(w, now);
     var fishLines = [];
@@ -649,6 +682,7 @@
       onWire: function (cardEl) {
         var root = cardEl.querySelector("[data-recon-brief]");
         if (!root) return;
+        root._waterDay = waterDay();
         // Inject live USGS flow / WDFW hatchery counts into Slot 2 NOW.
         var nowSec = root.querySelector('[data-slot="now"]');
         if (nowSec && !nowSec.querySelector(".cx-slot")) {
@@ -673,30 +707,7 @@
             reconLi.innerHTML = "<b>Connects to:</b> " + linked;
           }
         }
-        // Enhance suggested rig links with exact lesson titles from data/rigs.json while preserving data-rb-rig wiring.
-        var rigBtns = root.querySelectorAll('[data-slot="fish"] [data-rb-rig]');
-        rigBtns.forEach(function (btn) {
-          var rid = btn.getAttribute("data-rb-rig");
-          var item = rid && rigById[rid];
-          if (item && item.name) {
-            btn.textContent = item.name;
-            btn.setAttribute("aria-label", "Open rig " + item.name);
-          }
-        });
-        // Make freshwater species pills (never rig pills) open the Run months fold to that species.
-        var pills = root.querySelectorAll('[data-slot="fish"] .rb-pill:not([data-rb-rig])');
-        pills.forEach(function (btn, idx) {
-          var sp = species[idx];
-          if (!sp || btn.hasAttribute("data-tap-species")) return;
-          btn.classList.remove("static");
-          btn.setAttribute("aria-label", "Show " + sp.label + " in Run months");
-          btn.addEventListener("click", function () {
-            var det = root.querySelector('[data-slot="when"] details.rb-fold');
-            if (det) det.open = true;
-            var runEl = root.querySelector('.wr[data-sp="' + sp.waterSp + '"]');
-            if (runEl) openRunIn(root.querySelector(".wc"), runEl.getAttribute("data-run"));
-          });
-        });
+        wireWaterFish(root, species);
         var acts = root.querySelector(".rb-acts");
         if (w.lat == null) {
           var wpBtn = root.querySelector("[data-rb-wp]");
@@ -739,11 +750,76 @@
   }
   // conditions.js (optional): "River now" (USGS) + "Fish at the hatchery" (WDFW trap counts).
   function liveHTML(w) { var C = window.SalishConditions; return C && C.waterHTML ? C.waterHTML(w.id) : ""; }
+  function wireWaterFish(root, species) {
+    // Enhance suggested rig links with exact lesson titles from data/rigs.json while preserving data-rb-rig wiring.
+    var rigBtns = root.querySelectorAll('[data-slot="fish"] [data-rb-rig]');
+    rigBtns.forEach(function (btn) {
+      var rid = btn.getAttribute("data-rb-rig");
+      var item = rid && rigById[rid];
+      if (item && item.name) {
+        btn.textContent = item.name;
+        btn.setAttribute("aria-label", "Open rig " + item.name);
+      }
+    });
+    // Make freshwater species pills (never rig pills) open the Run months fold to that species.
+    var pills = root.querySelectorAll('[data-slot="fish"] .rb-pill:not([data-rb-rig])');
+    pills.forEach(function (btn, idx) {
+      var sp = species[idx];
+      if (!sp || !sp.waterSp || btn.hasAttribute("data-tap-species")) return;
+      btn.classList.remove("static");
+      btn.setAttribute("aria-label", "Show " + sp.label + " in Run months");
+      btn.addEventListener("click", function () {
+        var det = root.querySelector('[data-slot="when"] details.rb-fold');
+        if (det) det.open = true;
+        var runEl = root.querySelector('.wr[data-sp="' + sp.waterSp + '"]');
+        if (runEl) openRunIn(root.querySelector(".wc"), runEl.getAttribute("data-run"));
+      });
+    });
+  }
+  function waterDay() {
+    var n = pacificNow(), clock = window.SalishTime;
+    return [n.y, n.m, n.d, !!(clock && clock.live && clock.live())].join("-");
+  }
+  function refreshWaterTime() {
+    var day = waterDay();
+    document.querySelectorAll('[data-recon-brief="lake"],[data-recon-brief="river"]').forEach(function (root) {
+      if (!root._waterDay || root._waterDay === day) return;
+      var key = root.getAttribute("data-rb-place-id") || "";
+      var w = key.indexOf("water:") === 0 && byId(key.slice(6));
+      if (!w) return;
+      var spec = waterReconSpec(w), template = document.createElement("template");
+      template.innerHTML = window.SalishRecon.render(spec);
+      var next = template.content.firstElementChild;
+      // Preserve live gauge readings, warnings, open folds and selected run.
+      ["[data-rb-answer]", ".wc", '[data-slot="fish"]'].forEach(function (selector) {
+        var before = root.querySelector(selector), after = next.querySelector(selector);
+        if (!before || !after) return;
+        var folds = before.querySelectorAll("details");
+        after.querySelectorAll("details").forEach(function (fold, i) {
+          if (folds[i]) fold.open = folds[i].open;
+        });
+        before.replaceWith(after);
+        if (selector === '[data-slot="fish"]') wireWaterFish(root, spec.fish.species);
+      });
+      root._waterDay = day;
+    });
+    syncOpenWaterStockSlots();
+  }
+  if (window.SalishTime && window.SalishTime.onChange) window.SalishTime.onChange(refreshWaterTime);
+  function isReconA() {
+    if (window.SalishReconA && typeof window.SalishReconA.isOn === "function") return !!window.SalishReconA.isOn();
+    return !!window.__ST_RECON_A;
+  }
   function openSheet(id, runId) {
     var w = byId(id);
     if (!w) return;
     if (!panel) build();
     var sheet = panel.querySelector(".wl-sheet");
+    var reconA = isReconA();
+    if (reconA) {
+      if (sheet.setAttribute) sheet.setAttribute("data-recon-a", "1");
+      sheet.hidden = false;
+    }
     var spec = waterReconSpec(w, { inSheet: true, runId: runId });
     sheet.innerHTML = window.SalishRecon ? window.SalishRecon.render(spec) : '<button type="button" class="rc-x rs-close ws-close" aria-label="Close ' + esc(w.name) + '">×</button><h3>' + esc(w.name) + "</h3>" + calendarHTML(w);
     if (window.SalishRecon) window.SalishRecon.wire(sheet, spec);
@@ -751,6 +827,17 @@
     if (h3) h3.id = "wsTitle";
     sheet.hidden = false;
     sheet.scrollTop = 0;
+    if (reconA && window.SalishReconA && typeof window.SalishReconA.notifySpot === "function") {
+      window.SalishReconA.notifySpot({
+        kind: "water",
+        id: w.id,
+        name: w.name,
+        waterType: w.type === "river" ? "river" : "lake",
+        lat: w.lat,
+        lon: w.lon,
+        unmapped: w.lat == null
+      });
+    }
     requestAnimationFrame(function () { sheet.classList.add("open"); panel.classList.add("sheeted"); });
     var closeBtn = sheet.querySelector(".ws-close, .x");
     if (closeBtn) closeBtn.focus({ preventScroll: true });
@@ -758,6 +845,9 @@
   function closeSheet() {
     var sheet = panel && panel.querySelector(".wl-sheet");
     if (!sheet || sheet.hidden) return false;
+    if (sheet.removeAttribute && (sheet.hasAttribute ? sheet.hasAttribute("data-recon-a") : isReconA())) {
+      sheet.removeAttribute("data-recon-a");
+    }
     sheet.classList.remove("open"); panel.classList.remove("sheeted");
     setTimeout(function () { if (!sheet.classList.contains("open")) sheet.hidden = true; }, 320);
     return true;
@@ -778,11 +868,24 @@
     panel.classList.remove("open");
     if (!document.querySelector("#runs.open")) document.body.classList.remove("rc-on");
     setTimeout(function () { if (!panel.classList.contains("open")) panel.hidden = true; }, 380);
-    if (lastFocus && lastFocus.focus && document.body.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+    var ret = (lastFocus && lastFocus.focus && document.body.contains(lastFocus) && lastFocus.offsetParent !== null)
+      ? lastFocus
+      : (document.getElementById("layersBtn") || document.getElementById("runsBtn"));
+    if (ret && ret.focus) ret.focus({ preventScroll: true });
   }
-  // Escape closes the sheet, then the panel, before runs.js sees it.
+  // Escape closes Conditions (if open), then the sheet, then the panel, before runs.js sees it.
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape" || !panel || panel.hidden) return;
+    if (isReconA()) {
+      var cp = document.getElementById && document.getElementById("stCondPanel");
+      if (cp && !cp.hidden) {
+        if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+        if (window.SalishReconA && typeof window.SalishReconA.closeConditions === "function") {
+          window.SalishReconA.closeConditions(true);
+        }
+        return;
+      }
+    }
     e.stopImmediatePropagation();
     if (!closeSheet()) close();
   }, true);
@@ -794,9 +897,36 @@
     return "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=" +
       [X - hw, Y - hh, X + hw, Y + hh].map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
   }
+  function accessLeadsFor(w) {
+    var acc = w && Array.isArray(w.accessLeads) && w.accessLeads.length ? w.accessLeads.slice() : [];
+    if (w && w.accessPoint && /\b(?:boat|launch|ramp)\b/i.test(String(w.accessPoint.name || "")) && acc.indexOf("boat") < 0) {
+      acc.push("boat");
+    }
+    return acc.length ? acc : null;
+  }
+  var showTimer = null, showGen = 0, showLayerGen = 0;
+  function cancelShowOnMap() {
+    ++showGen;
+    if (showTimer != null) { clearTimeout(showTimer); showTimer = null; }
+  }
+  ["salish:card", "salish:card-close", "popstate", "pagehide"].forEach(function (type) {
+    window.addEventListener(type, cancelShowOnMap, true);
+  });
+  window.addEventListener("salish:activity", function (e) {
+    if (!(e && e.detail && e.detail.place)) cancelShowOnMap();
+  }, true);
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") cancelShowOnMap();
+  }, true);
   function openCard(w, preserveCamera) {
     if (w.lat == null || w.lon == null) return;
-    var opts = { ref: { kind: "water", id: w.id }, preserveCamera: preserveCamera === true };
+    cancelShowOnMap();
+    var leads = accessLeadsFor(w);
+    var opts = {
+      ref: { kind: "water", id: w.id },
+      placeCtx: { kind: "water", id: w.id, water: "fresh", access: leads },
+      preserveCamera: preserveCamera === true
+    };
     if (window.SalishRecon) {
       window.SalishRecon.open(waterReconSpec(w), [w.lon, w.lat], opts);
       return;
@@ -811,9 +941,14 @@
     var rc = document.querySelector("#runs.open");
     if (rc && window.SalishRuns) window.SalishRuns.close();
     setLayer(true);
-    setTimeout(function () { openCard(w); }, 200);
+    cancelShowOnMap();
+    var gen = showGen;
+    showTimer = setTimeout(function () {
+      showTimer = null;
+      if (gen === showGen) openCard(w);
+    }, 200);
   }
-  var HUD_SEL = ".maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right,.stnav,#stModes,#sheet,#layers:not([hidden]),#card.open";
+  var HUD_SEL = ".maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right > .maplibregl-ctrl,.stnav,#stModes,#sheet,#layers:not([hidden]),#card.open,#shellWarning:not([hidden]),#gpsBar:not([hidden]),.zdock,#stAreaPill:not([hidden]),#mapStatus:not([hidden]),#stRegionJump,#mapToolsMenu:not([hidden])";
   var clearanceRaf = 0, clearanceWired = false, clearanceTimer = 0;
   function pillDotCutoff() {
     var isPhone = typeof window.innerWidth === "number" && window.innerWidth < 900;
@@ -858,7 +993,7 @@
     // Water labels are left-anchored DOM buttons, outside MapLibre's collision
     // index. Measure them together and reserve a 6px gap from right to left.
     // When labels collide keep the real tap target and its accessible name.
-    var pills = [], occupied = [], compact = [], pad = 6;
+    var pills = [], occupied = [], hidden = [], pad = 6;
     markers.forEach(function (marker) {
       var el = marker.getElement();
       if (!el || (el.style && el.style.display === "none") || typeof el.getBoundingClientRect !== "function") return;
@@ -872,15 +1007,16 @@
       var r = p.rect;
       var clipsEdge = vw > 0 && (r.left < pad || r.right > vw - pad);
       var shrink = hitsAnyHud(r, huds) || clipsEdge || hitsAnyHud(r, occupied);
+      var occ = r, hide = false;
       if (shrink) {
         p.el.classList.add("hud-dot");
-        compact.push(p.el);
+        occ = p.el.getBoundingClientRect();
+        hide = !!(occ && occ.width > 0 && occ.height > 0 && hitsAnyHud(occ, huds));
+        if (hide) hidden.push(p.el);
       }
-      occupied.push({ left: r.left - pad, top: r.top - pad, right: r.right + pad, bottom: r.bottom + pad });
-    });
-    var hidden = compact.filter(function (el) {
-      var r = el.getBoundingClientRect();
-      return r && r.width > 0 && r.height > 0 && hitsAnyHud(r, huds);
+      if (!hide && occ && occ.width > 0 && occ.height > 0) {
+        occupied.push({ left: occ.left - pad, top: occ.top - pad, right: occ.right + pad, bottom: occ.bottom + pad });
+      }
     });
     hidden.forEach(function (el) { el.classList.add("hud-hide"); });
   }
@@ -896,13 +1032,15 @@
       var near = overview && groups.find(function (g) { return Math.hypot(g.x - p.x, g.y - p.y) < 44; });
       el.classList.toggle("water-grouped", !!near);
       if (near) { near.n++; return; }
-      groups.push({ el: el, x: p.x, y: p.y, n: 1 });
+      var w = byId(el.getAttribute("data-water"));
+      var gName = (w && w.name) || (el.textContent || "").trim();
+      groups.push({ el: el, x: p.x, y: p.y, n: 1, name: gName });
     });
     groups.forEach(function (g) {
       var el = g.el;
       if (g.n > 1) {
         el.setAttribute("data-count", g.n);
-        el.setAttribute("aria-label", "Zoom to " + g.n + " rivers and lakes");
+        el.setAttribute("aria-label", "Zoom to " + g.n + " rivers and lakes" + (g.name ? " near " + g.name : ""));
       } else if (el.hasAttribute("data-count")) {
         el.removeAttribute("data-count");
         el.setAttribute("aria-label", el.getAttribute("data-label"));
@@ -927,14 +1065,24 @@
   function wireClearanceEvents() {
     if (clearanceWired) return;
     clearanceWired = true;
+    var resync = function () { schedulePillClearance(); scheduleClearanceSoon(); };
     window.addEventListener("resize", function () { syncZoomDots(); schedulePillClearance(); });
-    window.addEventListener("salish:activity", function () { syncZoomDots(); schedulePillClearance(); });
+    window.addEventListener("salish:activity", function () {
+      var layer = document.getElementById("wLayer");
+      if (layer) setLayer(layer.checked);
+    });
+    ["salish:card", "salish:card-close", "salish:card-resize", "salish:panel-resize", "salish:controls"].forEach(function (ev) {
+      window.addEventListener(ev, resync);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e && e.key === "Escape") resync();
+    }, true);
     document.addEventListener("transitionend", function (e) {
       var t = e && e.target;
       if (t && (t.id === "sheet" || t.id === "card" || t.id === "layers")) schedulePillClearance();
     }, true);
     document.addEventListener("click", function (e) {
-      var t = e && e.target && e.target.closest && e.target.closest("#layersBtn,#layers,#card,#sheet,#stModes,.stnav");
+      var t = e && e.target && e.target.closest && e.target.closest("#layersBtn,#layers,#card,#sheet,#stModes,.stnav,#gpsBtn,#gpsBar,#mapToolsMenu,#stRegionJump");
       if (t) scheduleClearanceSoon();
     }, true);
   }
@@ -948,8 +1096,8 @@
       el.type = "button";
       el.className = "wpill " + w.type;
       el.setAttribute("data-water", w.id);
-      el.setAttribute("aria-label", w.name + (w.type === "lake" ? " (lake)" : " (river)") + " run calendar");
-      el.setAttribute("data-label", el.getAttribute("aria-label"));
+      var label = w.name + (w.type === "lake" ? " (lake)" : " (river)") + " run calendar";
+      el.setAttribute("data-label", label);
       el.innerHTML = '<i aria-hidden="true"></i><span>' + esc(w.name) + "</span>";
       el.addEventListener("click", function (ev) {
         ev.stopPropagation();
@@ -957,6 +1105,7 @@
         else openCard(w);
       });
       var m = new maplibregl.Marker({ element: el, anchor: "left", offset: [-8, (stack - 1) * 24] }).setLngLat([w.lon, w.lat]).addTo(map);
+      el.setAttribute("aria-label", label);
       markers.push(m);
     });
     var onZoom = function () { syncZoomDots(map); schedulePillClearance(); };
@@ -977,10 +1126,24 @@
     });
   }
   function setLayer(on) {
+    ++showLayerGen;
     var box = document.getElementById("wLayer");
     if (box) box.checked = !!on;
-    markers.forEach(function (m) { m.getElement().style.display = on ? "" : "none"; });
-    if (on) { syncZoomDots(); schedulePillClearance(); }
+    var state = (window.SalishModes && window.SalishModes.get && window.SalishModes.get()) ||
+      (window.SalishIntent && window.SalishIntent.read && window.SalishIntent.read().plan) || null;
+    var hideFresh = !!(state && (state.water === "salt" || state.activity === "crab" || state.activity === "clam"));
+    var access = state && (state.access || state.activity);
+    var specific = !hideFresh && (access === "boat" || access === "shore");
+    markers.forEach(function (m) {
+      var el = m.getElement(), w = byId(el.getAttribute("data-water"));
+      var leads = accessLeadsFor(w);
+      var match = !hideFresh && (!specific || (leads && leads.indexOf(access) >= 0));
+      el.style.display = on && match ? "" : "none";
+    });
+    var label = document.getElementById("wSub");
+    if (label) label.textContent = specific ? (access === "shore" ? "Shore or pier" : "Launch") + " records · verify access" : "WA waters · WDFW · USGS";
+    if (on && !hideFresh) { syncZoomDots(); schedulePillClearance(); }
+    if (typeof scheduleCountyLabelReconcile === "function") scheduleCountyLabelReconcile();
   }
 
   // ---- entry points: Layers panel + Run Calendar header ----
@@ -999,7 +1162,8 @@
     });
     document.getElementById("wListBtn").addEventListener("click", function () {
       var lb = document.getElementById("layersBtn");
-      lp.hidden = true; if (lb) lb.setAttribute("aria-expanded", "false");
+      if (window.SalishLayers && typeof window.SalishLayers.setOpen === "function") window.SalishLayers.setOpen(false, false);
+      else { lp.hidden = true; if (lb) lb.setAttribute("aria-expanded", "false"); }
       if (window.SalishFetch) window.SalishFetch.needDetails();
       ready.then(function () { open(); });
     });
@@ -1077,6 +1241,7 @@
       if (lb) { lb.disabled = false; lb.querySelector(".w-count").textContent = d.waters.length + " ▸"; }
       if (sb) sb.textContent = d.waters.length + " WA waters · WDFW · USGS";
       addRunsEntry();
+      syncOpenWaterStockSlots();
       readyResolve(d);
       return d;
     }).catch(function () {
@@ -1093,6 +1258,109 @@
       h.get("X-ST-From-Cache") === "1" ||
       h.get("X-Salish-Cached") === "1" ||
       h.get("x-salish-cached") === "1";
+  }
+  function syncOpenWaterStockSlot(container) {
+    if (!container || container.hidden || container.isConnected === false) return;
+    if (container.id === "card") {
+      if (container.classList && typeof container.classList.contains === "function" && !container.classList.contains("open")) return;
+      if (typeof container.getAttribute === "function") {
+        var cardSt = container.getAttribute("data-card-state");
+        if (cardSt === "closing" || cardSt === "closed") return;
+      }
+    }
+    var root = container.querySelector ? container.querySelector("[data-recon-brief]") : null;
+    if (!root || root.isConnected === false || typeof root.getAttribute !== "function") return;
+    var briefKind = root.getAttribute("data-recon-brief");
+    if (briefKind !== "lake" && briefKind !== "river") return;
+    var placeId = root.getAttribute("data-rb-place-id") || "";
+    if (placeId.indexOf("water:") !== 0) return;
+    if (typeof container.getAttribute === "function") {
+      var hostPlace = container.getAttribute("data-rb-place-id");
+      if (hostPlace && hostPlace !== placeId) return;
+      var hostTok = container.getAttribute("data-rb-token");
+      var rootTok = root.getAttribute("data-rb-token");
+      if ((hostTok || rootTok) && hostTok !== rootTok) return;
+    }
+    var w = byId(placeId.slice(6));
+    if (!w) return;
+    var slot = root.querySelector ? root.querySelector('[data-slot="stocked"]') : null;
+    if (!slot) return;
+    var creel = slot.querySelector ? slot.querySelector("[data-rb-creel]") : null;
+    var st = stockFor(w), p0 = st && st.plants && st.plants[0] ? st.plants[0] : null;
+    var summary = p0 ? "WDFW stocked " + Number(p0.count).toLocaleString("en-US") + " " + (p0.species || p0.species_type) + " · " + agoText(daysAgo(p0.date)) + " (" + shortDate(p0.date) + ")" : "";
+    var detailsHtml = p0 ? stockHTML(w, { compact: true }) : "";
+    var sig = p0 ? summary + "\n" + detailsHtml : "none";
+    if (slot._stStockSig === sig) return;
+    var existingFold = slot.querySelector ? (slot.querySelector(".rb-fold") || slot.querySelector("details")) : null;
+    if (p0 && !slot.hidden && creel && creel.textContent === summary && existingFold) {
+      var curBody = existingFold.querySelector ? existingFold.querySelector(".rb-fold-body") : null;
+      var curWs = existingFold.querySelector ? existingFold.querySelector(".ws") : null;
+      if ((curBody && curBody.innerHTML === detailsHtml) || (curWs && curWs.outerHTML === detailsHtml)) {
+        slot._stStockSig = sig;
+        return;
+      }
+    }
+    var scrollHosts = [];
+    var cardScroll = container.querySelector ? container.querySelector(".card-scroll") : null;
+    [container, cardScroll, root.parentNode, root].forEach(function (node) {
+      if (node && typeof node.scrollTop === "number" && scrollHosts.every(function (x) { return x.node !== node; })) {
+        scrollHosts.push({ node: node, top: node.scrollTop });
+      }
+    });
+    if (!p0) {
+      if (creel) creel.textContent = "";
+      if (existingFold && typeof existingFold.remove === "function") existingFold.remove();
+      slot.hidden = true;
+      if (typeof slot.setAttribute === "function") slot.setAttribute("hidden", "");
+    } else {
+      if (creel) creel.textContent = summary;
+      var fold = existingFold;
+      if (!fold && typeof document !== "undefined" && document.createElement) {
+        fold = document.createElement("details");
+        fold.className = "rb-fold";
+        var sumEl = document.createElement("summary");
+        sumEl.textContent = "Recent samples";
+        var foldBody = document.createElement("div");
+        foldBody.className = "rb-fold-body";
+        foldBody.innerHTML = detailsHtml;
+        fold.appendChild(sumEl);
+        fold.appendChild(foldBody);
+        if (typeof slot.appendChild === "function") slot.appendChild(fold);
+      } else if (fold) {
+        var existingBody = fold.querySelector ? fold.querySelector(".rb-fold-body") : null;
+        if (existingBody) {
+          existingBody.innerHTML = detailsHtml;
+        } else {
+          var existingWs = fold.querySelector ? fold.querySelector(".ws") : null;
+          if (typeof document !== "undefined" && document.createElement) {
+            var nextBody = document.createElement("div");
+            nextBody.className = "rb-fold-body";
+            nextBody.innerHTML = detailsHtml;
+            if (existingWs && existingWs.parentNode && typeof existingWs.parentNode.insertBefore === "function") {
+              existingWs.parentNode.insertBefore(nextBody, existingWs);
+              if (typeof existingWs.remove === "function") existingWs.remove();
+            } else if (typeof fold.appendChild === "function") {
+              fold.appendChild(nextBody);
+            }
+          }
+        }
+      }
+      slot.hidden = false;
+      if (typeof slot.removeAttribute === "function") slot.removeAttribute("hidden");
+    }
+    scrollHosts.forEach(function (x) { x.node.scrollTop = x.top; });
+    slot._stStockSig = sig;
+  }
+  function syncOpenWaterStockSlots() {
+    if (typeof document === "undefined") return;
+    if (typeof document.getElementById === "function") {
+      var card = document.getElementById("card");
+      if (card) syncOpenWaterStockSlot(card);
+    }
+    if (panel && !panel.hidden && panel.querySelector) {
+      var sheet = panel.querySelector(".wl-sheet");
+      if (sheet && !sheet.hidden) syncOpenWaterStockSlot(sheet);
+    }
   }
   var stockGen = 0, stockOnlineCoalesce = false;
   function loadStock(forceLive) {
@@ -1115,15 +1383,18 @@
       if (gen !== stockGen) return;
       var v = validateStockPayload(d);
       stock = v.ok ? v.data : null;
+      syncOpenWaterStockSlots();
     }).catch(function () {
       if (gen !== stockGen) return;
       stock = null;
+      syncOpenWaterStockSlots();
     });
   }
   function applyAuthoritativeStock(d) {
     ++stockGen;
     var v = validateStockPayload(d);
     stock = v.ok ? v.data : null;
+    syncOpenWaterStockSlots();
   }
   function onStockOnline() {
     if (window.SalishStocking) return; // SalishStocking owns the single authoritative reconnect decision.
@@ -1137,11 +1408,11 @@
   window.addEventListener("salish:stocking-state", function (e) {
     var det = e && e.detail;
     if (det && det.available && det.data) applyAuthoritativeStock(det.data);
-    else { ++stockGen; stock = null; }
+    else { ++stockGen; stock = null; syncOpenWaterStockSlots(); }
   });
   window.addEventListener("salish:stocking-ready", function (e) {
     var d = e && e.detail && e.detail.data;
-    if (d) applyAuthoritativeStock(d);
+    if (d && !(window.SalishStocking && window.SalishStocking.isAvailable && !window.SalishStocking.isAvailable())) applyAuthoritativeStock(d);
   });
   window.addEventListener("salish:online", onStockOnline);
   window.addEventListener("online", onStockOnline);
@@ -1151,14 +1422,657 @@
     var S = window.SalishStocking;
     if (S) {
       if (S.isAvailable && S.isAvailable() && S.getData) applyAuthoritativeStock(S.getData());
-      else if (S.ready) Promise.resolve(S.ready).then(function (d) { if (d) applyAuthoritativeStock(d); else { ++stockGen; stock = null; } }).catch(function () {});
+      else if (S.ready) {
+        var readyGen = ++stockGen;
+        Promise.resolve(S.ready).then(function (d) {
+          if (readyGen !== stockGen) return;
+          if (d) applyAuthoritativeStock(d);
+          else { stock = null; syncOpenWaterStockSlots(); }
+        }).catch(function () {});
+      }
       return;
     }
     loadStock(false);
   }
   if (window.SalishFetch) window.SalishFetch.whenDetails(loadDetails);
   else loadDetails();
+  // ---- COUNTY-31: Clickable WA County Polygons + Matching Labels (strictly Recon A ON only; zero OFF side effects) ----
+  var countyMounted = false, countyData = null, countyByGeoid = Object.create(null), countyLabels = Object.create(null);
+  var selectedCountyGeoid = null, countyReturnEl = null;
+  var COUNTY_PIN_LAYERS = [
+    "hs-hit", "hs-sub-hit", "hs-dot", "hs-pt", "hs-cl", "hs-area",
+    "pl-launch-hit", "pl-pier-hit", "pl-beach-hit", "pl-launch", "pl-pier", "pl-beach",
+    "st-hit", "st-dot", "st-cluster", "sh-fill"
+  ];
+  function countyThemeColors() {
+    var dark = document.documentElement && document.documentElement.dataset && document.documentElement.dataset.theme === "dark";
+    return dark
+      ? { line: "rgba(186,214,207,0.42)", fill: "rgba(217,180,74,0.03)", selFill: "rgba(217,180,74,0.18)", selLine: "#D9B44A" }
+      : { line: "rgba(27,43,39,0.34)", fill: "rgba(22,81,69,0.03)", selFill: "rgba(22,81,69,0.16)", selLine: "#165145" };
+  }
+  function syncCountyHighlight(map) {
+    if (!map || !map.getLayer) return;
+    var geoid = selectedCountyGeoid || "";
+    try {
+      if (map.getLayer("st-recon-counties-sel")) map.setFilter("st-recon-counties-sel", ["==", ["get", "geoid"], geoid]);
+      if (map.getLayer("st-recon-counties-sel-line")) map.setFilter("st-recon-counties-sel-line", ["==", ["get", "geoid"], geoid]);
+    } catch (e) {}
+    Object.keys(countyLabels).forEach(function (g) {
+      var btn = countyLabels[g];
+      if (btn) btn.setAttribute("aria-pressed", String(g === geoid));
+    });
+  }
+  function buildCountyCardHtml(feat) {
+    var p = feat.properties || {};
+    var name = p.name || "Washington";
+    var label = p.label || (name + " County");
+    var geoid = p.geoid || "";
+    var matchWaters = (data && Array.isArray(data.waters) ? data.waters : []).filter(function (w) {
+      var c = String(w.county || w.region || "").toLowerCase();
+      return c && c.indexOf(name.toLowerCase()) >= 0;
+    });
+    var waterList = matchWaters.length
+      ? '<ul class="st-county-waters">' + matchWaters.slice(0, 8).map(function (w) {
+          return '<li><button type="button" class="rb-btn st-county-wgo" data-county-water="' + esc(w.id) + '">' + esc(w.name) + '</button></li>';
+        }).join("") + "</ul>"
+      : '<p class="rb-a-fact-v">Browse lakes, rivers, and coastal access in ' + esc(label) + ' using the map pins or Search.</p>';
+    return '<div class="rb-card rb-a st-county-card" data-recon-a="1" data-county-geoid="' + esc(geoid) + '" data-rb-place-id="county:' + esc(geoid) + '">' +
+      '<div class="rb-a-head"><p class="rb-a-eyebrow">WASHINGTON COUNTY · STATE 53 · GEOID ' + esc(geoid) + '</p>' +
+      '<div class="rb-htitle rb-a-title-row"><h3>' + esc(label) + ', WA</h3></div></div>' +
+      '<div class="rb-a-facts"><dl class="rb-facts-grid">' +
+      '<div><dt>Jurisdiction</dt><dd class="rb-a-fact-v">' + esc(label) + ', Washington</dd></div>' +
+      '<div><dt>Census GEOID</dt><dd class="rb-a-fact-v">' + esc(geoid) + '</dd></div>' +
+      '<div><dt>Tracked waters</dt><dd class="rb-a-fact-v">' + (matchWaters.length ? (matchWaters.length + ' listed in guide') : 'See map pins &amp; WDFW') + '</dd></div>' +
+      '</dl></div>' +
+      '<div class="rb-a-cta"><button type="button" class="rb-a-cond-btn" data-rb-open-conditions="1"><span>View local conditions</span><span aria-hidden="true">→</span></button></div>' +
+      '<section class="st-county-sec"><h4>Guide waters in ' + esc(label) + '</h4>' + waterList + '</section>' +
+      '<div class="rb-acts"><a class="rb-btn" href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW regulations ↗</a></div>' +
+      '<p class="st-county-src">County boundaries: US Census Bureau TIGERweb Generalized_ACS2025/State_County/MapServer/11 (Public Domain).</p>' +
+      '</div>';
+  }
+  function selectReconCounty(geoid, triggerEl) {
+    if (!window.SalishReconA || !window.SalishReconA.isOn || !window.SalishReconA.isOn()) return false;
+    var feat = countyByGeoid[String(geoid || "")];
+    if (!feat || !window.SalishOpenCard) return false;
+    var p = feat.properties || {};
+    selectedCountyGeoid = p.geoid;
+    countyReturnEl = (triggerEl && triggerEl.focus) ? triggerEl : (countyLabels[p.geoid] || null);
+    syncCountyHighlight(window.SalishMap);
+    var cent = Array.isArray(p.centroid) && p.centroid.length >= 2 ? p.centroid : [-120.5, 47.4];
+    var html = buildCountyCardHtml(feat);
+    window.SalishOpenCard(html, cent, {
+      isMarine: false,
+      preserveCamera: true,
+      name: p.label || (p.name + " County"),
+      waterType: "lake",
+      ref: { kind: "county", id: p.geoid }
+    });
+    var card = document.getElementById("card");
+    if (card) {
+      card.querySelectorAll(".st-county-wgo").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var wid = b.getAttribute("data-county-water");
+          if (wid && window.SalishWaters && window.SalishWaters.openCard) window.SalishWaters.openCard(wid, false);
+        });
+      });
+    }
+    return true;
+  }
+  var countyReconcileRaf = 0;
+  function reconcileCountyLabels() {
+    countyReconcileRaf = 0;
+    if (!countyMounted || !window.SalishReconA || !window.SalishReconA.isOn || !window.SalishReconA.isOn()) return;
+    var vw = window.innerWidth || 0, vh = window.innerHeight || 0;
+    if (vw <= 0 || vh <= 0) return;
+    var obsSels = "header.stnav, #stModes, #mapStatus:not([hidden]), #shellWarning:not([hidden]), #stCondPill, #stCondAnchor, #stCondCenterBtn, #stCondPanel:not([hidden]), #sheet:not([hidden]), #card.open, #layers:not([hidden]), .zdock, .maplibregl-ctrl-scale, #gpsBtn, #map .chart-sources, #stRegionJump, #stDepthLegend, .wpill";
+    var obstacles = [];
+    document.querySelectorAll(obsSels).forEach(function (el) {
+      if (!el || el.hidden) return;
+      if (el.classList && el.classList.contains("wpill") && el.classList.contains("water-grouped")) return;
+      var cs = getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) <= 0.01) return;
+      var r = el.getBoundingClientRect();
+      if (r.width <= 0.5 || r.height <= 0.5) return;
+      obstacles.push({ l: r.left - 2, t: r.top - 2, r: r.right + 2, b: r.bottom + 2 });
+    });
+    function hits(box, list) {
+      for (var i = 0; i < list.length; i++) {
+        var o = list[i];
+        if (box.l < o.r && box.r > o.l && box.t < o.b && box.b > o.t) return true;
+      }
+      return false;
+    }
+    function inBounds(box) {
+      return box.l >= 6 && box.r <= vw - 6 && box.t >= 6 && box.b <= vh - 6;
+    }
+    var kept = [];
+    var candidates = [
+      [0, 0], [0, 48], [0, -48], [60, 0], [-60, 0],
+      [60, 48], [-60, 48], [60, -48], [-60, -48],
+      [0, 96], [0, -96], [116, 0], [-116, 0], [116, 48], [-116, 48]
+    ];
+    Object.keys(countyLabels).forEach(function (geoid) {
+      var b = countyLabels[geoid];
+      if (!b || !b.isConnected) return;
+      b.style.marginLeft = "0px";
+      b.style.marginTop = "0px";
+      var r = b.getBoundingClientRect();
+      if (r.width <= 0.5 || r.height <= 0.5) return;
+      // Only reposition labels that are inside or straddling the viewport; leave off-screen labels untouched.
+      if (r.right <= 0 || r.left >= vw || r.bottom <= 0 || r.top >= vh) return;
+      var dx0 = 0, dy0 = 0;
+      if (r.left < 6) dx0 = Math.ceil(6 - r.left);
+      else if (r.right > vw - 6) dx0 = Math.floor((vw - 6) - r.right);
+      if (r.top < 6) dy0 = Math.ceil(6 - r.top);
+      else if (r.bottom > vh - 6) dy0 = Math.floor((vh - 6) - r.bottom);
+      var chosen = null;
+      for (var c = 0; c < candidates.length; c++) {
+        var dx = dx0 + candidates[c][0], dy = dy0 + candidates[c][1];
+        var box = { l: r.left + dx, t: r.top + dy, r: r.right + dx, b: r.bottom + dy };
+        if (inBounds(box) && !hits(box, obstacles) && !hits(box, kept)) {
+          chosen = { dx: dx, dy: dy, box: box };
+          break;
+        }
+      }
+      if (!chosen) {
+        chosen = { dx: dx0, dy: dy0, box: { l: r.left + dx0, t: r.top + dy0, r: r.right + dx0, b: r.bottom + dy0 } };
+      }
+      if (chosen.dx) b.style.marginLeft = chosen.dx + "px";
+      if (chosen.dy) b.style.marginTop = chosen.dy + "px";
+      kept.push({ l: chosen.box.l - 2, t: chosen.box.t - 2, r: chosen.box.r + 2, b: chosen.box.b + 2 });
+    });
+  }
+  function scheduleCountyLabelReconcile() {
+    if (!countyMounted || countyReconcileRaf) return;
+    countyReconcileRaf = requestAnimationFrame(reconcileCountyLabels);
+  }
+  function mountReconACounties(map) {
+    if (countyMounted || !map || !window.SalishReconA || !window.SalishReconA.isOn || !window.SalishReconA.isOn()) return;
+    countyMounted = true;
+    var req = window.fetchOnce ? window.fetchOnce("./data/wa_counties.geojson") : fetch("./data/wa_counties.geojson").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    req.then(function (gj) {
+      if (!gj || !Array.isArray(gj.features) || !window.SalishReconA || !window.SalishReconA.isOn()) return;
+      countyData = gj;
+      gj.features.forEach(function (f) {
+        if (f && f.properties && f.properties.geoid) countyByGeoid[f.properties.geoid] = f;
+      });
+      var pal = countyThemeColors();
+      if (!map.getSource("st-recon-counties")) {
+        map.addSource("st-recon-counties", { type: "geojson", data: gj, attribution: "Counties: US Census Bureau TIGERweb" });
+      }
+      var beforeId = ["hs-area", "hs-hit", "pl-launch-hit", "st-dot", "ma-line"].find(function (id) { return !!map.getLayer(id); });
+      if (!map.getLayer("st-recon-counties-fill")) {
+        map.addLayer({ id: "st-recon-counties-fill", type: "fill", source: "st-recon-counties", paint: { "fill-color": pal.fill, "fill-opacity": 1 } }, beforeId);
+      }
+      if (!map.getLayer("st-recon-counties-sel")) {
+        map.addLayer({ id: "st-recon-counties-sel", type: "fill", source: "st-recon-counties", filter: ["==", ["get", "geoid"], ""], paint: { "fill-color": pal.selFill, "fill-opacity": 1 } }, beforeId);
+      }
+      if (!map.getLayer("st-recon-counties-line")) {
+        map.addLayer({ id: "st-recon-counties-line", type: "line", source: "st-recon-counties", paint: { "line-color": pal.line, "line-width": 1.1 } }, beforeId);
+      }
+      if (!map.getLayer("st-recon-counties-sel-line")) {
+        map.addLayer({ id: "st-recon-counties-sel-line", type: "line", source: "st-recon-counties", filter: ["==", ["get", "geoid"], ""], paint: { "line-color": pal.selLine, "line-width": 2.4 } }, beforeId);
+      }
+      // Matching clickable + keyboard-accessible county labels at verified interior points (z-index below fishing markers)
+      gj.features.forEach(function (f) {
+        var p = f.properties || {};
+        if (!p.geoid || !Array.isArray(p.centroid) || p.centroid.length < 2) return;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "st-county-label";
+        b.textContent = p.name;
+        b.setAttribute("data-county-geoid", p.geoid);
+        b.setAttribute("data-county-name", p.name);
+        b.setAttribute("aria-label", (p.label || (p.name + " County")) + " fishing area");
+        b.setAttribute("aria-pressed", "false");
+        b.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          selectReconCounty(p.geoid, b);
+        });
+        new maplibregl.Marker({ element: b, anchor: "center" }).setLngLat(p.centroid).addTo(map);
+        countyLabels[p.geoid] = b;
+      });
+      scheduleCountyLabelReconcile();
+      setTimeout(scheduleCountyLabelReconcile, 300);
+      setTimeout(scheduleCountyLabelReconcile, 1300);
+      map.on("moveend", scheduleCountyLabelReconcile);
+      map.on("zoomend", scheduleCountyLabelReconcile);
+      window.addEventListener("resize", scheduleCountyLabelReconcile);
+      window.addEventListener("salish:card-close", scheduleCountyLabelReconcile);
+      if (window.MutationObserver) {
+        var cMo = new MutationObserver(scheduleCountyLabelReconcile);
+        if (document.body) cMo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+        ["mapStatus", "shellWarning", "stCondBar", "card"].forEach(function (cid) {
+          var el = document.getElementById(cid);
+          if (el) cMo.observe(el, { attributes: true, attributeFilter: ["hidden", "class", "style"] });
+        });
+      }
+      // Polygon shape click: real marker/pin taps ALWAYS take priority over county polygons!
+      map.on("click", function (e) {
+        if (!window.SalishReconA || !window.SalishReconA.isOn()) return;
+        var origTarget = e && e.originalEvent && e.originalEvent.target;
+        if (origTarget && origTarget.closest && origTarget.closest(".mk, .wpill, .lt-pin, .coast-pin, .maplibregl-marker:not(.st-county-label), .maplibregl-ctrl, #card, #layers, #sheet")) return;
+        var activePinLayers = COUNTY_PIN_LAYERS.filter(function (id) { return !!map.getLayer(id); });
+        if (activePinLayers.length && map.queryRenderedFeatures(e.point, { layers: activePinLayers }).length > 0) return;
+        if (!map.getLayer("st-recon-counties-fill")) return;
+        var hits = map.queryRenderedFeatures(e.point, { layers: ["st-recon-counties-fill"] });
+        if (!hits || !hits.length) return;
+        var geoid = hits[0].properties && hits[0].properties.geoid;
+        if (geoid) selectReconCounty(geoid, countyLabels[geoid] || null);
+      });
+      window.addEventListener("salish:theme", function () {
+        var np = countyThemeColors();
+        try {
+          if (map.getLayer("st-recon-counties-fill")) map.setPaintProperty("st-recon-counties-fill", "fill-color", np.fill);
+          if (map.getLayer("st-recon-counties-line")) map.setPaintProperty("st-recon-counties-line", "line-color", np.line);
+          if (map.getLayer("st-recon-counties-sel")) map.setPaintProperty("st-recon-counties-sel", "fill-color", np.selFill);
+          if (map.getLayer("st-recon-counties-sel-line")) map.setPaintProperty("st-recon-counties-sel-line", "line-color", np.selLine);
+        } catch (e) {}
+      });
+      window.addEventListener("salish:card-close", function () {
+        if (!selectedCountyGeoid) return;
+        var ret = countyReturnEl;
+        selectedCountyGeoid = null;
+        countyReturnEl = null;
+        syncCountyHighlight(map);
+        if (ret && ret.focus && document.body.contains(ret) && ret.offsetParent !== null) {
+          setTimeout(function () { try { ret.focus({ preventScroll: true }); } catch (e) {} }, 0);
+        }
+      });
+      window.SalishReconCounties = {
+        ready: true,
+        count: gj.features.length,
+        selectCounty: selectReconCounty,
+        getSelected: function () { return selectedCountyGeoid; },
+        clear: function () { selectedCountyGeoid = null; syncCountyHighlight(map); }
+      };
+      if (window.SalishReconA) {
+        window.SalishReconA.selectCounty = selectReconCounty;
+        window.SalishReconA.getSelectedCounty = function () { return selectedCountyGeoid; };
+      }
+      window.dispatchEvent(new CustomEvent("salish:recon-counties-ready", { detail: { count: gj.features.length } }));
+    }).catch(function () {});
+  }
+
+  // ---- NOAA contour-anchored kind:troll_zone saltwater corridors (ALPHA-01 Item 2) ----
+  var trollMounted = false, trollData = null, selectedTrollId = null, trollMarkers = [];
+  var trollTapSeq = 0, pendingTrollTap = null, trollSyncCardFn = null;
+  function trollColors() {
+    var dark = document.documentElement.dataset.theme === "dark";
+    return dark
+      ? { fill: "#D9B44A", line: "#D9B44A", selFill: "#E8C772", selLine: "#F3EFE4" }
+      : { fill: "#C9A441", line: "#8A6A12", selFill: "#C9A441", selLine: "#142822" };
+  }
+  function trollSaltEnabled() {
+    var st = window.SalishModes && window.SalishModes.get ? window.SalishModes.get() : null;
+    if (!st) return true;
+    return !(st.water === "fresh" || st.activity === "rivers" || st.activity === "clam");
+  }
+  function injectTrollZoneCss() {
+    if (document.getElementById("stTrollZoneCss")) return;
+    var s = document.createElement("style");
+    s.id = "stTrollZoneCss";
+    s.textContent = [
+      ".st-troll-mk{position:absolute;top:0;left:0;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;margin:0;border:0;border-radius:999px;background:transparent;cursor:pointer;z-index:2;box-sizing:border-box}",
+      ".st-troll-mk:focus-visible{outline:3px solid #D9B44A;outline-offset:2px}",
+      ".st-troll-mk i{display:block;width:16px;height:16px;border-radius:4px;transform:rotate(45deg);background:rgba(201,164,65,.92);border:2px solid #142822;box-shadow:0 1px 4px rgba(14,31,27,.45);flex:none}",
+      "html[data-theme='dark'] .st-troll-mk i{background:rgba(217,180,74,.94);border-color:#F3EFE4;box-shadow:0 1px 5px rgba(0,0,0,.6)}",
+      ".st-troll-mk:hover i,.st-troll-mk:focus-visible i{transform:rotate(45deg) scale(1.16)}",
+      ".st-troll-callout{margin:10px 0 12px;padding:10px 12px;border-radius:10px;border:1.5px dashed #8A6A12;background:rgba(201,164,65,.14);color:var(--ink,#142822);font:500 16px/1.38 var(--sans,Inter,system-ui,sans-serif)}",
+      "html[data-theme='dark'] .st-troll-callout{border-color:#D9B44A;background:rgba(217,180,74,.14);color:#F3EFE4}",
+      ".st-troll-callout b{display:block;font-weight:700;margin-bottom:3px}",
+      ".st-troll-callout small{display:block;font-size:14px;opacity:.92;margin-top:4px}"
+    ].join("");
+    document.head.appendChild(s);
+  }
+  function renderTrollCardCallout(props) {
+    var card = document.getElementById("card");
+    if (!card) return;
+    var old = card.querySelector(".st-troll-callout");
+    if (old) old.remove();
+    if (!props || !card.classList.contains("open")) return;
+    var box = document.createElement("aside");
+    box.className = "st-troll-callout";
+    box.setAttribute("data-troll-zone", props.id || "");
+    box.setAttribute("data-spot-id", props.spot_id || "");
+    box.setAttribute("aria-label", "NOAA shelf troll zone callout");
+    var sub = Array.isArray(props.subzones) && props.subzones.length ? " (" + props.subzones.join(" · ") + ")" : "";
+    var contourTxt = String(props.shelf_contours_ft_mllw || "60–180 ft MLLW").replace(/\s*\(NOAA[^)]*\)/i, "").trim();
+    box.innerHTML =
+      "<b>" + esc(props.name || "Troll Zone") + esc(sub) + "</b>" +
+      "<span>" + esc(props.boundary_callout || "") + "</span>" +
+      "<small>Approximate " + esc(contourTxt) + " anchor contours (depths vary; no catch advice) · " +
+      esc(props.wac_reference || "WAC 220-311-010") +
+      " · Not yet verified against owner charts · Planning only, not navigation.</small>";
+    var host = card.querySelector(".rb-body, .card-scroll, .rb-card") || card;
+    var anchor = host.querySelector(".rb-banner, .rb-a-facts, .rb-facts-grid, .rb-sec");
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    else host.appendChild(box);
+  }
+  function resolveActiveTrollFeature(gj, cardEl) {
+    if (!gj || !Array.isArray(gj.features) || !cardEl || !cardEl.classList.contains("open")) return null;
+    // 1. Canonical active kind=hole + exact spot ID (URL query, SalishIntent, or card data attribute)
+    var qs = null;
+    try { qs = new URLSearchParams(location.search || ""); } catch (e) {}
+    var qKind = qs ? (qs.get("kind") || "").toLowerCase() : "";
+    var qSpot = qs ? (qs.get("spot") || "").toLowerCase() : "";
+    var intentPlan = window.SalishIntent && window.SalishIntent.read ? (window.SalishIntent.read().plan || null) : null;
+    var activeSpotId = (qKind === "hole" && qSpot) ? qSpot
+      : (intentPlan && intentPlan.kind === "hole" && intentPlan.spot ? String(intentPlan.spot).toLowerCase() : "");
+    var cardSpotAttr = cardEl.getAttribute("data-spot-id") || cardEl.getAttribute("data-rb-id") ||
+      (cardEl.querySelector("[data-spot-id]") && cardEl.querySelector("[data-spot-id]").getAttribute("data-spot-id")) || "";
+    if (!activeSpotId && cardSpotAttr) activeSpotId = String(cardSpotAttr).toLowerCase();
+    // Scope heading check to actual card heading ONLY (never scan body/boundary text!)
+    var hdEl = cardEl.querySelector(".rb-htitle, h1, h2, h3");
+    var heading = hdEl ? (hdEl.textContent || "").trim().toLowerCase() : "";
+    if (activeSpotId) {
+      var byIdMatch = gj.features.find(function (x) {
+        return x.properties && String(x.properties.spot_id || "").toLowerCase() === activeSpotId;
+      });
+      if (!byIdMatch) return null; // Never assign a corridor by title to a different known ID!
+      if (!heading ||
+          (activeSpotId === "possession-point" && heading.indexOf("possession") >= 0) ||
+          (activeSpotId === "jefferson-head" && heading.indexOf("jefferson") >= 0) ||
+          (activeSpotId === "shipwreck-humpy-hollow" && (heading.indexOf("shipwreck") >= 0 || heading.indexOf("picnic") >= 0 || heading.indexOf("meadowdale") >= 0))) {
+        return byIdMatch;
+      }
+      return null;
+    }
+    // Heading fallback ONLY when no known ID exists on URL/intent/card
+    if (!heading || (qKind && qKind !== "hole") || (qSpot && qSpot !== "")) return null;
+    if (heading.indexOf("possession point") >= 0 || heading.indexOf("possession bar") >= 0) {
+      return gj.features.find(function (x) { return x.properties && x.properties.spot_id === "possession-point"; }) || null;
+    }
+    if (heading.indexOf("jefferson head") >= 0) {
+      return gj.features.find(function (x) { return x.properties && x.properties.spot_id === "jefferson-head"; }) || null;
+    }
+    if (heading.indexOf("shipwreck") >= 0) {
+      return gj.features.find(function (x) { return x.properties && x.properties.spot_id === "shipwreck-humpy-hollow"; }) || null;
+    }
+    return null;
+  }
+  function syncTrollZoneVisibility(map) {
+    if (!map || !trollMounted || !trollData) return;
+    var saltOn = trollSaltEnabled();
+    var z = typeof map.getZoom === "function" ? map.getZoom() : 9;
+    var showBands = saltOn && (z >= 10.5 || !!selectedTrollId);
+    var bandVis = showBands ? "visible" : "none";
+    var fil = selectedTrollId && z < 10.5 ? ["==", ["get", "id"], selectedTrollId] : ["all"];
+    try {
+      if (map.getLayer("st-troll-zones-fill")) {
+        map.setLayoutProperty("st-troll-zones-fill", "visibility", bandVis);
+        map.setFilter("st-troll-zones-fill", fil);
+      }
+      if (map.getLayer("st-troll-zones-line")) {
+        map.setLayoutProperty("st-troll-zones-line", "visibility", bandVis);
+        map.setFilter("st-troll-zones-line", fil);
+      }
+      if (map.getLayer("st-troll-zones-sel-line")) {
+        map.setLayoutProperty("st-troll-zones-sel-line", "visibility", saltOn && selectedTrollId ? "visible" : "none");
+        map.setFilter("st-troll-zones-sel-line", ["==", ["get", "id"], selectedTrollId || ""]);
+      }
+    } catch (e) {}
+    var showCompact = saltOn && z < 10.5;
+    trollMarkers.forEach(function (item) {
+      item.el.style.display = showCompact ? "" : "none";
+    });
+  }
+  function cancelPendingTrollTap(clearSelection, map) {
+    ++trollTapSeq;
+    pendingTrollTap = null;
+    if (clearSelection && selectedTrollId) {
+      selectedTrollId = null;
+      if (map) syncTrollZoneVisibility(map);
+    }
+  }
+  function cardMatchesTrollProps(cardEl, props) {
+    if (!props || !cardEl || !cardEl.classList.contains("open") || cardEl.hidden) return false;
+    var active = resolveActiveTrollFeature(trollData, cardEl);
+    if (!active || !active.properties) return false;
+    return active.properties.id === props.id ||
+      (props.spot_id && String(active.properties.spot_id || "").toLowerCase() === String(props.spot_id).toLowerCase());
+  }
+  function reconcileTrollAfterFailedOpen(map) {
+    if (typeof trollSyncCardFn === "function") trollSyncCardFn();
+    else { selectedTrollId = null; syncTrollZoneVisibility(map); }
+  }
+  function runPendingTrollOpen(tap) {
+    if (!tap || tap.seq !== trollTapSeq || !trollSaltEnabled()) {
+      if (pendingTrollTap === tap) pendingTrollTap = null;
+      return;
+    }
+    if (!window.SalishHotspots || typeof window.SalishHotspots.open !== "function") return;
+    tap.phase = "opening";
+    var openPromise;
+    try {
+      openPromise = Promise.resolve(window.SalishHotspots.open(tap.props.spot_id));
+    } catch (err) {
+      openPromise = Promise.reject(err);
+    }
+    openPromise.then(function (ok) {
+      if (tap.seq !== trollTapSeq) return;
+      if (pendingTrollTap === tap) pendingTrollTap = null;
+      if (ok !== true || !trollSaltEnabled()) {
+        reconcileTrollAfterFailedOpen(tap.map);
+        return;
+      }
+      var cardEl = document.getElementById("card");
+      if (!cardMatchesTrollProps(cardEl, tap.props)) {
+        reconcileTrollAfterFailedOpen(tap.map);
+        return;
+      }
+      selectedTrollId = tap.props.id;
+      syncTrollZoneVisibility(tap.map);
+      renderTrollCardCallout(tap.props);
+    }).catch(function () {
+      if (tap.seq !== trollTapSeq) return;
+      if (pendingTrollTap === tap) pendingTrollTap = null;
+      reconcileTrollAfterFailedOpen(tap.map);
+    });
+  }
+  function selectTrollZoneByProps(map, props, openSpot) {
+    if (props && openSpot && !trollSaltEnabled()) {
+      cancelPendingTrollTap(true, map);
+      return;
+    }
+    var seq = ++trollTapSeq;
+    pendingTrollTap = null;
+    selectedTrollId = props ? props.id : null;
+    syncTrollZoneVisibility(map);
+    if (props && openSpot && props.spot_id) {
+      var tap = { seq: seq, props: props, map: map, phase: "queued" };
+      pendingTrollTap = tap;
+      if (window.SalishHotspots && typeof window.SalishHotspots.open === "function") {
+        runPendingTrollOpen(tap);
+      }
+    }
+    try { window.dispatchEvent(new CustomEvent("salish:troll-zone-selected", { detail: { id: selectedTrollId, props: props || null } })); } catch (e) {}
+  }
+  function mountTrollZones(map) {
+    if (trollMounted || !map || typeof map.addSource !== "function") return;
+    trollMounted = true;
+    injectTrollZoneCss();
+    var req = window.fetchOnce ? window.fetchOnce("./data/troll_zones.geojson", { cache: "no-cache" }) : fetch("./data/troll_zones.geojson", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    req.then(function (gj) {
+      if (!gj || !Array.isArray(gj.features)) return;
+      trollData = gj;
+      var pal = trollColors();
+      if (!map.getSource("st-troll-zones")) {
+        map.addSource("st-troll-zones", { type: "geojson", data: gj, attribution: "Troll zones: NOAA OCS BlueTopo (planning only)" });
+      }
+      var beforeId = ["hs-area", "hs-hit", "pl-launch-hit", "st-dot"].find(function (id) { return !!map.getLayer(id); });
+      if (!map.getLayer("st-troll-zones-fill")) {
+        map.addLayer({
+          id: "st-troll-zones-fill", type: "fill", source: "st-troll-zones",
+          layout: { visibility: "none" },
+          paint: { "fill-color": pal.fill, "fill-opacity": 0.12 }
+        }, beforeId);
+      }
+      if (!map.getLayer("st-troll-zones-line")) {
+        map.addLayer({
+          id: "st-troll-zones-line", type: "line", source: "st-troll-zones",
+          layout: { visibility: "none" },
+          paint: { "line-color": pal.line, "line-width": 2, "line-dasharray": [4, 3], "line-opacity": 0.85 }
+        }, beforeId);
+      }
+      if (!map.getLayer("st-troll-zones-sel-line")) {
+        map.addLayer({
+          id: "st-troll-zones-sel-line", type: "line", source: "st-troll-zones",
+          filter: ["==", ["get", "id"], ""],
+          layout: { visibility: "none" },
+          paint: { "line-color": pal.selLine, "line-width": 2.6, "line-dasharray": [4, 2], "line-opacity": 0.95 }
+        }, beforeId);
+      }
+      gj.features.forEach(function (f) {
+        var p = f.properties || {};
+        if (!Array.isArray(p.centroid) || p.centroid.length < 2) return;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "st-troll-mk";
+        b.setAttribute("data-troll-id", p.id || "");
+        b.setAttribute("data-spot-id", p.spot_id || "");
+        var mkLabel = (p.name || "Troll zone") + " shelf corridor (planning only)";
+        b.innerHTML = '<i aria-hidden="true"></i>';
+        b.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          selectTrollZoneByProps(map, p, true);
+        });
+        new maplibregl.Marker({ element: b, anchor: "center" }).setLngLat(p.centroid).addTo(map);
+        // MapLibre overwrites aria-label to "Map marker" during Marker construction; restore accessible name after addTo().
+        b.setAttribute("aria-label", mkLabel);
+        b.setAttribute("title", mkLabel);
+        trollMarkers.push({ props: p, el: b });
+      });
+      map.on("click", "st-troll-zones-fill", function (e) {
+        var origTarget = e && e.originalEvent && e.originalEvent.target;
+        if (origTarget && origTarget.closest && origTarget.closest(".mk, .wpill, .lt-pin, .coast-pin, .st-troll-mk, .maplibregl-ctrl, #card, #layers, #sheet")) return;
+        // Point/marker symbol layers ALWAYS win over underlying troll corridor band
+        if (e && e.point && typeof map.queryRenderedFeatures === "function") {
+          var pointLayers = ["hs-hit", "hs-area", "hs-pt", "hs-dot", "pl-launch-hit", "pl-pier-hit", "pl-beach-hit", "st-dot", "w-hit", "w-pt", "wp-dot", "wind-dot"]
+            .filter(function (lid) { return !!map.getLayer(lid); });
+          if (pointLayers.length) {
+            var hits = map.queryRenderedFeatures(e.point, { layers: pointLayers });
+            if (hits && hits.length) return;
+          }
+        }
+        var f = e && e.features && e.features[0];
+        if (!f || !f.properties) return;
+        var full = (gj.features.find(function (x) { return x.properties && x.properties.id === f.properties.id; }) || {}).properties || f.properties;
+        selectTrollZoneByProps(map, full, true);
+      });
+      map.on("zoomend", function () { syncTrollZoneVisibility(map); });
+      window.addEventListener("salish:hotspots-ready", function () {
+        var tap = pendingTrollTap;
+        if (!tap || tap.phase !== "queued" || tap.seq !== trollTapSeq) return;
+        if (!trollSaltEnabled()) { cancelPendingTrollTap(true, map); return; }
+        runPendingTrollOpen(tap);
+      });
+      window.addEventListener("salish:activity", function (e) {
+        if (!(e && e.detail && e.detail.place)) {
+          cancelPendingTrollTap(!trollSaltEnabled(), map);
+        }
+        if (!trollSaltEnabled()) {
+          selectedTrollId = null;
+          renderTrollCardCallout(null);
+        }
+        syncTrollZoneVisibility(map);
+      });
+      window.addEventListener("salish:card-close", function () {
+        cancelPendingTrollTap(true, map);
+        renderTrollCardCallout(null);
+      });
+      window.addEventListener("keydown", function (e) {
+        if (e && e.key === "Escape" && pendingTrollTap) {
+          cancelPendingTrollTap(true, map);
+        }
+      });
+      window.addEventListener("salish:card", function (e) {
+        if (!pendingTrollTap) return;
+        if (pendingTrollTap.phase === "queued") {
+          cancelPendingTrollTap(false, map);
+          if (typeof trollSyncCardFn === "function") trollSyncCardFn();
+          return;
+        }
+        var ref = e && e.detail && e.detail.ref;
+        var wantSpot = String(pendingTrollTap.props.spot_id || "").toLowerCase();
+        var matchesRef = !!(ref && ref.kind === "hole" && String(ref.id || "").toLowerCase() === wantSpot);
+        var matchesDom = !ref && cardMatchesTrollProps(document.getElementById("card"), pendingTrollTap.props);
+        if (!matchesRef && !matchesDom) {
+          cancelPendingTrollTap(false, map);
+          if (typeof trollSyncCardFn === "function") trollSyncCardFn();
+        }
+      });
+      window.addEventListener("salish:theme", function () {
+        var np = trollColors();
+        try {
+          if (map.getLayer("st-troll-zones-fill")) map.setPaintProperty("st-troll-zones-fill", "fill-color", np.fill);
+          if (map.getLayer("st-troll-zones-line")) map.setPaintProperty("st-troll-zones-line", "line-color", np.line);
+          if (map.getLayer("st-troll-zones-sel-line")) map.setPaintProperty("st-troll-zones-sel-line", "line-color", np.selLine);
+        } catch (e) {}
+      });
+      // Sync selected troll zone when a matching Recon spot card opens or switches (handles async either order)
+      var syncTrollFromCard = function () {
+        var cardEl = document.getElementById("card");
+        if (!cardEl || !cardEl.classList.contains("open")) {
+          if (!pendingTrollTap && selectedTrollId) { selectedTrollId = null; syncTrollZoneVisibility(map); }
+          renderTrollCardCallout(null);
+          return;
+        }
+        var match = resolveActiveTrollFeature(gj, cardEl);
+        var nextId = match && match.properties ? match.properties.id : null;
+        if (!pendingTrollTap || (nextId && pendingTrollTap.props && nextId === pendingTrollTap.props.id)) {
+          if (selectedTrollId !== nextId) {
+            selectedTrollId = nextId;
+            syncTrollZoneVisibility(map);
+          }
+        }
+        var existingCallout = cardEl.querySelector(".st-troll-callout");
+        var existingId = existingCallout ? existingCallout.getAttribute("data-troll-zone") : null;
+        if (existingId !== nextId) {
+          renderTrollCardCallout(match ? match.properties : null);
+        }
+      };
+      trollSyncCardFn = syncTrollFromCard;
+      if (window.MutationObserver) {
+        var cardEl = document.getElementById("card");
+        if (cardEl) {
+          new MutationObserver(function () {
+            requestAnimationFrame(syncTrollFromCard);
+          }).observe(cardEl, { attributes: true, attributeFilter: ["class", "data-spot-id", "data-rb-id"], childList: true, subtree: false });
+        }
+      }
+      window.addEventListener("popstate", function () {
+        cancelPendingTrollTap(false, map);
+        setTimeout(syncTrollFromCard, 120);
+      });
+      syncTrollZoneVisibility(map);
+      // Resync immediately in case a direct URL card (e.g. ?kind=hole&spot=possession-point) opened before fetch completed
+      syncTrollFromCard();
+      setTimeout(syncTrollFromCard, 350);
+      window.SalishTrollZones = {
+        ready: true,
+        count: gj.features.length,
+        metadata: gj.metadata || {},
+        features: gj.features,
+        selectBySpotId: function (sid) {
+          var f = gj.features.find(function (x) { return x.properties && x.properties.spot_id === sid; });
+          selectTrollZoneByProps(map, f ? f.properties : null, false);
+          return !!f;
+        },
+        getSelected: function () { return selectedTrollId; },
+        clear: function () { cancelPendingTrollTap(true, map); syncTrollZoneVisibility(map); }
+      };
+      window.dispatchEvent(new CustomEvent("salish:troll-zones-ready", { detail: { count: gj.features.length } }));
+    }).catch(function () {});
+  }
+
   function start() {
+    if (window.SalishMap) {
+      mountTrollZones(window.SalishMap);
+    }
+    if (window.SalishMap && window.SalishReconA && window.SalishReconA.isOn && window.SalishReconA.isOn()) {
+      mountReconACounties(window.SalishMap);
+    }
     var box = document.getElementById("wLayer");
     if (!box || !box.checked || box.disabled) return;
     loadWaters();
@@ -1170,14 +2084,34 @@
   }
   if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(start);
   else if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
+  window.addEventListener("salish:engine", function () {
+    if (window.SalishMap) mountTrollZones(window.SalishMap);
+    if (window.SalishMap && window.SalishReconA && window.SalishReconA.isOn && window.SalishReconA.isOn()) {
+      mountReconACounties(window.SalishMap);
+    }
+  });
 
   window.SalishWaters = {
     ready: ready, open: open, close: close,
     openWater: function (id) { open(id); },
-    openCard: function (id) { var w = byId(id); if (w) openCard(w); },
+    openCard: function (id, preserve) {
+      var w = byId(id);
+      if (w) { openCard(w, preserve === true); return Promise.resolve(true); }
+      var gen = ++showGen;
+      loadWaters();
+      return ready.then(function () {
+        if (gen !== showGen) return false;
+        var found = byId(id);
+        if (!found) return false;
+        openCard(found, preserve === true);
+        return true;
+      }).catch(function () { return false; });
+    },
     show: function (on) {
+      var lGen = ++showLayerGen;
       if (window.SalishFetch) window.SalishFetch.needDetails();
       ready.then(function () {
+        if (lGen !== showLayerGen) return;
         if (data && window.SalishMap) addMarkers(window.SalishMap);
         setLayer(on);
       });

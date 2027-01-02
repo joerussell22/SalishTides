@@ -183,11 +183,14 @@
     if (opts.area) area = String(opts.area);
     if (opts.species && (opts.species === "all" || SP[opts.species])) species = opts.species;
     if (+opts.days > 0) range = +opts.days;
+    lastFocus = document.activeElement;
     var p = document.getElementById("layers"), lb = document.getElementById("layersBtn");
-    if (p && !p.hidden) { p.hidden = true; if (lb) lb.setAttribute("aria-expanded", "false"); }
+    if (p && !p.hidden) {
+      if (window.SalishLayers && typeof window.SalishLayers.setOpen === "function") window.SalishLayers.setOpen(false, false);
+      else { p.hidden = true; if (lb) lb.setAttribute("aria-expanded", "false"); }
+    }
     if (window.SalishCloseCard) { var c = document.getElementById("card"); if (c && !c.hidden) window.SalishCloseCard(); }
     if (window.SalishStocking && window.SalishStocking.close) window.SalishStocking.close();
-    lastFocus = document.activeElement;
     paintList();
     list.hidden = false;
     requestAnimationFrame(function () { requestAnimationFrame(function () { list.classList.add("open"); }); });
@@ -197,7 +200,10 @@
     if (!list || list.hidden) return;
     list.classList.remove("open");
     setTimeout(function () { if (!list.classList.contains("open")) list.hidden = true; }, 260);
-    if (lastFocus && lastFocus.focus && document.body.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+    var ret = (lastFocus && lastFocus.focus && document.body.contains(lastFocus) && lastFocus.offsetParent !== null)
+      ? lastFocus
+      : (document.getElementById("hotToggle") || document.getElementById("layersBtn"));
+    if (ret && ret.focus) ret.focus({ preventScroll: true });
   }
 
   // ---- sheet button ----

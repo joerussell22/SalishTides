@@ -12,6 +12,7 @@ const noop = () => {};
 // The bar's and the planner's pure parts run with no DOM: with no bar or planner on the page the file only exposes them.
 const sb = { document: { querySelector: () => null }, console, URLSearchParams }; // URLSearchParams is a host global, so it goes in by hand
 sb.window = sb; sb.window.addEventListener = noop;
+vm.runInNewContext(read("site/slack.js"), sb, { filename: "site/slack.js" });
 vm.runInNewContext(read("site/home.js"), sb, { filename: "site/home.js" });
 const P = sb.SalishPulse, HOUR = 3600000, MIN = 60000;
 // Objects made inside the sandbox have their own prototypes, so they go through JSON before a deep comparison.
@@ -43,8 +44,8 @@ test("tide: arrow + word + height above MLLW, the word from the slope through no
 });
 
 test("current: compass arrow + flow word + direction + bearing + knots, with the next slack alongside (§4.2)", () => {
-  assert.deepEqual(flowAt(pulseAt(NOW), NOW), { arrow: "↗", word: "Flooding", dir: "NE", deg: 45, kt: "1.2", slack: "10:06 AM" });
-  assert.deepEqual(flowAt(pulseAt(NOW, { turn: -3.105 }), NOW), { arrow: "↙", word: "Ebbing", dir: "SW", deg: 225, kt: "1.2", slack: "10:06 AM" },
+  assert.deepEqual(flowAt(pulseAt(NOW), NOW), { arrow: "↗", word: "Flooding", dir: "NE", deg: 45, kt: "1.2", slack: "10:06 AM", fishing: "9:36 AM–10:36 AM" });
+  assert.deepEqual(flowAt(pulseAt(NOW, { turn: -3.105 }), NOW), { arrow: "↙", word: "Ebbing", dir: "SW", deg: 225, kt: "1.2", slack: "10:06 AM", fishing: "9:36 AM–10:36 AM" },
     "ebbing since the last slack, with the next one alongside; the arrow follows the bearing (225° is south-west, so down-left)");
   const jefferson = flowAt(pulseAt(NOW, { flood: 217, ebb: 31 }), NOW);
   assert.equal(jefferson.arrow + " " + jefferson.word + " toward " + jefferson.dir + " (" + jefferson.deg + "°) " + jefferson.kt + " kt",
@@ -53,31 +54,40 @@ test("current: compass arrow + flow word + direction + bearing + knots, with the
   assert.equal(jeffersonEbb.arrow + " " + jeffersonEbb.dir + " (" + jeffersonEbb.deg + "°)", "↗ NNE (31°)", "and ebbs to the north-north-east");
 });
 
-test("current: at or near the turn it says slack, names the turn, and the flow that follows", () => {
+test("current: the forecast, event time and fishing window remain distinct before and after the turn", () => {
   const soon = flowAt(pulseAt(NOW, { turn: 15 / 60 }), NOW);
-  assert.deepEqual(soon, { arrow: "→", word: "Slack", at: "7:15 AM", then: { word: "Ebbing", dir: "SW", deg: 225 } }, "15 minutes out, the turn named");
-  assert.equal(flowAt(pulseAt(NOW, { turn: 5 / 60 }), NOW).at, "7:05 AM");
-  assert.deepEqual(flowAt(pulseAt(NOW, { turn: -5 / 60 }), NOW), { arrow: "→", word: "Slack", at: "6:55 AM", then: { word: "Ebbing", dir: "SW", deg: 225 } },
-    "after the turn the same slack is named");
-  const beforeFlood = pulseAt(NOW, { turn: -5 / 60 });
-  beforeFlood.current.slacks = [sl(NOW - 5 * MIN, "before flood")];
-  assert.deepEqual(flowAt(beforeFlood, NOW).then, { word: "Flooding", dir: "NE", deg: 45 }, "a slack before flood is followed by the flood");
+  assert.equal(soon.word, "Flooding");
+  assert.equal(soon.slack, "7:15 AM");
+  assert.equal(soon.fishing, "6:45 AM–7:45 AM");
+  assert.equal(soon.weak, true);
+  const after = flowAt(pulseAt(NOW, { turn: -5 / 60 }), NOW);
+  assert.equal(after.word, "Ebbing");
+  assert.equal(after.slack, "6:55 AM");
+  assert.equal(after.fishing, "6:25 AM–7:25 AM");
   const bare = pulseAt(NOW, { turn: -5 / 60 });
   bare.current.slacks = [sl(NOW - 5 * MIN, "slack")];
-  assert.deepEqual(flowAt(bare, NOW), { arrow: "→", word: "Slack", at: "6:55 AM", then: null }, "an unlabelled slack adds no direction");
+  assert.equal(flowAt(bare, NOW).word, "Ebbing", "speed provides direction independent of a turn label");
   const noSlacks = pulseAt(NOW, { turn: 5 / 60 });
   noSlacks.current.slacks = [];
-  assert.equal(flowAt(noSlacks, NOW).word, "Flooding", "no slack window from the feed: never 'Slack' by a guessed speed (fail closed)");
+  assert.equal(flowAt(noSlacks, NOW).word, "Flooding");
+  assert.equal(flowAt(noSlacks, NOW).fishing, undefined);
   const noWindow = pulseAt(NOW, { turn: 5 / 60 });
   noWindow.current.slacks = noWindow.current.slacks.map((s) => ({ time_utc: s.time_utc, label: s.label }));
-  assert.equal(flowAt(noWindow, NOW).word, "Flooding", "an old boot.json slack without a window is only an instant");
+  const unbounded = flowAt(noWindow, NOW);
+  assert.equal(unbounded.word, "Flooding");
+  assert.equal(unbounded.weak, undefined);
+  assert.equal(unbounded.fishing, "6:35 AM–7:35 AM");
 });
 
-test("current: slack lasts as long as NOAA's Table 4 window, not a fixed 20 minutes (one rule with the map)", () => {
-  assert.equal(flowAt(pulseAt(NOW, { turn: 50 / 60 }), NOW).word, "Slack", "1.2 kt maximum: the 120 min window holds 50 min out");
-  assert.equal(flowAt(pulseAt(NOW, { turn: 50 / 60, weak: 28 }), NOW).word, "Flooding", "a 6 kt pass (28 min window): 50 min out it still runs");
-  assert.equal(flowAt(pulseAt(NOW, { turn: 10 / 60, weak: 28 }), NOW).word, "Slack", "and 10 min out it is slack");
-  assert.doesNotMatch(read("site/home.js"), /NEAR_SLACK|SLACK_KT/, "no second slack rule of Home's own");
+test("current: NOAA Table 4 changes the weak interval without moving the fishing window", () => {
+  const wide = flowAt(pulseAt(NOW, { turn: 50 / 60 }), NOW);
+  const narrow = flowAt(pulseAt(NOW, { turn: 50 / 60, weak: 28 }), NOW);
+  assert.equal(wide.weak, true);
+  assert.equal(narrow.weak, undefined);
+  assert.equal(wide.fishing, "7:20 AM–8:20 AM");
+  assert.equal(narrow.fishing, wide.fishing);
+  assert.equal(flowAt(pulseAt(NOW, { turn: 10 / 60, weak: 28 }), NOW).weak, true);
+  assert.doesNotMatch(read("site/home.js"), /NEAR_SLACK|SLACK_KT/);
 });
 
 test("fail closed: no direction from missing, old or bearing-less data (§4.2)", () => {
@@ -133,8 +143,8 @@ test("the words and the colours are pinned (§4.2)", () => {
   assert.doesNotMatch(js, /innerHTML/, "facts go in as text only");
   const css = read("site/home.css");
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i, "no hex outside tokens.css");
-  for (const t of ["--st-board-elevated", "--st-panel-moss", "--st-accent-cyan", "--st-accent-seaglass", "--st-ink-on-pine"]) assert.ok(css.includes(t), t);
-  assert.doesNotMatch(css, /font-size:\s*1[01]px/, "no text under 12 px");
+  for (const t of ["--green", "--brass-fill", "--tide-ink", "--green-ink", "--page"]) assert.ok(css.includes(t), t);
+  assert.doesNotMatch(css, /font(?:-size)?:[^;{}]*\b(?:[1-9]|1[01])px(?:\/|\b)/, "no text under 12 px");
 });
 
 test("fetch_boot.py writes the pulse block, and the tracked boot.json has it under the 15 KB cap", () => {
@@ -181,19 +191,20 @@ test("the chart peek: a place's chart position, and a window that frames it the 
 
 test("the page: the split hero is the planner beside the chart peek, with 44 px controls (§4.3)", () => {
   const html = read("site/index.html"), css = read("site/home.css");
-  assert.match(html, /<section class="hero">\s*<div class="plan">[\s\S]*<h1>Washington Waters,<br>Mapped Clean\.<\/h1>/);
+  assert.match(html, /<section class="hero">\s*<div class="plan">[\s\S]*<h1>A day on the <em>Sound\.<\/em><\/h1>/);
   const options = (id) => [...html.match(new RegExp(`<select id="${id}"[^>]*>([\\s\\S]*?)</select>`))[1].matchAll(/<option value="([a-z-]+)"/g)].map((m) => m[1]);
   // Keep the shared planning vocabulary, independent of the Live Map action.
   assert.deepEqual(options("planMode"), ["shore", "pier", "boat", "clam-beach"]);
-  assert.deepEqual(options("planTarget"), ["salmon", "coho", "chinook", "shellfish", "crab", "steelhead", "lake-trout", "walleye"]);
+  assert.deepEqual(options("planTarget"), ["salmon", "coho", "chinook", "shellfish", "crab", "steelhead", "lake-trout", "walleye", "halibut"]);
   assert.deepEqual(options("planMonth"), ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]);
   const pressed = [...html.matchAll(/data-skill="([a-z-]+)" aria-pressed="true"/g)].map((m) => m[1]);
   assert.deepEqual(pressed, ["weekend"], "Weekend Warrior is the product default");
   const [planner, chart] = html.split('<div class="peek"');
   assert.match(planner, /<button [^>]*id="showPlan"[^>]*aria-controls="tripResult"/);
-  assert.match(planner, /<a id="planBook" href="\.\/book\.html">Read Field Book<\/a>/);
+  assert.match(planner, /<a id="planBook" href="\.\/read\.html#ch-salt">Read the Field Book<\/a>/);
+  assert.match(planner, /<div id="tripResult" hidden>[\s\S]*<a id="tripMap" href="\.\/map">Open this trip on the chart/);
   assert.doesNotMatch(planner, /id="planMap"/);
-  assert.match(chart, /<a class="cta" id="planMap" href="\.\/map">Open Live Map<\/a>/);
+  assert.match(chart, /<a class="cta" id="planMap" href="\.\/map">Open the chart<\/a>/);
   assert.match(html, /<use href="\.\/assets\/home-chart\.svg#sound"\/>/);
   for (const rule of [".plan-chip select", ".plan-skill button"]) assert.match(css, new RegExp(`${rule.replaceAll(".", "\\.")} \\{[^}]*min-height: 44px`), rule);
   assert.match(css, /\.peek-tool \{[^}]*width: 44px;[^}]*height: 44px/, "the chart's zoom and layers buttons");
@@ -216,18 +227,19 @@ test("the peek's pill: the bar's two facts in short, and no arrow without a fres
   const text = (runs) => runs.map((r) => r[0]).join(""), arrows = (runs) => runs.filter((r) => r[1] === "arrow").map((r) => r[0]);
   const fx = pulseAt(NOW), t = plain(P.tide(fx, NOW)), c = plain(P.current(fx, NOW));
   const both = plain(P.peek(t, c));
-  assert.equal(text(both), "↑ Rising +6.0 ft · ↗ Flooding NE (45°) 1.2 kt");
+  assert.equal(text(both), "↑ Rising +6.0 ft · ↗ Flooding NE (45°) 1.2 kt predicted");
   assert.deepEqual(arrows(both), ["↑", "↗"], "both arrows take the accent");
   const tideOnly = plain(P.peek(t, null)), curOnly = plain(P.peek(null, c)), none = plain(P.peek(null, null));
   assert.equal(text(tideOnly), "↑ Rising +6.0 ft · Current unavailable");
   assert.equal(tideOnly.at(-1)[1], "off");
-  assert.equal(text(curOnly), "Tide direction unavailable · ↗ Flooding NE (45°) 1.2 kt");
+  assert.equal(text(curOnly), "Tide direction unavailable · ↗ Flooding NE (45°) 1.2 kt predicted");
   assert.equal(arrows(curOnly).length, 1);
   assert.equal(text(none), "Tide direction unavailable · Current unavailable");
   assert.deepEqual(arrows(none), [], "no arrow at all when nothing is known");
   const turn = pulseAt(NOW, { turn: 0 }); // the current is turning now
   const slack = plain(P.peek(plain(P.tide(turn, NOW)), plain(P.current(turn, NOW))));
-  assert.match(text(slack), /^↑ Rising \+6\.0 ft · → Slack at \d{1,2}:\d\d (AM|PM) · then Ebbing$/, text(slack));
+  assert.equal(text(slack), "↑ Rising +6.0 ft · Current near zero · 0.0 kt predicted");
+  assert.deepEqual(arrows(slack), ["↑"], "no bearing at zero current");
   assert.match(read("site/index.html"), /<g id="peekFlow" class="peek-flow" hidden><title><\/title><path vector-effect="non-scaling-stroke"/, "the arrow waits hidden, with a title for its station");
 });
 
@@ -237,13 +249,18 @@ test("the pulse block carries the current station's position, and the station is
   assert.ok(cur.lon < -122.25 && cur.lon > -122.80 && cur.lat > 47.25 && cur.lat < 48.20, `${cur.spot} at ${cur.lon}, ${cur.lat}`);
 });
 const HP = sb.SalishHomePlan;
-test("the planner: one small serializer with the shared spine's parameter names (§4.3, §7.2)", () => {
+test("the planner: preview links and explicit trips share public parameters (§4.3, §7.2)", () => {
   const q = HP.planQuery;
   assert.equal(q("", { mode: "boat", target: "crab", month: "jun", area: "kingston", skill: "seasoned" }), "?mode=boat&target=crab&month=jun&area=kingston&skill=seasoned");
   assert.equal(q("", { mode: "pier", target: "", skill: "weekend" }), "?mode=pier", "the default skill and an empty choice are left out");
   assert.equal(q("?utm=x&mode=old&skill=pro", { area: "edmonds" }), "?utm=x&area=edmonds", "other parameters stay; the plan keys a choice drops go");
   assert.equal(q("?mode=boat", {}), "", "nothing chosen, no query");
-  assert.equal(Object.keys(HP).join(), "planQuery", "no second parser: until the spine lands, Home only writes");
+  assert.deepEqual(Object.keys(HP), ["planQuery", "tripQuery"], "both helpers only write public trip fields");
+  const plan = { mode: "pier", month: "mar", date: "2027-03-14", skill: "weekend", lat: 47, lon: -122, wp: "private", notes: "private" };
+  assert.equal(q("?wp=private&lat=47&lon=-122&notes=private", plan), "?mode=pier&month=mar");
+  assert.equal(HP.tripQuery(plan), "?mode=pier&month=mar&activity=shore&date=2027-03-14");
+  for (const date of ["2027-02-26", "2027-03-32", "yesterday", "2027-03-01&wp=private"])
+    assert.equal(HP.tripQuery({ ...plan, date, mode: "clam-beach" }), "?mode=clam-beach&month=mar&activity=clam");
 });
 
 test("the bar names the station that measured the current, from 1001 px up (issue #136: never a silent mismatch)", () => {
@@ -252,11 +269,12 @@ test("the bar names the station that measured the current, from 1001 px up (issu
 });
 test("the page: three chapter cards under the hero, each a text-free vignette across both themes (§4.3)", () => {
   const html = read("site/index.html"), css = read("site/home.css");
-  assert.match(html, /<\/section>\s*<section class="chapters" aria-label="Field Book sections">[\s\S]*<\/section>\s*<section class="hold"/);
+  assert.match(html, /<\/section>\s*<nav class="quick-access"[\s\S]*?<\/nav>\s*<div class="reading-head">[\s\S]*?<\/div>\s*<section class="chapters" aria-label="Field Book sections">[\s\S]*?<\/section>\s*<details class="manual">/);
   const sec = html.match(/<section class="chapters"[^>]*>([\s\S]*?)<\/section>/)[1];
-  const cards = [...sec.matchAll(/<a class="chapter" href="([^"]+)" data-book-href="([^"]+)" aria-label="()([^:]+): ([^"]+)">([\s\S]*?)<\/a>/g)];
-  assert.deepEqual(cards.map((m) => m[4].replace("&amp;", "&")), ["Puget Sound Salt", "Rivers & Lakes", "Rigs & Knots"], "AO-035 §1: no 01/02/03 digits");
-  assert.ok(cards[2][6].includes('<p class="chapter-sub">Puget Sound trolling setups, shore jigs, river float rigs, and barbless knots.</p>'), "AO-029 §2.6 card 03 subtitle");
+  const cards = [...sec.matchAll(/<a class="chapter" href="([^"]+)" data-book-href="([^"]+)">([\s\S]*?)<\/a>/g)];
+  assert.deepEqual(cards.map(m => m[3].match(/<h2>([^<]+)<\/h2>/)[1].replace("&amp;", "&")), ["Puget Sound Salt", "Rivers & runs", "Rigs & Knots"]);
+  assert.ok(cards[2][3].includes('<p class="chapter-sub">Follow the line from rod to hook and learn what every part of a rig does.</p>'));
+  for (const m of cards) assert.match(m[3], /<p class="chapter-sub">[^<]{30,}<\/p>/, "each chapter has a reading preview");
   // AO-029 §2.6: zero "Blackboard Rigs" jargon in angler-facing site files (and /book Ch 06 when present)
   for (const f of fs.readdirSync(path.join(ROOT, "site")).filter((n) => /\.(html|js|css)$/.test(n))) {
     assert.equal(/blackboard\s+rigs/i.test(read("site/" + f)), false, `no "Blackboard Rigs" in site/${f}`);
@@ -268,45 +286,67 @@ test("the page: three chapter cards under the hero, each a text-free vignette ac
       assert.equal(/blackboard\s+rigs/i.test(txt), false, `no "Blackboard Rigs" in site/book/${f}`);
     }
   }
-  // AO-034 §1: the plates are live. Each card opens its Reference Manual section (book.html #sec-N-0), and data-book-href names the
-  // same section; main still has zero 404s (#144 comment 8074361919): the page is on disk and scripts/test_reference_manual.mjs checks the anchor.
-  assert.deepEqual(cards.map((m) => m[1]), ["./book.html#sec-1-0", "./book.html#sec-3-0", "./book.html#sec-6-0"]);
+  // Cards now open the illustrated chapters. The reference manual remains reachable below.
+  assert.deepEqual(cards.map((m) => m[1]), ["./read.html#ch-salt", "./read.html#ch-rivers", "./read.html#ch-rigs"]);
   assert.deepEqual(cards.map((m) => m[2]), cards.map((m) => m[1]), "data-book-href is the section the card opens");
   for (const m of cards) assert.ok(fs.existsSync(path.join(ROOT, "site", m[1].slice(2).split("#")[0])), m[1] + " is a page on disk");
-  assert.ok(cards.every((m) => m[6].replace(/&amp;/g, "&").includes(`<h2>${m[4]}</h2>`) && !/chapter-no|Chapter \d/.test(m[0])), "AO-035 §1: the card names its chapter, no digits");
+  assert.ok(cards.every(m => !/chapter-no|Chapter \d/.test(m[0])), "AO-035 §1: the card names its chapter, no digits");
   // Artwork is a text-free preview. The catalog diagrams keep their own independent fact gate.
   const scenes = ["pier", "seam", "swivel"];
   for (const [i, m] of cards.entries()) {
-    const img = [...m[6].matchAll(/<img class="field-preview" width="832" height="466" loading="lazy" decoding="async" alt="" src="([^"]+)">/g)];
+    const img = [...m[3].matchAll(/<img class="field-preview" width="832" height="466" loading="lazy" decoding="async" alt="" src="([^"]+)">/g)];
     assert.equal(img.length, 1, "one small subject per card shared across themes");
     const file = img[0][1];
     assert.equal(file, "./assets/field/" + scenes[i] + ".webp");
     const bytes = fs.readFileSync(path.join(ROOT, "site", file.slice(2)));
     assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
     assert.ok(bytes.length < 155000, "mobile transfer budget per illustration");
-    assert.doesNotMatch(m[6], /assets\/plates\//, "no technical or pending plates on Home");
+    assert.doesNotMatch(m[3], /assets\/plates\//, "no technical or pending plates on Home");
   }
-  assert.match(css, /\.chapter-art \{[^}]*aspect-ratio:3\/1/);
-  assert.match(css, /@media \(max-width: 900px\) \{\s*\.chapters \{ grid-template-columns: minmax\(0, 1fr\); \}/, "one column on a phone");
+  assert.match(css, /\.home \.chapter-art \{[^}]*aspect-ratio: 2\.25;/);
+  assert.match(css, /@media \(max-width: 900px\) \{[^@]*?\.chapters \{ grid-template-columns: minmax\(0, 1fr\); \}/, "one column on a phone");
   assert.doesNotMatch(sec, /<svg/, "no code-drawn art: the plates are pictures");
 });
-test("the page: Hold #1 and the safety footer name what is coming and sell nothing (§4.3 #4)", () => {
+test("the page: working directory links and the safety footer sell nothing (§4.3 #4)", () => {
   const html = read("site/index.html"), css = read("site/home.css");
-  assert.match(html, /<\/section>\s*<section class="hold" aria-label="Coming soon">[\s\S]*<\/section>\s*<footer class="site-foot">/);
+  assert.match(html, /<\/details>\s*<section class="hold" aria-label="Book chapters and community">[\s\S]*<\/section>\s*<footer class="site-foot">/);
   const hold = html.match(/<section class="hold"[^>]*>([\s\S]*?)<\/section>/)[1];
-  assert.match(hold, /<p class="hold-label"><b>Gear &amp; charters<\/b><span class="hold-sep" aria-hidden="true"> · <\/span>Educational blueprints<\/p>\s*<span class="hold-pill">Coming Soon<\/span>/);
-  assert.doesNotMatch(hold, /<(input|form|button|a|img)\b|\$|€|£|\bSKU\b/i, "no sign-up, no link, no price, no product picture: nothing fake");
+  assert.match(hold, /<p class="hold-label"><b>Inside the guide<\/b> Meet local anglers, look up a charter or find a derby\.<\/p>/);
+  const routes = [...hold.matchAll(/<a [^>]*href="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(routes, ["./community.html", "./book.html#ch-tackle", "./coming-soon.html", "./charters.html", "./derbies.html"]);
+  for (const route of routes) {
+    const [file, hash] = route.slice(2).split("#"), dest = read("site/" + file);
+    if (hash) assert.ok(dest.includes('id="' + hash + '"'), route);
+  }
+  assert.doesNotMatch(hold, /<(input|form|button|img)\b|\$|€|£|\bSKU\b|Coming Soon|sign up/i, "no sign-up, pricing, placeholder text, or product pictures");
   const foot = html.match(/<footer class="site-foot">([\s\S]*?)<\/footer>/)[1];
   assert.match(foot, /<p class="foot-safety">Planning only · Not for navigation · Verify <a href="https:\/\/wdfw\.wa\.gov\/fishing\/regulations" target="_blank" rel="noopener noreferrer">WDFW rules ↗<\/a><\/p>/, "the safety line in the master design's form, with the live WDFW link");
   const links = [...foot.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map((m) => m[2] + " " + m[1]);
   // Joe + Gemini-General, 11:15 AM PT (#144 comment 8074361919): Derbies and Privacy stay as quiet utility links; Local guides & charters and Sponsors leave Home's
   // footer (owner-approved). Both pages stay on disk, so no URL starts returning 404.
-  assert.deepEqual(links, ["Derbies ./derbies.html", "Privacy ./privacy.html"]);
+  assert.deepEqual(links, ["Sources by topic ./book.html#ch-topics", "Derbies ./derbies.html", "Privacy ./privacy.html"]);
   for (const p of ["derbies.html", "guides.html", "charters.html", "sponsors.html", "privacy.html"]) assert.ok(fs.existsSync(path.join(ROOT, "site", p)), p);
   assert.equal(JSON.parse(read("site/data/support.json")).paypal_url, "", "the Support link is hidden until Joe confirms the PayPal link (same ruling)");
-  assert.match(css, /\.hold \{[^}]*background: var\(--st-board-elevated\); border-radius: 20px;/, "Dark: the chalkboard, 20 px corners");
-  assert.match(css, /html\[data-theme="light"\] \.hold \{ background: var\(--st-panel-moss\); \}/, "Light: the moss bar");
+  assert.match(css, /\.hold \{[^}]*background: var\(--green\);[^}]*border-radius: var\(--st-radius-panel\);[^}]*color: var\(--green-ink\);/);
+  assert.match(css, /html\[data-theme="dark"\] \.hold \{ background: var\(--page\); border-color: var\(--rule\); color: var\(--ink\); \}/);
   assert.match(css, /\.home \.site-foot \{[^}]*align-items: center;[^}]*text-align: center;/, "the safety line is centred");
   assert.match(css, /\.home \.foot-safety \{[^}]*text-transform: uppercase;/);
-  assert.doesNotMatch(read("site/index.html"), /<input|\$[0-9]/, "no email field and no price anywhere on Home");
+  const home = read("site/index.html");
+  assert.deepEqual(home.match(/<input[^>]*>/g), ['<input id="planDate" type="date" min="2000-01-01" max="2099-12-31">'], "only a local trip date input, no email field");
+  assert.doesNotMatch(home, /\$[0-9]/, "no price anywhere on Home");
+});
+
+test("both halibut approaches use known town IDs and preserve a matching date without carrying stale inland settings", () => {
+  const html = read("site/index.html");
+  const ports = Array.from(html.matchAll(/<option value="([^"]+)" data-coast hidden disabled>([^<]+)<\/option>/g), m => [m[1], m[2]]);
+  assert.deepEqual(ports, [["neah-bay", "Neah Bay"], ["westport", "Westport"]]);
+  assert.match(html, /https:\/\/wdfw\.wa\.gov\/fishing\/regulations\/halibut" target="_blank" rel="noopener noreferrer">Check what’s open now/);
+  for (const [area, name] of ports) {
+    assert.ok(read("site/towns.js").includes('["' + name + '",'));
+    const choice = {mode:"shore", target:"halibut", month:"may", area, activity:"rivers", water:"fresh", access:"shore", date:"2027-05-22"};
+    const args = new URLSearchParams(HP.tripQuery(choice));
+    assert.deepEqual(Object.fromEntries(args), {mode:"boat", target:"halibut", month:"may", area, activity:"boat", water:"salt", access:"boat", date:"2027-05-22"});
+    assert.equal(new URLSearchParams(HP.tripQuery({...choice,month:"jun"})).has("date"), false);
+    assert.equal(new URLSearchParams(HP.tripQuery({...choice,area:"edmonds"})).get("area"), "neah-bay");
+  }
 });

@@ -91,7 +91,10 @@ test("§4.6: Light amber ink is ONE token, #92400E, clearing 4.5:1 text and 3:1 
   const css = read("site/tokens.css");
   const [dark, light] = css.split('html[data-theme="light"] {');
   assert.match(light, /--st-amber-ink: #92400E;/);
-  assert.match(dark, /--st-amber-ink: var\(--st-status-biotoxin\);/, "Dark keeps its amber");
+  assert.match(dark, /--st-amber-ink: var\(--caution\);/, "Dark uses the shared amber");
+  assert.match(dark, /--st-status-biotoxin: var\(--caution\);/);
+  assert.match(dark, /--caution: #E6A84A;/);
+  assert.ok(contrast("#E6A84A", "#1E362F") >= 4.5, "Readable amber on the dark chart");
   assert.match(css, /@media print \{[^}]*--st-amber-ink: #92400E;/, "print is ink on white in either theme");
   for (const bg of ["#F3EFE4", "#EFEAD8", "#FFFFFF"]) assert.ok(contrast("#92400E", bg) >= 4.5, bg + " " + contrast("#92400E", bg).toFixed(2));
   assert.ok(contrast("#92400E", "#F3EFE4") > 6.1, "6.17:1 on parchment");

@@ -18,9 +18,23 @@
 <script src="./frame-bust.js"></script>
 <script src="./redirect.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B0E13">
-<title>SalishTides · Puget Sound tides, slack and fishing map</title>
-<meta name="description" content="Scout Washington waters with a free fishing map and Field Book. Check Puget Sound tides and currents, learn to tie a rig and make your own plan. No sign-up needed.">
+<meta name="theme-color" content="#12362F">
+<title>Salish Tides · Washington fishing chart &amp; Field Book</title>
+<meta name="description" content="Plan a fishing trip on Puget Sound. Explore tides and currents, compare seasonal runs and learn Washington fishing techniques.">
+<link rel="canonical" href="https://joerussell22.github.io/SalishTides/">
+<meta property="og:site_name" content="Salish Tides">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Salish Tides · Washington fishing chart &amp; Field Book">
+<meta property="og:description" content="Plan a fishing trip on Puget Sound. Explore tides and currents, compare seasonal runs and learn Washington fishing techniques.">
+<meta property="og:url" content="https://joerussell22.github.io/SalishTides/">
+<meta property="og:image" content="https://joerussell22.github.io/SalishTides/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Salish Tides — Washington fishing chart &amp; Field Book">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Salish Tides · Washington fishing chart &amp; Field Book">
+<meta name="twitter:description" content="Plan a fishing trip on Puget Sound. Explore tides and currents, compare seasonal runs and learn Washington fishing techniques.">
+<meta name="twitter:image" content="https://joerussell22.github.io/SalishTides/og/default.png">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <script src="./theme.js"></script>
 <link rel="stylesheet" href="./tokens.css">
@@ -32,11 +46,11 @@
 </head>
 <body>
 <header class="stnav">
-  <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span></a>
+  <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>Salish Tides</span></a>
   <button class="stnav-menu" id="stnavBtn" type="button" aria-expanded="false" aria-controls="stnavMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <nav aria-label="Site"><ul class="stnav-list" id="stnavMenu">
-    <li><a href="./" aria-current="page">Home</a></li><li><a href="./map">Live map</a></li><li><a href="./book.html">Field Book</a></li>
-    <li><a href="./coming-soon.html">Gear</a></li><li><a href="./charters.html">Charters</a></li><li><a href="./my-water">My water</a></li>
+    <li><a href="./map">Chart</a></li><li><a href="./book.html">Book</a></li>
+    <li><a href="./community.html">Dock</a></li><li><a href="./my-water">My Water</a></li>
   </ul></nav>
 </header>
 
@@ -47,25 +61,30 @@
     <span class="pulse-fact pulse-tide"></span>
     <span class="pulse-fact pulse-flow"></span>
     <span class="pulse-fact pulse-wind"></span>
+    <a class="pulse-source" href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noopener noreferrer">Check NOAA tides &amp; currents ↗</a>
   </section>
 
   <section class="hero">
     <div class="plan">
-      <p class="plan-eyebrow"><i aria-hidden="true"></i>Free map &amp; Field Book</p>
-      <h1>Washington Waters,<br>Mapped Clean.</h1>
-      <p class="plan-welcome">Ever cross a bridge and wonder what’s biting down there? We built this for you.</p>
-      <div id="legalFinder"></div>
+      <div class="plan-eyebrow"><span>Washington</span><span class="plan-chip"><select id="planWater" aria-label="Water type"><option value="any" selected>Any water</option><option value="fresh">Freshwater</option><option value="salt">Saltwater</option></select></span></div>
+      <h1>A day on the <em>Sound.</em></h1>
+      <p class="plan-welcome">See typical runs by town and month. <span>Open the chart for tides and currents.</span></p>
       <p class="plan-line">
-        <span class="plan-slot"><span>I am fishing from</span> <span class="plan-chip"><select id="planMode" aria-label="Fishing from"><option value="shore" selected>Shore</option><option value="pier">Pier</option><option value="boat">Boat</option><option value="clam-beach">Clam Beach</option></select></span></span>
-        <span class="plan-slot"><span>for</span> <span class="plan-chip"><select id="planTarget" aria-label="Fishing for"><option value="salmon">Salmon</option><option value="coho" selected>Coho</option><option value="chinook">Chinook</option><option value="shellfish">Shellfish</option><option value="crab">Crab</option><option value="steelhead">Steelhead</option><option value="lake-trout">Lake Trout</option><option value="walleye">Walleye</option></select></span></span>
-        <span class="plan-slot"><span>in</span> <span class="plan-chip"><select id="planMonth" aria-label="Month"><option value="jan">Jan</option><option value="feb">Feb</option><option value="mar">Mar</option><option value="apr">Apr</option><option value="may">May</option><option value="jun">Jun</option><option value="jul">Jul</option><option value="aug">Aug</option><option value="sep" selected>Sep</option><option value="oct">Oct</option><option value="nov">Nov</option><option value="dec">Dec</option></select></span></span>
-        <span class="plan-slot"><span>near</span> <span class="plan-chip"><select id="planArea" aria-label="Near"><option value="edmonds" data-lon="-122.389" data-lat="47.811" selected>Edmonds</option><option value="kingston" data-lon="-122.496" data-lat="47.796">Kingston</option><option value="poulsbo" data-lon="-122.646" data-lat="47.733">Poulsbo</option><option value="golden-gardens" data-lon="-122.406" data-lat="47.693">Golden Gardens</option><option value="ballard" data-lon="-122.408" data-lat="47.675">Ballard</option><option value="silverdale" data-lon="-122.695" data-lat="47.644">Silverdale</option><option value="alki" data-lon="-122.387" data-lat="47.595">Alki</option><option value="bremerton" data-lon="-122.624" data-lat="47.563">Bremerton</option><option value="des-moines" data-lon="-122.331" data-lat="47.402">Des Moines</option><option value="vashon" data-lon="-122.478" data-lat="47.386">Vashon</option><option value="dash-point" data-lon="-122.427" data-lat="47.319">Dash Point</option><option value="point-defiance" data-lon="-122.517" data-lat="47.307">Point Defiance</option></select></span></span>
+        <span class="plan-slot"><span>Fishing from</span> <span class="plan-chip"><select id="planMode" aria-label="Fishing from"><option value="shore" selected>Shore</option><option value="pier">Pier</option><option value="boat">Boat</option><option value="clam-beach">Clam Beach</option></select></span></span>
+        <span class="plan-slot"><span>Target</span> <span class="plan-chip"><select id="planTarget" aria-label="Fishing for"><option value="salmon">Salmon</option><option value="coho" selected>Coho</option><option value="chinook">Chinook</option><option value="shellfish">Shellfish</option><option value="crab">Crab</option><option value="steelhead">Steelhead</option><option value="lake-trout">Lake Trout</option><option value="walleye">Walleye</option><option value="halibut">Pacific halibut</option></select></span></span>
+        <span class="plan-slot"><span>Month</span> <span class="plan-chip"><select id="planMonth" aria-label="Month"><option value="jan">Jan</option><option value="feb">Feb</option><option value="mar">Mar</option><option value="apr">Apr</option><option value="may">May</option><option value="jun">Jun</option><option value="jul">Jul</option><option value="aug">Aug</option><option value="sep" selected>Sep</option><option value="oct">Oct</option><option value="nov">Nov</option><option value="dec">Dec</option></select></span></span>
+        <span class="plan-slot"><span>Near</span> <span class="plan-chip"><select id="planArea" aria-label="Near"><option value="edmonds" data-lon="-122.389" data-lat="47.811" selected>Edmonds</option><option value="kingston" data-lon="-122.496" data-lat="47.796">Kingston</option><option value="poulsbo" data-lon="-122.646" data-lat="47.733">Poulsbo</option><option value="golden-gardens" data-lon="-122.406" data-lat="47.693">Golden Gardens</option><option value="ballard" data-lon="-122.408" data-lat="47.675">Ballard</option><option value="silverdale" data-lon="-122.695" data-lat="47.644">Silverdale</option><option value="alki" data-lon="-122.387" data-lat="47.595">Alki</option><option value="bremerton" data-lon="-122.624" data-lat="47.563">Bremerton</option><option value="des-moines" data-lon="-122.331" data-lat="47.402">Des Moines</option><option value="vashon" data-lon="-122.478" data-lat="47.386">Vashon</option><option value="dash-point" data-lon="-122.427" data-lat="47.319">Dash Point</option><option value="point-defiance" data-lon="-122.517" data-lat="47.307">Point Defiance</option><option value="neah-bay" data-coast hidden disabled>Neah Bay</option><option value="westport" data-coast hidden disabled>Westport</option></select></span></span>
       </p>
+      <div id="coastPlan" hidden>
+        <label for="planDate">Plan a trip by date <span>(optional)</span></label>
+        <input id="planDate" type="date" min="2000-01-01" max="2099-12-31">
+        <a href="https://wdfw.wa.gov/fishing/regulations/halibut" target="_blank" rel="noopener noreferrer">Check what’s open now at WDFW ↗</a>
+      </div>
       <div class="plan-skill" role="group" aria-label="Skill level">
-        <button type="button" data-skill="first-day" aria-pressed="false">First Day Out</button>
-        <button type="button" data-skill="weekend" aria-pressed="true">Weekend Warrior</button>
+        <button type="button" data-skill="first-day" aria-pressed="false">First trip</button>
+        <button type="button" data-skill="weekend" aria-pressed="true">Weekend</button>
         <button type="button" data-skill="seasoned" aria-pressed="false">Seasoned</button>
-        <button type="button" data-skill="pro" aria-pressed="false">Pro/Guide</button>
+        <button type="button" data-skill="pro" aria-pressed="false">Guide</button>
       </div>
       <div class="plan-result">
         <button type="button" class="cta" id="showPlan" aria-expanded="false" aria-controls="tripResult" hidden>Show my trip plan</button>
@@ -75,15 +94,25 @@
             <p id="tripTiming"></p>
           </div>
           <p id="tripNote"></p>
+          <a id="tripMap" href="./map">Open this trip on the chart →</a>
           <div class="trip-links">
             <a id="tripRules" href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Check WDFW rules ↗</a>
             <a id="tripHealth" href="https://doh.wa.gov/shellfishsafety" target="_blank" rel="noopener noreferrer" hidden>WA DOH beach safety ↗</a>
           </div>
         </div>
-        <a id="planBook" href="./book.html">Read Field Book</a>
+        <a id="planBook" href="./read.html#ch-salt">Read the Field Book</a>
       </div>
+      <div id="legalFinder"></div>
     </div>
-    <div class="peek" role="region" aria-label="Current conditions">
+    <div class="peek" role="region" aria-label="Live chart preview">
+      <div id="coastPorts" hidden>
+        <h2>Pacific halibut</h2>
+        <p>Explore two coastal starting points. Tap a port to open its chart.</p>
+        <a data-port="neah-bay"><strong>Neah Bay →</strong><span>Access point for Marine Area 4 · North Coast. Check your exact fishing ground, subarea and current WDFW rules.</span></a>
+        <a data-port="westport"><strong>Westport →</strong><span>Marine Area 2 · Westport–Ocean Shores</span></a>
+        <a id="coastSearch">Search other waters →</a>
+        <p>Season dates differ by area. Check your exact fishing location and date with WDFW.</p>
+      </div>
       <a class="peek-map" id="peekMap" href="./map" aria-label="Open the live map">
         <svg class="peek-svg" id="peekSvg" viewBox="230.5 928.4 760 429" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
           <mask id="peekShore" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="2568"><image href="./assets/home-shore.png" x="0" y="0" width="1000" height="2568"/></mask>
@@ -94,7 +123,7 @@
           <text class="peek-name" id="peekName" x="766.3" y="1062.1">Edmonds</text>
         </svg>
       </a>
-      <a class="cta" id="planMap" href="./map">Open Live Map</a>
+      <a class="cta" id="planMap" href="./map">Open the chart</a>
       <svg class="peek-rose" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/><path d="M12 6v12M6 12h12"/></svg>
       <div class="peek-tools">
         <button class="peek-tool" id="peekIn" type="button" aria-label="Zoom the chart in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -104,31 +133,63 @@
       <p class="peek-status" id="peekStatus"></p>
     </div>
   </section>
+
+  <nav class="quick-access" aria-label="Jump by water type or destination">
+    <span class="qa-label">Waters</span>
+    <a class="qa-chip" href="./map#search">Search waters</a>
+    <a class="qa-chip" href="./read.html#ch-salt">Sound</a>
+    <a class="qa-chip" href="./read.html#ch-coast">Coast &amp; Strait</a>
+    <a class="qa-chip" href="./read.html#ch-rivers">Rivers &amp; runs</a>
+    <a class="qa-chip" href="./read.html#ch-lakes">Lakes &amp; Eastside</a>
+    <a class="qa-chip" href="./read.html#ch-species">Fish ID</a>
+    <a class="qa-chip" href="./my-water">My Water</a>
+  </nav>
+
+  <div class="reading-head"><h2>From the Field Book</h2><a href="./read.html">Browse the book <span aria-hidden="true">→</span></a></div>
   <section class="chapters" aria-label="Field Book sections">
-    <a class="chapter" href="./book.html#sec-1-0" data-book-href="./book.html#sec-1-0" aria-label="Puget Sound Salt: shellfish, and fishing from the shore and pier">
+    <a class="chapter" href="./read.html#ch-salt" data-book-href="./read.html#ch-salt">
       <h2>Puget Sound Salt</h2>
+      <p class="chapter-sub">Read the tide on a pier piling and follow the current in a strand of kelp.</p>
       <div class="chapter-art"><img class="field-preview" width="832" height="466" loading="lazy" decoding="async" alt="" src="./assets/field/pier.webp"></div>
     </a>
-    <a class="chapter" href="./book.html#sec-3-0" data-book-href="./book.html#sec-3-0" aria-label="Rivers & Lakes: rivers and lakes">
-      <h2>Rivers &amp; Lakes</h2>
+    <a class="chapter" href="./read.html#ch-rivers" data-book-href="./read.html#ch-rivers">
+      <h2>Rivers &amp; runs</h2>
+      <p class="chapter-sub">Follow a drifting leaf to find the slower water where a coho can rest.</p>
       <div class="chapter-art"><img class="field-preview" width="832" height="466" loading="lazy" decoding="async" alt="" src="./assets/field/seam.webp"></div>
     </a>
-    <a class="chapter" href="./book.html#sec-6-0" data-book-href="./book.html#sec-6-0" aria-label="Rigs & Knots: Puget Sound trolling setups, shore jigs, river float rigs, and barbless knots.">
+    <a class="chapter" href="./read.html#ch-rigs" data-book-href="./read.html#ch-rigs">
       <h2>Rigs &amp; Knots</h2>
-      <p class="chapter-sub">Puget Sound trolling setups, shore jigs, river float rigs, and barbless knots.</p>
+      <p class="chapter-sub">Follow the line from rod to hook and learn what every part of a rig does.</p>
       <div class="chapter-art"><img class="field-preview" width="832" height="466" loading="lazy" decoding="async" alt="" src="./assets/field/swivel.webp"></div>
     </a>
   </section>
 
-  <section class="hold" aria-label="Coming soon">
-    <p class="hold-label"><b>Gear &amp; charters</b><span class="hold-sep" aria-hidden="true"> · </span>Educational blueprints</p>
-    <span class="hold-pill">Coming Soon</span>
+  <details class="manual">
+    <summary>Reference manual by water</summary>
+    <nav aria-label="Reference manual by water">
+      <a href="./book.html#ch-salt">Puget Sound</a>
+      <a href="./book.html#ch-coast">Coast &amp; Strait</a>
+      <a href="./book.html#ch-rivers">Rivers</a>
+      <a href="./book.html#ch-lakes">Lakes &amp; Eastside</a>
+    </nav>
+  </details>
+
+  <section class="hold" aria-label="Book chapters and community">
+    <p class="hold-label"><b>Inside the guide</b> Meet local anglers, look up a charter or find a derby.</p>
+    <div class="hold-links">
+      <a class="hold-link is-primary" href="./community.html">Visit The Dock</a>
+      <a class="hold-link" href="./book.html#ch-tackle">Tackle &amp; Gear</a>
+      <a class="hold-link" href="./coming-soon.html">Packing lists</a>
+      <a class="hold-link" href="./charters.html">Charters</a>
+      <a class="hold-link" href="./derbies.html">Derbies</a>
+    </div>
   </section>
 
   <footer class="site-foot">
     <p>Built by a Washington angler with help from AI.</p>
     <p class="foot-safety">Planning only · Not for navigation · Verify <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a></p>
     <div class="foot-links">
+      <a href="./book.html#ch-topics">Sources by topic</a>
       <a href="./derbies.html">Derbies</a>
       <a href="./privacy.html">Privacy</a>
     </div>
@@ -136,6 +197,7 @@
 </main>
 <script defer src="./config.js"></script>
 <script defer src="./analytics.js"></script>
+<script defer src="./slack.js"></script>
 <script defer src="./home.js"></script>
 <script defer src="./home-trip.js"></script>
 <script defer src="./towns.js"></script>

@@ -1566,6 +1566,22 @@
       "as_of": "2026-12-23"
     },
     {
+      "id": "water:ballinger-lake",
+      "jurisdiction": "WA",
+      "kind": "water",
+      "parent": null,
+      "name": "Ballinger Lake",
+      "water_type": "lake",
+      "region": "Snohomish County",
+      "enters": null,
+      "lat": 47.782021,
+      "lon": -122.326817,
+      "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/ballinger-lake",
+      "as_of": "2026-12-29"
+    },
+    {
       "id": "water:banks-lake",
       "jurisdiction": "WA",
       "kind": "water",

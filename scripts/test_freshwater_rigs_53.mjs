@@ -1,5 +1,5 @@
-// Specialist B — Independent Coverage & Destination Test for ALL 53 Inland Waters
-// Verifies all 53 waters (17 lakes + 36 rivers) in <site>/data/waters.json against
+// Specialist B — Independent Coverage & Destination Test for ALL 54 Inland Waters
+// Verifies all 54 waters (18 lakes + 36 rivers) in <site>/data/waters.json against
 // <site>/data/rigs.json through <site>/waters.js, <site>/recon.js, and <site>/rigs.js.
 //
 // Run from the repo with node --test scripts/test_freshwater_rigs_53.mjs
@@ -615,16 +615,23 @@ async function createRealRigsVerifier() {
 // TEST SUITE
 // ============================================================================
 
-test(`[${path.relative(process.cwd(), SITE_DIR) || SITE_DIR}] 1. Primary data audit: 53 waters (17 lakes + 36 rivers) and 33 rig lessons`, () => {
-  assert.equal(ALL_WATERS.length, 53, `Expected 53 waters in waters.json, got ${ALL_WATERS.length}`);
+test(`[${path.relative(process.cwd(), SITE_DIR) || SITE_DIR}] 1. Primary data audit: 54 waters (18 lakes + 36 rivers) and 33 rig lessons`, () => {
+  assert.equal(ALL_WATERS.length, 54, `Expected 54 waters in waters.json, got ${ALL_WATERS.length}`);
   const lakes = ALL_WATERS.filter((w) => w.type === "lake");
   const rivers = ALL_WATERS.filter((w) => w.type === "river");
-  assert.equal(lakes.length, 17, `Expected 17 lakes, got ${lakes.length}`);
+  assert.equal(lakes.length, 18, `Expected 18 lakes, got ${lakes.length}`);
   assert.equal(rivers.length, 36, `Expected 36 rivers, got ${rivers.length}`);
 
   for (const w of ALL_WATERS) {
     const runSp = new Set((w.runs || []).map((r) => r.species));
     const wSp = new Set(w.species || []);
+    if (w.id === "ballinger-lake") {
+      assert.deepEqual([...wSp].sort(), ["bass", "perch", "trout"]);
+      assert.equal(runSp.size, 0, "WDFW lists species without a monthly schedule");
+      assert.equal(w.coords.point, "lake center");
+      assert.equal(w.accessPoint.type, "address");
+      continue;
+    }
     assert.deepEqual([...wSp].sort(), [...runSp].sort(), `${w.id}: w.species must match w.runs species`);
   }
 
@@ -635,8 +642,8 @@ test(`[${path.relative(process.cwd(), SITE_DIR) || SITE_DIR}] 1. Primary data au
   assert.equal(saltOnly.length, 10, `Expected 10 saltwater-only rigs/lures, got ${saltOnly.length}`);
   assert.equal(fresh.length, 13, `Expected 13 freshwater-compatible rigs/lures, got ${fresh.length}`);
 
-  // Independent derivation from primary data: 52 supported (16 lakes + 36 rivers), 1 unsupported (drano-lake)
-  assert.equal(EXPECTED_SUPPORTED.length, 52, `Expected 52 supported inland waters, got ${EXPECTED_SUPPORTED.length}`);
+  // Independent derivation from primary data: 53 supported (17 lakes + 36 rivers), 1 unsupported (drano-lake)
+  assert.equal(EXPECTED_SUPPORTED.length, 53, `Expected 53 supported inland waters, got ${EXPECTED_SUPPORTED.length}`);
   assert.deepEqual(
     EXPECTED_UNSUPPORTED.map((w) => w.id),
     ["drano-lake"],
@@ -644,7 +651,7 @@ test(`[${path.relative(process.cwd(), SITE_DIR) || SITE_DIR}] 1. Primary data au
   );
 });
 
-test("2. All 52 supported inland waters render a valid, target-specific freshwater rig pick (card + sheet)", async (t) => {
+test("2. All 53 supported inland waters render a valid, target-specific freshwater rig pick (card + sheet)", async (t) => {
   const env = await createWatersEnvironment({ isoDate: "2026-12-27T18:00:00Z" });
   const failures = [];
   let matchedCount = 0;
@@ -815,7 +822,7 @@ test("4. Unsupported water (drano-lake) shows clear Unknown and never fabricates
   }
 });
 
-test("5. Honesty & isolation across all 53 waters + 6 closure/viewing/tribal waters (Dec & Sep active months)", async (t) => {
+test("5. Honesty & isolation across all 54 waters + 6 closure/viewing/tribal waters (Dec & Sep active months)", async (t) => {
   const failures = [];
   const checkDates = [
     { label: "Dec 2026", iso: "2026-12-27T18:00:00Z" },
@@ -884,7 +891,7 @@ test("5. Honesty & isolation across all 53 waters + 6 closure/viewing/tribal wat
     }
   }
 
-  t.diagnostic(`Honesty & isolation check across 53 waters x 2 months (Dec/Sep) + card/sheet parity on 6 restricted waters: ${failures.length} violation(s)`);
+  t.diagnostic(`Honesty & isolation check across 54 waters x 2 months (Dec/Sep) + card/sheet parity on 6 restricted waters: ${failures.length} violation(s)`);
   assert.equal(
     failures.length,
     0,

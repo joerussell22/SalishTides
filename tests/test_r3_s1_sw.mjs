@@ -1,14 +1,21 @@
 // R3 S1 Service Worker clean-URL, canonical public shell, and hardening regression suite.
 // Run: node --test tests/test_r3_s1_sw.mjs
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 
 const SW_SRC = readFileSync(new URL("../site/sw.js", import.meta.url), "utf8");
+const REQUIRED = JSON.parse(SW_SRC.match(/const FILES = (\[[\s\S]*?\]);/)[1]);
+const WARM = JSON.parse(SW_SRC.match(/const OPTIONAL_SHELL = (\[[\s\S]*?\]);/)[1]);
+const PUBLIC_CATALOGS = ["book_topics.json","dock_directory.json","hotspots.json","marine_areas.geojson",
+  "places.geojson","rigs.json","runs.json","species.json","troll_zones.geojson","waters.json"].map(f=>"./data/"+f);
 const ROOTS = ["https://site.test/", "https://site.test/SalishTides/"];
 
 const ESSENTIAL_MY_WATER_ASSETS = [
+  "./chart.css", "./chart.js", "./recon-reader.css", "./recon-reader.js", "./public-share.js",
+  "./read.html", "./reader.css", "./reader.js", "./assets/field/pier.webp",
+  "./chart-land.js", "./trip-pair.js", "./trip-pair.css",
   "./my-water.html",
   "./frame-bust.js",
   "./theme.js",
@@ -23,8 +30,32 @@ const ESSENTIAL_MY_WATER_ASSETS = [
   "./fonts/inter-var.woff2",
   "./fonts/fraunces-700.woff2",
   "./fonts/jetbrains-mono-var.woff2",
-  "./assets/field/net.webp"
+  "./assets/field/net.webp",
+  "./community.html",
+  "./community.css",
+  "./community.js"
 ];
+
+test("offline manifest matches the ten approved route dependency graphs and a bounded set of local public catalogs", () => {
+  const site = new URL("../site/", import.meta.url);
+  const deps = new Set([...PUBLIC_CATALOGS, "./assets/home-chart.svg", "./assets/plates/manifest.json",
+    "./assets/plates/facts.json", "./field-banner.css", "./fonts/jetbrains-mono-var.woff2"]);
+  for (const file of ["index.html","map.html","read.html","book.html","community.html","my-water.html","gear.html","charters.html","terms.html","privacy.html","loader.js","tokens.css"]) {
+    const source = readFileSync(new URL(file,site), "utf8");
+    deps.add("./"+file);
+    for(const [,dep] of source.matchAll(/["'](\.\/[\w./-]+\.(?:css|js|woff2|png|svg|webp|avif|webmanifest))["']/g)) {
+      if (!["./analytics.js","./config.js"].includes(dep)) deps.add(dep);
+    }
+  }
+  for (const f of readdirSync(new URL("assets/relief/",site))) if(f.endsWith(".webp")) deps.add("./assets/relief/"+f);
+  const optional = f => /^\.\/(?:assets|data|rigs)\//.test(f);
+  assert.deepEqual([...REQUIRED].sort(), [...deps].filter(f => !optional(f)).sort());
+  assert.deepEqual([...WARM].sort(), [...deps].filter(optional).sort());
+  assert.equal(REQUIRED.includes("./data/guides.json") || WARM.includes("./data/guides.json"), false, "guides.json must stay out of SW shell");
+  const size = files => files.reduce((sum,f) => sum+statSync(new URL(f,site)).size,0);
+  assert.ok(size(REQUIRED)<5*1024*1024, "critical assets must stay under 5 MiB");
+  assert.ok(size([...deps])<10*1024*1024, "full public shell must stay under 10 MiB");
+});
 
 function createSwHarness(base = "https://site.test/", opts = {}) {
   const location = new URL("sw.js", base);
@@ -148,20 +179,20 @@ function createSwHarness(base = "https://site.test/", opts = {}) {
   };
 }
 
-test("1. Preserves deployment SHELL stamp, 5 mandatory install FILES, and isolated scope cleanup", async () => {
+test("1. Preserves deployment SHELL stamp, all mandatory install FILES, and isolated scope cleanup", async () => {
   assert.ok(SW_SRC.includes('const SHELL = "st-shell-__BUILD__";'));
-  assert.ok(!SW_SRC.includes("map-modes"));
+  assert.ok(REQUIRED.includes("./map-modes.js"));
 
   for (const base of ROOTS) {
     const h = createSwHarness(base);
     await h.install();
-    assert.equal(h.calls.length, 5, "install must fetch exactly the 5 mandatory FILES");
+    assert.equal(h.calls.length, REQUIRED.length, "install must fetch exactly the mandatory FILES");
     assert.equal(h.skipWaitingCount, 1);
     assert.deepEqual(
       h.calls.map(c => new URL(c.url).pathname.slice(new URL(base).pathname.length)).sort(),
-      ["app.css", "app.js", "fetch.js", "index.html", "map.html"]
+      REQUIRED.map(f => f.slice(2)).sort()
     );
-    assert.ok(h.calls.every(c => c.cache === "reload"));
+    assert.ok(h.calls.every(c => c.cache === "no-cache" && c.credentials === "omit"));
 
     const current = h.bucketName();
     const staleSameScope = current.replace("__BUILD__", "oldsha99");
@@ -184,10 +215,8 @@ test("1. Preserves deployment SHELL stamp, 5 mandatory install FILES, and isolat
 test("2. Exact scoped clean & .html aliases normalize to ONE canonical query-free key across BOTH roots", async () => {
   for (const base of ROOTS) {
     const h = createSwHarness(base);
-    // Warm via install + explicit online visits (HTML + required my-water.js script)
+    // Install alone must suffice, even if the user never visited the route.
     await h.install();
-    await h.get("./my-water.html");
-    await h.get("./my-water.js");
 
     h.setOnline(false);
 
@@ -206,6 +235,11 @@ test("2. Exact scoped clean & .html aliases normalize to ONE canonical query-fre
       }
     ];
 
+    for (const route of ["read", "book", "community", "gear", "charters", "terms", "privacy"]) {
+      const variants = ["./"+route, "./"+route+".html", "./"+route+"?area=edmonds", "./"+route+".html?from_map=1#ch-lakes"];
+      if (route === "community") variants.push("./dock", "./dock.html", "./dock?area=edmonds", "./dock.html?area=edmonds");
+      groups.push({canonical: new URL("./"+route+".html", base).href, variants});
+    }
     for (const g of groups) {
       for (const variant of g.variants) {
         const { responded, res } = await h.get(variant);
@@ -218,12 +252,8 @@ test("2. Exact scoped clean & .html aliases normalize to ONE canonical query-fre
     }
 
     // Verify ONLY ONE canonical query-free key exists per page in cache storage
-    const htmlKeys = h.bucketKeys().filter(k => !k.endsWith(".js") && !k.endsWith(".css"));
-    assert.deepEqual(htmlKeys, [
-      new URL("./index.html", base).href,
-      new URL("./map.html", base).href,
-      new URL("./my-water.html", base).href
-    ]);
+    const htmlKeys = h.bucketKeys().filter(k => k.endsWith(".html"));
+    assert.deepEqual(htmlKeys, groups.map(g => g.canonical).sort());
   }
 });
 
@@ -234,13 +264,14 @@ test("3. Optional activation warming populates my-water.html + bounded essential
     await h.activate();
 
     // Verify zero analytics or live feed URLs were requested during install/activate
-    assert.ok(h.calls.every(c => !/analytics\.js|config\.js|\/data\//i.test(c.url)),
-      "install/activate must NEVER warm analytics, config, or /data/* live feeds");
-
+    assert.ok(h.calls.every(c => !/analytics\.js|config\.js/i.test(c.url)));
+    assert.deepEqual(h.calls.filter(c=>c.url.includes("/data/")).map(c=>c.url).sort(),
+      PUBLIC_CATALOGS.map(path=>new URL(path,base).href).sort(), "only public catalogs, never live feeds");
+    assert.deepEqual(h.calls.slice(REQUIRED.length).map(c=>c.url).sort(), WARM.map(f=>new URL(f,base).href).sort());
     h.setOnline(false);
 
     // Cold offline navigation to clean /my-water and /my-water?x=1 works without prior user visit
-    for (const nav of ["./my-water", "./my-water?x=1", "./my-water.html"]) {
+    for (const nav of ["./my-water", "./my-water?x=1", "./my-water.html", "./read.html?from_map=1&date=2026-12-29#ch-lakes"]) {
       const { responded, res } = await h.get(nav);
       assert.equal(responded, true);
       assert.equal(res.status, 200, `${base} ${nav} must be ready offline after activate`);
@@ -248,8 +279,8 @@ test("3. Optional activation warming populates my-water.html + bounded essential
       assert.equal(res.headers.get("X-Salish-Cached"), "1");
     }
 
-    // All bounded essential local shell assets for my-water are present offline
-    for (const asset of ESSENTIAL_MY_WATER_ASSETS) {
+    // All bounded essential local shell assets for my-water plus Alpha guides.js & troll_zones.geojson are present offline
+    for (const asset of [...ESSENTIAL_MY_WATER_ASSETS, "./guides.js", "./data/troll_zones.geojson"]) {
       const { responded, res } = await h.get(asset);
       assert.equal(responded, true);
       assert.equal(res.status, 200, `${base} ${asset} should be warmed offline`);
@@ -281,7 +312,7 @@ test("4. Offline miss controls, sibling pages, and out-of-scope paths", async ()
     const h = createSwHarness(base);
     await h.install();
     await h.activate();
-    for (const nonAlias of ["./book", "./charters", "./derbies", "./my-water/sub", "./my-water-extra", "./map/sub", "./index/sub"]) {
+    for (const nonAlias of ["./book-extra", "./charters-extra", "./derbies", "./my-water/sub", "./my-water-extra", "./map/sub", "./index/sub"]) {
       const { responded } = await h.get(nonAlias);
       assert.equal(responded, false, `${base} ${nonAlias} must bypass SW`);
     }
@@ -341,18 +372,28 @@ test("5. Network-first replacement on verified 200 and query-dependent responses
       assert.equal(await off.text(), `shell-v2:${new URL("./my-water.html", base).pathname}`);
     }
 
-    // Non-canonical query requests (e.g. /book.html?q=secret, /data/boot.json?token=1) NEVER enter cache
+    // Approved privacy shell normalizes query-free offline (no query-keyed cache entry), while non-shell query requests (e.g. /derbies.html?q=secret, /data/boot.json?token=1) NEVER enter cache
     h.setOnline(true);
-    const { res: qBook } = await h.get("./book.html?q=secret");
-    assert.equal(qBook.status, 200);
-    assert.equal(await qBook.text(), "query-dependent:?q=secret");
+    const { res: okPrivacy } = await h.get("./privacy.html");
+    assert.equal(okPrivacy.status, 200);
+    assert.equal(await okPrivacy.text(), `shell-v2:${new URL("./privacy.html", base).pathname}`);
+    const { res: qDerbies } = await h.get("./derbies.html?q=secret");
+    assert.equal(qDerbies.status, 200);
+    assert.equal(await qDerbies.text(), "query-dependent:?q=secret");
     const { res: qData } = await h.get("./data/boot.json?token=1");
     assert.equal(qData.status, 200);
     assert.equal(await qData.text(), "query-dependent:?token=1");
     assert.ok(h.bucketKeys().every(k => !k.includes("?")), "NO query-keyed entry may exist in cache");
 
     h.setOnline(false);
-    assert.equal((await h.get("./book.html?q=secret")).res.status, 503);
+    for (const pPriv of ["./privacy.html", "./privacy.html?q=secret", "./privacy?q=secret"]) {
+      const { res: offPriv } = await h.get(pPriv);
+      assert.equal(offPriv.status, 200, `${pPriv} must serve canonical offline privacy shell`);
+      assert.equal(offPriv.headers.get("x-st-from-cache"), "1");
+      assert.equal(offPriv.headers.get("X-Salish-Cached"), "1");
+      assert.equal(await offPriv.text(), `shell-v2:${new URL("./privacy.html", base).pathname}`);
+    }
+    assert.equal((await h.get("./derbies.html?q=secret")).res.status, 503);
     assert.equal((await h.get("./data/boot.json?token=1")).res.status, 503);
   }
 });
@@ -464,8 +505,8 @@ test("8. Optional activation warming never delays clients.claim() and never fail
   const hTimeout = createSwHarness("https://site.test/", {
     setTimeout(fn, ms) {
       scheduledTimeouts.push(ms);
-      // Run deadlines fast (15ms) so unit test stays fast while exercising real async timeout path
-      return setTimeout(fn, Math.min(ms, 15));
+      // Run deadlines fast (4ms) so unit test stays fast while exercising real async timeout path
+      return setTimeout(fn, Math.min(ms, 4));
     },
     onClaim() {
       claimedBeforeAnyWarmFetch = (warmFetchesStarted === 0);
@@ -489,20 +530,20 @@ test("8. Optional activation warming never delays clients.claim() and never fail
 
   assert.equal(hTimeout.claimCount, 1, "clients.claim() must execute during activate");
   assert.equal(claimedBeforeAnyWarmFetch, true, "optional warming must NEVER delay clients.claim()");
-  assert.equal(warmFetchesStarted, ESSENTIAL_MY_WATER_ASSETS.length, "only bounded OPTIONAL_SHELL assets fetched");
-  assert.equal(abortedCount, ESSENTIAL_MY_WATER_ASSETS.length, "every hung optional warm fetch must hit its per-fetch AbortController deadline");
+  assert.equal(warmFetchesStarted, WARM.length, "only bounded OPTIONAL_SHELL assets fetched");
+  assert.equal(abortedCount, WARM.length, "every hung optional warm fetch must hit its per-fetch AbortController deadline");
   assert.ok(scheduledTimeouts.every(ms => ms > 0 && ms <= 2500), "per-fetch warm deadlines must be tightly bounded");
   assert.ok(elapsed < 500, `parallel per-fetch deadlines must resolve promptly (took ${elapsed}ms)`);
 
   // Case B: Optional warm fetches ignore signal AND return errors / 500 / private -> activate still succeeds cleanly and cache stays unpoisoned
   const hFail = createSwHarness("https://site.test/SalishTides/", {
-    setTimeout(fn, ms) { return setTimeout(fn, Math.min(ms, 15)); },
+    setTimeout(fn, ms) { return setTimeout(fn, Math.min(ms, 4)); },
     responder: (req) => {
       const p = new URL(req.url).pathname;
-      if (p.endsWith("my-water.html")) return new Promise(() => {}); // ignores signal completely
-      if (p.endsWith("theme.js")) return new Response("private", { status: 200, headers: { "Cache-Control": "private" } });
-      if (p.endsWith("nav.js")) return new Response("err", { status: 500 });
-      if (p.endsWith("tokens.css")) throw new Error("network boom");
+      if (p.endsWith("pier.webp")) return new Promise(() => {}); // ignores signal completely
+      if (p.endsWith("net.webp")) return new Response("private", { status: 200, headers: { "Cache-Control": "private" } });
+      if (p.endsWith("salmon.webp")) return new Response("err", { status: 500 });
+      if (p.endsWith("tackle.webp")) throw new Error("network boom");
       return new Response("ok:" + p, { status: 200 });
     }
   });
@@ -512,22 +553,22 @@ test("8. Optional activation warming never delays clients.claim() and never fail
 
   hFail.setOnline(false);
   // Failed / timed-out / private items did not poison cache
-  assert.equal((await hFail.get("./my-water")).res.status, 503);
-  assert.equal((await hFail.get("./theme.js")).res.status, 503);
-  assert.equal((await hFail.get("./nav.js")).res.status, 503);
-  assert.equal((await hFail.get("./tokens.css")).res.status, 503);
+  assert.equal((await hFail.get("./assets/field/pier.webp")).res.status, 503);
+  assert.equal((await hFail.get("./assets/field/net.webp")).res.status, 503);
+  assert.equal((await hFail.get("./assets/field/salmon.webp")).res.status, 503);
+  assert.equal((await hFail.get("./assets/field/tackle.webp")).res.status, 503);
   // Healthy sibling assets that succeeded during the same activate ARE cached
-  assert.equal((await hFail.get("./my-water.js")).res.status, 200);
+  assert.equal((await hFail.get("./assets/field/seam.webp")).res.status, 200);
 });
 
 test("9. Atlas #1: offline my-water requires cached reusable my-water.js (returns 503 instead of broken HTML when absent)", async () => {
-  for (const base of ROOTS) {
-    // Negative case A: my-water.js returns 503 during activate while my-water.html returns 200
+  for (const base of ROOTS) for (const script of ["./my-water.js","./trip-pair.js"]) {
+    // Negative case A: required JS returns 503 during install while my-water.html returns 200
     let failJs = true;
     const h = createSwHarness(base, {
       responder: (req) => {
         const p = new URL(req.url).pathname;
-        if (p.endsWith("/my-water.js") && failJs) {
+        if (p.endsWith(script.slice(1)) && failJs) {
           return new Response("", { status: 503, statusText: "Service Unavailable" });
         }
         return new Response('<p id="mwEmpty">No waypoints yet.</p>', {
@@ -537,7 +578,12 @@ test("9. Atlas #1: offline my-water requires cached reusable my-water.js (return
       }
     });
 
+    await assert.rejects(h.install(), /Invalid shell response/);
+    assert.equal(h.skipWaitingCount, 0);
+    failJs = false;
     await h.install();
+    const cache = await h.caches.open(h.bucketName());
+    await cache.delete(script);
     await h.activate();
     h.setOnline(false);
 
@@ -551,7 +597,7 @@ test("9. Atlas #1: offline my-water requires cached reusable my-water.js (return
     // Positive recovery: online load of my-water.js succeeds -> offline my-water works across all aliases
     failJs = false;
     h.setOnline(true);
-    assert.equal((await h.get("./my-water.js")).res.status, 200);
+    assert.equal((await h.get(script)).res.status, 200);
     h.setOnline(false);
 
     for (const variant of ["./my-water", "./my-water.html", "./my-water?x=1", "./my-water.html?x=1"]) {
@@ -561,15 +607,13 @@ test("9. Atlas #1: offline my-water requires cached reusable my-water.js (return
       assert.equal(res.headers.get("X-Salish-Cached"), "1");
     }
 
-    // Negative case B: my-water.js subsequently evicted by a 500/private response -> offline my-water fails closed to 503 again
+    // Negative case B: evicted script replaced with a private response, then fetched online.
+    await cache.put(script, new Response("private",{headers:{"Cache-Control":"private"}}));
+    assert.equal((await h.get("./my-water")).res.status, 503);
+    await cache.delete(script);
     h.setOnline(true);
-    h.setResponder((req) => {
-      if (new URL(req.url).pathname.endsWith("/my-water.js")) {
-        return new Response("private", { status: 200, headers: { "Cache-Control": "private" } });
-      }
-      return new Response("ok", { status: 200 });
-    });
-    await h.get("./my-water.js");
+    h.setResponder(() => new Response("private", {headers: {"Cache-Control": "private"}}));
+    await h.get(script);
     h.setOnline(false);
     assert.equal((await h.get("./my-water")).res.status, 503, `${base} /my-water must return 503 after my-water.js eviction`);
     assert.equal((await h.get("./my-water.html")).res.status, 503, `${base} /my-water.html must return 503 after my-water.js eviction`);
@@ -590,14 +634,14 @@ test("10. Atlas #2: optional warming 1500ms deadline bounds full body consumptio
         return setTimeout(fn, Math.min(ms, 20));
       },
       onPut: async (url) => {
-        if (url.endsWith("/nav.css")) {
+        if (url.endsWith("/net.webp")) {
           // Simulate a stalled cache.put() write that only finishes AFTER deadline
           await new Promise((resolve) => { releaseLatePut = resolve; });
         }
       },
       responder: (req, init) => {
         const p = new URL(req.url).pathname;
-        if (p.endsWith("/my-water.html")) {
+        if (p.endsWith("/pier.webp")) {
           if (init?.signal) {
             init.signal.addEventListener("abort", () => { bodyStallAborted = true; }, { once: true });
           }
@@ -608,7 +652,7 @@ test("10. Atlas #2: optional warming 1500ms deadline bounds full body consumptio
           });
           return new Response(stalled, { status: 200, headers: { "Content-Type": "text/html" } });
         }
-        if (p.endsWith("/nav.css")) {
+        if (p.endsWith("/net.webp")) {
           if (init?.signal) {
             init.signal.addEventListener("abort", () => { putStallAborted = true; }, { once: true });
           }
@@ -634,9 +678,9 @@ test("10. Atlas #2: optional warming 1500ms deadline bounds full body consumptio
     await new Promise(r => setTimeout(r, 10));
 
     h.setOnline(false);
-    assert.equal((await h.get("./my-water")).res.status, 503, `${base} timed-out my-water.html must not be cached`);
-    assert.equal((await h.get("./my-water.js")).res.status, 200, `${base} healthy sibling my-water.js must still be warmed`);
-    assert.equal((await h.get("./tokens.css")).res.status, 200, `${base} healthy sibling tokens.css must still be warmed`);
+    assert.equal((await h.get("./assets/field/pier.webp")).res.status, 503, `${base} timed-out pier.webp must not be cached`);
+    assert.equal((await h.get("./assets/field/salmon.webp")).res.status, 200, `${base} healthy sibling assets/field/salmon.webp must still be warmed`);
+    assert.equal((await h.get("./assets/field/tackle.webp")).res.status, 200, `${base} healthy sibling assets/field/tackle.webp must still be warmed`);
   }
 });
 
@@ -670,7 +714,23 @@ test("11. Atlas #3: canonical public shell fetch preserves credentials 'omit' (n
     const beforeWarm = h.calls.length;
     await h.activate();
     const warmCalls = h.calls.slice(beforeWarm);
-    assert.equal(warmCalls.length, ESSENTIAL_MY_WATER_ASSETS.length);
+    assert.equal(warmCalls.length, WARM.length);
     assert.ok(warmCalls.every(c => c.credentials === "omit"), `${base} optional warming must use credentials: "omit"`);
   }
+});
+
+test("a cold static request has no artificial startup timer and the installed MapLibre file is served without network", async () => {
+  const timers = [];
+  const h = createSwHarness(ROOTS[1], {
+    setTimeout(fn,ms) { timers.push(ms); return setTimeout(fn,ms); },
+  });
+  const asset = "./vendor/maplibre-gl.js";
+  assert.equal((await h.get(asset)).res.status,200);
+  assert.equal(h.calls.length,1);
+  assert.equal(h.calls[0].signal,undefined);
+  assert.deepEqual(timers,[]);
+  assert.equal((await h.get(asset)).res.headers.get("X-Salish-Cached"),"1");
+  assert.equal(h.calls.length,1);
+  await h.get("./map");
+  assert.ok(timers[0] >= 8000);
 });

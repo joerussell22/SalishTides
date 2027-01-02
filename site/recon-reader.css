@@ -1,0 +1,2109 @@
+/* Each Recon panel is sized by its resizable drawer, independent of the map. */
+.rb-card[data-recon-brief] {
+  container: recon / inline-size;
+  --rb-rule: var(--st-chalk-line);
+  --rb-gold: var(--st-signal-active);
+  --rb-label: var(--ink-2);
+  --rb-mist: var(--tide-ink);
+  --rb-gutter: 15px;
+  background: var(--page);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.rb-card:is([data-recon-brief="lake"], [data-recon-brief="river"]) {
+  --rb-mist: var(--ebb-ink);
+}
+
+/* Keep a dark ink ground behind the title in both palettes. The right edge
+   of the original artwork stays visible beside the lettering. */
+.rb-card .rb-head-hero[data-rb-art] {
+  background: #0b2925;
+  align-items: center;
+  min-height: 100px;
+  border-bottom: 2px solid #b99748;
+}
+.rb-card .rb-head-hero .rb-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 77%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 38%;
+}
+.rb-card [data-rb-art="pier"] .rb-art { object-position: 50% 23%; }
+.rb-card [data-rb-art="offshore"] .rb-art { width: 65%; object-position: 50% 8%; }
+.rb-card [data-rb-art="seam"] .rb-art { object-position: 50% 51%; }
+.rb-card [data-rb-art="tide"] .rb-art { width: 68%; object-position: 50% 64%; }
+.rb-card .rb-head-hero .shade {
+  background: linear-gradient(98deg, #0b2925 25%, rgba(11,41,37,.94) 36%, rgba(11,41,37,.77) 52%, transparent 78%),
+              linear-gradient(0deg, rgba(5,25,22,.42), transparent 70%);
+}
+.rb-card .rb-head-hero[data-rb-art] .rb-htitle {
+  box-sizing: border-box;
+  padding: 12px var(--rb-gutter);
+  width: 63%;
+  color: #fff9eb;
+}
+.rb-card .rb-head-hero .rb-kind {
+  display: block;
+  background: transparent;
+  border-radius: 0;
+  color: #f6d88f;
+  font-weight: 700;
+  font-size: .75rem;
+  letter-spacing: .115em;
+  line-height: 1.3;
+  padding: 0;
+}
+.rb-card .rb-head-hero .rb-htitle h3 {
+  color: inherit;
+  margin-top: 5px;
+  font: 700 1.42rem/1.08 var(--serif);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+  text-shadow: 0 1px 4px #09231e;
+}
+.rb-card .rb-body {
+  padding: 10px var(--rb-gutter) max(16px, env(safe-area-inset-bottom));
+}
+.rb-card .rb-meta {
+  font-family: var(--sans);
+  font-weight: 550;
+  color: var(--rb-label);
+  gap: 3px 6px;
+}
+.rb-card .rb-answer-line { margin: 4px 0 0; }
+.rb-card .rb-tier1 .rb-answer { line-height: 1.4; margin: 3px 0; }
+.rb-card .rb-slot { margin-top: 10px; padding-top: 10px; }
+.rb-card .rb-slot .rb-tag { color: var(--rb-label); font-size: .75rem; }
+.rb-card .rb-slot .rb-tag span { color: var(--rb-mist); text-align: end; }
+.rb-card .rb-slot .rb-fresh,
+.rb-card .rb-slot .rb-play-meta { color: var(--rb-label); }
+.rb-card .rb-slot[data-slot="live-strip"] { border: none; margin: 6px 0 0; padding: 0; }
+.rb-card .rb-live-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0 0 5px;
+  overflow: hidden;
+  background: var(--rb-rule);
+  border-radius: 8px;
+  border: 1px solid var(--rb-rule);
+}
+.rb-card .rb-lchip {
+  display: block;
+  padding: 7px 3px;
+  text-align: center;
+  background: var(--page-2);
+  border: none;
+  border-radius: 0;
+  font-size: .8125rem;
+  font-weight: 650;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.rb-card .rb-lchip b {
+  display: block;
+  font-size: .75rem;
+  color: var(--rb-label);
+  letter-spacing: .08em;
+  margin-bottom: 3px;
+}
+.rb-card .rb-lchip.on { color: var(--rb-mist); }
+.rb-card .rb-lchip.warn { color: var(--st-amber-ink); }
+.rb-card .rb-lchip.alert { color: var(--closed); }
+.rb-card .rb-lchip.alert b { color: inherit; }
+.rb-card .rb-mstrip-row.now b { color: var(--rb-gold); }
+.rb-card .rb-months-bar span.on { background: #18685f; color: #fff9eb; }
+.rb-card .rb-months-bar span.cur { outline: 2px solid var(--brass); outline-offset: -1px; }
+.rb-card .rb-months-bar span.cur.on { outline-color: #e0b044; }
+.rb-card .rb-cond-rows,
+.rb-card .rb-curve-head { font-variant-numeric: tabular-nums; }
+.rb-card .rb-curve-head span { text-align: end; }
+.rb-card .rb-slot .rb-facts-grid {
+  gap: 0;
+  background: var(--page-2);
+  border-radius: 8px;
+}
+.rb-card .rb-facts-grid .rb-fact { padding: 9px 10px; }
+.rb-card .rb-fact:nth-child(odd) { border-right: 1px solid var(--rb-rule); }
+.rb-card .rb-fact:nth-child(n+3) { border-top: 1px solid var(--rb-rule); }
+.rb-card .rb-fact b { color: var(--rb-label); }
+.rb-card .rb-footprint {
+  position: relative;
+  background: #0a241f;
+  aspect-ratio: 2;
+}
+.rb-card .rb-footprint img { display: block; width: 100%; height: auto; }
+.rb-card .rb-now:not(:empty), .rb-card .rb-creel {
+  padding-left: 10px;
+  border-left: 2px solid var(--rb-mist);
+}
+.rb-card .rb-now li { line-height: 1.45; }
+.rb-card .rb-fish-front .rb-unknown { font-size: .8125rem; color: var(--rb-label); }
+.rb-card .rb-banner { margin-block: 8px; }
+.rb-card .rb-access-note, .rb-card .rb-beach-checks { color: var(--ink); font-size: .875rem; line-height: 1.4; }
+.rb-card .rb-beach-checks a { text-underline-offset: .16em; }
+.rb-card .rb-access-note a, .rb-card .rb-body a:not(.rb-reading):not(.rb-link):not(.rb-pill):not(.rb-btn) { display: inline-flex; align-items: center; min-height: 44px; }
+.rb-card .rb-facility {
+  border-left: 2px solid var(--rb-mist);
+  padding-left: 10px;
+  margin: 10px 0;
+  font-size: .875rem;
+  line-height: 1.38;
+}
+.rb-card .rb-facility b { font: 700 1.05rem/1.25 var(--serif); }
+.rb-card .rb-facility p { margin: 3px 0 0; }
+.rb-card .rb-facility p:last-child { color: var(--rb-label); font-size: .8125rem; }
+.rb-card .rb-facility a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--rb-gold);
+  font-weight: 600;
+  text-underline-offset: .16em;
+}
+.rb-card .rb-links { gap: 5px; }
+.rb-card .rb-body > .rb-links:first-child { margin-top: 0; }
+.rb-card .rb-links .rb-link {
+  flex: 1 1 42%;
+  min-width: 0;
+  justify-content: center;
+  text-align: center;
+  padding: 3px 6px;
+  line-height: 1.3;
+  border-radius: 7px;
+  color: var(--ink);
+  background: var(--page-2);
+  border: 1px solid var(--rb-rule);
+}
+.rb-card :is(.rb-btn, .rb-pill) {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  padding: 4px 9px;
+  border-radius: 8px;
+}
+.rb-card .rb-acts { gap: 6px; }
+.rb-card .rb-acts .rb-btn {
+  flex: 1 1 0;
+  font-size: .8125rem;
+  text-align: center;
+  padding-inline: 5px;
+}
+.rb-card .rb-acts .rb-btn[data-rb-wp] { flex-grow: 1.12; }
+.rb-card .rb-acts .rb-btn[data-rb-share] { flex-grow: .67; }
+.rb-card .rb-acts .rb-btn.on:not(.go) { color: var(--rb-gold); }
+.rb-card .rb-links .rb-link:hover,
+.rb-card .rb-reading:hover { background: var(--brass-soft); }
+.rb-card .rb-fold { margin-top: 2px; }
+.rb-card .rb-fold summary { color: var(--ink); }
+.rb-card .rb-fold summary::after { color: var(--rb-gold); }
+.rb-card .rb-slot[data-slot="sources"] { padding-top: 0; }
+.rb-card .rb-body .rb-safe { margin-top: 8px; color: var(--rb-label); }
+.rb-card .rb-reading {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto auto minmax(0,1fr) auto;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--rb-gold);
+  margin: 9px 0 0;
+  padding: 5px 2px;
+  text-decoration: none;
+  border-top: 1px solid var(--rb-rule);
+}
+.rb-card .rb-reading span:first-of-type {
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .065em;
+  font-weight: 700;
+}
+.rb-card .rb-reading strong {
+  color: var(--ink);
+  font: 700 .96rem/1.2 var(--serif);
+  text-wrap: balance;
+  text-align: right;
+}
+.rb-card .rb-reading span:last-of-type { font-size: 1.24rem; }
+.rb-card .rb-reading:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.rb-card .rb-reading + .rb-slot { margin-top: 0; }
+
+@media (min-width: 900px) {
+  /* The chart keeps two 44px controls over the upper right of the drawer. */
+  .card-scroll .rb-card .rb-head-hero[data-rb-art] .rb-htitle { max-width: calc(100% - 103px); }
+  .card-scroll .rb-card .rb-head-hero[data-rb-art] { min-height: 115px; }
+}
+@container recon (max-width: 390px) {
+  .rb-card .rb-mstrip-row { grid-template-columns: 76px minmax(0,1fr); }
+}
+@container recon (max-width: 345px) {
+  .rb-card .rb-body { --rb-gutter: 11px; }
+  .rb-card .rb-live-chips { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .rb-card .rb-lchip b { display: inline; margin-right: 4px; }
+  .rb-card .rb-reading { gap: 6px; }
+  .rb-card .rb-reading strong { font-size: .9rem; }
+  .rb-card .rb-mstrip-row { grid-template-columns: 76px minmax(0,1fr); }
+}
+@container recon (min-width: 510px) {
+  .rb-card .rb-body { --rb-gutter: 20px; }
+  .rb-card .rb-head-hero .rb-htitle h3 { font-size: 1.7rem; }
+  .rb-card .rb-head-hero .rb-art { width: 66%; }
+  .rb-card .rb-links .rb-link { flex: 1 1 90px; }
+  .rb-card .rb-curves { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .rb-card .rb-mstrip-row { grid-template-columns: 106px minmax(0,1fr); }
+  .rb-card .rb-reading strong { font-size: 1.07rem; }
+}
+
+/* Leave room for access information while retaining every agency link. */
+@container recon (min-width: 350px) {
+  .rb-card:is([data-recon-brief="lake"],[data-recon-brief="river"]) .rb-body > .rb-links:first-child:has(> :nth-child(3):last-child){
+    display:grid;grid-template-columns:.93fr 1.02fr 1.22fr;align-items:stretch;
+  }
+  .rb-card .rb-body > .rb-links:first-child .rb-link{white-space:normal;text-wrap:balance;min-height:44px}
+}
+
+/* ==========================================================================
+   ST29-RECON-01-BUILD-A — Unified Recon Card + RFC-042 Conditions Overlay
+   Strictly scoped under html[data-st-recon-a="1"] so default OFF has ZERO diff.
+   ========================================================================== */
+
+/* 1. Color tokens: Dark (deep opaque teal) & Light (SalishTides warm parchment) */
+html[data-st-recon-a="1"] {
+  --rb-a-panel: #10232d;
+  --rb-a-surface: #162f3b;
+  --rb-a-well: #0b1b24;
+  --rb-a-line: #2b4551;
+  --rb-a-line-strong: #496572;
+  --rb-a-ink: #f2f6ef;
+  --rb-a-muted: #b0c4cc;
+  --rb-a-body: #c7d8dc;
+  --rb-a-accent: #8be6cd;
+  --rb-a-accent-hover: #b1f2de;
+  --rb-a-accent-ink: #062e34;
+  --rb-a-sea: #72ccec;
+  --rb-a-gold: #f5cc85;
+  --rb-a-caution-bg: #312e26;
+  --rb-a-caution-ink: #f1e4ce;
+  --rb-a-closed: #f07a70;
+  --rb-a-closed-bg: #351d20;
+  --rb-a-pill-bg: #0a1e28;
+  --rb-a-pill-hover: #193c46;
+  --rb-a-pill-border: #6cb9b0;
+  --rb-a-pill-div: #375261;
+  --rb-a-focus: #ffda85;
+  --rb-a-rail-bg: #304659;
+  --rb-a-rail-day: #edbd61;
+  --rb-a-night: #aac3e8;
+  --rb-a-row-active: #244249;
+  --rb-a-shadow: 0 10px 30px rgba(0, 12, 18, 0.45);
+  --rb-a-shadow-pill: 0 3px 16px rgba(0, 0, 0, 0.35);
+  --rb-a-pad: 1.15rem;
+  --rb-a-r-panel: 20px;
+  --rb-a-r-inner: 16px;
+}
+
+html[data-st-recon-a="1"][data-theme="light"] {
+  --rb-a-panel: var(--page, #F8F3E6);
+  --rb-a-surface: var(--page-2, #EDE4CE);
+  --rb-a-well: #E6DBC2;
+  --rb-a-line: rgba(27, 43, 39, 0.18);
+  --rb-a-line-strong: rgba(27, 43, 39, 0.36);
+  --rb-a-ink: var(--ink, #1B2B27);
+  --rb-a-muted: var(--ink-2, #44564F);
+  --rb-a-body: var(--ink, #1B2B27);
+  --rb-a-accent: #0B5D56;
+  --rb-a-accent-hover: #084842;
+  --rb-a-accent-ink: #F8F3E6;
+  --rb-a-sea: #0B5D56;
+  --rb-a-gold: var(--st-amber-ink, #92400E);
+  --rb-a-caution-bg: var(--st-warn-pill-bg, #FEF3C7);
+  --rb-a-caution-ink: var(--st-warn-pill-ink, #78350F);
+  --rb-a-closed: var(--closed, #B3261E);
+  --rb-a-closed-bg: #FDECEA;
+  --rb-a-pill-bg: var(--page, #F8F3E6);
+  --rb-a-pill-hover: var(--page-2, #EDE4CE);
+  --rb-a-pill-border: #0B5D56;
+  --rb-a-pill-div: rgba(27, 43, 39, 0.22);
+  --rb-a-focus: #0B5D56;
+  --rb-a-rail-bg: #D5CBB3;
+  --rb-a-rail-day: #C98A2E;
+  --rb-a-night: #3D5F82;
+  --rb-a-row-active: rgba(11, 93, 86, 0.12);
+  --rb-a-shadow: 0 8px 28px rgba(27, 43, 39, 0.16);
+  --rb-a-shadow-pill: 0 3px 14px rgba(27, 43, 39, 0.16);
+}
+
+/* 2. Host Shell Parity: #card AND #waters .wl-sheet */
+html[data-st-recon-a="1"] body #card,
+html[data-st-recon-a="1"] body #waters .wl-sheet[data-recon-a="1"],
+html[data-st-recon-a="1"] body #waters .wl-sheet:has(.rb-card.rb-a) {
+  background: var(--rb-a-panel);
+  color: var(--rb-a-ink);
+  border: 1px solid var(--rb-a-line);
+  box-shadow: var(--rb-a-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-st-recon-a="1"] body #card .card-dragbar {
+  background: var(--rb-a-panel);
+  border-bottom: 1px solid var(--rb-a-line);
+}
+
+html[data-st-recon-a="1"] body #card .card-snap-tag {
+  color: var(--rb-a-muted);
+}
+
+html[data-st-recon-a="1"] body #card .card-grip-pill {
+  background: var(--rb-a-line-strong);
+}
+
+html[data-st-recon-a="1"] body #card .card-scroll {
+  background: var(--rb-a-panel);
+  scrollbar-width: thin;
+  scrollbar-color: var(--rb-a-line-strong) transparent;
+}
+
+/* 3. Unified Recon Card: identical in BOTH #card .rb-card.rb-a AND #waters .wl-sheet .rb-card.rb-a */
+html[data-st-recon-a="1"] #card .rb-card.rb-a,
+html[data-st-recon-a="1"] #waters .wl-sheet .rb-card.rb-a,
+html[data-st-recon-a="1"] .rb-card.rb-a {
+  --page: var(--rb-a-panel);
+  --page-2: var(--rb-a-surface);
+  --ink: var(--rb-a-ink);
+  --ink-2: var(--rb-a-muted);
+  --rb-rule: var(--rb-a-line);
+  --rb-label: var(--rb-a-muted);
+  --rb-mist: var(--rb-a-sea);
+  --rb-gold: var(--rb-a-gold);
+  --rb-gutter: var(--rb-a-pad);
+  background: var(--rb-a-panel);
+  color: var(--rb-a-ink);
+  border-radius: 0;
+  font-family: var(--sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+html[data-st-recon-a="1"] #card .rb-card.rb-a .rb-head-hero,
+html[data-st-recon-a="1"] #waters .wl-sheet .rb-card.rb-a .rb-head-hero,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-head-hero {
+  position: relative;
+  display: block;
+  min-height: 0;
+  padding: 1rem var(--rb-a-pad) 0.9rem;
+  background: var(--rb-a-panel);
+  color: var(--rb-a-ink);
+  border-bottom: 1px solid var(--rb-a-line);
+  border-radius: 0;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-head-hero :is(.rb-art, .shade, .img) {
+  display: none;
+}
+
+html[data-st-recon-a="1"] #card .rb-card.rb-a .rb-head-hero .rb-htitle,
+html[data-st-recon-a="1"] #waters .wl-sheet .rb-card.rb-a .rb-head-hero .rb-htitle,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-head-hero .rb-htitle {
+  position: static;
+  width: auto;
+  max-width: 100%;
+  padding: 0;
+  color: var(--rb-a-ink);
+}
+
+html[data-st-recon-a="1"] #waters .wl-sheet .rb-card.rb-a .rb-head-hero .rb-htitle {
+  padding-right: 3.25rem;
+}
+
+html[data-st-recon-a="1"] #card .rb-card.rb-a .rb-head-hero .x,
+html[data-st-recon-a="1"] #waters .wl-sheet .rb-card.rb-a .rb-head-hero .x,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-head-hero .x {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  background: var(--rb-a-surface);
+  color: var(--rb-a-ink);
+  border: 1px solid var(--rb-a-line);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-head-hero .x:hover {
+  border-color: var(--rb-a-accent);
+}
+
+/* Eyebrow + small purpose icon */
+html[data-st-recon-a="1"] #card .rb-card.rb-a .rb-a-eyebrow,
+html[data-st-recon-a="1"] #waters .wl-sheet .rb-card.rb-a .rb-a-eyebrow,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.4rem;
+  color: var(--rb-a-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-a-eyebrow, .rb-a-title-row, .rb-a-cond-btn) svg,
+html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-eyebrow, .st-cond-block-head, .st-cond-daylight-info, #stCondBack, .st-cond-sources) svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Large crisp Georgia serif place name */
+html[data-st-recon-a="1"] body #card .rb-card.rb-a .rb-htitle h3,
+html[data-st-recon-a="1"] body #waters .wl-sheet .rb-card.rb-a .rb-htitle h3,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-htitle h3 {
+  margin: 0.2rem 0 0;
+  font-family: Georgia, var(--serif), "Times New Roman", serif;
+  font-weight: 600;
+  font-size: clamp(1.45rem, 2vw, 1.95rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--rb-a-ink);
+  text-shadow: none;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 9999px;
+  background: var(--rb-a-surface);
+  color: var(--rb-a-muted);
+  border: 1px solid var(--rb-a-line);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-sub,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-day,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-date,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-meta {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--rb-a-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-sub-extra {
+  color: var(--rb-a-muted);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-date[data-date-unverified="1"] {
+  color: var(--rb-a-gold);
+  font-weight: 600;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-alerts:empty {
+  display: none;
+}
+
+html[data-st-recon-a="1"] #card .rb-card.rb-a .rb-body,
+html[data-st-recon-a="1"] #waters .wl-sheet .rb-card.rb-a .rb-body,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-body {
+  background: var(--rb-a-panel);
+  padding: 0.9rem var(--rb-a-pad) max(1.25rem, env(safe-area-inset-bottom, 0px));
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-answer-line {
+  margin: 0.35rem 0 0.2rem;
+  font-family: Georgia, var(--serif), "Times New Roman", serif;
+  font-weight: 600;
+  font-size: 1.08rem;
+  line-height: 1.3;
+  color: var(--rb-a-ink);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-answer {
+  margin: 0.3rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--rb-a-body);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hard-pinned warnings & cautions (before any photo/media) */
+html[data-st-recon-a="1"] #card .rb-card.rb-a :is(.rb-banner, .rb-access-note, .rb-a-caution),
+html[data-st-recon-a="1"] #waters .wl-sheet .rb-card.rb-a :is(.rb-banner, .rb-access-note, .rb-a-caution),
+html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-banner, .rb-access-note, .rb-a-caution) {
+  margin: 0.7rem 0;
+  padding: 0.75rem 0.9rem;
+  background: var(--rb-a-caution-bg);
+  color: var(--rb-a-caution-ink);
+  border: 1px solid var(--rb-a-line);
+  border-left: 3px solid var(--rb-a-gold);
+  border-radius: 4px 12px 12px 4px;
+  font-size: 0.875rem;
+  line-height: 1.48;
+  overflow-wrap: anywhere;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-banner, .rb-access-note, .rb-a-caution) :is(b, h4, strong.rb-a-caution-title) {
+  color: var(--rb-a-gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-banner, .rb-access-note, .rb-a-caution) p {
+  margin: 0.25rem 0 0;
+  color: var(--rb-a-caution-ink);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-banner.closed {
+  background: var(--rb-a-closed-bg);
+  border-left: 3px solid var(--rb-a-closed);
+  color: var(--rb-a-ink);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-banner.closed b {
+  color: var(--rb-a-closed);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-access-note a {
+  color: var(--rb-a-accent);
+  min-height: 44px;
+}
+
+/* Fixed 16:10 CLS=0 verified feature-photo container (.rb-a-media) */
+html[data-st-recon-a="1"] #card .rb-card.rb-a .rb-a-media,
+html[data-st-recon-a="1"] #waters .wl-sheet .rb-card.rb-a .rb-a-media,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media {
+  margin: 0.85rem 0;
+  border-radius: var(--rb-a-r-inner);
+  border: 1px solid var(--rb-a-line);
+  background: var(--rb-a-surface);
+  overflow: hidden;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media-frame,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: var(--rb-a-well);
+  overflow: hidden;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  height: auto;
+  object-fit: cover;
+  border-radius: 0;
+  background: var(--rb-a-well);
+  transition: opacity 0.2s ease;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media-frame img,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media-box img {
+  height: 100%;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media[data-media-state="loading"] img {
+  opacity: 0;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media[data-media-state="ready"] img {
+  opacity: 1;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media[data-media-state="fallback"] img {
+  display: none;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media-fallback {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: 1rem;
+  text-align: center;
+  background: var(--rb-a-well);
+  color: var(--rb-a-muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media-frame .rb-a-media-fallback,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media-box .rb-a-media-fallback {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  height: 100%;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media[data-media-state="fallback"] .rb-a-media-fallback {
+  display: flex;
+}
+
+/* Captions strictly OUTSIDE the image on opaque surface using >= 7:1 muted ink */
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media figcaption,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media .rb-a-media-cap {
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  background: var(--rb-a-surface);
+  border-top: 1px solid var(--rb-a-line);
+  color: var(--rb-a-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media figcaption a,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media .rb-a-media-cap a,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-credit {
+  color: var(--rb-a-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-cap-note {
+  color: var(--rb-a-ink);
+  font-weight: 550;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-credit-line,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-disclaimer {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--rb-a-muted);
+}
+
+/* Compact facts/locator fallback strip when photo is ineligible (zero 225px filler) */
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-fallback,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-locator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.6rem;
+  margin: 0.75rem 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--rb-a-r-inner);
+  border: 1px solid var(--rb-a-line);
+  background: var(--rb-a-surface);
+  color: var(--rb-a-muted);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-locator-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rb-a-accent);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-locator-text,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-fallback strong,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-locator strong {
+  color: var(--rb-a-ink);
+}
+
+/* Inner rounded blocks (16px) & fine dividers */
+html[data-st-recon-a="1"] #card .rb-card.rb-a :is(.rb-a-facts, .rb-facts-grid, .rb-live-chips, .rb-curve-box, .rb-a-access),
+html[data-st-recon-a="1"] #waters .wl-sheet .rb-card.rb-a :is(.rb-a-facts, .rb-facts-grid, .rb-live-chips, .rb-curve-box, .rb-a-access),
+html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-a-facts, .rb-facts-grid, .rb-live-chips, .rb-curve-box, .rb-a-access) {
+  border-radius: var(--rb-a-r-inner);
+  border: 1px solid var(--rb-a-line);
+  background: var(--rb-a-surface);
+  overflow: hidden;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0.8rem 0;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-access {
+  margin: 0.8rem 0;
+  padding: 0.8rem 0.9rem;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-access-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-access h4,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-access b {
+  margin: 0 0 0.25rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--rb-a-ink);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-access p,
+html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-a-access-addr, .rb-a-access-shore, .rb-a-access-ada) {
+  margin: 0.2rem 0 0;
+  font-size: 0.875rem;
+  color: var(--rb-a-body);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-cta {
+  margin: 0.85rem 0 0.25rem;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-cta .rb-a-cond-btn {
+  margin: 0;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-details {
+  margin-top: 0.85rem;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-fact,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-fact {
+  padding: 0.65rem 0.75rem;
+  min-width: 0;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-fact, .rb-a-fact):nth-child(odd) {
+  border-right: 1px solid var(--rb-a-line);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-fact, .rb-a-fact):nth-child(n + 3) {
+  border-top: 1px solid var(--rb-a-line);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-fact, .rb-a-fact) b {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--rb-a-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-fact, .rb-a-fact) span {
+  color: var(--rb-a-ink);
+  font-size: 0.875rem;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-lchip {
+  background: var(--rb-a-surface);
+  color: var(--rb-a-ink);
+  font-size: 0.82rem;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-lchip b {
+  color: var(--rb-a-muted);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-slot {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rb-a-line);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-tag {
+  color: var(--rb-a-muted);
+  font-size: 0.74rem;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-tag span {
+  color: var(--rb-a-sea);
+}
+
+/* Primary mint/teal "View conditions" CTA (>= 44px touch target) */
+html[data-st-recon-a="1"] #card .rb-card.rb-a .rb-a-cond-btn,
+html[data-st-recon-a="1"] #waters .wl-sheet .rb-card.rb-a .rb-a-cond-btn,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-cond-btn,
+html[data-st-recon-a="1"] .rb-card.rb-a [data-rb-open-conditions] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 48px;
+  min-width: 44px;
+  margin: 0.85rem 0 0.25rem;
+  padding: 0.65rem 1rem;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: var(--rb-a-accent);
+  color: var(--rb-a-accent-ink);
+  font-size: 0.95rem;
+  font-weight: 680;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-cond-btn:hover,
+html[data-st-recon-a="1"] .rb-card.rb-a [data-rb-open-conditions]:hover {
+  background: var(--rb-a-accent-hover);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-cond-btn:focus-visible,
+html[data-st-recon-a="1"] .rb-card.rb-a [data-rb-open-conditions]:focus-visible {
+  outline: 3px solid var(--rb-a-focus);
+  outline-offset: 3px;
+}
+
+/* Secondary actions, Field Book reading row, folds & footer */
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-acts .rb-btn,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-links .rb-link {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--rb-a-line);
+  background: var(--rb-a-surface);
+  color: var(--rb-a-ink);
+  font-size: 0.84rem;
+  font-weight: 620;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-acts .rb-btn.go {
+  background: var(--rb-a-accent);
+  border-color: var(--rb-a-accent);
+  color: var(--rb-a-accent-ink);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-acts .rb-btn:hover,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-links .rb-link:hover {
+  border-color: var(--rb-a-accent);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-reading {
+  border-top: 1px solid var(--rb-a-line);
+  color: var(--rb-a-accent);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-reading strong {
+  color: var(--rb-a-ink);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-fold > summary {
+  min-height: 44px;
+  color: var(--rb-a-ink);
+  border-top: 1px solid var(--rb-a-line);
+  font-size: 0.9rem;
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-fold > summary::after {
+  color: var(--rb-a-accent);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-safe,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-fresh,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-play-meta {
+  color: var(--rb-a-muted);
+  font-size: 0.8rem;
+  border-top-color: var(--rb-a-line);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-safe a,
+html[data-st-recon-a="1"] .rb-card.rb-a .rb-list a {
+  color: var(--rb-a-accent);
+}
+
+html[data-st-recon-a="1"] .rb-card.rb-a :is(button, a, summary):focus-visible {
+  outline: 3px solid var(--rb-a-focus);
+  outline-offset: 2px;
+}
+
+@container recon (max-width: 340px) {
+  html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-fact, .rb-a-fact):nth-child(odd) {
+    border-right: 0;
+  }
+  html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-fact, .rb-a-fact) + :is(.rb-fact, .rb-a-fact) {
+    border-top: 1px solid var(--rb-a-line);
+  }
+}
+
+/* 4. Top-Left Conditions Pill, Named Anchor & "Use map center" (non-blocking) */
+html[data-st-recon-a="1"] body > :is(#stCondHud, #stCondBar, #stCondDock, .st-cond-hud, .st-cond-bar, .st-cond-wrap),
+html[data-st-recon-a="1"] body > div:has(> #stCondPill) {
+  position: fixed;
+  top: calc(var(--below-wx, 100px) + 8px);
+  left: max(12px, var(--safe-l, 0px));
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: min(424px, calc(100vw - 24px - var(--safe-l, 0px) - var(--safe-r, 0px)));
+  pointer-events: none;
+}
+
+html[data-st-recon-a="1"] body > :is(#stCondHud, #stCondBar, #stCondDock, .st-cond-hud, .st-cond-bar, .st-cond-wrap) > :has(> #stCondAnchor),
+html[data-st-recon-a="1"] body > div:has(> #stCondPill) > :has(> #stCondAnchor),
+html[data-st-recon-a="1"] .st-cond-anchor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+/* Direct-child fallback if elements are mounted directly on body */
+html[data-st-recon-a="1"] body > #stCondPill {
+  position: fixed;
+  top: calc(var(--below-wx, 100px) + 8px);
+  left: max(12px, var(--safe-l, 0px));
+  z-index: 5;
+}
+
+html[data-st-recon-a="1"] body > #stCondAnchor {
+  position: fixed;
+  top: calc(var(--below-wx, 100px) + 58px);
+  left: max(12px, var(--safe-l, 0px));
+  z-index: 5;
+}
+
+html[data-st-recon-a="1"] body > #stCondCenterBtn {
+  position: fixed;
+  top: calc(var(--below-wx, 100px) + 100px);
+  left: max(12px, var(--safe-l, 0px));
+  z-index: 5;
+}
+
+html[data-st-recon-a="1"] #stCondPill {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 38px;
+  align-items: stretch;
+  gap: 0;
+  min-height: 44px;
+  width: min(476px, calc(100vw - 24px - var(--safe-l, 0px) - var(--safe-r, 0px)));
+  padding: 2px 0 2px 0.45rem;
+  border-radius: 22px;
+  background: var(--rb-a-pill-bg);
+  border: 1px solid var(--rb-a-pill-border);
+  box-shadow: var(--rb-a-shadow-pill);
+  color: var(--rb-a-ink);
+  font-family: var(--sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+html[data-st-recon-a="1"] #stCondPill:hover {
+  background: var(--rb-a-pill-hover);
+}
+
+html[data-st-recon-a="1"] #stCondPill:focus-visible {
+  outline: 3px solid var(--rb-a-focus);
+  outline-offset: 2px;
+}
+
+html[data-st-recon-a="1"] #stCondPill :is(.st-cond-chunk, .chunk) {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.1rem;
+  min-width: 0;
+  padding: 0.2rem 0.28rem;
+  line-height: 1.15;
+  font-size: 1rem;
+  color: var(--rb-a-ink);
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+html[data-st-recon-a="1"] #stCondPill :is(.st-cond-chunk, .chunk) + :is(.st-cond-chunk, .chunk) {
+  border-left: 1px solid var(--rb-a-pill-div);
+}
+
+html[data-st-recon-a="1"] #stCondPill :is(.st-cond-chunk, .chunk) small {
+  font-size: 1rem;
+  line-height: 1.08;
+  font-weight: 600;
+  color: var(--rb-a-muted);
+}
+
+html[data-st-recon-a="1"] body #mapStatus {
+  font-size: 16px !important;
+  line-height: 1.2 !important;
+  padding: 3px 10px !important;
+}
+
+html[data-st-recon-a="1"] #stCondPill :is(.st-cond-chunk, .chunk) b,
+html[data-st-recon-a="1"] #stCondPill :is(.st-cond-chunk, .chunk) strong {
+  font-size: 1rem;
+  font-weight: 680;
+  color: var(--rb-a-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-st-recon-a="1"] #stCondPill :is(.st-cond-chev, svg) {
+  justify-self: center;
+  align-self: center;
+  width: 18px;
+  height: 18px;
+  color: var(--rb-a-accent);
+  transition: transform 0.16s ease;
+}
+
+html[data-st-recon-a="1"] #stCondPill[aria-expanded="true"] :is(.st-cond-chev, svg) {
+  transform: rotate(180deg);
+}
+
+html[data-st-recon-a="1"] #stCondAnchor {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 0.25rem;
+  overflow-wrap: break-word;
+  word-break: normal;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 0.3rem 0.75rem;
+  border-radius: 22px;
+  background: var(--rb-a-pill-bg);
+  border: 1px solid var(--rb-a-line);
+  box-shadow: var(--rb-a-shadow-pill);
+  color: var(--rb-a-ink);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.18;
+}
+
+html[data-st-recon-a="1"] #stCondAnchor :is(b, strong) {
+  color: var(--rb-a-accent);
+  font-weight: 700;
+}
+
+html[data-st-recon-a="1"] #stCondCenterBtn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  background: var(--rb-a-pill-bg);
+  border: 1px solid var(--rb-a-line-strong);
+  box-shadow: var(--rb-a-shadow-pill);
+  color: var(--rb-a-ink);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+html[data-st-recon-a="1"] #stCondCenterBtn:not(:disabled):hover {
+  background: var(--rb-a-pill-hover);
+  border-color: var(--rb-a-accent);
+}
+
+html[data-st-recon-a="1"] #stCondCenterBtn:disabled {
+  color: var(--rb-a-gold);
+  border-color: var(--rb-a-line);
+  opacity: 0.9;
+  cursor: default;
+}
+
+html[data-st-recon-a="1"] #stCondCenterBtn:focus-visible {
+  outline: 3px solid var(--rb-a-focus);
+  outline-offset: 2px;
+}
+
+/* Keep collapsed left sheet & region button clear below the Conditions pill on desktop */
+@media (min-width: 900px) and (min-height: 580px) {
+  html[data-st-recon-a="1"] body > :is(#stCondHud, #stCondBar, #stCondDock, .st-cond-hud, .st-cond-bar, .st-cond-wrap),
+  html[data-st-recon-a="1"] body > div:has(> #stCondPill) {
+    max-width: min(476px, calc(100vw - 24px - var(--safe-l, 0px) - var(--safe-r, 0px)));
+  }
+  html[data-st-recon-a="1"] body #sheet.desk-collapsed:not([hidden]) {
+    top: calc(var(--below-wx, 100px) + 202px);
+    max-height: calc(100dvh - var(--below-wx, 100px) - 218px);
+  }
+  html[data-st-recon-a="1"] body #sheet.desk-collapsed #verdict :is(#verdictWhen, #verdictDir, #verdictStation .v-link, #verdictAge) {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  html[data-st-recon-a="1"] body #sheet.desk-collapsed #verdict #verdictDir {
+    flex-wrap: wrap;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  html[data-st-recon-a="1"] body #stRegionJump {
+    top: calc(var(--below-wx, 100px) + 202px);
+  }
+}
+
+/* 5. RFC-042 Conditions Panel (#stCondPanel) */
+html[data-st-recon-a="1"] #stCondPanel {
+  position: fixed;
+  z-index: 22;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rb-a-line-strong) transparent;
+  background: var(--rb-a-panel);
+  color: var(--rb-a-ink);
+  border: 1px solid var(--rb-a-line);
+  box-shadow: var(--rb-a-shadow);
+  font-family: var(--sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+html[data-st-recon-a="1"] #stCondPanel[hidden] {
+  display: none !important;
+}
+
+/* Sticky header bar */
+html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-bar, .st-cond-head) {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 3.5rem;
+  padding: 0.55rem var(--rb-a-pad);
+  background: var(--rb-a-panel);
+  border-bottom: 1px solid var(--rb-a-line);
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--rb-a-sea);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-head-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+html[data-st-recon-a="1"] #stCondBack,
+html[data-st-recon-a="1"] #stCondClose,
+html[data-st-recon-a="1"] #stCondPanel .st-cond-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.4rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--rb-a-line);
+  background: var(--rb-a-surface);
+  color: var(--rb-a-ink);
+  font-size: 0.85rem;
+  font-weight: 620;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+html[data-st-recon-a="1"] #stCondBack:hover,
+html[data-st-recon-a="1"] #stCondClose:hover,
+html[data-st-recon-a="1"] #stCondPanel .st-cond-close:hover {
+  border-color: var(--rb-a-accent);
+}
+
+html[data-st-recon-a="1"] #stCondBack:focus-visible,
+html[data-st-recon-a="1"] #stCondClose:focus-visible,
+html[data-st-recon-a="1"] #stCondPanel .st-cond-close:focus-visible {
+  outline: 3px solid var(--rb-a-focus);
+  outline-offset: 2px;
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-body,
+html[data-st-recon-a="1"] #stCondPanel .st-cond-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-body {
+  padding: 0.9rem var(--rb-a-pad) max(1.35rem, env(safe-area-inset-bottom, 0px));
+}
+
+html[data-st-recon-a="1"] #stCondPanel :is(h2, #stCondTitle, #stCondHeading, .st-cond-title, [data-st-cond-heading]) {
+  margin: 0;
+  font-family: Georgia, var(--serif), "Times New Roman", serif;
+  font-weight: 600;
+  font-size: clamp(1.45rem, 2vw, 1.85rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--rb-a-ink);
+  text-wrap: balance;
+}
+
+html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-scope, .st-cond-sub) {
+  margin: 0.25rem 0 0;
+  font-size: 0.84rem;
+  color: var(--rb-a-muted);
+  line-height: 1.45;
+}
+
+/* Single clock readout + Observed/Forecast/Missing/Stale/Offline status badge */
+html[data-st-recon-a="1"] #stCondPanel .st-cond-clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--rb-a-r-inner);
+  background: var(--rb-a-surface);
+  border: 1px solid var(--rb-a-line);
+  font-size: 0.875rem;
+  color: var(--rb-a-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-clock-time {
+  font-weight: 680;
+  color: var(--rb-a-ink);
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 1px solid var(--rb-a-line-strong);
+  background: var(--rb-a-well);
+  color: var(--rb-a-ink);
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-badge:is(.is-observed, [data-status="observed"]) {
+  background: var(--rb-a-accent);
+  color: var(--rb-a-accent-ink);
+  border-color: var(--rb-a-accent);
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-badge:is(.is-forecast, [data-status="forecast"]) {
+  background: var(--rb-a-well);
+  color: var(--rb-a-sea);
+  border-color: var(--rb-a-sea);
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-badge:is(.is-stale, .is-offline, [data-status="stale"], [data-status="offline"]) {
+  background: var(--rb-a-caution-bg);
+  color: var(--rb-a-gold);
+  border-color: var(--rb-a-gold);
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-badge:is(.is-missing, [data-status="missing"]) {
+  background: var(--rb-a-well);
+  color: var(--rb-a-muted);
+  border-color: var(--rb-a-line-strong);
+}
+
+/* Daylight rail */
+html[data-st-recon-a="1"] #stCondPanel .st-cond-daylight {
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--rb-a-r-inner);
+  background: var(--rb-a-well);
+  border: 1px solid var(--rb-a-line);
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-daylight-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--rb-a-gold);
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-daylight-info strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-rail {
+  position: relative;
+  height: 6px;
+  margin: 0.8rem 0 0.55rem;
+  border-radius: 9999px;
+  background: var(--rb-a-rail-bg);
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-rail::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--rise, 25%);
+  right: var(--tail, 25%);
+  border-radius: 9999px;
+  background: var(--rb-a-rail-day);
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-rail-day {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 9999px;
+  background: var(--rb-a-rail-day);
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-sun {
+  position: absolute;
+  top: 50%;
+  left: var(--now-pct, 50%);
+  transform: translate(-50%, -50%);
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--rb-a-gold);
+  box-shadow: 0 0 0 3px var(--rb-a-well);
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-sun.night {
+  background: var(--rb-a-night);
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-bounds {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--rb-a-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Separate Tide, Current, Wind, Lake & River blocks */
+html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-block, .st-cond-section) {
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--rb-a-r-inner);
+  background: var(--rb-a-surface);
+  border: 1px solid var(--rb-a-line);
+}
+
+html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-block, .st-cond-section) h3,
+html[data-st-recon-a="1"] #stCondPanel .st-cond-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.45rem;
+  font-size: 0.92rem;
+  font-weight: 680;
+  color: var(--rb-a-ink);
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-block-head span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--rb-a-sea);
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--rb-a-line);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-row:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-row span {
+  color: var(--rb-a-muted);
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-row strong {
+  color: var(--rb-a-ink);
+  text-align: right;
+  font-weight: 650;
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-fresh-note {
+  padding: 0.7rem 0.9rem;
+  border-radius: 4px 12px 12px 4px;
+  background: var(--rb-a-surface);
+  border: 1px solid var(--rb-a-line);
+  border-left: 3px solid var(--rb-a-sea);
+  color: var(--rb-a-body);
+  font-size: 0.86rem;
+  line-height: 1.48;
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-alert {
+  padding: 0.7rem 0.9rem;
+  border-radius: 4px 12px 12px 4px;
+  background: var(--rb-a-caution-bg);
+  border: 1px solid var(--rb-a-line);
+  border-left: 3px solid var(--rb-a-gold);
+  color: var(--rb-a-caution-ink);
+  font-size: 0.86rem;
+  line-height: 1.48;
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-alert b {
+  color: var(--rb-a-gold);
+}
+
+html[data-st-recon-a="1"] #stCondPanel .st-cond-note {
+  margin: 0.4rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--rb-a-muted);
+}
+
+/* Accessible <details class="st-cond-more"><table> */
+html[data-st-recon-a="1"] #stCondPanel .st-cond-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+html[data-st-recon-a="1"] #stCondPanel details.st-cond-more {
+  border-top: 1px solid var(--rb-a-line);
+  border-bottom: 1px solid var(--rb-a-line);
+}
+
+html[data-st-recon-a="1"] #stCondPanel details.st-cond-more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0.55rem 0;
+  color: var(--rb-a-accent);
+  font-size: 0.88rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+html[data-st-recon-a="1"] #stCondPanel details.st-cond-more > summary:focus-visible {
+  outline: 3px solid var(--rb-a-focus);
+  outline-offset: 2px;
+}
+
+html[data-st-recon-a="1"] #stCondPanel :is(details.st-cond-more table, .st-cond-profile-table) {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.75rem;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-st-recon-a="1"] #stCondPanel :is(details.st-cond-more, .st-cond-profile-table) caption {
+  text-align: left;
+  padding-bottom: 0.35rem;
+  color: var(--rb-a-muted);
+  font-weight: 600;
+}
+
+html[data-st-recon-a="1"] #stCondPanel :is(details.st-cond-more table, .st-cond-profile-table) :is(th, td) {
+  padding: 0.45rem 0.3rem;
+  text-align: right;
+  border-bottom: 1px solid var(--rb-a-line);
+  vertical-align: top;
+}
+
+html[data-st-recon-a="1"] #stCondPanel :is(details.st-cond-more table, .st-cond-profile-table) :is(th, td):first-child {
+  text-align: left;
+}
+
+html[data-st-recon-a="1"] #stCondPanel :is(details.st-cond-more table, .st-cond-profile-table) th {
+  color: var(--rb-a-muted);
+  font-weight: 620;
+}
+
+html[data-st-recon-a="1"] #stCondPanel details.st-cond-more tr:is(.active, [aria-current="true"], [data-active="1"]) {
+  background: var(--rb-a-row-active);
+}
+
+/* Source & timestamp footer */
+html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-sources, .st-cond-foot) {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rb-a-line);
+  color: var(--rb-a-muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-sources, .st-cond-foot) a {
+  color: var(--rb-a-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+/* 6. Responsive Panel Geometry (preserving real map visibility & unobscured markers) */
+
+/* Desktop >= 1280px: #card = 400px (right: 12px), #stCondPanel = 360px (16px gap -> right: 428px in both mode) */
+@media (min-width: 1280px) {
+  html[data-st-recon-a="1"] body #card {
+    left: auto;
+    right: 12px;
+    top: calc(var(--below-wx, 100px) + 8px);
+    bottom: 12px;
+    width: 400px;
+    max-width: 400px;
+    height: auto;
+    max-height: calc(100dvh - var(--below-wx, 100px) - 20px);
+    border-radius: var(--rb-a-r-panel);
+  }
+
+  html[data-st-recon-a="1"] body #card .rb-card.rb-a .rb-head-hero .rb-htitle {
+    padding-right: 6.75rem;
+  }
+
+  html[data-st-recon-a="1"] #stCondPanel {
+    left: auto;
+    right: 12px;
+    top: calc(var(--below-wx, 100px) + 8px);
+    bottom: 12px;
+    width: 360px;
+    max-width: 360px;
+    height: auto;
+    max-height: calc(100dvh - var(--below-wx, 100px) - 20px);
+    border-radius: var(--rb-a-r-panel);
+  }
+
+  html[data-st-recon-a="1"][data-st-cond-mode="both"] #stCondPanel {
+    right: 428px;
+  }
+
+  html[data-st-recon-a="1"] body.card-open .maplibregl-ctrl-bottom-right {
+    right: 424px;
+  }
+
+  html[data-st-recon-a="1"][data-st-cond-mode="conditions"] body .maplibregl-ctrl-bottom-right {
+    right: 384px;
+  }
+
+  html[data-st-recon-a="1"][data-st-cond-mode="both"] body .maplibregl-ctrl-bottom-right {
+    right: 800px;
+  }
+}
+
+/* Tablet 768px-1279px: swap cleanly — ONLY ONE right panel visible at a time */
+@media (min-width: 768px) and (max-width: 1279px) {
+  html[data-st-recon-a="1"] body #card {
+    left: auto;
+    right: 12px;
+    top: calc(var(--below-wx, 100px) + 8px);
+    bottom: 12px;
+    width: clamp(360px, 38vw, 400px);
+    max-width: calc(100vw - 24px);
+    height: auto;
+    max-height: calc(100dvh - var(--below-wx, 100px) - 20px);
+    margin: 0;
+    border-radius: var(--rb-a-r-panel);
+    transform: translateX(calc(100% + 24px));
+  }
+
+  html[data-st-recon-a="1"] body #card.open {
+    transform: none;
+  }
+
+  html[data-st-recon-a="1"] body #card .card-dragbar {
+    display: none;
+  }
+
+  html[data-st-recon-a="1"] body #card .card-ctrls {
+    top: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+
+  html[data-st-recon-a="1"] body #card .rb-card.rb-a .rb-head-hero .rb-htitle {
+    padding-right: 6.75rem;
+  }
+
+  html[data-st-recon-a="1"] #stCondPanel {
+    left: auto;
+    right: 12px;
+    top: calc(var(--below-wx, 100px) + 8px);
+    bottom: 12px;
+    width: 360px;
+    max-width: calc(100vw - 24px);
+    height: auto;
+    max-height: calc(100dvh - var(--below-wx, 100px) - 20px);
+    border-radius: var(--rb-a-r-panel);
+  }
+
+  html[data-st-recon-a="1"][data-st-cond-mode="conditions"] #card,
+  html[data-st-recon-a="1"][data-st-cond-mode="both"] #card {
+    display: none;
+  }
+}
+
+/* Phone < 768px: single bottom sheet (<= 56vh default half height, preserving pin above card) */
+@media (max-width: 767px) {
+  html[data-st-recon-a="1"] body #card {
+    border-radius: var(--rb-a-r-panel) var(--rb-a-r-panel) 0 0;
+  }
+
+  html[data-st-recon-a="1"] #stCondPanel {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: calc(52px + var(--safe-b, env(safe-area-inset-bottom, 0px)));
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    height: auto;
+    max-height: min(56vh, calc(100dvh - var(--below-wx, 100px) - 52px - var(--safe-b, env(safe-area-inset-bottom, 0px))));
+    border-radius: var(--rb-a-r-panel) var(--rb-a-r-panel) 0 0;
+    border-bottom: 0;
+  }
+
+  html[data-st-recon-a="1"][data-st-cond-mode="conditions"] #card,
+  html[data-st-recon-a="1"][data-st-cond-mode="both"] #card {
+    display: none;
+  }
+
+  html[data-st-recon-a="1"] body #mapStatus:not([hidden]) {
+    top: calc(var(--below-wx, 92px) + 2px);
+    left: max(6px, var(--safe-l, 0px)) !important;
+    right: auto;
+    transform: none !important;
+    max-width: calc(100vw - 12px - var(--safe-l, 0px) - var(--safe-r, 0px)) !important;
+    white-space: nowrap;
+    font-size: 16px !important;
+    line-height: 1.18 !important;
+    padding: 3px 10px !important;
+    z-index: 6;
+  }
+
+  html[data-st-recon-a="1"] body > :is(#stCondHud, #stCondBar, #stCondDock, .st-cond-hud, .st-cond-bar, .st-cond-wrap),
+  html[data-st-recon-a="1"] body > div:has(> #stCondPill) {
+    top: calc(var(--below-wx, 92px) + 2px);
+    left: max(6px, var(--safe-l, 0px));
+    gap: 4px;
+    max-width: calc(100vw - 12px - var(--safe-l, 0px) - var(--safe-r, 0px));
+    width: calc(100vw - 12px - var(--safe-l, 0px) - var(--safe-r, 0px));
+  }
+
+  html[data-st-recon-a="1"] body:has(#mapStatus:not([hidden])) > :is(#stCondHud, #stCondBar, #stCondDock, .st-cond-hud, .st-cond-bar, .st-cond-wrap),
+  html[data-st-recon-a="1"] body:has(#mapStatus:not([hidden])) > div:has(> #stCondPill) {
+    top: calc(var(--below-wx, 92px) + 36px);
+  }
+
+  html[data-st-recon-a="1"] body:has(#shellWarning:not([hidden])) > :is(#stCondHud, #stCondBar, #stCondDock, .st-cond-hud, .st-cond-bar, .st-cond-wrap),
+  html[data-st-recon-a="1"] body:has(#shellWarning:not([hidden])) > div:has(> #stCondPill) {
+    top: calc(var(--below-wx, 92px) + 56px);
+  }
+
+  html[data-st-recon-a="1"] body:has(#mapStatus:not([hidden])):has(#shellWarning:not([hidden])) #shellWarning:not([hidden]) {
+    top: calc(var(--below-wx, 92px) + 36px);
+  }
+
+  html[data-st-recon-a="1"] body:has(#mapStatus:not([hidden])):has(#shellWarning:not([hidden])) > :is(#stCondHud, #stCondBar, #stCondDock, .st-cond-hud, .st-cond-bar, .st-cond-wrap),
+  html[data-st-recon-a="1"] body:has(#mapStatus:not([hidden])):has(#shellWarning:not([hidden])) > div:has(> #stCondPill) {
+    top: calc(var(--below-wx, 92px) + 90px);
+  }
+
+  html[data-st-recon-a="1"] #stCondPill {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 26px;
+    padding: 2px 2px 2px 0.25rem;
+    border-radius: 18px;
+  }
+
+  html[data-st-recon-a="1"] #stCondPill :is(.st-cond-chunk, .chunk) {
+    font-size: 1rem;
+    line-height: 1.08;
+    padding: 0.1rem 0.14rem;
+    gap: 0.02rem;
+  }
+
+  html[data-st-recon-a="1"] body.card-open #stCondPill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    max-height: 46px;
+    padding: 3px 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  html[data-st-recon-a="1"] body.card-open #stCondPill :is(.st-cond-chunk, .chunk) {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 4px;
+    flex: 0 0 auto;
+    padding: 0 6px 0 0;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  html[data-st-recon-a="1"] body.card-open #stCondPill :is(.st-cond-chunk, .chunk) + :is(.st-cond-chunk, .chunk) {
+    padding-left: 8px;
+  }
+
+  html[data-st-recon-a="1"] body.card-open .st-cond-anchor-row,
+  html[data-st-recon-a="1"] body.card-open > div:has(> #stCondPill) > :has(> #stCondAnchor) {
+    width: 100%;
+    max-width: 100%;
+    justify-content: flex-start;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  html[data-st-recon-a="1"] body.card-open #stCondAnchor {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    width: calc(100% - 54px);
+    max-width: calc(100% - 54px);
+    min-height: 44px;
+    font-size: 1rem;
+    line-height: 1.12;
+    padding: 4px 10px;
+    border-radius: 14px;
+    overflow: visible;
+    text-align: left;
+  }
+
+  html[data-st-recon-a="1"] body.card-open #stCondCenterBtn {
+    flex: 0 0 auto;
+    margin-left: 62px;
+    max-width: calc(100% - 116px);
+    min-height: 44px;
+    font-size: 1rem;
+    line-height: 1.12;
+    padding: 4px 12px;
+    border-radius: 14px;
+    text-align: center;
+    position: relative;
+    z-index: 7;
+  }
+}
+
+@media (max-width: 390px) {
+  html[data-st-recon-a="1"] body #stModes {
+    padding-inline: 3px;
+    gap: 1px;
+  }
+
+  html[data-st-recon-a="1"] body #stModes .stm-views .stm-pill {
+    padding-inline: 4px;
+  }
+
+  html[data-st-recon-a="1"] body #stModes .stm-help {
+    margin-right: 2px;
+  }
+
+  html[data-st-recon-a="1"] body #stModes .wxstrip {
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 44px;
+    max-width: 100%;
+    padding: 2px 4px;
+    height: 44px;
+    max-height: 44px;
+    min-height: 44px;
+    border-radius: 6px;
+    overflow: hidden;
+    flex-wrap: nowrap;
+    box-sizing: border-box;
+  }
+
+  html[data-st-recon-a="1"] body #stModes .wxstrip::before {
+    inset: 1px 0;
+    border-radius: 6px;
+  }
+
+  html[data-st-recon-a="1"] body #stModes .wxstrip .wx-warn-off,
+  html[data-st-recon-a="1"] body #stModes .wxstrip .wx-warn-short,
+  html[data-st-recon-a="1"] body #stModes .wxstrip .wx-warn-badge,
+  html[data-st-recon-a="1"] body #stModes .wxstrip .wx-obs,
+  html[data-st-recon-a="1"] body #stModes .wxstrip .wx-w {
+    font-size: 16px;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+  }
+}
+
+@media (min-width: 761px) {
+  html[data-st-recon-a="1"] body #stModes #wxStrip {
+    justify-content: flex-start;
+  }
+
+  html[data-st-recon-a="1"] body #stModes #wxStrip::before {
+    inset: 2px 0;
+  }
+
+  html[data-st-recon-a="1"] body #stModes #wxStrip :is(.wx-warn-off, .wx-warn-full, .wx-advt) {
+    font-size: 16px;
+    line-height: 1.18;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  html[data-st-recon-a="1"] body #stModes #wxStrip.liefi:has(.wx-off) {
+    grid-template-rows: auto auto;
+    row-gap: 1px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    height: auto;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  html[data-st-recon-a="1"] body #stModes #wxStrip.liefi:has(.wx-off) .wx-warn-off {
+    font-size: 16px;
+    line-height: 1.15;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  html[data-st-recon-a="1"] body #stModes #wxStrip.liefi:has(.wx-off) .wx-off {
+    font-size: 16px;
+    line-height: 1.15;
+  }
+}
+
+@media (max-width: 360px) {
+  html[data-st-recon-a="1"] #stCondPill {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 22px;
+    padding: 2px 1px 2px 0.15rem;
+  }
+
+  html[data-st-recon-a="1"] #stCondPill :is(.st-cond-chunk, .chunk) {
+    font-size: 1rem;
+    line-height: 1.1;
+    padding: 0.12rem 0.1rem;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* 7. Accessibility: Reduced Motion & Forced Colors (Windows High Contrast) */
+@media (prefers-reduced-motion: reduce) {
+  html[data-st-recon-a="1"] #stCondPill,
+  html[data-st-recon-a="1"] #stCondPill :is(.st-cond-chev, svg),
+  html[data-st-recon-a="1"] #stCondCenterBtn,
+  html[data-st-recon-a="1"] #stCondBack,
+  html[data-st-recon-a="1"] #stCondPanel,
+  html[data-st-recon-a="1"] body #card,
+  html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-cond-btn,
+  html[data-st-recon-a="1"] .rb-card.rb-a [data-rb-open-conditions],
+  html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media img,
+  html[data-st-recon-a="1"] .rb-card.rb-a .rb-fold > summary::after,
+  html[data-st-recon-a="1"] .rb-card.rb-a :is(button, a) {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  html[data-st-recon-a="1"] body #card,
+  html[data-st-recon-a="1"] body #waters .wl-sheet[data-recon-a="1"],
+  html[data-st-recon-a="1"] #stCondPanel,
+  html[data-st-recon-a="1"] #stCondAnchor,
+  html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-media,
+  html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-fallback,
+  html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-facts,
+  html[data-st-recon-a="1"] .rb-card.rb-a .rb-facts-grid,
+  html[data-st-recon-a="1"] .rb-card.rb-a .rb-live-chips,
+  html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-access,
+  html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-banner, .rb-access-note, .rb-a-caution),
+  html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-clock, .st-cond-daylight, .st-cond-block, .st-cond-section, .st-cond-badge, .st-cond-fresh-note, .st-cond-alert) {
+    border: 1px solid CanvasText;
+  }
+
+  html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-banner, .rb-access-note, .rb-a-caution),
+  html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-fresh-note, .st-cond-alert) {
+    border-left: 3px solid CanvasText;
+  }
+
+  html[data-st-recon-a="1"] #stCondPill,
+  html[data-st-recon-a="1"] #stCondCenterBtn,
+  html[data-st-recon-a="1"] #stCondBack,
+  html[data-st-recon-a="1"] #stCondClose,
+  html[data-st-recon-a="1"] .rb-card.rb-a .rb-a-cond-btn,
+  html[data-st-recon-a="1"] .rb-card.rb-a [data-rb-open-conditions],
+  html[data-st-recon-a="1"] .rb-card.rb-a :is(button, a.rb-btn, a.rb-link),
+  html[data-st-recon-a="1"] #stCondPanel details.st-cond-more > summary {
+    border: 1px solid ButtonText;
+  }
+
+  html[data-st-recon-a="1"] #stCondPill:focus-visible,
+  html[data-st-recon-a="1"] #stCondCenterBtn:focus-visible,
+  html[data-st-recon-a="1"] #stCondBack:focus-visible,
+  html[data-st-recon-a="1"] #stCondClose:focus-visible,
+  html[data-st-recon-a="1"] .rb-card.rb-a :is(button, a, summary):focus-visible,
+  html[data-st-recon-a="1"] #stCondPanel :is(button, a, summary):focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+/* COUNTY-31 / WEATHER-31: Recon A clickable county labels (>=44x44px hit box, below real fishing markers) & >=16px readings/core facts */
+html[data-st-recon-a="1"] #map .st-county-label {
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(27, 43, 39, 0.32);
+  background: rgba(248, 243, 230, 0.88);
+  color: #1B2B27;
+  font: 700 16px/1.1 var(--sans, system-ui, sans-serif);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(10, 26, 23, 0.18);
+}
+
+html[data-st-recon-a="1"][data-theme="dark"] #map .st-county-label {
+  border-color: rgba(186, 214, 207, 0.38);
+  background: rgba(15, 22, 34, 0.84);
+  color: #EFE7D3;
+}
+
+html[data-st-recon-a="1"] #map .st-county-label[aria-pressed="true"] {
+  background: #165145;
+  border-color: #165145;
+  color: #F8F3E6;
+}
+
+html[data-st-recon-a="1"][data-theme="dark"] #map .st-county-label[aria-pressed="true"] {
+  background: #D9B44A;
+  border-color: #D9B44A;
+  color: #0B0E13;
+}
+
+html[data-st-recon-a="1"] #map .st-county-label:focus-visible {
+  outline: 3px solid var(--rb-a-focus, #D9B44A);
+  outline-offset: 2px;
+  z-index: 4;
+}
+
+html[data-st-recon-a="1"] #map :is(.wpill, .mk, .lt-pin, .coast-pin) {
+  z-index: 3;
+}
+
+html[data-st-recon-a="1"] .st-county-waters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 8px 0 12px;
+  padding: 0;
+}
+
+html[data-st-recon-a="1"] .st-county-src {
+  margin: 10px 0 0;
+  font-size: 0.875rem;
+  color: var(--rb-a-muted);
+}
+
+/* COUNTY-31 / WEATHER-31 / CARD-LINK-31: >=16px computed minimum on Recon A readings, advisories, warning links, and core facts */
+html[data-st-recon-a="1"] .rb-card.rb-a :is(.rb-a-fact-v, .rb-facts-grid dd, .rb-fact span, .rb-a-answer, .rb-a-access p, .rb-access-note, .rb-banner, .rb-meta, .rb-live-chips, .rb-a-signal, .rb-a-alerts, .rb-em, .wxnote, .wx-stale-banner),
+html[data-st-recon-a="1"] #stCondPanel :is(.st-cond-val, .st-cond-reading, .st-cond-big, td, .st-cond-daylight-info, .st-cond-fresh-note, .st-cond-alert, .wxnote, .wx-stale-banner) {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+html[data-st-recon-a="1"] :is(#card, #waters .wl-sheet) .rb-card.rb-a .rb-banner[data-rb-emergency],
+html[data-st-recon-a="1"] :is(#card, #waters .wl-sheet) .rb-card.rb-a .rb-banner[data-rb-emergency] b {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+html[data-st-recon-a="1"] :is(#card, #waters .wl-sheet) .rb-card.rb-a .rb-banner[data-rb-emergency] a.rb-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}

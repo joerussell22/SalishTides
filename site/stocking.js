@@ -18,7 +18,7 @@
   var data = null, list = null, range = 7, county = "all", lastFocus = null;
   var availability = "pending", availabilityReason = "loading";
   var desiredLayer = readSavedLayerIntent();
-  var explicitIntent = false;
+  var explicitIntent = false, deliberateIntent = false;
   var retryRow = null, retryBtn = null, statusEl = null, retrying = false, hadUnavailable = false;
   var tapLayers = window.SalishTapLayers = window.SalishTapLayers || [];
 
@@ -37,21 +37,22 @@
       var raw = localStorage.getItem(LAYERS_STATE_KEY);
       if (!raw) return true;
       var s = JSON.parse(raw);
-      if (s && typeof s === "object" && !Array.isArray(s) && typeof s.stLayer === "boolean") return s.stLayer;
+      if (s && typeof s === "object" && !Array.isArray(s) && Object.prototype.hasOwnProperty.call(s, "stLayer") && typeof s.stLayer === "boolean") return s.stLayer;
     } catch (e) { /* private mode, denied storage, or invalid JSON */ }
     return true;
   }
-  function persistLayerIntent(want) {
+  function persistLayerIntent(want, onlyIfSaved) {
+    if (onlyIfSaved && (want || availability !== "unavailable")) return;
     try {
       if (typeof localStorage === "undefined" || !localStorage) return;
-      var state = {};
-      try {
-        var raw = localStorage.getItem(LAYERS_STATE_KEY);
-        if (raw) {
+      var state = {}, raw = localStorage.getItem(LAYERS_STATE_KEY);
+      if (raw) {
+        try {
           var parsed = JSON.parse(raw);
           if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) state = parsed;
-        }
-      } catch (e) { state = {}; }
+        } catch (e) { state = {}; }
+      }
+      if (onlyIfSaved && (!Object.prototype.hasOwnProperty.call(state, "stLayer") || state.stLayer !== true)) return;
       state.stLayer = !!want;
       localStorage.setItem(LAYERS_STATE_KEY, JSON.stringify(state));
     } catch (e) { /* private mode, quota, or denied localStorage */ }
@@ -73,29 +74,50 @@
     var dt = new Date(Date.UTC(y, m - 1, d));
     return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
   }
-  function sanitizePlant(p) {
+  function parseIsoTimestamp(s) {
+    if (typeof s !== "string") return NaN;
+    var trimmed = s.trim();
+    var m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(Z|[+-]\d{2}:?\d{2})$/i.exec(trimmed);
+    if (!m || !isValidIsoDate(m[1])) return NaN;
+    var hh = +m[2], mi = +m[3], ss = m[4] != null ? +m[4] : 0;
+    if (hh > 23 || mi > 59 || ss > 59) return NaN;
+    var tz = m[5];
+    if (tz !== "Z" && tz !== "z") {
+      var off = tz.slice(1).replace(":", "");
+      if (+off.slice(0, 2) > 23 || +off.slice(2, 4) > 59) return NaN;
+    }
+    var ms = Date.parse(trimmed);
+    return Number.isFinite(ms) ? ms : NaN;
+  }
+  function ptDateOf(ms) {
+    var p = window.SalishTime && window.SalishTime.pt ? window.SalishTime.pt(ms) : null;
+    if (p && Number.isFinite(p.y) && Number.isFinite(p.m) && Number.isFinite(p.d)) {
+      return String(p.y).padStart(4, "0") + "-" + String(p.m).padStart(2, "0") + "-" + String(p.d).padStart(2, "0");
+    }
+    return new Date(ms).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+  }
+  function sanitizePlant(p, maxDate) {
     if (!p || typeof p !== "object" || Array.isArray(p)) return null;
     if (!isValidIsoDate(p.date)) return null;
+    if (maxDate && p.date > maxDate) return null;
     var cnt = Number(p.count);
     if (!Number.isFinite(cnt) || cnt <= 0) return null;
     return Object.assign({}, p, { count: cnt });
   }
-  function sanitizeWater(w) {
+  function sanitizeWater(w, maxDate) {
     if (!w || typeof w !== "object" || Array.isArray(w)) return null;
     if (typeof w.id !== "string" || !w.id.trim()) return null;
     if (typeof w.name !== "string" || !w.name.trim()) return null;
     if (!Array.isArray(w.plants) || !w.plants.length) return null;
     var plants = [];
     for (var i = 0; i < w.plants.length; i++) {
-      var sp = sanitizePlant(w.plants[i]);
+      var sp = sanitizePlant(w.plants[i], maxDate);
       if (sp) plants.push(sp);
     }
     if (!plants.length) return null;
-    var lastDate = isValidIsoDate(w.last_date) ? w.last_date : plants.reduce(function (best, p) { return p.date > best ? p.date : best; }, plants[0].date);
-    var totalFish = Number(w.total_fish);
-    if (!Number.isFinite(totalFish) || totalFish <= 0) {
-      totalFish = plants.reduce(function (a, p) { return a + p.count; }, 0);
-    }
+    plants.sort(function (a, b) { return b.date > a.date ? 1 : b.date < a.date ? -1 : 0; });
+    var lastDate = plants[0].date;
+    var totalFish = plants.reduce(function (a, p) { return a + p.count; }, 0);
     var lat = w.lat != null ? Number(w.lat) : null;
     var lon = w.lon != null ? Number(w.lon) : null;
     if (lat == null || lon == null || !Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
@@ -112,15 +134,17 @@
       return { ok: false, reason: d.status === "unavailable" ? "unavailable" : "non-ok" };
     }
     if (!Array.isArray(d.waters) || !d.waters.length) return { ok: false, reason: "empty-unavailable" };
-    if (d.generated_utc != null) {
-      var genMs = Date.parse(d.generated_utc);
-      if (!Number.isFinite(genMs)) return { ok: false, reason: "invalid-payload" };
-      var nowMs = window.SalishTime ? window.SalishTime.now() : Date.now();
-      if (nowMs - genMs > STALE_DAYS * 86400000) return { ok: false, reason: "stale-data" };
-    }
+    var genMs = parseIsoTimestamp(d.generated_utc);
+    if (!Number.isFinite(genMs)) return { ok: false, reason: "invalid-payload" };
+    var nowMs = (window.SalishTime && typeof window.SalishTime.now === "function" &&
+      (typeof window.SalishTime.live !== "function" || window.SalishTime.live()))
+      ? window.SalishTime.now() : Date.now();
+    if (genMs > nowMs) return { ok: false, reason: "future-data" };
+    if (nowMs - genMs > STALE_DAYS * 86400000) return { ok: false, reason: "stale-data" };
+    var maxDate = ptDateOf(nowMs);
     var waters = [];
     for (var i = 0; i < d.waters.length; i++) {
-      var sw = sanitizeWater(d.waters[i]);
+      var sw = sanitizeWater(d.waters[i], maxDate);
       if (sw) waters.push(sw);
     }
     if (!waters.length) return { ok: false, reason: "invalid-payload" };
@@ -128,7 +152,7 @@
     var sanitized = Object.assign({}, d, {
       waters: waters,
       days: Number.isFinite(days) && days > 0 ? days : 120,
-      since: isValidIsoDate(d.since) ? d.since : ""
+      since: isValidIsoDate(d.since) && d.since <= maxDate ? d.since : ""
     });
     return { ok: true, reason: "ok", data: sanitized };
   }
@@ -136,7 +160,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
   function num(n) { return Number(n).toLocaleString("en-US"); }
-  function todayPT() { return new Date(window.SalishTime ? window.SalishTime.now() : Date.now()).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }); }
+  function todayPT() { return ptDateOf(window.SalishTime ? window.SalishTime.now() : Date.now()); }
   function dayNum(iso) { var p = iso.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; }
   function daysAgo(iso) { return Math.max(0, Math.round(dayNum(todayPT()) - dayNum(iso))); }
   function agoText(d) { return d === 0 ? "Today" : d === 1 ? "Yesterday" : d + " days ago"; }
@@ -159,7 +183,13 @@
     if (f) parts.push(f < 1 ? "about " + (Math.round(10 / f) / 10) + " lb each" : f + " fish/lb");
     return parts.join(" · ");
   }
-  function recentPlants(w, days) { return w.plants.filter(function (p) { return daysAgo(p.date) <= days; }); }
+  function recentPlants(w, days) {
+    var todayN = dayNum(todayPT());
+    return w.plants.filter(function (p) {
+      var diff = Math.round(todayN - dayNum(p.date));
+      return diff >= 0 && diff <= days;
+    });
+  }
 
   // ---- card ----
   function heroURL(lat, lon) {
@@ -297,12 +327,12 @@
     var r = 2, s = 34 * r, c = document.createElement("canvas");
     c.width = c.height = s;
     var g = c.getContext("2d");
-    g.fillStyle = "#3FBF8A"; g.strokeStyle = "#fff"; g.lineWidth = 2.5 * r;
+    g.fillStyle = "#245c54"; g.strokeStyle = "#fff5d9"; g.lineWidth = 2.5 * r;
     g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 2 * r, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.save(); g.translate(s / 2, s / 2); g.scale(r, r); g.fillStyle = "#0F141A";
+    g.save(); g.translate(s / 2, s / 2); g.scale(r, r); g.fillStyle = "#fff5d9";
     g.beginPath(); g.ellipse(-1.5, 0, 7.5, 4.2, 0, 0, Math.PI * 2); g.fill();          // body
     g.beginPath(); g.moveTo(4.5, 0); g.lineTo(10, -4.5); g.lineTo(10, 4.5); g.closePath(); g.fill(); // tail
-    g.fillStyle = "#3FBF8A"; g.beginPath(); g.arc(-5.5, -1, 1.1, 0, Math.PI * 2); g.fill();          // eye
+    g.fillStyle = "#245c54"; g.beginPath(); g.arc(-5.5, -1, 1.1, 0, Math.PI * 2); g.fill();          // eye
     g.restore();
     return { width: s, height: s, data: g.getImageData(0, 0, s, s).data };
   }
@@ -320,19 +350,19 @@
       data: { type: "FeatureCollection", features: features() }, attribution: "Stocking: WDFW via data.wa.gov" });
     var group = ["has", "point_count"], recent = ["all", ["!", group], ["<=", ["get", "ago"], GLOW_DAYS]];
     map.addLayer({ id: "st-cluster", type: "circle", source: "st-lakes", filter: group, layout: { visibility: vis },
-      paint: { "circle-color": "#3FBF8A", "circle-radius": 13, "circle-stroke-width": 2, "circle-stroke-color": "#fff" } });
+      paint: { "circle-color": "#245c54", "circle-radius": 10, "circle-stroke-width": 1.4, "circle-stroke-color": "#fff5d9" } });
     map.addLayer({ id: "st-count", type: "symbol", source: "st-lakes", filter: group,
       layout: { visibility: vis, "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"],
-        "text-size": 12, "text-allow-overlap": true }, paint: { "text-color": "#0F141A" } });
+        "text-size": 12, "text-allow-overlap": true }, paint: { "text-color": "#fff5d9" } });
     map.addLayer({ id: "st-glow", type: "circle", source: "st-lakes", filter: recent, layout: { visibility: vis },
-      paint: { "circle-color": "#7CFFB2", "circle-opacity": 0.75, "circle-blur": 0.7,
-        "circle-radius": ["interpolate", ["linear"], ["ln", ["max", ["get", "fish"], 1]], 4, 24, 9, 40] } });
+      paint: { "circle-color": "#f9c869", "circle-opacity": 0.5, "circle-blur": 0.7,
+        "circle-radius": ["interpolate", ["linear"], ["ln", ["max", ["get", "fish"], 1]], 4, 10, 9, 18] } });
     map.addLayer({ id: "st-ring", type: "circle", source: "st-lakes", filter: recent, layout: { visibility: vis },
-      paint: { "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": "#7CFFB2", "circle-stroke-width": 2, "circle-stroke-opacity": 0.9,
-        "circle-radius": ["interpolate", ["linear"], ["ln", ["max", ["get", "fish"], 1]], 4, 15, 9, 24] } });
+      paint: { "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": "#f9c869", "circle-stroke-width": 1.4, "circle-stroke-opacity": 0.9,
+        "circle-radius": ["interpolate", ["linear"], ["ln", ["max", ["get", "fish"], 1]], 4, 9, 9, 14] } });
     map.addLayer({ id: "st-hit", type: "circle", source: "st-lakes", layout: { visibility: vis }, paint: { "circle-radius": 22, "circle-color": "#000", "circle-opacity": 0.01 } });
     map.addLayer({ id: "st-pt", type: "symbol", source: "st-lakes", filter: ["!", group], layout: { visibility: vis, "icon-image": "st-fish", "icon-allow-overlap": true, "icon-ignore-placement": true,
-      "icon-size": ["interpolate", ["linear"], ["ln", ["max", ["get", "fish"], 1]], 4, 0.7, 9, 1.25],
+      "icon-size": ["interpolate", ["linear"], ["zoom"], 7, 0.41, 9, ["interpolate", ["linear"], ["ln", ["max", ["get","fish"], 1]], 4, .47, 9, .59], 13, ["interpolate", ["linear"], ["ln", ["max", ["get","fish"], 1]], 4, .65, 9, .98]],
       "symbol-sort-key": ["-", 0, ["get", "ago"]] } });
     tapLayers.push("st-hit");
     map.on("click", "st-hit", function (e) {
@@ -485,7 +515,7 @@
       stLayerEl.addEventListener("change", function (e) {
         var want = !!e.target.checked;
         if (availability === "available" && data) {
-          explicitIntent = true;
+          explicitIntent = true; deliberateIntent = true;
           desiredLayer = want;
           persistLayerIntent(desiredLayer);
           if (!want) { setVisible(false); return; }
@@ -494,7 +524,7 @@
           return;
         }
         if (availability === "pending") {
-          explicitIntent = true;
+          explicitIntent = true; deliberateIntent = true;
           desiredLayer = want;
           persistLayerIntent(desiredLayer);
         }
@@ -583,10 +613,13 @@
   function openList() {
     if (availability !== "available" || !data) return false;
     if (!list) buildList();
-    var p = document.getElementById("layers"), lb = document.getElementById("layersBtn");
-    if (p && !p.hidden) { p.hidden = true; if (lb) lb.setAttribute("aria-expanded", "false"); }
-    if (window.SalishCloseCard) { var c = document.getElementById("card"); if (c && !c.hidden) window.SalishCloseCard(); }
     lastFocus = document.activeElement;
+    var p = document.getElementById("layers"), lb = document.getElementById("layersBtn");
+    if (p && !p.hidden) {
+      if (window.SalishLayers && typeof window.SalishLayers.setOpen === "function") window.SalishLayers.setOpen(false, false);
+      else { p.hidden = true; if (lb) lb.setAttribute("aria-expanded", "false"); }
+    }
+    if (window.SalishCloseCard) { var c = document.getElementById("card"); if (c && !c.hidden) window.SalishCloseCard(); }
     paintList();
     list.hidden = false;
     requestAnimationFrame(function () { requestAnimationFrame(function () { list.classList.add("open"); }); });
@@ -597,7 +630,10 @@
     if (!list || list.hidden) return;
     list.classList.remove("open");
     setTimeout(function () { if (!list.classList.contains("open")) list.hidden = true; }, 260);
-    if (lastFocus && lastFocus.focus && document.body.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+    var ret = (lastFocus && lastFocus.focus && document.body.contains(lastFocus) && lastFocus.offsetParent !== null)
+      ? lastFocus
+      : document.getElementById("layersBtn");
+    if (ret && ret.focus) ret.focus({ preventScroll: true });
   }
 
   // ---- start ----
@@ -726,9 +762,9 @@
   if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(start);
   else if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
   window.addEventListener("salish:activity", function (e) {
-    var layers = e && e.detail && e.detail.layers;
+    var d = e && e.detail, layers = d && d.layers;
     if (!layers || typeof layers.stLayer !== "boolean") return;
-    stockingApi.setDesired(layers.stLayer);
+    stockingApi.setDesired(layers.stLayer, d.deliberate === false ? { fromPreset: true } : { onlyIfSaved: true });
   });
   // Time machine: "days ago" and the 14-day glow follow the viewed day.
   if (window.SalishTime) window.SalishTime.onChange(function () {
@@ -756,11 +792,13 @@
     isAvailable: function () { return availability === "available" && !!data; },
     getData: function () { return availability === "available" && data ? data : null; },
     getAvailability: function () {
-      return { state: availability, available: availability === "available" && !!data, reason: availabilityReason, desired: desiredLayer };
+      return { state: availability, available: availability === "available" && !!data, reason: availabilityReason, desired: desiredLayer, deliberate: deliberateIntent };
     },
     hasExplicitIntent: function () { return explicitIntent; },
     setDesired: function (want, opts) {
       var fromRestore = !!(opts && opts.fromRestore === true);
+      var fromPreset = !!(opts && opts.fromPreset === true);
+      var onlyIfSaved = !!(opts && opts.onlyIfSaved === true);
       if (fromRestore && explicitIntent) {
         syncControls();
         return availability === "available" && !!data && desiredLayer;
@@ -768,7 +806,8 @@
       desiredLayer = !!want;
       if (!fromRestore) {
         explicitIntent = true;
-        persistLayerIntent(desiredLayer);
+        deliberateIntent = !fromPreset && !onlyIfSaved;
+        if (!fromPreset) persistLayerIntent(desiredLayer, onlyIfSaved);
       }
       syncControls();
       if (desiredLayer && availability === "pending" && !loading) loadStocking();
@@ -789,7 +828,7 @@
     close: closeList,
     show: function (on) {
       var want = on !== false;
-      explicitIntent = true;
+      explicitIntent = true; deliberateIntent = true;
       desiredLayer = want;
       persistLayerIntent(desiredLayer);
       if (availability === "unavailable") {

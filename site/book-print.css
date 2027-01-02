@@ -2,7 +2,7 @@
    A faithful print of the book in the Light / parchment tokens (tokens.css); no new look. book.js switches the page to
    Light and opens every <details> on beforeprint, then restores both on afterprint. */
 @page{size:Letter;margin:0.6in 0.6in 0.75in;
-  @bottom-left{content:"SalishTides Field Book · Planning only, not navigation · salishvibes.com";font:9pt/1.2 Inter,system-ui,sans-serif;color:#5B5A52}
+  @bottom-left{content:"SalishTides Field Book · Planning only, not navigation · joerussell22.github.io/SalishTides";font:9pt/1.2 Inter,system-ui,sans-serif;color:#5B5A52}
   @bottom-right{content:counter(page) " / " counter(pages);font:9pt/1.2 Inter,system-ui,sans-serif;color:#5B5A52}}
 @media print{
   html,body,*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -10,7 +10,7 @@
   body.zdock-body{padding-bottom:0!important}
 
   /* Web chrome off: top nav, phone dock + More sheet, both rails (TOC + quick launch), live-map pills, zoom, theme pill, print button */
-  .stnav,.zdock,.zmore,.bk-rail,.bk-toc,.bk-side,.bk-pill.pri,.bk-cta,.bk-zoom,.stnav-theme,.bk-print-btn{display:none!important}
+  .stnav,.zdock,.zmore,.bk-rail,.bk-toc,.bk-side,.bk-pill.pri,.bk-cta,.bk-zoom,.stnav-theme,.bk-print-btn,.bk-checklist-actions,.bk-topic-filters{display:none!important}
   .bk-plate-btn{cursor:default}
 
   .bk-stage{display:block;max-width:none;margin:0;padding:0}
@@ -24,7 +24,7 @@
   .bk-cover-brand{margin:0 0 6px;font-size:12pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--st-signal-active)}
   .bk-cover-title{margin:0;font-family:var(--st-font-display);font-size:36pt;line-height:1.05;letter-spacing:-.02em;color:var(--st-ink-display)}
   .bk-cover-sub{margin:8px 0 0;font-family:var(--st-font-mono);font-size:11pt;line-height:1.35;color:var(--st-ink-muted)}
-  .bk-title{display:none} /* the cover carries the title on paper */
+  .bk-title{display:none}
   .bk-cover-ed{margin:8px 0 14px;font-family:var(--st-font-mono);font-size:10pt;color:var(--st-ink-muted)}
   .bk-cover-toc{list-style:none;margin:0 0 16px;padding:12px 0 0;border-top:1px solid var(--st-divider-passive);display:flex;flex-direction:column;gap:4px;font-size:13pt;font-weight:600}
   .bk-cover-toc .bk-num{color:var(--st-signal-active)}
@@ -32,12 +32,20 @@
   .bk-cover-note p{margin:0 0 4px}
   .bk-cover-warn{font-weight:700;color:var(--st-ink-chalk)}
 
+  /* Printable Before-you-go checklist page */
+  .bk-checklist-card{break-after:page;border:1px solid var(--st-divider-passive);box-shadow:none!important;background:transparent!important;padding:16pt}
+  .bk-checklist{grid-template-columns:1fr;gap:8pt}
+  .bk-checklist input[type="checkbox"]{appearance:none;-webkit-appearance:none;width:12pt;height:12pt;border:1.5pt solid #1B2B27;border-radius:2pt;background:#fff}
+
   /* One chapter per page */
   .bk-ch{break-before:page;border:0;border-radius:0;box-shadow:none!important;background:transparent!important;background-image:none!important;padding:0}
   .bk-ch-head{break-after:avoid}
   .bk-ch h1,.bk-ch h2{font-size:24pt}
   .bk-pills{gap:4px}
   .bk-pill{min-height:0;padding:0;border:0;background:none;font-size:9pt}
+  .bk-infobox{float:right;width:2.5in;margin:8pt 0 10pt 14pt;break-inside:avoid;border:1px solid var(--st-divider-passive);background:transparent}
+  .bk-callout{break-inside:avoid;border-left:2.5pt solid #1B2B27;background:transparent}
+  .bk-topic-card{break-inside:avoid;border:1px solid var(--st-divider-passive);background:transparent;margin-bottom:10pt}
 
   /* Plates: full width, never split. Not-CLEAR plates print as a framed "in progress" box, not a broken image. */
   .bk-plate{break-inside:avoid;width:100%;margin:14px 0 0}

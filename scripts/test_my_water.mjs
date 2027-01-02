@@ -20,14 +20,22 @@ test("GPX 1.1: every pin once, in schema order, escaped, with the planning line;
   assert.equal(out.match(/<wpt /g).length, 2);
 });
 
-test("this page sends nothing: its only request is the NOAA station list", () => {
-  assert.deepEqual(js.match(/fetch\([^)]*\)/g), ['fetch("./data/predictions.json")']);
+test("My Water reads only the public water index and NOAA station list, even offline", async () => {
+  assert.deepEqual(js.match(/fetch\([^)]*\)/g), ['fetch("./data/" + file)']);
+  assert.deepEqual(js.match(/(?<!function )readFeed\([^)]*\)/g), ['readFeed("boot.json")', 'readFeed("predictions.json")']);
   assert.equal(/sendBeacon|XMLHttpRequest|<form/.test(js), false);
+  const p = openPage([A, B]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(p.requests, [["./data/boot.json"], ["./data/predictions.json"]], "no coordinates, notes, query, or request bodies");
+  assert.equal(p.ids.mwHome.disabled, true);
+  assert.match(p.ids.mwHomeNote.textContent, /unavailable/);
+  assert.deepEqual(p.stored(), [A, B], "a failed catalog load cannot mutate saved waypoints");
 });
 
-test("the page says what is true today: saved on this device (AO-035), never only on it while the map's pin card asks NWS for weather (#236)", () => {
+test("the page gives an accurate browser-storage and deletion notice without a privacy overclaim (#236)", () => {
   const html = fs.readFileSync(new URL("../site/my-water.html", import.meta.url), "utf8");
-  assert.ok(html.includes(">Saved on this device<"));
+  assert.match(html, /<p class="eyebrow">Personal logbook · Saved in this browser<\/p>/);
+  assert.match(html, /Your trips, home water and waypoints are saved in this browser\. Clearing site data removes them\./);
   assert.doesNotMatch(html, /only on this device|never leaves/i);
 });
 
@@ -44,14 +52,20 @@ function openPage(points) {
     remove() { const c = this.parent?.children; if (c) c.splice(c.indexOf(this), 1); this.parent = null; }
     insertBefore(el, ref) { el.remove(); this.children.splice(ref ? this.children.indexOf(ref) : this.children.length, 0, el); el.parent = this; return el; }
     appendChild(el) { return this.insertBefore(el, null); }
+    add(option) { this.appendChild(option); }
+  }
+  class Option extends El {
+    constructor(name, value) { super("option"); this.textContent = name; this.value = value; }
   }
   const document = { getElementById: (id) => (ids[id] ??= new El(id)), createElement: (t) => new El(t) };
   const localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { if (localStorage.full) throw new Error("full"); store[k] = v; } };
-  const w = { document, addEventListener: (n, f) => { on[n] = f; } };
-  vm.runInNewContext(js, { window: w, document, localStorage, fetch: () => Promise.reject(new Error("offline")), setTimeout });
+  const w = { document, addEventListener: (n, f) => { (on[n] ??= []).push(f); } };
+  const requests = [];
+  const fetch = async (...args) => { requests.push(args); throw new Error("offline"); };
+  vm.runInNewContext(js, { window: w, document, localStorage, Option, fetch, setTimeout });
   const rows = () => ids.mwTable.tBodies[0].children.map((tr) => ({ tr, name: tr.children[0].textContent, pos: tr.children[1].textContent, note: tr.children[2].children[0] }));
-  return { rows, localStorage, said: () => ids.mwSaid?.textContent ?? "", units: () => ids.mwUnits.fire("click"), stored: () => JSON.parse(store["st-waypoints"]),
-    otherTab(list) { store["st-waypoints"] = JSON.stringify(list); on.storage({ key: "st-waypoints" }); }, storeOnly(list) { store["st-waypoints"] = JSON.stringify(list); } };
+  return { rows, localStorage, requests, ids, said: () => ids.mwSaid?.textContent ?? "", units: () => ids.mwUnits.fire("click"), stored: () => JSON.parse(store["st-waypoints"]),
+    otherTab(list) { store["st-waypoints"] = JSON.stringify(list); on.storage.forEach(fn => fn({ key: "st-waypoints" })); }, storeOnly(list) { store["st-waypoints"] = JSON.stringify(list); } };
 }
 const A = { id: "a", name: "A", lat: 47.6, lon: -122.4, notes: "before" }, B = { id: "b", name: "B", lat: 47.7, lon: -122.5, notes: "bee" };
 
@@ -76,7 +90,7 @@ test("a point removed in another tab is never brought back, nor its note put on 
     if (eventFirst) p.otherTab([B]); else p.storeOnly([B]);
     box.fire("change"); box.fire("blur");
     assert.deepEqual(p.stored(), [B]); assert.deepEqual(p.rows().map((r) => [r.name, r.note.value]), [["B", "bee"]]);
-    assert.equal(p.said(), "A was removed in another tab. Its unsaved note: pending edit");
+    assert.equal(p.said(), "A was removed in another tab. Copy your unsaved note below.\npending edit");
   }
 });
 

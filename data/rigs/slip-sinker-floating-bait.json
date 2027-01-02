@@ -32,8 +32,8 @@
       "note": "Clear mono or fluorocarbon. Start at 2–3 ft; go longer in spring."
     },
     {
-      "name": "Small treble",
-      "note": "Size 16–18 holds dough bait best."
+      "name": "Single factory-barbless hook",
+      "note": "The floating bait covers the hook."
     },
     {
       "name": "Floating dough bait",
@@ -54,12 +54,12 @@
     },
     {
       "n": 3,
-      "text": "Tie a 2–3 ft light leader to the swivel and a size 16–18 treble to the end.",
+      "text": "Tie a 2–3 ft light leader to the swivel and a single factory-barbless hook to the other end.",
       "svg": "rigs/slip-sinker-floating-bait-3.svg"
     },
     {
       "n": 4,
-      "text": "Mold a small ball of floating dough bait over the whole treble.",
+      "text": "Mold a small ball of floating dough bait around the hook.",
       "svg": "rigs/slip-sinker-floating-bait-4.svg"
     },
     {
@@ -78,7 +78,7 @@
       "source": 1
     },
     {
-      "text": "Dough bait stays on a size 16 or 18 treble better than on a single hook. Choose a leader long enough to keep the bait above the weeds.",
+      "text": "Choose a leader long enough to keep the bait above the weeds.",
       "source": 1
     },
     {

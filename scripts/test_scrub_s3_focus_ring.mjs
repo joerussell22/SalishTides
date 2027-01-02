@@ -33,12 +33,14 @@ test("the focus indicator is three tokens, defined in both themes: the ring, the
     assert.ok(t in base, "Dark defines " + t);
     assert.ok(t in props(lightPart), "Light defines " + t);
   }
-  // Dark paints on dark surfaces only, so its ring is the accent alone and the band is absent: the ring Dark has always had.
+  // Dark paints on dark surfaces only, so its ring resolves to --focus (#D9B44A) and the band is absent.
   assert.equal(base["--st-focus-gap"], "0px");
   assert.equal(base["--st-focus-halo"], "none");
-  assert.equal(colour(base, "--st-focus-ring"), colour(base, "--teal"), "Dark's ring is the colour --teal had");
-  // Light's ring is the ink it had on parchment (unchanged where it already showed) and the band is the on-pine ink.
-  assert.equal(colour(light, "--st-focus-ring"), colour(light, "--teal"));
+  assert.equal(colour(base, "--st-focus-ring"), colour(base, "--focus"), "Dark's ring resolves to --focus");
+  assert.equal(colour(base, "--st-focus-ring"), "#D9B44A");
+  // Light's ring resolves to --focus (#684D09) and the band is the on-pine ink.
+  assert.equal(colour(light, "--st-focus-ring"), colour(light, "--focus"), "Light's ring resolves to --focus");
+  assert.equal(colour(light, "--st-focus-ring"), "#684D09");
   assert.equal(bandColour(light), colour(light, "--st-ink-on-pine"));
 });
 
@@ -58,7 +60,7 @@ test("the page's focus rule reads the tokens and borrows no link ink for the rin
 test("Light: on every surface the theme paints on, the ring or the band under it clears 3:1 (WCAG 1.4.11; technique C40)", () => {
   const ring = colour(light, "--st-focus-ring"), band = bandColour(light);
   assert.ok(contrast(ring, band) >= 3, "the ring and the band tell each other apart: " + contrast(ring, band).toFixed(2));
-  const surfaces = { "the pine canvas": "--bg", "Home's moss panel": "--st-panel-moss", "a parchment card": "--card", "an ivory control": "--card-2", "the chart's land": "--st-map-land", "the chart's water": "--st-map-water" };
+  const surfaces = { "the paper canvas": "--bg", "the pine masthead": "--st-nav-bg", "Home's moss panel": "--st-panel-moss", "a parchment card": "--card", "an ivory control": "--card-2", "the chart's land": "--st-map-land", "the chart's water": "--st-map-water" };
   const seen = [];
   for (const [name, token] of Object.entries(surfaces)) {
     const on = colour(light, token), best = Math.max(contrast(ring, on), contrast(band, on));
@@ -66,7 +68,7 @@ test("Light: on every surface the theme paints on, the ring or the band under it
     assert.ok(best >= 3, "on " + name + " (" + on + ") the ring shows " + contrast(ring, on).toFixed(2) + ":1 and the band " + contrast(band, on).toFixed(2) + ":1");
   }
   // The failure this replaces: the ring alone, on the two dark surfaces.
-  assert.ok(contrast(ring, colour(light, "--bg")) < 2 && contrast(ring, colour(light, "--st-panel-moss")) < 1.5, "the ring by itself was not there on pine or moss");
+  for (const token of ["--st-nav-bg", "--st-panel-moss"]) assert.ok(contrast(band,colour(light,token)) >= 3, "the band clears pine and moss");
 });
 
 test("Dark: the ring alone clears 3:1 on each dark surface", () => {

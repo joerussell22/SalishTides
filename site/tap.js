@@ -1,7 +1,7 @@
 // SalishTides "Tap, don't type" navigation & affordance engine (DESIGN.md §25.3, Issue #53).
 // Anything that names a thing the app knows is one-tap:
 //   - Place tags / names -> fitBounds to sourced Marine Area / footprint polygon
-//     with cyan (#22D3EE) outline ~3 s (temporarily enabling Marine Area lines if off),
+//     with cyan (#D9B44A) outline ~3 s (temporarily enabling Marine Area lines if off),
 //     or flyTo official point (zoom ~12, cyan pulse ring 3 s).
 //   - Parenthetical tags like "Marine Area 11 (Browns Point)" -> fit the area AND pulse the point.
 //   - Fail closed: tags with no sourced geometry return null and stay plain text.
@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  var CYAN = "#22D3EE";
+  var CYAN = "#D9B44A";
   var CASING = "#020617";
   var FLASH_MS = 3000;
   var PIN_SVG = '<svg class="tap-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>';
@@ -645,7 +645,7 @@
     return null;
   }
 
-  // ---- Map flash outline (#22D3EE, 3s) & pulse ring ----
+  // ---- Map flash outline (#D9B44A, 3s) & pulse ring ----
   function mapPadding() {
     var w = typeof window !== "undefined" ? window.innerWidth : 1200;
     if (w >= 900) {
@@ -941,37 +941,37 @@
     return null;
   }
 
-  // ---- Styles (DESIGN.md §25.1 & §25.5: cyan #22D3EE, ≥ 44 px hit area, ≥ 12 px text) ----
+  // ---- Styles (DESIGN.md §25.1 & §25.5: cyan #D9B44A, ≥ 44 px hit area, ≥ 12 px text) ----
   function injectStyles() {
     if (typeof document === "undefined" || document.getElementById("tap-css")) return;
     var st = document.createElement("style");
     st.id = "tap-css";
     st.textContent = [
-      ".tap-tag{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid rgba(34,211,238,.38);background:var(--st-board-pill,#162030);color:var(--st-chalk-primary,#F1F5F9);font:600 14px/1.2 inherit;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}",
+      ".tap-tag{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid rgba(217,180,74,.38);background:var(--st-board-pill,#162030);color:var(--st-chalk-primary,#F1F5F9);font:600 14px/1.2 inherit;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}",
       ".rs-where .tap-tag span,.tap-tag span{padding:0;border:0;border-radius:0;background:none}",
-      ".tap-tag:hover,.tap-tag:focus-visible{border-color:#22D3EE;background:rgba(34,211,238,.14);outline:none}",
-      ".tap-tag:hover span,.tap-tag:focus-visible span{text-decoration:underline;text-decoration-color:#22D3EE;text-underline-offset:3px}",
-      ".tap-tag:focus-visible{outline:2px solid #22D3EE;outline-offset:2px}",
-      ".tap-ic{width:14px;height:14px;flex:none;color:#22D3EE}",
+      ".tap-tag:hover,.tap-tag:focus-visible{border-color:#D9B44A;background:rgba(217,180,74,.14);outline:none}",
+      ".tap-tag:hover span,.tap-tag:focus-visible span{text-decoration:underline;text-decoration-color:#D9B44A;text-underline-offset:3px}",
+      ".tap-tag:focus-visible{outline:2px solid #D9B44A;outline-offset:2px}",
+      ".tap-ic{width:14px;height:14px;flex:none;color:#D9B44A}",
       ".tap-plain{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;border-radius:999px;background:rgba(241,245,249,.06);color:var(--st-chalk-muted,#94A3B8);font-size:14px}",
       ".tap-sp{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px 0 0;border:0;background:none;color:var(--st-chalk-primary,#F1F5F9);font:600 14px/1.2 inherit;cursor:pointer}",
-      ".tap-sp i{width:9px;height:9px;border-radius:50%;background:var(--c,#22D3EE);flex:none}",
-      ".tap-sp .tap-u{text-decoration:underline;text-decoration-color:rgba(34,211,238,.55);text-underline-offset:3px}",
-      ".tap-sp:hover .tap-u,.tap-sp:focus-visible .tap-u{color:#22D3EE;text-decoration-color:#22D3EE}",
+      ".tap-sp i{width:9px;height:9px;border-radius:50%;background:var(--c,#D9B44A);flex:none}",
+      ".tap-sp .tap-u{text-decoration:underline;text-decoration-color:rgba(217,180,74,.55);text-underline-offset:3px}",
+      ".tap-sp:hover .tap-u,.tap-sp:focus-visible .tap-u{color:#D9B44A;text-decoration-color:#D9B44A}",
       ".tap-sp .tap-ext{color:var(--st-chalk-muted,#94A3B8);font-weight:500}",
-      ".tap-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:2px 6px;margin:-6px -6px;border:0;border-radius:8px;background:none;color:var(--st-chalk-primary,#F1F5F9);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(34,211,238,.55);text-underline-offset:3px}",
-      ".tap-link:hover,.tap-link:focus-visible{color:#22D3EE;text-decoration-color:#22D3EE}",
-      ".tap-dir{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:999px;border:1px solid rgba(34,211,238,.35);color:#22D3EE;font:600 12px/1 inherit;text-decoration:none;margin-left:6px}",
-      ".tap-dir:hover{background:rgba(34,211,238,.14);text-decoration:underline}",
+      ".tap-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:2px 6px;margin:-6px -6px;border:0;border-radius:8px;background:none;color:var(--st-chalk-primary,#F1F5F9);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(217,180,74,.55);text-underline-offset:3px}",
+      ".tap-link:hover,.tap-link:focus-visible{color:#D9B44A;text-decoration-color:#D9B44A}",
+      ".tap-dir{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:999px;border:1px solid rgba(217,180,74,.35);color:#D9B44A;font:600 12px/1 inherit;text-decoration:none;margin-left:6px}",
+      ".tap-dir:hover{background:rgba(217,180,74,.14);text-decoration:underline}",
       ".tap-mon{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;min-width:22px;padding:4px 0;border:0;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}",
-      ".tap-mon:hover,.tap-mon:focus-visible{background:rgba(34,211,238,.16);outline:none}",
-      ".tap-mon:focus-visible{outline:2px solid #22D3EE}",
-      ".tap-back{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:25;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #22D3EE;background:var(--st-board-elevated,#0F1622);color:var(--st-chalk-primary,#F1F5F9);font:600 14px/1 inherit;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer}",
-      ".tap-back:hover,.tap-back:focus-visible{background:rgba(34,211,238,.18);outline:2px solid #22D3EE;outline-offset:2px}",
+      ".tap-mon:hover,.tap-mon:focus-visible{background:rgba(217,180,74,.16);outline:none}",
+      ".tap-mon:focus-visible{outline:2px solid #D9B44A}",
+      ".tap-back{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:25;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #D9B44A;background:var(--st-board-elevated,#0F1622);color:var(--st-chalk-primary,#F1F5F9);font:600 14px/1 inherit;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer}",
+      ".tap-back:hover,.tap-back:focus-visible{background:rgba(217,180,74,.18);outline:2px solid #D9B44A;outline-offset:2px}",
       "@media (min-width:900px){.tap-back{bottom:24px}}",
-      ".tap-pulse{width:28px;height:28px;border-radius:50%;border:3px solid #22D3EE;background:rgba(34,211,238,.22);box-shadow:0 0 0 2px rgba(2,6,23,.85);animation:tapPulse 1.1s ease-out infinite;pointer-events:none}",
+      ".tap-pulse{width:28px;height:28px;border-radius:50%;border:3px solid #D9B44A;background:rgba(217,180,74,.22);box-shadow:0 0 0 2px rgba(2,6,23,.85);animation:tapPulse 1.1s ease-out infinite;pointer-events:none}",
       "@keyframes tapPulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.4);opacity:0}}",
-      ".tap-flash{outline:2px solid #22D3EE;border-radius:8px;background:rgba(34,211,238,.12)!important}",
+      ".tap-flash{outline:2px solid #D9B44A;border-radius:8px;background:rgba(217,180,74,.12)!important}",
       ".rs-where{display:flex;flex-wrap:wrap;gap:8px}"
     ].join("\n");
     document.head.appendChild(st);

@@ -1,0 +1,28 @@
+{
+ "id": "ballinger-lake",
+ "name": "Ballinger Lake",
+ "type": "lake",
+ "region": "Snohomish County",
+ "enters": null,
+ "lat": 47.782021,
+ "lon": -122.326817,
+ "coords_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/ballinger-lake",
+ "species": [
+  "trout",
+  "bass",
+  "perch"
+ ],
+ "runs": [],
+ "note": "WDFW lists rainbow trout, largemouth bass and yellow perch here. No seasonal calendar is available in this guide.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+ "accessPoint": {
+  "type": "address",
+  "name": "Ballinger Park Boat and Fishing Access",
+  "address": "23600 Lakeview Drive, Mountlake Terrace, WA 98043",
+  "landmark": "Fishing pier on the northeast shore",
+  "source": {
+   "title": "City of Mountlake Terrace",
+   "url": "https://www.cityofmlt.com/Facilities/Facility/Details/Ballinger-Park-Boat-and-Fishing-Access-1"
+  }
+ }
+}
