@@ -18,7 +18,7 @@ async function search(waters) {
   const opened = [];
   const window = {
     addEventListener(){}, SalishTime:{now:()=>Date.parse("2026-12-28T18:00:00Z"), onChange(){}},
-    fetchOnce:async url=>url.endsWith("stocking.json") ? {status:"ok",waters} : null
+    fetchOnce:async url=>url.endsWith("stocking.json") ? {status:"ok",generated_utc:"2026-12-28T18:00:00Z",waters} : null
   };
   const document = {
     readyState:"loading", addEventListener(){}, getElementById:()=>null, querySelector:()=>null, querySelectorAll:()=>[]

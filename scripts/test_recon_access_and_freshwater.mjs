@@ -619,6 +619,7 @@ test("recon.js defense-in-depth blocks marine creel on lake/river even when stoc
 test("stocking.js matched waters.json parity (conditions NOW, caveat banner, deduplicated run sources, lake/river no-pos note)", async () => {
   const syntheticStocking = {
     status: "ok",
+    generated_utc: "2026-12-27T18:00:00Z",
     since: "2026-09-01",
     days: 120,
     report_url: "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants",

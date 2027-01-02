@@ -424,6 +424,7 @@ test("Conditions cards suppress live labels when cached/offline, preserve neutra
 test("Verdict headers suppress 'now' when offline, degraded, cached, or stale, and restore on reconnect", () => {
   const noop = () => {};
   const sb = {
+    Date: makeFrozenDate(() => Date.parse("2026-12-28T22:10:00Z")),
     document: { getElementById: () => null, addEventListener: noop },
     navigator: { onLine: true },
     console
@@ -435,7 +436,7 @@ test("Verdict headers suppress 'now' when offline, degraded, cached, or stale, a
   vm.runInNewContext(read("site/verdict.js"), sb, { filename: "site/verdict.js" });
 
   const V = sb.SalishVerdict, T = sb.SalishTime;
-  const p = T.pt(Date.now()), at = (h, mi) => T.fromPT(p.y, p.m, p.d, h, mi);
+  const p = T.pt(sb.Date.now()), at = (h, mi) => T.fromPT(p.y, p.m, p.d, h, mi);
   const ev = {
     type: "slack", time_utc: new Date(at(14, 38)).toISOString(), label: "before ebb", weak_min: 120,
     win_start_utc: new Date(at(13, 38)).toISOString(), win_end_utc: new Date(at(15, 38)).toISOString()

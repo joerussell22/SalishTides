@@ -2194,7 +2194,9 @@ test("16. Zero map cartography, layer, camera, snapMetrics, or forbidden-file di
     "scripts/directory_clicks.py",
     "scripts/fetch_emergency_rules.py",
     "scripts/test_nav.mjs",
+    "scripts/test_recon_access_and_freshwater.mjs",
     "scripts/test_scrub_s3_focus_ring.mjs",
+    "scripts/test_stocked_search_type.mjs",
     "scripts/test_tokens.mjs",
     "site/app.css",
     "site/app.js",
@@ -2202,6 +2204,7 @@ test("16. Zero map cartography, layer, camera, snapMetrics, or forbidden-file di
     "site/book-v22.js",
     "site/book.html",
     "site/charters.html",
+    "site/conditions.js",
     "site/data/troll_zones.geojson",
     "site/depth.js",
     "site/discover.css",
@@ -2222,10 +2225,12 @@ test("16. Zero map cartography, layer, camera, snapMetrics, or forbidden-file di
     "site/read.html",
     "site/recon-reader.css",
     "site/recon.js",
+    "site/stocking.js",
     "site/sw.js",
     "site/tap.js",
     "site/terms.html",
     "site/tokens.css",
+    "site/verdict.js",
     "site/waters.js",
     "site/weather.js",
     "tests/st29_587a_nav_companion.py",
@@ -2235,7 +2240,8 @@ test("16. Zero map cartography, layer, camera, snapMetrics, or forbidden-file di
     "tests/test_st29_289_e603.mjs",
     "tests/test_st29_289_r3_acceptance.mjs",
     "tests/test_st29_587a_regression.mjs",
-    "tests/test_st29_recon_01_a.mjs"
+    "tests/test_st29_recon_01_a.mjs",
+    "tests/test_step2d_live_gate.mjs"
   ]);
   const activeChanged = git(["diff", "--name-only", PLAN_A_HEAD]).split(/\r?\n/).filter(Boolean);
   for (const f of activeChanged) {
