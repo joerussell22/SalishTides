@@ -178,7 +178,7 @@ function bootOverlaysAndDepth({ theme = "dark", online = true, nowMs = Date.pars
         { type: "Feature", properties: { name: "Unverified Spit", biotoxin_closure: null }, geometry: { type: "Polygon", coordinates: [] } },
       ],
     },
-    "./data/shellfish.json": null,
+    "./data/shellfish.json": { status: "ok", generated_utc: shellData ? shellData.generated_utc : new Date(currentNow - 3600000).toISOString() },
     "./data/marine_areas.geojson": marineData || {
       type: "FeatureCollection",
       features: [{ type: "Feature", properties: { area: "10", name: "Seattle/Bremerton" }, geometry: { type: "Polygon", coordinates: [] } }],
