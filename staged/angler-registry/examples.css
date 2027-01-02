@@ -1,0 +1,133 @@
+:root {
+  color-scheme: light dark;
+  --paper: #f3efe4;
+  --card: #fffdf6;
+  --ink: #1c343a;
+  --muted: #495d57;
+  --accent: #136154;
+  --line: #c8d0c3;
+  --wash: #e7efe7;
+  --nav: #1c343a;
+  --sky: #97cfc9;
+  --glow: #fae3b7;
+  --sun: #ffb14d;
+  --range: #7ca39b;
+  --snow: #fff9e4;
+  --ridge: #48746c;
+  --woods: #193e42;
+  --water: #5d9994;
+  --heading: Georgia, "Times New Roman", serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0b0e13;
+    --card: #0f1622;
+    --ink: #e4f0ef;
+    --muted: #acbfca;
+    --accent: #89ded4;
+    --line: #2d4356;
+    --wash: #162938;
+    --nav: #0f1622;
+    --sky: #132d49;
+    --glow: #6092a9;
+    --sun: #ffdfa2;
+    --range: #4e7295;
+    --snow: #9eb8c4;
+    --ridge: #28546d;
+    --woods: #092235;
+    --water: #367089;
+    --heading: system-ui, sans-serif;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+.wrap { width: min(72rem, 100% - 2rem); margin-inline: auto; }
+header { background: var(--nav); color: #f8f5eb; }
+nav, .brand, footer { display: flex; align-items: center; }
+nav, footer { flex-wrap: wrap; gap: .25rem clamp(1rem, 3vw, 2rem); }
+nav { padding-block: .55rem; }
+.brand {
+  gap: .6rem;
+  margin-inline-end: auto;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 650;
+  color: inherit;
+  text-underline-offset: .22em;
+}
+nav a { text-decoration: none; font-size: .9375rem; }
+a:hover { text-decoration: underline; }
+a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.skip { position: absolute; inset: .5rem auto auto .5rem; transform: translateY(-180%); padding: .6rem; background: var(--card); }
+.skip:focus { transform: none; }
+.intro, #stories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.35rem; }
+.intro { align-items: center; padding-block: clamp(1.65rem, 4vw, 3.7rem); gap: 2rem; }
+p, h1, h2, dl, dd { margin: 0; }
+.label {
+  color: var(--accent);
+  font: bold .8125rem/1.45 ui-monospace, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: .065em;
+}
+h1, h2 {
+  font-family: var(--heading);
+  line-height: 1.1;
+  letter-spacing: -.036em;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(2.28rem, 4.3vw, 3.6rem); margin-block: .55rem .85rem; }
+h2 { font-size: clamp(1.6rem, 2.45vw, 2rem); margin-block: .45rem 1.3rem; }
+.lede { font-size: 1.17rem; max-width: 41ch; }
+.note, .caption, footer { color: var(--muted); font-size: .9375rem; }
+.note { margin-block-start: .85rem; max-width: 55ch; }
+.scene { display: block; width: 100%; border-radius: 1rem; }
+article {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  break-inside: avoid;
+}
+dl { margin-bottom: 1.1rem; }
+dt { font-weight: 700; color: var(--accent); font-size: .9375rem; }
+dt:not(:first-child) { margin-top: .9rem; }
+dd { margin-block-start: .08rem; text-wrap: pretty; }
+dt:nth-of-type(2), dd:nth-of-type(2) {
+  margin-left: 1.1rem;
+  padding-inline: .85rem;
+  background: var(--wash);
+  border-inline-start: .2rem solid var(--accent);
+}
+dt:nth-of-type(2) { border-radius: 0 .5rem 0 0; padding-top: .6rem; }
+dd:nth-of-type(2) { border-radius: 0 0 .5rem 0; padding-bottom: .65rem; margin-block-start: 0; }
+.caption { margin-top: auto; border-top: 1px solid var(--line); padding-top: .95rem; }
+footer { justify-content: space-between; padding-block: 2rem 3rem; }
+footer p { max-width: 64ch; }
+footer a { color: var(--accent); }
+
+@media (max-width: 49rem) {
+  .wrap { max-width: 37rem; }
+  .intro, #stories { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
+@media (max-width: 31rem) {
+  .brand { flex-basis: 100%; }
+  nav { justify-content: space-between; padding-block: .8rem .2rem; }
+}
+@media (forced-colors: active) {
+  article, .caption, dt:nth-of-type(2), dd:nth-of-type(2) { border-color: CanvasText; }
+}

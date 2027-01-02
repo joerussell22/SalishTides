@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Fishing partners · SalishTides</title>
+  <link rel="stylesheet" href="./member.css">
+  <script type="module" src="./member.mjs"></script>
+</head>
+<body>
+<header>
+  <div class="wrap row">
+    <a class="brand" href="./map" aria-label="SalishTides map">
+      <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="26" cy="8" r="4" fill="#ffb24f"/>
+        <path d="M2 19q8-7 16 0t16 0M2 27q8-7 16 0t16 0" fill="none" stroke="#8dd6c4" stroke-width="3" stroke-linecap="round"/>
+      </svg> SALISHTIDES
+    </a>
+    <button id="theme" type="button">Dark mode</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <p class="tag">Washington fishing co-op</p>
+      <h1>Fish with someone</h1>
+      <p>A verified account is required to connect. Offer a seat, find a ride or meet on the bank.</p>
+    </div>
+    <svg class="art" viewBox="0 0 300 160" aria-hidden="true">
+      <rect width="300" height="160" fill="var(--sky)"/>
+      <circle fill="var(--sun)" cx="235" cy="45" r="23"/>
+      <path fill="var(--ridge)" d="M0 70 60 42 83 52 123 17 135 15 148 21 178 45 186 46 223 65 262 52 300 62V90H0Z"/>
+      <path fill="var(--snow)" d="M83 52 123 17 135 15 148 21 178 45 186 46 196 54 174 49 161 39 166 49 139 28 142 37 132 30 115 49 120 35Z"/>
+      <path fill="var(--trees)" d="M0 46 51 62 75 63 97 59 160 66 189 63 240 73 272 66 300 43V99H0Z"/>
+      <path fill="var(--water)" d="M0 80H300V160H0Z"/>
+      <path stroke="var(--sun)" stroke-width="2" fill="none" stroke-linecap="round" d="M220 86h29m-32 5h25m-9 7h23m-33 6h20m3 6h21m-46 6h34m-15 9h14m-35 3h13m6 7h24"/>
+      <path fill="#102f36" d="M0 50 14 65 24 65 24 58 18 60 23 50 20 51 26 31 32 49 29 48 35 59 28 57 28 67 41 73 47 54 53 75 87 86H0ZM300 50 286 60 280 34 270 67 250 83H300Z"/>
+      <g stroke="#102f36" stroke-width="2" stroke-linejoin="round">
+        <path fill="var(--sun)" d="m84 106 55 3 55-7-15 16-85 1Z"/>
+        <path fill="var(--snow)" d="M86 106 138 108 195 101 193 105 137 112 87 110Z"/>
+        <path fill="var(--trees)" d="m115 106 4-22h32l13 21-26 3Z"/>
+        <path fill="var(--sky)" d="M121 87h12v13h-14ZM136 87h12l9 13h-21Z"/>
+        <path fill="var(--snow)" d="M112 79h41l5 5h-48Z"/>
+        <path fill="none" d="M127 78V67m-4 1h8M103 106 78 65M96 106 62 76"/>
+        <path fill="#102f36" d="m86 109-5-10h-9l-4 9 10 1v11h4v-10ZM93 114h86l-7 5H96Z"/>
+        <path fill="none" stroke="var(--snow)" stroke-linecap="round" d="M58 120h33m-14 4h37m9-2h48m-32 6h43m-83 9h37"/>
+      </g>
+    </svg>
+  </div>
+  <section class="row tools" id="tools" hidden aria-label="Session">
+    <button id="refresh" type="button">Refresh</button>
+    <button id="lock" type="button">Hide my details</button>
+  </section>
+  <p id="status" role="status" tabindex="-1">Member details are hidden.</p>
+  <div id="content"></div>
+  <noscript>Partner introductions require JavaScript. The map and Field Book are free.</noscript>
+</main>
+<footer class="wrap">
+  <p>You can explore for free without signing in.</p>
+  <nav aria-label="Explore">
+    <a href="./map">Live map</a>
+    <a href="./book">Field Book</a>
+    <a href="./examples.html">Sample conversations</a>
+  </nav>
+</footer>
+<dialog id="prompt" aria-labelledby="question" aria-describedby="detail">
+  <h2 id="question"></h2>
+  <div id="detail"></div>
+  <div id="choices" class="row"></div>
+</dialog>
+</body>
+</html>
