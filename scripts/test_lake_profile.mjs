@@ -248,7 +248,8 @@ test("an open lake card expires without a click and after a suspended tab resume
   const api = await conditions({status:"ok", lakes:{lake:cast}}, {}, host);
   assert.equal(delay, 500);
   assert.match(api.waterHTML("lake"), /30–43 ft/);
-  slot = { closest: () => ({ getAttribute: () => "lake" }), outerHTML: api.waterHTML("lake") };
+  // Real elements always have getAttribute; refreshAllOpen() reads data-cx from every .cx-slot before expireLakes() runs.
+  slot = { getAttribute: () => "lake", closest: () => ({ getAttribute: () => "lake" }), outerHTML: api.waterHTML("lake") };
   now += 500;
   tick();
   assert.match(slot.outerHTML, /No fresh profile/);

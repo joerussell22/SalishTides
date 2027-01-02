@@ -118,7 +118,7 @@ test("/ is Home, /map is the live map, /home.html is a thin redirect to Home, an
     assert.ok(precache.includes("./" + page + ".html"), "must install " + page);
   }
   assert.ok(sw.includes('clean === root ? "./index.html"') && sw.includes('test(slug) ? "./" + slug + ".html"'), "clean URLs share installed shell pages");
-  assert.match(sw, /fetch\(f, \{ cache: "no-cache", credentials: "omit" }\)[\s\S]{0,160}await cache\.put\(f, resp\)/, "the install revalidates public files anonymously");
+  assert.match(sw, /fetch\(f, \{ cache: "reload", credentials: "omit", signal: ctl\.signal }\)[\s\S]{0,400}await cache\.put\(f, new Response\(body, /, "the install revalidates public files anonymously");
 
 });
 

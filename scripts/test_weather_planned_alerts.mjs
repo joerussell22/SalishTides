@@ -64,7 +64,7 @@ async function fixture({ at = NOW, customGrid, gridDown = false, point = empty, 
     },
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init.detail; } },
     dispatchEvent(e) { listeners[e.type]?.(e); },
-    addEventListener(k, f) { listeners[k] = f; },
+    addEventListener(k, f) { const prev = listeners[k]; listeners[k] = prev ? e => { prev(e); f(e); } : f; },
     SalishMap: { getCenter: () => ({ lat: 47.6, lng: -122.4 }), on(k, fn) { if (k === "moveend") move = fn; } }, SalishReady: true,
     SalishTime: { now: () => selected ?? real, live: () => selected === null, onChange(f) { change = f; } },
     async fetch(url) {

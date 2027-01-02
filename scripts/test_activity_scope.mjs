@@ -128,7 +128,9 @@ test("A shellfish zone file cannot establish beach safety, and late updates cann
   host.contains=n=>n===root;
   host.querySelector=()=>root;
   root.querySelector=q=>q==="[data-rb-biotoxin]"?status:null;
-  const data={status:"ok",generated_utc:new Date(at-25*3600000).toISOString(),zones:[{biotoxin_closure:false}]};
+  // 23 h old: a FRESH regional file still cannot establish beach safety. Files 24 h or older fall back to the bare
+  // "status unknown" text with no read time (BEACH_STALE_MS in site/recon.js; covered in tests/test_step2d_emergency_reconnect.mjs).
+  const data={status:"ok",generated_utc:new Date(at-23*3600000).toISOString(),zones:[{biotoxin_closure:false}]};
   c.fetchOnce=async()=>data;
   const spec={kind:"beach",name:"Beach",lat:47,lon:-122};
   c.SalishRecon.wire(host,spec);
