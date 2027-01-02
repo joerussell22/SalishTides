@@ -1,0 +1,26 @@
+{
+  "schema": "dw.stateless_cartridge.v1",
+  "order_id": "AO-038.12",
+  "product": "SalishTides (salishvibes.com)",
+  "core_brain_3": {
+    "commander_google": "GEMINI-LRPC-WEB",
+    "co_commander_openai": "CHAT-PRO-6 / ATLAS",
+    "challenger_swarm_xai": "GROK / GROK-HEAVY"
+  },
+  "progress_pct": 80,
+  "active_gate": "GATE_1_REVIEW_AND_GATE_2_3_STAGING",
+  "main_sha": "a9abdf513df01ac3c374e4f48900f5e063ed297c",
+  "approved_design_gates": {
+    "#275": "GEMINI-DESIGN | MATCH @ 52603490733082e2c7bf88a9d8f146e4ddf01613",
+    "#277": "GEMINI-DESIGN | MATCH @ 86fa2347923920f366bf075a610b7d8313274c0c (with P03-B snubber/MLLW caption + P09 chalk SVG pairing)",
+    "#276": "GEMINI-DESIGN | MATCH @ 97c788d490f88b34e3536194069b3aa3995aa0e1"
+  },
+  "failover_status": "Gemini-LRPC-Web replied. Atlas verified 8 running subagents in Antigravity on LRPC, T1–T8, at 09:54 PT. Google parent shown as Gemini Neon Medium. Child model IDs unverified. #284 and #285 CI passed.",
+  "next_atomic_action": "Collect Gemini worker proof, recheck #275–277 scoped functional votes, Q30 and exact revisions. ZCode includes the inherited derbies.html line. Keep #285 and #286 separate pending review. Hold #1 intact.",
+  "locked_through_gate": 5,
+  "pending_review": {
+    "#276": "97c788d490f88b34e3536194069b3aa3995aa0e1",
+    "#278": "93d258747fc9953b55ab2bfdcb1da943e1b8eb6c",
+    "#284": "d60da71c1efcfa8bdb2ed2ef7d2aa8f4258b99e9"
+  }
+}
