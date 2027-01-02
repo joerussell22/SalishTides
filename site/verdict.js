@@ -4,8 +4,9 @@
 (function () {
   "use strict";
   var HOUR = 3600000, DAY = 24 * HOUR;
-  var liveGate = window.SalishLiveGate || (window.SalishLiveGate = {
-    isTrulyLive: function (opts) {
+  var liveGate = window.SalishLiveGate || (window.SalishLiveGate = {});
+  if (typeof liveGate.isTrulyLive !== "function") {
+    liveGate.isTrulyLive = function (opts) {
       if (!opts || typeof opts !== "object") return false;
       var online = typeof opts.online === "boolean" ? opts.online
         : typeof opts.offline === "boolean" ? !opts.offline
@@ -17,21 +18,43 @@
         : typeof opts.stale === "boolean" ? !opts.stale
         : false;
       return !!(online && !degraded && !showingSaved && fresh);
-    },
-    statusLabel: function (opts) {
-      var o = opts || {};
+    };
+  }
+  if (!liveGate._statusV2) {
+    liveGate.statusLabel = function (opts) {
+      var o = (opts && typeof opts === "object") ? opts : {};
       var online = typeof o.online === "boolean" ? o.online
         : typeof o.offline === "boolean" ? !o.offline
         : (typeof navigator === "undefined" || navigator.onLine !== false);
       var degraded = !!o.degraded;
       var showingSaved = !!(o.showingSaved || o.cached || o.fromCache);
+      var explicitStale = o.freshWithinWindow === false || o.fresh === false || o.stale === true;
+      var fresh = typeof o.freshWithinWindow === "boolean" ? o.freshWithinWindow
+        : typeof o.fresh === "boolean" ? o.fresh
+        : typeof o.stale === "boolean" ? !o.stale
+        : false;
       var stamp = o.stamp ? String(o.stamp) : "";
-      if (!online || degraded) return stamp ? "Offline · last obs " + stamp : "OFFLINE";
-      if (showingSaved) return stamp ? "Cached · " + stamp : "CACHED";
+      if (!online || degraded) {
+        if (explicitStale) return stamp ? "Offline · stale · last obs " + stamp : "OFFLINE · STALE";
+        return stamp ? "Offline · last obs " + stamp : "OFFLINE";
+      }
+      if (showingSaved) {
+        if (explicitStale) return stamp ? "Cached · stale · " + stamp : "CACHED · STALE";
+        return stamp ? "Cached · " + stamp : "CACHED";
+      }
+      if (!fresh) return stamp ? "Stale · " + stamp : "STALE";
       return "LIVE";
-    }
-  });
+    };
+    liveGate._statusV2 = true;
+  }
   var isTrulyLive = liveGate.isTrulyLive, liveStatusLabel = liveGate.statusLabel;
+  function parseIsoMs(v) {
+    if (typeof v === "number") return Number.isFinite(v) ? v : NaN;
+    if (typeof v !== "string" || !v.trim()) return NaN;
+    if (window.SalishTime && typeof window.SalishTime.parse === "function") return window.SalishTime.parse(v);
+    var ms = Date.parse(v);
+    return Number.isFinite(ms) ? ms : NaN;
+  }
   // Anglers' lingo (DESIGN.md §25.11). Each term in the line carries a `Term ?` badge (§25.9) that opens this one line.
   var TERM = {
     slack: "At predicted slack the horizontal current is near zero. The slack fishing window runs 30 minutes before and after that time. The estimate for weak current varies with the station and flow. Actual conditions can differ.",
@@ -83,15 +106,52 @@
   // station in this view) | { ev: the slack event or null }; windText is SalishWeather.formatWind's string, "" when there is no wind to show.
   function build(i) {
     var o = { when: "", dir: "", station: "", wind: "", age: "", text: "" }, s = i.slack, now = i.now, sk, age = [];
+    var wallNow = Date.now();
     var online = i.offline != null ? !i.offline : (typeof navigator === "undefined" || navigator.onLine !== false);
     var predCached = !!(i.predCached || i.cached || i.showingSaved);
-    var degraded = !!(i.degraded || i.predDegraded);
+    var predDegraded = !!(i.degraded || i.predDegraded);
+    var windCached = !!(i.windCached || i.windFromCache);
+    var windDegraded = !!(i.degraded || i.windDegraded);
+    var windUpdatedValid = typeof i.windUpdated === "number" && Number.isFinite(i.windUpdated);
+    var windFuture = windUpdatedValid && i.windUpdated > wallNow;
+    var windFresh = windUpdatedValid && !windFuture && (wallNow - i.windUpdated <= DAY);
+    var predAtValid = typeof i.predAt === "number" && Number.isFinite(i.predAt);
+    var predFuture = predAtValid && i.predAt > wallNow;
+    var predStale = !!i.predStale || (predAtValid && (predFuture || wallNow - i.predAt > DAY));
+    var predFresh = predAtValid && !predStale;
+    var windInputOk = i.windState !== "loading" && !!i.windText && !windDegraded && !windCached && windFresh;
     var slackLive = isTrulyLive({
       online: online,
-      degraded: degraded || !!i.windDegraded,
-      showingSaved: predCached,
-      freshWithinWindow: !!i.live && !i.predStale
+      degraded: predDegraded || windDegraded,
+      showingSaved: predCached || windCached,
+      freshWithinWindow: !!i.live && predFresh && windInputOk
     });
+    function windAgeTag() {
+      if (!i.windText) return "";
+      if (i.windDegraded && i.windAsOf) {
+        if (windFresh) return "";
+        return windUpdatedValid && !windFuture ? "NWS " + stamp(i.windUpdated, wallNow) + " · stale" : "NWS time unverified";
+      }
+      var wLive = isTrulyLive({
+        online: online,
+        degraded: windDegraded,
+        showingSaved: windCached,
+        freshWithinWindow: windFresh
+      });
+      if (wLive) return "NWS " + stamp(i.windUpdated, wallNow);
+      if (windUpdatedValid && !windFuture) {
+        return liveStatusLabel({
+          online: online,
+          degraded: windDegraded,
+          showingSaved: windCached,
+          freshWithinWindow: windFresh,
+          stamp: stamp(i.windUpdated, wallNow)
+        });
+      }
+      if (!online || windDegraded) return "Offline · NWS time unverified";
+      if (windCached) return "Cached · NWS time unverified";
+      return "Stale · NWS time unverified";
+    }
     if (s === "overview") {
       var isReg = i.overviewLevel === "region";
       o.when = isReg ? "Pick a place or zoom in" : "Pick a region";
@@ -101,15 +161,14 @@
     // SalishWeather.day() supplies the NWS grid for the viewed day. Buoy
     // observations belong to the live weather strip, never to this forecast.
     o.wind = i.windState === "loading" ? "Wind loading" : i.windText ? "NWS daily wind forecast " + esc(i.windText) : "Wind unavailable";
-    if (!i.live) age.push("At " + stamp(now, Date.now()));
+    if (!i.live) age.push("At " + stamp(now, wallNow));
     if (s === "freshwater") {
       var fwName = (i.home && i.home.name) ? i.home.name + " · freshwater" : "Freshwater";
       o.when = esc(fwName);
+      if (!i.windText && (!online || i.degraded)) age.push("Offline");
       var fwNAge = age.length;
-      if (i.windText && !(i.windDegraded && i.windAsOf) && isFinite(i.windUpdated)) {
-        var fwWindLive = isTrulyLive({ online: online, degraded: degraded || !!i.windDegraded, showingSaved: predCached, freshWithinWindow: true });
-        age.push(fwWindLive ? "NWS " + stamp(i.windUpdated, Date.now()) : liveStatusLabel({ online: online, degraded: degraded || !!i.windDegraded, showingSaved: predCached, stamp: stamp(i.windUpdated, Date.now()) }));
-      }
+      var fwTag = windAgeTag();
+      if (fwTag) age.push(fwTag);
       var fwWind = o.wind;
       if (age.length > fwNAge) o.wind += " · " + esc(age[fwNAge]);
       o.age = esc(age.slice(0, fwNAge).join(" · "));
@@ -149,22 +208,28 @@
         ? '<button type="button" class="tap-link v-link" data-tap-station="' + esc(i.home.id) + '" aria-label="Open ' + esc(i.home.name) + ' station card">' + name + "</button>"
         : '<span class="v-link">' + name + "</span>";
     }
-    if (isFinite(i.predAt)) {
-      if (i.predStale) age.push("NOAA " + stamp(i.predAt, Date.now()) + " \u00b7 stale");
-      else if (!online || degraded) age.push("Offline · NOAA prediction " + stamp(i.predAt, Date.now()));
-      else if (predCached) age.push(liveStatusLabel({ online: online, degraded: false, showingSaved: true, stamp: stamp(i.predAt, Date.now()) }));
-      else age.push("NOAA " + stamp(i.predAt, Date.now()));
-    } else if (!online || degraded) {
+    if (predAtValid) {
+      if (predFuture) age.push((!online || predDegraded ? "Offline · " : predCached ? "Cached · " : "") + "NOAA time unverified · stale");
+      else if (predStale) {
+        if (!online || predDegraded) age.push("Offline · NOAA " + stamp(i.predAt, wallNow) + " \u00b7 stale");
+        else if (predCached) age.push("Cached · NOAA " + stamp(i.predAt, wallNow) + " \u00b7 stale");
+        else age.push("NOAA " + stamp(i.predAt, wallNow) + " \u00b7 stale");
+      } else if (!online || predDegraded) age.push("Offline · NOAA prediction " + stamp(i.predAt, wallNow));
+      else if (predCached) age.push(liveStatusLabel({ online: online, degraded: false, showingSaved: true, freshWithinWindow: true, stamp: stamp(i.predAt, wallNow) }));
+      else age.push("NOAA " + stamp(i.predAt, wallNow));
+    } else if (!online || predDegraded) {
       age.push("Offline");
+    } else if (predCached) {
+      age.push("Cached");
+    } else if (s && typeof s === "object" && Number.isFinite(turnTime(s.ev))) {
+      age.push("NOAA time unverified");
     }
     // Saved wind already says when it was saved; a fresh forecast only says when NWS issued it.
     // The forecast's NWS time rides with the wind (#220 v2: the map's wind pill is the one wind readout, so the line's
     // wind and its NWS time are hidden together on /map); the spoken line keeps both.
     var nAge = age.length;
-    if (i.windText && !(i.windDegraded && i.windAsOf) && isFinite(i.windUpdated)) {
-      var windLive = isTrulyLive({ online: online, degraded: degraded || !!i.windDegraded, showingSaved: predCached, freshWithinWindow: true });
-      age.push(windLive ? "NWS " + stamp(i.windUpdated, Date.now()) : liveStatusLabel({ online: online, degraded: degraded || !!i.windDegraded, showingSaved: predCached, stamp: stamp(i.windUpdated, Date.now()) }));
-    }
+    var wTag = windAgeTag();
+    if (wTag) age.push(wTag);
     var wind = o.wind;
     if (age.length > nAge) o.wind += " \u00b7 " + esc(age[nAge]);
     o.age = esc(age.slice(0, nAge).join(" \u00b7 "));
@@ -198,7 +263,7 @@
       ? { id: null, name: "Rivers & Lakes", inland: true }
       : (home || (ovTarget ? { id: null, name: ovTarget.name || "", inland: ovTarget.is_marine === false } : null));
     var i = { now: now, prediction: !!st, depth: st && st.depth_ft, live: !T || T.live(), home: effectiveHome, link: !!pred, slack: null, overviewLevel: overviewLevel, windState: "ready", windText: "",
-      windDegraded: false, windAsOf: "", windUpdated: NaN, predAt: NaN, predStale: false,
+      windDegraded: false, windCached: false, windAsOf: "", windUpdated: NaN, predAt: NaN, predStale: false,
       offline: typeof navigator !== "undefined" && navigator.onLine === false, predCached: !!(pred && pred.__fromCache) };
     if (overviewActive) i.slack = "overview";
     else if (freshwater) i.slack = "freshwater";
@@ -208,9 +273,9 @@
     if (!W || (!day && !noForecast)) i.windState = "loading";
     else if (day) {
       i.windText = W.formatWind ? W.formatWind(day) : "";
-      i.windDegraded = !!day.degraded; i.windAsOf = day.asOf || ""; i.windUpdated = Date.parse(day.updated || "");
+      i.windDegraded = !!day.degraded; i.windCached = !!(day.cached || day.fromCache || day.windCached); i.windAsOf = day.asOf || ""; i.windUpdated = parseIsoMs(day.updated || "");
     }
-    if (pred) { i.predAt = Date.parse(pred.generated_utc || ""); i.predStale = isFinite(i.predAt) && Date.now() - i.predAt > DAY; }
+    if (pred) { i.predAt = parseIsoMs(pred.generated_utc || ""); i.predStale = !isFinite(i.predAt) || i.predAt > Date.now() || Date.now() - i.predAt > DAY; }
     return i;
   }
   function set(node, html, hideWhenEmpty) {

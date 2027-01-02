@@ -222,6 +222,28 @@
     var dt = new Date(Date.UTC(y, m - 1, d));
     return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
   }
+  function parseIsoTimestamp(s) {
+    if (typeof s !== "string") return NaN;
+    var trimmed = s.trim();
+    var m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(Z|[+-]\d{2}:?\d{2})$/i.exec(trimmed);
+    if (!m || !isValidIsoDate(m[1])) return NaN;
+    var hh = +m[2], mi = +m[3], ss = m[4] != null ? +m[4] : 0;
+    if (hh > 23 || mi > 59 || ss > 59) return NaN;
+    var tz = m[5];
+    if (tz !== "Z" && tz !== "z") {
+      var off = tz.slice(1).replace(":", "");
+      if (+off.slice(0, 2) > 23 || +off.slice(2, 4) > 59) return NaN;
+    }
+    var ms = Date.parse(trimmed);
+    return Number.isFinite(ms) ? ms : NaN;
+  }
+  function ptDateOf(ms) {
+    var p = window.SalishTime && window.SalishTime.pt ? window.SalishTime.pt(ms) : null;
+    if (p && Number.isFinite(p.y) && Number.isFinite(p.m) && Number.isFinite(p.d)) {
+      return String(p.y).padStart(4, "0") + "-" + String(p.m).padStart(2, "0") + "-" + String(p.d).padStart(2, "0");
+    }
+    return new Date(ms).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+  }
   function validateStockPayload(d) {
     if (window.SalishStocking && typeof window.SalishStocking.validatePayload === "function") {
       return window.SalishStocking.validatePayload(d);
@@ -230,12 +252,14 @@
     if (d.__fromCache === true) return { ok: false, data: null };
     if (d.status !== "ok" || d.error || d.stale === true) return { ok: false, data: null };
     if (!Array.isArray(d.waters) || !d.waters.length) return { ok: false, data: null };
-    if (d.generated_utc != null) {
-      var genMs = Date.parse(d.generated_utc);
-      if (!Number.isFinite(genMs)) return { ok: false, data: null };
-      var nowMs = window.SalishTime ? window.SalishTime.now() : Date.now();
-      if (nowMs - genMs > STOCK_STALE_DAYS * 86400000) return { ok: false, data: null };
-    }
+    var genMs = parseIsoTimestamp(d.generated_utc);
+    if (!Number.isFinite(genMs)) return { ok: false, data: null };
+    var nowMs = (window.SalishTime && typeof window.SalishTime.now === "function" &&
+      (typeof window.SalishTime.live !== "function" || window.SalishTime.live()))
+      ? window.SalishTime.now() : Date.now();
+    if (genMs > nowMs) return { ok: false, data: null };
+    if (nowMs - genMs > STOCK_STALE_DAYS * 86400000) return { ok: false, data: null };
+    var maxDate = ptDateOf(nowMs);
     var waters = [];
     for (var i = 0; i < d.waters.length; i++) {
       var w = d.waters[i];
@@ -244,17 +268,20 @@
       var plants = [];
       for (var j = 0; j < w.plants.length; j++) {
         var p = w.plants[j];
-        if (!p || typeof p !== "object" || Array.isArray(p) || !isValidIsoDate(p.date)) continue;
+        if (!p || typeof p !== "object" || Array.isArray(p) || !isValidIsoDate(p.date) || p.date > maxDate) continue;
         var cnt = Number(p.count);
         if (!Number.isFinite(cnt) || cnt <= 0) continue;
         plants.push(Object.assign({}, p, { count: cnt }));
       }
+      if (!plants.length) continue;
+      plants.sort(function (a, b) { return b.date > a.date ? 1 : b.date < a.date ? -1 : 0; });
       var county = typeof w.county === "string" ? w.county.trim() : "";
-      if (plants.length) waters.push(Object.assign({}, w, { county: county, plants: plants }));
+      var totalFish = plants.reduce(function (a, x) { return a + x.count; }, 0);
+      waters.push(Object.assign({}, w, { county: county, plants: plants, last_date: plants[0].date, total_fish: totalFish }));
     }
     if (!waters.length) return { ok: false, data: null };
     var days = Number(d.days);
-    return { ok: true, data: Object.assign({}, d, { waters: waters, days: Number.isFinite(days) && days > 0 ? days : 120, since: isValidIsoDate(d.since) ? d.since : "" }) };
+    return { ok: true, data: Object.assign({}, d, { waters: waters, days: Number.isFinite(days) && days > 0 ? days : 120, since: isValidIsoDate(d.since) && d.since <= maxDate ? d.since : "" }) };
   }
   function nameKey(n) {
     return String(n || "").toUpperCase().replace(/\(.*?\)/g, " ").replace(/'/g, "").replace(/[^A-Z0-9 ]/g, " ")
@@ -262,8 +289,7 @@
   }
   function countyOf(w) { var m = /([A-Z][A-Za-z ]+?) County/.exec(w.region || ""); return m ? m[1].trim().toUpperCase() : null; }
   function todayPT() {
-    var nowMs = window.SalishTime ? window.SalishTime.now() : Date.now();
-    return new Date(nowMs).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+    return ptDateOf(window.SalishTime ? window.SalishTime.now() : Date.now());
   }
   function dayNum(iso) { var p = iso.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; }
   function stockFor(w) {
@@ -777,6 +803,7 @@
       });
       root._waterDay = day;
     });
+    syncOpenWaterStockSlots();
   }
   if (window.SalishTime && window.SalishTime.onChange) window.SalishTime.onChange(refreshWaterTime);
   function isReconA() {
@@ -1214,6 +1241,7 @@
       if (lb) { lb.disabled = false; lb.querySelector(".w-count").textContent = d.waters.length + " ▸"; }
       if (sb) sb.textContent = d.waters.length + " WA waters · WDFW · USGS";
       addRunsEntry();
+      syncOpenWaterStockSlots();
       readyResolve(d);
       return d;
     }).catch(function () {
@@ -1230,6 +1258,109 @@
       h.get("X-ST-From-Cache") === "1" ||
       h.get("X-Salish-Cached") === "1" ||
       h.get("x-salish-cached") === "1";
+  }
+  function syncOpenWaterStockSlot(container) {
+    if (!container || container.hidden || container.isConnected === false) return;
+    if (container.id === "card") {
+      if (container.classList && typeof container.classList.contains === "function" && !container.classList.contains("open")) return;
+      if (typeof container.getAttribute === "function") {
+        var cardSt = container.getAttribute("data-card-state");
+        if (cardSt === "closing" || cardSt === "closed") return;
+      }
+    }
+    var root = container.querySelector ? container.querySelector("[data-recon-brief]") : null;
+    if (!root || root.isConnected === false || typeof root.getAttribute !== "function") return;
+    var briefKind = root.getAttribute("data-recon-brief");
+    if (briefKind !== "lake" && briefKind !== "river") return;
+    var placeId = root.getAttribute("data-rb-place-id") || "";
+    if (placeId.indexOf("water:") !== 0) return;
+    if (typeof container.getAttribute === "function") {
+      var hostPlace = container.getAttribute("data-rb-place-id");
+      if (hostPlace && hostPlace !== placeId) return;
+      var hostTok = container.getAttribute("data-rb-token");
+      var rootTok = root.getAttribute("data-rb-token");
+      if ((hostTok || rootTok) && hostTok !== rootTok) return;
+    }
+    var w = byId(placeId.slice(6));
+    if (!w) return;
+    var slot = root.querySelector ? root.querySelector('[data-slot="stocked"]') : null;
+    if (!slot) return;
+    var creel = slot.querySelector ? slot.querySelector("[data-rb-creel]") : null;
+    var st = stockFor(w), p0 = st && st.plants && st.plants[0] ? st.plants[0] : null;
+    var summary = p0 ? "WDFW stocked " + Number(p0.count).toLocaleString("en-US") + " " + (p0.species || p0.species_type) + " · " + agoText(daysAgo(p0.date)) + " (" + shortDate(p0.date) + ")" : "";
+    var detailsHtml = p0 ? stockHTML(w, { compact: true }) : "";
+    var sig = p0 ? summary + "\n" + detailsHtml : "none";
+    if (slot._stStockSig === sig) return;
+    var existingFold = slot.querySelector ? (slot.querySelector(".rb-fold") || slot.querySelector("details")) : null;
+    if (p0 && !slot.hidden && creel && creel.textContent === summary && existingFold) {
+      var curBody = existingFold.querySelector ? existingFold.querySelector(".rb-fold-body") : null;
+      var curWs = existingFold.querySelector ? existingFold.querySelector(".ws") : null;
+      if ((curBody && curBody.innerHTML === detailsHtml) || (curWs && curWs.outerHTML === detailsHtml)) {
+        slot._stStockSig = sig;
+        return;
+      }
+    }
+    var scrollHosts = [];
+    var cardScroll = container.querySelector ? container.querySelector(".card-scroll") : null;
+    [container, cardScroll, root.parentNode, root].forEach(function (node) {
+      if (node && typeof node.scrollTop === "number" && scrollHosts.every(function (x) { return x.node !== node; })) {
+        scrollHosts.push({ node: node, top: node.scrollTop });
+      }
+    });
+    if (!p0) {
+      if (creel) creel.textContent = "";
+      if (existingFold && typeof existingFold.remove === "function") existingFold.remove();
+      slot.hidden = true;
+      if (typeof slot.setAttribute === "function") slot.setAttribute("hidden", "");
+    } else {
+      if (creel) creel.textContent = summary;
+      var fold = existingFold;
+      if (!fold && typeof document !== "undefined" && document.createElement) {
+        fold = document.createElement("details");
+        fold.className = "rb-fold";
+        var sumEl = document.createElement("summary");
+        sumEl.textContent = "Recent samples";
+        var foldBody = document.createElement("div");
+        foldBody.className = "rb-fold-body";
+        foldBody.innerHTML = detailsHtml;
+        fold.appendChild(sumEl);
+        fold.appendChild(foldBody);
+        if (typeof slot.appendChild === "function") slot.appendChild(fold);
+      } else if (fold) {
+        var existingBody = fold.querySelector ? fold.querySelector(".rb-fold-body") : null;
+        if (existingBody) {
+          existingBody.innerHTML = detailsHtml;
+        } else {
+          var existingWs = fold.querySelector ? fold.querySelector(".ws") : null;
+          if (typeof document !== "undefined" && document.createElement) {
+            var nextBody = document.createElement("div");
+            nextBody.className = "rb-fold-body";
+            nextBody.innerHTML = detailsHtml;
+            if (existingWs && existingWs.parentNode && typeof existingWs.parentNode.insertBefore === "function") {
+              existingWs.parentNode.insertBefore(nextBody, existingWs);
+              if (typeof existingWs.remove === "function") existingWs.remove();
+            } else if (typeof fold.appendChild === "function") {
+              fold.appendChild(nextBody);
+            }
+          }
+        }
+      }
+      slot.hidden = false;
+      if (typeof slot.removeAttribute === "function") slot.removeAttribute("hidden");
+    }
+    scrollHosts.forEach(function (x) { x.node.scrollTop = x.top; });
+    slot._stStockSig = sig;
+  }
+  function syncOpenWaterStockSlots() {
+    if (typeof document === "undefined") return;
+    if (typeof document.getElementById === "function") {
+      var card = document.getElementById("card");
+      if (card) syncOpenWaterStockSlot(card);
+    }
+    if (panel && !panel.hidden && panel.querySelector) {
+      var sheet = panel.querySelector(".wl-sheet");
+      if (sheet && !sheet.hidden) syncOpenWaterStockSlot(sheet);
+    }
   }
   var stockGen = 0, stockOnlineCoalesce = false;
   function loadStock(forceLive) {
@@ -1252,15 +1383,18 @@
       if (gen !== stockGen) return;
       var v = validateStockPayload(d);
       stock = v.ok ? v.data : null;
+      syncOpenWaterStockSlots();
     }).catch(function () {
       if (gen !== stockGen) return;
       stock = null;
+      syncOpenWaterStockSlots();
     });
   }
   function applyAuthoritativeStock(d) {
     ++stockGen;
     var v = validateStockPayload(d);
     stock = v.ok ? v.data : null;
+    syncOpenWaterStockSlots();
   }
   function onStockOnline() {
     if (window.SalishStocking) return; // SalishStocking owns the single authoritative reconnect decision.
@@ -1274,11 +1408,11 @@
   window.addEventListener("salish:stocking-state", function (e) {
     var det = e && e.detail;
     if (det && det.available && det.data) applyAuthoritativeStock(det.data);
-    else { ++stockGen; stock = null; }
+    else { ++stockGen; stock = null; syncOpenWaterStockSlots(); }
   });
   window.addEventListener("salish:stocking-ready", function (e) {
     var d = e && e.detail && e.detail.data;
-    if (d) applyAuthoritativeStock(d);
+    if (d && !(window.SalishStocking && window.SalishStocking.isAvailable && !window.SalishStocking.isAvailable())) applyAuthoritativeStock(d);
   });
   window.addEventListener("salish:online", onStockOnline);
   window.addEventListener("online", onStockOnline);
@@ -1288,7 +1422,14 @@
     var S = window.SalishStocking;
     if (S) {
       if (S.isAvailable && S.isAvailable() && S.getData) applyAuthoritativeStock(S.getData());
-      else if (S.ready) Promise.resolve(S.ready).then(function (d) { if (d) applyAuthoritativeStock(d); else { ++stockGen; stock = null; } }).catch(function () {});
+      else if (S.ready) {
+        var readyGen = ++stockGen;
+        Promise.resolve(S.ready).then(function (d) {
+          if (readyGen !== stockGen) return;
+          if (d) applyAuthoritativeStock(d);
+          else { stock = null; syncOpenWaterStockSlots(); }
+        }).catch(function () {});
+      }
       return;
     }
     loadStock(false);

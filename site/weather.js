@@ -80,10 +80,11 @@
   }
   var cache = {};
   var windSnap = null, windSnapAt = 0, windSnapDone = false, windSnapSaved = false, windSnapDegraded = false, windSnapGen = 0, windSnapBuiltHw = 0, windStationHw = {};
-  var TIMEOUT = 3000, STORE = "st-nws-v1", LAST = "st-wx-last-v2", MAX_AGE = 6 * 3600000;
+  var TIMEOUT = 3000, STORE = "st-nws-v1", LAST = "st-wx-last-v2", MAX_AGE = 6 * 3600000, GRID_MAX_AGE = 24 * HOUR;
   var degraded = false, lastReadingAt = 0, refreshing = false, showingSaved = false;
-  var liveGate = window.SalishLiveGate || (window.SalishLiveGate = {
-    isTrulyLive: function (opts) {
+  var liveGate = window.SalishLiveGate || (window.SalishLiveGate = {});
+  if (typeof liveGate.isTrulyLive !== "function") {
+    liveGate.isTrulyLive = function (opts) {
       if (!opts || typeof opts !== "object") return false;
       var online = typeof opts.online === "boolean" ? opts.online
         : typeof opts.offline === "boolean" ? !opts.offline
@@ -95,21 +96,78 @@
         : typeof opts.stale === "boolean" ? !opts.stale
         : false;
       return !!(online && !deg && !saved && fresh);
-    },
-    statusLabel: function (opts) {
-      var o = opts || {};
+    };
+  }
+  if (!liveGate._statusV2) {
+    liveGate.statusLabel = function (opts) {
+      var o = (opts && typeof opts === "object") ? opts : {};
       var online = typeof o.online === "boolean" ? o.online
         : typeof o.offline === "boolean" ? !o.offline
         : (typeof navigator === "undefined" || navigator.onLine !== false);
       var deg = !!o.degraded;
       var saved = !!(o.showingSaved || o.cached || o.fromCache);
+      var explicitStale = o.freshWithinWindow === false || o.fresh === false || o.stale === true;
+      var fresh = typeof o.freshWithinWindow === "boolean" ? o.freshWithinWindow
+        : typeof o.fresh === "boolean" ? o.fresh
+        : typeof o.stale === "boolean" ? !o.stale
+        : false;
       var stamp = o.stamp ? String(o.stamp) : "";
-      if (!online || deg) return stamp ? "Offline · last obs " + stamp : "OFFLINE";
-      if (saved) return stamp ? "Cached · " + stamp : "CACHED";
+      if (!online || deg) {
+        if (explicitStale) return stamp ? "Offline · stale · last obs " + stamp : "OFFLINE · STALE";
+        return stamp ? "Offline · last obs " + stamp : "OFFLINE";
+      }
+      if (saved) {
+        if (explicitStale) return stamp ? "Cached · stale · " + stamp : "CACHED · STALE";
+        return stamp ? "Cached · " + stamp : "CACHED";
+      }
+      if (!fresh) return stamp ? "Stale · " + stamp : "STALE";
       return "LIVE";
-    }
-  });
+    };
+    liveGate._statusV2 = true;
+  }
   var isTrulyLive = liveGate.isTrulyLive, liveStatusLabel = liveGate.statusLabel;
+  function isCachedResponse(r) {
+    var h = r && r.headers;
+    if (!h || typeof h.get !== "function") return false;
+    return h.get("x-st-from-cache") === "1" || h.get("X-ST-From-Cache") === "1" ||
+      h.get("X-Salish-Cached") === "1" || h.get("x-salish-cached") === "1";
+  }
+  function gridUpdateMs(grid) {
+    if (!grid || typeof grid !== "object" || typeof grid.updateTime !== "string" || !grid.updateTime.trim()) return NaN;
+    var ms = parseTs(grid.updateTime);
+    return Number.isFinite(ms) ? ms : NaN;
+  }
+  function isGridFresh(grid, nowMs) {
+    var now = nowMs != null ? nowMs : Date.now();
+    var ms = gridUpdateMs(grid);
+    return Number.isFinite(ms) && ms <= now && (now - ms <= GRID_MAX_AGE);
+  }
+  function gridStatusText(grid, savedAt, fromCache, isDegraded, nowMs) {
+    var now = nowMs != null ? nowMs : Date.now();
+    var online = typeof navigator === "undefined" || navigator.onLine !== false;
+    var cached = !!(fromCache || (savedAt > 0));
+    var updMs = gridUpdateMs(grid);
+    var hasValidUpd = Number.isFinite(updMs) && updMs <= now;
+    var fresh = isGridFresh(grid, now);
+    var stamp = hasValidUpd ? pt(updMs, { weekday: dayKey(updMs) !== dayKey(now) })
+      : (savedAt > 0 ? savedClock(savedAt) : "");
+    if (!online) {
+      if (!fresh) return stamp ? "Offline · stale · " + stamp : "Offline · stale";
+      return stamp ? "Offline · " + stamp : "Offline";
+    }
+    if (cached) {
+      if (!fresh) return stamp ? "Cached · stale · " + stamp : "Cached · stale";
+      return stamp ? "Cached · " + stamp : "Cached";
+    }
+    if (isDegraded) {
+      if (!fresh) return stamp ? "Offline · stale · " + stamp : "Offline · stale";
+      return stamp ? "Offline · " + stamp : "Offline";
+    }
+    if (!fresh) {
+      return hasValidUpd ? "Stale · NWS " + stamp : "Stale · NWS time unverified";
+    }
+    return "";
+  }
   // The viewed moment (time.js scrubber); network caching below stays on real time.
   function VIEW() { return window.SalishTime ? window.SalishTime.now() : Date.now(); }
   function isLive() { return !window.SalishTime || window.SalishTime.live(); }
@@ -194,15 +252,19 @@
     var clock = pt(t);
     return dayKey(t) === dayKey(Date.now()) ? clock : dayName(t) + " " + clock;
   }
-  function lieFiText() {
-    var online = navigator.onLine !== false;
+  function lieFiText(d) {
+    if (d && d.grid) {
+      var cached = !!(showingSaved || d.gridFromCache || d.pointFromCache || d.gridSavedAt || d.pointSavedAt);
+      return gridStatusText(d.grid, d.gridSavedAt || d.pointSavedAt || lastReadingAt, cached, degraded);
+    }
+    var online = typeof navigator === "undefined" || navigator.onLine !== false;
     if (isTrulyLive({ online: online, degraded: degraded, showingSaved: showingSaved, freshWithinWindow: true })) return "";
     if (!lastReadingAt) return (degraded || !online) ? "Offline" : "Cached";
     var stamp = savedClock(lastReadingAt);
     return (degraded || !online) ? "Offline · " + stamp : "Cached · " + stamp;
   }
-  function lieFiHTML() {
-    var text = lieFiText();
+  function lieFiHTML(d) {
+    var text = lieFiText(d);
     return text ? '<span class="wx-lie" role="status">' + esc(text) + "</span>" : "";
   }
 
@@ -216,10 +278,30 @@
     if (sig) sig.addEventListener("abort", function () { ctl.abort(); });
     var timer = setTimeout(function () { ctl.abort(); }, TIMEOUT);
     var p = fetch(url, { headers: { Accept: "application/geo+json" }, cache: "no-store", signal: ctl.signal })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (body) {
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        var fromCache = isCachedResponse(r);
+        return r.json().then(function (body) { return { body: body, fromCache: fromCache }; });
+      })
+      .then(function (res) {
+        var body = res && res.body, fromCache = !!(res && res.fromCache);
         if (sig && sig.aborted) throw abortErr();
         if (!body || (body.properties == null && body.features == null && body.zones == null)) throw new Error("empty");
+        if (fromCache || body.__fromCache) {
+          if (cache[url] && cache[url].p === p) delete cache[url];
+          body.__fromCache = true;
+          var storedHit = readJSONStore()[url];
+          var updMs = body.properties ? gridUpdateMs(body.properties) : NaN;
+          body.__savedAt = (storedHit && freshEnough(storedHit.t) ? storedHit.t : 0) ||
+            (Number.isFinite(updMs) && updMs <= Date.now() ? updMs : Date.now());
+          body.__receivedAt = 0;
+          if (!isolated) {
+            showingSaved = true;
+            lastReadingAt = lastReadingAt ? Math.min(lastReadingAt, body.__savedAt) : body.__savedAt;
+          }
+          return body;
+        }
+        body.__fromCache = false;
         body.__savedAt = 0;
         writeJSONStore(url, body);
         body.__receivedAt = Date.now();
@@ -236,6 +318,7 @@
             degraded = true;
             lastReadingAt = lastReadingAt ? Math.min(lastReadingAt, stored.t) : stored.t;
           }
+          stored.body.__fromCache = true;
           stored.body.__savedAt = stored.t || Date.now();
           return stored.body;
         }
@@ -266,7 +349,10 @@
     if (inCanada(+lat, +lon)) { var e = new Error("canada"); e.canada = true; return Promise.reject(e); }
     return getJSON(API + "/points/" + ll(lat, lon), sig, isolated).then(function (d) {
       var props = d.properties;
-      if (props && typeof props === "object") props.__savedAt = d.__savedAt || 0;
+      if (props && typeof props === "object") {
+        props.__savedAt = d.__savedAt || 0;
+        props.__fromCache = !!d.__fromCache;
+      }
       return props;
     });
   }
@@ -596,7 +682,7 @@
       : live ? "WIND"
       : (!online || deg ? "OFFLINE" : (saved ? "CACHED" : "NO DATA"));
     var statusText = live ? ""
-      : fresh ? liveStatusLabel({ online: online, degraded: deg, showingSaved: saved, stamp: stamp })
+      : fresh ? liveStatusLabel({ online: online, degraded: deg, showingSaved: saved, freshWithinWindow: fresh, stamp: stamp })
       : (futureObs ? "Unverified observation time — live wind unavailable"
         : (stale && statusOk && validWind && isFinite(obsMs) ? "Last observed " + stamp + " — live wind unavailable" : "No live reading"));
     return { live: live, fresh: fresh, stale: stale, ok: live, obsMs: obsMs, badge: badge, statusText: statusText };
@@ -835,7 +921,7 @@
     var w = roundKt(obs.wind_kt), g = validWindKt(obs.gust_kt) ? roundKt(obs.gust_kt) : null;
     var spd = (g != null && g > w ? w + "/" + g : w) + " kt";
     var stamp = pt(obs.obsMs), age = formatWindAge(obs.ageMs, obs.stale);
-    var nonLiveLabel = (!obs.stale && !obsLive) ? liveStatusLabel({ online: online, degraded: deg, showingSaved: saved, stamp: stamp }) : "";
+    var nonLiveLabel = (!obs.stale && !obsLive) ? liveStatusLabel({ online: online, degraded: deg, showingSaved: saved, freshWithinWindow: !obs.stale, stamp: stamp }) : "";
     var meta = obs.stale ? (obs.id + " · " + stamp + " · stale")
       : nonLiveLabel ? (obs.id + " · " + nonLiveLabel)
       : (obs.id + " · " + stamp + " · " + age);
@@ -1122,7 +1208,7 @@
           var alChecked = (zComplete || (al && al.__fromSaved) || (al && al.length > 0)) ? ((al && al.__checkedAt) || 0) : 0;
           if (pSaved > 0) alChecked = alChecked > 0 ? Math.min(alChecked, pSaved) : pSaved;
           var scope = resolveAlertScope({ lat: lat, lon: lon, zone: z, zoneComplete: zComplete, alerts: al });
-          return { lat: lat, lon: lon, props: p, pointSavedAt: pSaved, grid: r[0] && r[0].properties, zone: z, zoneComplete: zComplete, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsScope: scope, alertsLive: !!(!pSaved && zComplete && al && al.__live), alertsExpired: !!(al && al.__expired), alertsCheckedAt: alChecked };
+          return { lat: lat, lon: lon, props: p, pointSavedAt: pSaved, pointFromCache: !!(p && p.__fromCache), grid: r[0] && r[0].properties, gridSavedAt: (r[0] && r[0].__savedAt) || 0, gridFromCache: !!(r[0] && r[0].__fromCache), zone: z, zoneComplete: zComplete, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsScope: scope, alertsLive: !!(!pSaved && zComplete && al && al.__live), alertsExpired: !!(al && al.__expired), alertsCheckedAt: alChecked };
         });
       });
     });
@@ -1256,8 +1342,11 @@
     var today = ds[0];
     var nh = nowH ? localHour(nowH.t) : 12, first = nowH ? { shortForecast: gridWords(nowH, nh >= 7 && nh < 17), isDaytime: nh >= 7 && nh < 17 } : today.main;
     var place = originName() || (d.props.relativeLocation && d.props.relativeLocation.properties ? d.props.relativeLocation.properties.city : "");
-    var isStale = !isTrulyLive({ online: navigator.onLine !== false, degraded: degraded, showingSaved: showingSaved, freshWithinWindow: true });
-    var asOfTxt = isStale && lastReadingAt ? savedClock(lastReadingAt) : "";
+    var gridFresh = isGridFresh(d.grid);
+    var stripCached = !!(showingSaved || d.gridFromCache || d.pointFromCache || d.gridSavedAt || d.pointSavedAt);
+    var isDegraded = !!(degraded || navigator.onLine === false);
+    var isStale = !isTrulyLive({ online: navigator.onLine !== false, degraded: degraded, showingSaved: stripCached, freshWithinWindow: gridFresh });
+    var asOfTxt = (isDegraded || stripCached) && lastReadingAt ? savedClock(lastReadingAt) : "";
     var obs = isLive() ? pickWindObs(windSnap, d.obsLat != null ? d.obsLat : d.lat, d.obsLon != null ? d.obsLon : d.lon, Date.now()) : null;
     lastObsKey = obsKeyOf(obs);
     var obsOut = isLive() ? windObsHTML(obs) : { text: "", html: "" };
@@ -1272,13 +1361,13 @@
       '<span class="wx-t">' + hiLo + "</span>" +
       '<span class="wx-r">' + DROP + rainText(today.pop) + "</span>" +
       '<span class="wx-place">' + (isLive() ? "" : esc(pt(VIEW(), { weekday: "short", dateOnly: true })) + " · ") + esc(place || "Map center") + "</span>" +
-      CHEV + lieFiHTML();
-    strip.classList.toggle("liefi", !!lieFiText());
+      CHEV + lieFiHTML(d);
+    strip.classList.toggle("liefi", !!lieFiText(d));
     lastDay = Object.assign({
       place: place, short: first.shortForecast, hi: today.hi, lo: today.lo, wlo: today.wlo, whi: today.whi,
       wdir: dirName(today.wdir), pop: today.pop,
       alerts: al.map(alertSummary),
-      alertsFailed: alertsFailed, alertsCurrent: !!view.checked, alertsCheckedAt: view.lastChecked || 0, alertsStaleText: lead.staleText || (lead.stale ? lead.text : ""), t: today.t, degraded: isStale, asOf: asOfTxt, updated: d.grid && d.grid.updateTime // the forecast's issue time, for the verdict line's data age
+      alertsFailed: alertsFailed, alertsCurrent: !!view.checked, alertsCheckedAt: view.lastChecked || 0, alertsStaleText: lead.staleText || (lead.stale ? lead.text : ""), t: today.t, degraded: isDegraded, cached: stripCached, fromCache: stripCached, stale: !gridFresh, asOf: asOfTxt, updated: d.grid && d.grid.updateTime // the forecast's issue time, for the verdict line's data age
     }, viewMeta);
     try { window.dispatchEvent(new CustomEvent("salish:weather", { detail: lastDay })); } catch (e) { /* old browser */ }
     var top = isLive() && lead.top;
@@ -1312,7 +1401,8 @@
     var alertsBit = view.list.length ? " · " + esc(lead.text) :
       view.clear ? " · no NWS alerts" : "";
     var ans = (today ? esc(dirName(today.wdir) + " " + kt(today.wlo, today.whi)) + " · " + rainText(today.pop) + " rain" : "") + alertsBit;
-    var staleBanner = lieFiText() ? '<p class="wx-stale-banner" role="status">' + esc(lieFiText()) + " — showing cached NWS forecast</p>" : "";
+    var panelBannerTxt = lieFiText(d);
+    var staleBanner = panelBannerTxt ? '<p class="wx-stale-banner" role="status">' + esc(panelBannerTxt) + " — NWS forecast</p>" : "";
     var leadNote = isLive() && lead && (lead.kind === "clear" || lead.kind === "unknown") ? '<p class="wxnote">' + esc(lead.text) + "</p>" : "";
     // The wind's own words: "Live wind" only while truly live (online, not degraded/cached, inside its feed's window);
     // offline/cached shows timestamped status, and after the window the marker card's "Stale wind reading".
@@ -1330,7 +1420,7 @@
     var obsGust = validObs && validWindKt(obs.gust_kt) ? roundKt(obs.gust_kt) : null;
     var obsBody = validObs ? esc((obsDir ? obsDir + " " : "") + obsW + (obsGust != null && obsGust > obsW ? "/" + obsGust : "") + " kt") + "</b> · " + esc(obs.name) + " (" + esc(obs.id) + ", " + esc(obs.dist_nm) + " nm) · " + esc(pt(obs.obsMs)) + " (" + esc(formatWindAge(obs.ageMs, obs.stale)) + ') · <a href="https://www.ndbc.noaa.gov/station_page.php?station=' + esc(obs.id.toLowerCase()) + '" target="_blank" rel="noopener noreferrer">NDBC ↗</a></p>' : "";
     var obsNote = !validObs ? "" : (!obs.stale && !obsLive)
-      ? '<p class="wxnote wx-stale-banner">' + esc(liveStatusLabel({ online: navigator.onLine !== false, degraded: obsDeg, showingSaved: obsSaved, stamp: pt(obs.obsMs) })) + ": <b>" + obsBody
+      ? '<p class="wxnote wx-stale-banner">' + esc(liveStatusLabel({ online: navigator.onLine !== false, degraded: obsDeg, showingSaved: obsSaved, freshWithinWindow: !obs.stale, stamp: pt(obs.obsMs) })) + ": <b>" + obsBody
       : '<p class="wxnote' + (obs.stale ? ' wx-stale-banner' : '') + '">' + (obs.stale ? "Stale wind reading: " : "Live wind: ") + '<b>' + obsBody;
     panel.innerHTML =
       '<div class="wxp-head"><div><small>Forecast near</small><h2>' + headPlace + "</h2></div>" +
@@ -1517,10 +1607,15 @@
       if (!wxOrigin || ll(d.lat, d.lon) !== ll(wxOrigin.lat, wxOrigin.lon)) return;
       d.obsLat = lat; d.obsLon = lon;
       current = { t: Date.now(), d: d };
-      if (!degraded) {
+      var dCached = !!(d.gridFromCache || d.pointFromCache || d.gridSavedAt || d.pointSavedAt);
+      if (!degraded && !dCached) {
         showingSaved = false;
         lastReadingAt = Date.now();
         if (d.grid) writeLast(key, d, lastReadingAt);
+      } else if (dCached) {
+        showingSaved = true;
+        var cTs = d.gridSavedAt || d.pointSavedAt || lastReadingAt || Date.now();
+        lastReadingAt = lastReadingAt ? Math.min(lastReadingAt, cTs) : cTs;
       }
       renderStrip(d);
     }).catch(function (err) { if (my === seq && !isStatewideOverview()) unavailable(err && err.canada); })
@@ -1545,7 +1640,7 @@
           var alChecked = (zComplete || (al && al.__fromSaved) || (al && al.length > 0)) ? ((al && al.__checkedAt) || 0) : 0;
           if (pSaved > 0) alChecked = alChecked > 0 ? Math.min(alChecked, pSaved) : pSaved;
           var scope = resolveAlertScope({ lat: lat, lon: lon, zone: z, zoneComplete: zComplete, alerts: al, cardMeta: cardMeta || null }, cardMeta || null);
-          var out = { lat: lat, lon: lon, cardMeta: cardMeta || null, props: p, pointSavedAt: pSaved, grid: r[0] && r[0].properties, gridSavedAt: (r[0] && r[0].__savedAt) || 0, zone: z, zoneComplete: zComplete, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsScope: scope, alertsLive: !!(!pSaved && zComplete && al && al.__live), alertsExpired: !!(al && al.__expired), alertsCheckedAt: alChecked };
+          var out = { lat: lat, lon: lon, cardMeta: cardMeta || null, props: p, pointSavedAt: pSaved, pointFromCache: !!(p && p.__fromCache), grid: r[0] && r[0].properties, gridSavedAt: (r[0] && r[0].__savedAt) || 0, gridFromCache: !!(r[0] && r[0].__fromCache), zone: z, zoneComplete: zComplete, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsScope: scope, alertsLive: !!(!pSaved && zComplete && al && al.__live), alertsExpired: !!(al && al.__expired), alertsCheckedAt: alChecked };
           if (isReconA()) condACacheWx(out);
           return out;
         });
@@ -1662,9 +1757,8 @@
         ? '<details class="wxchart-fold"><summary>Hourly wind &amp; rain chart ▾</summary>' + chartSlot + "</details>"
         : chartSlot;
       var cardSaved = d.gridSavedAt || d.pointSavedAt || 0;
-      var cardStaleTxt = navigator.onLine === false
-        ? (cardSaved ? "Offline · " + savedClock(cardSaved) : "Offline")
-        : (cardSaved ? "Offline · " + savedClock(cardSaved) : "");
+      var cardCached = !!(d.gridFromCache || d.pointFromCache || cardSaved);
+      var cardStaleTxt = gridStatusText(d.grid, cardSaved, cardCached, false);
       body.innerHTML = (cardStaleTxt ? '<p class="wx-stale-banner" role="status">' + esc(cardStaleTxt) + "</p>" : "") +
         alertsHTML(view) + facts + chartBlock + marineHTML(d) +
         '<p class="src">NWS ' + esc(d.props.gridId) + " gridded forecast" + (d.grid.updateTime ? ", updated " + esc(pt(d.grid.updateTime, { weekday: "short" })) : "") +
@@ -1736,9 +1830,11 @@
       host._wxData = d;
       var view = alertView(d, true);
       var cardSaved = (d && (d.gridSavedAt || d.pointSavedAt)) || 0;
-      var cardStaleTxt = navigator.onLine === false
-        ? (cardSaved ? "Offline · " + savedClock(cardSaved) : "Offline")
-        : (cardSaved ? "Offline · " + savedClock(cardSaved) : "");
+      var cardCached = !!(d && (d.gridFromCache || d.pointFromCache || cardSaved));
+      var cardStaleTxt = d && d.grid ? gridStatusText(d.grid, cardSaved, cardCached, false)
+        : (navigator.onLine === false
+          ? (cardSaved ? "Offline · " + savedClock(cardSaved) : "Offline")
+          : (cardCached ? (cardSaved ? "Cached · " + savedClock(cardSaved) : "Cached") : ""));
       // Use the same card-local grid for the chart. Keep alerts outside the fold.
       var chart = hourlyChart(d, VIEW(), host);
       var fold = host.querySelector && host.querySelector(".wxchart-fold");
@@ -1818,6 +1914,7 @@
       if (el.querySelector("[data-rb-alerts]") || body.querySelector("[data-rb-alerts]")) return;
       var host = reconAlertsHost(lat, lon, cardMeta);
       cardRequest.host = host;
+      ensureCardAgeTimer();
       var alertsSlot = isReconA() && (body.querySelector("[data-rb-alerts-slot]") || el.querySelector("[data-rb-alerts-slot]"));
       if (alertsSlot && typeof alertsSlot.appendChild === "function") {
         alertsSlot.hidden = false;
@@ -1834,6 +1931,7 @@
     var titleEl = el.querySelector(".title h3") || el.querySelector(".ov-title") || el.querySelector(".rb-htitle h3") || el.querySelector(".rb-title") || el.querySelector("h3");
     var sec = cardSection(lat, lon, hasChart, titleEl && titleEl.textContent ? titleEl.textContent.trim() : "", cardMeta);
     cardRequest.host = sec;
+    ensureCardAgeTimer();
     var anchor = body.querySelector(".slackbox") || body.querySelector(".chart");
     if (anchor && anchor.parentNode === body) body.insertBefore(sec, anchor.nextSibling);
     else {
@@ -1846,6 +1944,7 @@
   function start() {
     var map = window.SalishMap;
     if (!map || strip) return;
+    if (cardAgeTimer && typeof clearInterval === "function") { clearInterval(cardAgeTimer); cardAgeTimer = null; }
     buildStrip();
     // An open tab can cross midnight between network refreshes. Repaint from
     // the existing grid at the boundary, even offline. No extra fetch.
@@ -1867,7 +1966,8 @@
       if (isStatewideOverview()) { suppressForOverview(); return; }
       var now = Date.now();
       var purged = purgeExpiredAlerts(now);
-      var stripStale = !!(current && current.d && current.d.alertsCheckedAt > 0 && now - current.d.alertsCheckedAt >= TTL);
+      var stripGridStale = !!(current && current.d && current.d.grid && !isGridFresh(current.d.grid, now));
+      var stripStale = !!(current && current.d && current.d.alertsCheckedAt > 0 && now - current.d.alertsCheckedAt >= TTL) || stripGridStale;
       var obsStaleChanged = false;
       if (isLive() && windSnap) {
         var oLat = current && current.d ? (current.d.obsLat != null ? current.d.obsLat : current.d.lat) : (wxOrigin ? wxOrigin.lat : NaN);
@@ -1882,13 +1982,9 @@
         else if (strip && obsStaleChanged && !refreshing && lastObsKey) unavailable();
       }
       var anyCardStale = false;
-      document.querySelectorAll(".wxcard").forEach(function (sec) {
-        var d = sec._wxData;
-        if (d && d.alertsCheckedAt > 0 && now - d.alertsCheckedAt >= TTL) anyCardStale = true;
-      });
-      document.querySelectorAll("[data-rb-alerts]").forEach(function (host) {
+      collectOpenCardHosts().forEach(function (host) {
         var d = host._wxData;
-        if (d && d.alertsCheckedAt > 0 && now - d.alertsCheckedAt >= TTL) anyCardStale = true;
+        if (d && ((d.alertsCheckedAt > 0 && now - d.alertsCheckedAt >= TTL) || (d.grid && !isGridFresh(d.grid, now)))) anyCardStale = true;
       });
       if (purged || stripStale || anyCardStale) repaintCards(false);
     }
@@ -1991,7 +2087,8 @@
   function cardVisible(sec, expectedOpenSeq) {
     if (!sec || sec.isConnected === false) return false;
     if (sec.closest && sec.closest("[hidden]")) return false;
-    var owner = sec.id === "card" ? sec : (sec.closest ? sec.closest("#card") : (sec._cardOwner || null));
+    var owner = sec.id === "card" ? sec : ((sec.closest && sec.closest("#card")) || sec._cardOwner || null);
+    if (owner && (owner.hidden || owner.isConnected === false)) return false;
     if (owner && typeof owner.getAttribute === "function") {
       var st = owner.getAttribute("data-card-state");
       if (st === "closing" || st === "closed") return false;
@@ -2002,23 +2099,81 @@
     }
     return true;
   }
+  function collectOpenCardHosts() {
+    var hosts = [];
+    if (cardRequest && cardRequest.host) hosts.push(cardRequest.host);
+    if (typeof document !== "undefined" && document.querySelectorAll) {
+      document.querySelectorAll(".wxcard").forEach(function (sec) {
+        if (hosts.indexOf(sec) < 0) hosts.push(sec);
+      });
+      document.querySelectorAll("[data-rb-alerts]").forEach(function (host) {
+        if (hosts.indexOf(host) < 0) hosts.push(host);
+      });
+    }
+    return hosts;
+  }
   function repaintCards(refresh) {
-    document.querySelectorAll(".wxcard").forEach(function (sec) {
-      if (!cardVisible(sec)) return;
-      var head = sec.querySelector(".wxh"), sn = sec.dataset.stationName || "";
-      if (head) head.innerHTML = (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + "<span>" + (sn ? "NWS forecast near " + esc(sn) : "NWS forecast") + "</span>";
-      if (sec._wxData && sec._wxPaint) sec._wxPaint(sec._wxData);
-      // Expire the old all-clear immediately, then check the card's own place, not map center.
-      var owner = sec.closest && sec.closest("#card");
-      if (refresh && sec._wxRefresh && !(owner && owner.querySelector(".wp-top"))) sec._wxRefresh();
-    });
-    document.querySelectorAll("[data-rb-alerts]").forEach(function (host) {
+    collectOpenCardHosts().forEach(function (host) {
       if (!cardVisible(host)) return;
+      if (host.className && String(host.className).indexOf("wxcard") >= 0) {
+        var head = host.querySelector(".wxh"), sn = (host.dataset && host.dataset.stationName) || "";
+        if (head) head.innerHTML = (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + "<span>" + (sn ? "NWS forecast near " + esc(sn) : "NWS forecast") + "</span>";
+      }
       if (host._wxData && host._wxPaint) host._wxPaint(host._wxData);
-      var owner = host.closest && host.closest("#card");
-      if (refresh && host._wxRefresh && !(owner && owner.querySelector(".wp-top"))) host._wxRefresh();
+      // Expire the old all-clear immediately, then check the card's own place, not map center.
+      var owner = (host.closest && host.closest("#card")) || host._cardOwner || null;
+      if (refresh && host._wxRefresh && !(owner && owner.querySelector && owner.querySelector(".wp-top"))) host._wxRefresh();
     });
   }
+  var cardAgeTimer = null;
+  function ensureCardAgeTimer() {
+    if (strip || cardAgeTimer || typeof setInterval !== "function") return;
+    cardAgeTimer = setInterval(function () {
+      if (strip) {
+        if (typeof clearInterval === "function") clearInterval(cardAgeTimer);
+        cardAgeTimer = null;
+        return;
+      }
+      if (typeof document !== "undefined" && document.hidden) return;
+      var now = Date.now();
+      var anyStale = false;
+      collectOpenCardHosts().forEach(function (host) {
+        var d = host._wxData;
+        if (d && ((d.alertsCheckedAt > 0 && now - d.alertsCheckedAt >= TTL) || (d.grid && !isGridFresh(d.grid, now)))) anyStale = true;
+      });
+      if (anyStale) repaintCards(false);
+    }, 60000);
+  }
+  var cardOnlinePairIgnore = null, cardOnlinePairTimer = null;
+  function clearCardOnlinePair() {
+    cardOnlinePairIgnore = null;
+    if (cardOnlinePairTimer != null && typeof clearTimeout === "function") {
+      clearTimeout(cardOnlinePairTimer);
+      cardOnlinePairTimer = null;
+    }
+  }
+  function onCardOnline(ev) {
+    if (strip) return;
+    var evType = ev && typeof ev.type === "string" ? ev.type : "";
+    if (evType && cardOnlinePairIgnore && evType === cardOnlinePairIgnore) {
+      clearCardOnlinePair();
+      return;
+    }
+    clearCardOnlinePair();
+    if (evType === "online" || evType === "salish:online") {
+      cardOnlinePairIgnore = evType === "online" ? "salish:online" : "online";
+      if (typeof setTimeout === "function") {
+        cardOnlinePairTimer = setTimeout(function () {
+          cardOnlinePairTimer = null;
+          cardOnlinePairIgnore = null;
+        }, 0);
+      }
+    }
+    repaintCards(true);
+  }
+  window.addEventListener("offline", function () { clearCardOnlinePair(); if (!strip) repaintCards(false); });
+  window.addEventListener("online", onCardOnline);
+  window.addEventListener("salish:online", onCardOnline);
   // Repaint the existing card from its own grid without fetching a different place.
   if (window.SalishTime) window.SalishTime.onChange(function () {
     lastDay = null;
@@ -2035,9 +2190,10 @@
     return loadHourly(lat, lon, null, sig).then(function (d) {
       if (!d.grid) throw new Error("Forecast grid unavailable");
       var savedAt = d.gridSavedAt || 0;
+      var cached = !!(d.gridFromCache || savedAt);
       return {
         hours: gridHours(d.grid), office: d.props && d.props.gridId, updated: d.grid && d.grid.updateTime,
-        degraded: !!savedAt, asOf: savedAt ? savedClock(savedAt) : ""
+        degraded: !!savedAt, cached: cached, stale: !isGridFresh(d.grid), asOf: savedAt ? savedClock(savedAt) : ""
       };
     });
   }

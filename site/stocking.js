@@ -74,29 +74,50 @@
     var dt = new Date(Date.UTC(y, m - 1, d));
     return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
   }
-  function sanitizePlant(p) {
+  function parseIsoTimestamp(s) {
+    if (typeof s !== "string") return NaN;
+    var trimmed = s.trim();
+    var m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(Z|[+-]\d{2}:?\d{2})$/i.exec(trimmed);
+    if (!m || !isValidIsoDate(m[1])) return NaN;
+    var hh = +m[2], mi = +m[3], ss = m[4] != null ? +m[4] : 0;
+    if (hh > 23 || mi > 59 || ss > 59) return NaN;
+    var tz = m[5];
+    if (tz !== "Z" && tz !== "z") {
+      var off = tz.slice(1).replace(":", "");
+      if (+off.slice(0, 2) > 23 || +off.slice(2, 4) > 59) return NaN;
+    }
+    var ms = Date.parse(trimmed);
+    return Number.isFinite(ms) ? ms : NaN;
+  }
+  function ptDateOf(ms) {
+    var p = window.SalishTime && window.SalishTime.pt ? window.SalishTime.pt(ms) : null;
+    if (p && Number.isFinite(p.y) && Number.isFinite(p.m) && Number.isFinite(p.d)) {
+      return String(p.y).padStart(4, "0") + "-" + String(p.m).padStart(2, "0") + "-" + String(p.d).padStart(2, "0");
+    }
+    return new Date(ms).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+  }
+  function sanitizePlant(p, maxDate) {
     if (!p || typeof p !== "object" || Array.isArray(p)) return null;
     if (!isValidIsoDate(p.date)) return null;
+    if (maxDate && p.date > maxDate) return null;
     var cnt = Number(p.count);
     if (!Number.isFinite(cnt) || cnt <= 0) return null;
     return Object.assign({}, p, { count: cnt });
   }
-  function sanitizeWater(w) {
+  function sanitizeWater(w, maxDate) {
     if (!w || typeof w !== "object" || Array.isArray(w)) return null;
     if (typeof w.id !== "string" || !w.id.trim()) return null;
     if (typeof w.name !== "string" || !w.name.trim()) return null;
     if (!Array.isArray(w.plants) || !w.plants.length) return null;
     var plants = [];
     for (var i = 0; i < w.plants.length; i++) {
-      var sp = sanitizePlant(w.plants[i]);
+      var sp = sanitizePlant(w.plants[i], maxDate);
       if (sp) plants.push(sp);
     }
     if (!plants.length) return null;
-    var lastDate = isValidIsoDate(w.last_date) ? w.last_date : plants.reduce(function (best, p) { return p.date > best ? p.date : best; }, plants[0].date);
-    var totalFish = Number(w.total_fish);
-    if (!Number.isFinite(totalFish) || totalFish <= 0) {
-      totalFish = plants.reduce(function (a, p) { return a + p.count; }, 0);
-    }
+    plants.sort(function (a, b) { return b.date > a.date ? 1 : b.date < a.date ? -1 : 0; });
+    var lastDate = plants[0].date;
+    var totalFish = plants.reduce(function (a, p) { return a + p.count; }, 0);
     var lat = w.lat != null ? Number(w.lat) : null;
     var lon = w.lon != null ? Number(w.lon) : null;
     if (lat == null || lon == null || !Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
@@ -113,15 +134,17 @@
       return { ok: false, reason: d.status === "unavailable" ? "unavailable" : "non-ok" };
     }
     if (!Array.isArray(d.waters) || !d.waters.length) return { ok: false, reason: "empty-unavailable" };
-    if (d.generated_utc != null) {
-      var genMs = Date.parse(d.generated_utc);
-      if (!Number.isFinite(genMs)) return { ok: false, reason: "invalid-payload" };
-      var nowMs = window.SalishTime ? window.SalishTime.now() : Date.now();
-      if (nowMs - genMs > STALE_DAYS * 86400000) return { ok: false, reason: "stale-data" };
-    }
+    var genMs = parseIsoTimestamp(d.generated_utc);
+    if (!Number.isFinite(genMs)) return { ok: false, reason: "invalid-payload" };
+    var nowMs = (window.SalishTime && typeof window.SalishTime.now === "function" &&
+      (typeof window.SalishTime.live !== "function" || window.SalishTime.live()))
+      ? window.SalishTime.now() : Date.now();
+    if (genMs > nowMs) return { ok: false, reason: "future-data" };
+    if (nowMs - genMs > STALE_DAYS * 86400000) return { ok: false, reason: "stale-data" };
+    var maxDate = ptDateOf(nowMs);
     var waters = [];
     for (var i = 0; i < d.waters.length; i++) {
-      var sw = sanitizeWater(d.waters[i]);
+      var sw = sanitizeWater(d.waters[i], maxDate);
       if (sw) waters.push(sw);
     }
     if (!waters.length) return { ok: false, reason: "invalid-payload" };
@@ -129,7 +152,7 @@
     var sanitized = Object.assign({}, d, {
       waters: waters,
       days: Number.isFinite(days) && days > 0 ? days : 120,
-      since: isValidIsoDate(d.since) ? d.since : ""
+      since: isValidIsoDate(d.since) && d.since <= maxDate ? d.since : ""
     });
     return { ok: true, reason: "ok", data: sanitized };
   }
@@ -137,7 +160,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
   function num(n) { return Number(n).toLocaleString("en-US"); }
-  function todayPT() { return new Date(window.SalishTime ? window.SalishTime.now() : Date.now()).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }); }
+  function todayPT() { return ptDateOf(window.SalishTime ? window.SalishTime.now() : Date.now()); }
   function dayNum(iso) { var p = iso.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; }
   function daysAgo(iso) { return Math.max(0, Math.round(dayNum(todayPT()) - dayNum(iso))); }
   function agoText(d) { return d === 0 ? "Today" : d === 1 ? "Yesterday" : d + " days ago"; }
@@ -160,7 +183,13 @@
     if (f) parts.push(f < 1 ? "about " + (Math.round(10 / f) / 10) + " lb each" : f + " fish/lb");
     return parts.join(" · ");
   }
-  function recentPlants(w, days) { return w.plants.filter(function (p) { return daysAgo(p.date) <= days; }); }
+  function recentPlants(w, days) {
+    var todayN = dayNum(todayPT());
+    return w.plants.filter(function (p) {
+      var diff = Math.round(todayN - dayNum(p.date));
+      return diff >= 0 && diff <= days;
+    });
+  }
 
   // ---- card ----
   function heroURL(lat, lon) {

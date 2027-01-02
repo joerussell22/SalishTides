@@ -16,8 +16,9 @@
   "use strict";
   var HOUR = 3600000, TEMP_KM = 20, STALE_H = 6, COUNTS_STALE_H = 72;
   var rivers = null, counts = null, temps = null, lakes = null;
-  var liveGate = window.SalishLiveGate || (window.SalishLiveGate = {
-    isTrulyLive: function (opts) {
+  var liveGate = window.SalishLiveGate || (window.SalishLiveGate = {});
+  if (typeof liveGate.isTrulyLive !== "function") {
+    liveGate.isTrulyLive = function (opts) {
       if (!opts || typeof opts !== "object") return false;
       var online = typeof opts.online === "boolean" ? opts.online
         : typeof opts.offline === "boolean" ? !opts.offline
@@ -29,38 +30,68 @@
         : typeof opts.stale === "boolean" ? !opts.stale
         : false;
       return !!(online && !degraded && !showingSaved && fresh);
-    },
-    statusLabel: function (opts) {
-      var o = opts || {};
+    };
+  }
+  if (!liveGate._statusV2) {
+    liveGate.statusLabel = function (opts) {
+      var o = (opts && typeof opts === "object") ? opts : {};
       var online = typeof o.online === "boolean" ? o.online
         : typeof o.offline === "boolean" ? !o.offline
         : (typeof navigator === "undefined" || navigator.onLine !== false);
       var degraded = !!o.degraded;
       var showingSaved = !!(o.showingSaved || o.cached || o.fromCache);
+      var explicitStale = o.freshWithinWindow === false || o.fresh === false || o.stale === true;
+      var fresh = typeof o.freshWithinWindow === "boolean" ? o.freshWithinWindow
+        : typeof o.fresh === "boolean" ? o.fresh
+        : typeof o.stale === "boolean" ? !o.stale
+        : false;
       var stamp = o.stamp ? String(o.stamp) : "";
-      if (!online || degraded) return stamp ? "Offline · last obs " + stamp : "OFFLINE";
-      if (showingSaved) return stamp ? "Cached · " + stamp : "CACHED";
+      if (!online || degraded) {
+        if (explicitStale) return stamp ? "Offline · stale · last obs " + stamp : "OFFLINE · STALE";
+        return stamp ? "Offline · last obs " + stamp : "OFFLINE";
+      }
+      if (showingSaved) {
+        if (explicitStale) return stamp ? "Cached · stale · " + stamp : "CACHED · STALE";
+        return stamp ? "Cached · " + stamp : "CACHED";
+      }
+      if (!fresh) return stamp ? "Stale · " + stamp : "STALE";
       return "LIVE";
-    }
-  });
+    };
+    liveGate._statusV2 = true;
+  }
   var isTrulyLive = liveGate.isTrulyLive, liveStatusLabel = liveGate.statusLabel;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
-  function getJSON(u) {
-    if (window.fetchOnce) return window.fetchOnce(u);
+  function isCachedHeader(h) {
+    if (!h || typeof h.get !== "function") return false;
+    return h.get("x-st-from-cache") === "1" || h.get("X-ST-From-Cache") === "1" ||
+      h.get("X-Salish-Cached") === "1" || h.get("x-salish-cached") === "1";
+  }
+  function getJSON(u, forceLive) {
+    if (window.fetchOnce && !forceLive) return window.fetchOnce(u);
+    if (window.fetchOnce && forceLive) return window.fetchOnce(u, { cache: "no-store" });
     return fetch(u, { cache: "no-store" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
-      var fromCache = !!(r.headers && typeof r.headers.get === "function" && r.headers.get("x-st-from-cache") === "1");
+      var fromCache = isCachedHeader(r.headers);
       return r.json().then(function (d) {
         if (d && typeof d === "object") d.__fromCache = fromCache || !!d.__fromCache;
         return d;
       });
     });
   }
+  function validUtcIso(iso) {
+    if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(iso)) return NaN;
+    var ms = Date.parse(iso);
+    if (!Number.isFinite(ms) || ms > Date.now()) return NaN;
+    if (new Date(ms).toISOString().slice(0, 19) !== iso.slice(0, 19)) return NaN;
+    return ms;
+  }
   function num(n) { return Number(n).toLocaleString("en-US"); }
   function when(iso) {
-    var t = Date.parse(iso), age = Date.now() - t;
+    var t = Date.parse(iso);
+    if (!Number.isFinite(t)) return "unknown";
+    var age = Date.now() - t;
     var clock = window.SalishTime && window.SalishTime.clock ? window.SalishTime.clock(t) :
       new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
     if (age > 20 * HOUR) {
@@ -145,13 +176,16 @@
   // Each sensor has its own latest observation. Never use a sibling's clock.
   function readingTime(latest, secondary) {
     var old = ageH(latest.observed_utc) > STALE_H;
-    if (old) return secondary
-      ? '<span class="cx-old">stale · last reading ' + esc(when(latest.observed_utc)) + "</span>"
-      : '<span class="cx-old">Last reading ' + esc(when(latest.observed_utc)) + " · stale</span>";
     var online = typeof navigator === "undefined" || navigator.onLine !== false;
     var cached = !!(rivers && rivers.__fromCache);
+    if (old) {
+      var prefix = !online ? "Offline · " : cached ? "Cached · " : "";
+      return secondary
+        ? '<span class="cx-old">' + prefix + 'stale · last reading ' + esc(when(latest.observed_utc)) + "</span>"
+        : '<span class="cx-old">' + prefix + 'Last reading ' + esc(when(latest.observed_utc)) + " · stale</span>";
+    }
     if (!isTrulyLive({ online: online, degraded: false, showingSaved: cached, freshWithinWindow: !old })) {
-      return '<span class="cx-old">' + esc(liveStatusLabel({ online: online, degraded: false, showingSaved: cached, stamp: when(latest.observed_utc) })) + "</span>";
+      return '<span class="cx-old">' + esc(liveStatusLabel({ online: online, degraded: false, showingSaved: cached, freshWithinWindow: !old, stamp: when(latest.observed_utc) })) + "</span>";
     }
     return "as of " + esc(when(latest.observed_utc));
   }
@@ -189,6 +223,12 @@
     if (tidalGauge(g, sid)) parts.push(TIDAL_NOTE);
     return '<div class="cx-reach"><span>' + esc(gaugeName(g.name)) + ": " + parts.join(" · ") + '</span><a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></div>';
   }
+  function primaryRiverFresh(g) {
+    if (!rivers || rivers.status !== "ok" || !g || g.status !== "ok") return false;
+    var rd = g.readings || {};
+    var list = [reading(rd.flow_cfs), reading(rd.stage_ft), reading(rd.water_temp_c)];
+    return list.some(function (x) { return x && ageH(x.observed_utc) <= STALE_H; });
+  }
   function riverHTML(id) {
     if (!rivers) return ""; // Loading. No error until the request settles.
     var wEntry = rivers.waters && rivers.waters[id], W = window.SalishWaters;
@@ -198,14 +238,19 @@
     wEntry = wEntry || {};
     var primaryId = wEntry.primary, gauges = rivers.gauges || {}, g = gauges[primaryId] || {};
     var page = safeURL(g.page_url) || "https://waterdata.usgs.gov/";
+    var v = gaugeValues(g, primaryId, false);
     var riverOnline = typeof navigator === "undefined" || navigator.onLine !== false;
     var riverCached = !!(rivers && rivers.__fromCache);
-    var riverLive = isTrulyLive({ online: riverOnline, degraded: false, showingSaved: riverCached, freshWithinWindow: true });
-    var riverTitle = riverLive ? "River now" : (!riverOnline ? "River · Offline" : "River · Cached");
+    var riverFresh = v.length > 0 && primaryRiverFresh(g);
+    var riverLive = isTrulyLive({ online: riverOnline, degraded: false, showingSaved: riverCached, freshWithinWindow: riverFresh });
+    var riverTitle = riverLive ? "River now"
+      : !riverOnline ? (v.length && !riverFresh ? "River · Offline · Stale" : "River · Offline")
+      : riverCached ? (v.length && !riverFresh ? "River · Cached · Stale" : "River · Cached")
+      : !v.length ? "River · Unavailable"
+      : "River · Stale";
     var head = '<p class="cx-k">' + riverTitle + '<span>' + esc(gaugeName(g.name)) + "</span></p>";
     var extras = (Array.isArray(wEntry.gauges) ? wEntry.gauges : []).filter(function (sid) { return sid !== primaryId && gauges[sid]; }).map(function (sid) { return reachGaugeHTML(gauges[sid], sid); }).join("");
     var extraBlock = extras ? '<div class="cx-reaches"><p class="cx-k">Other reach gauge</p>' + extras + "</div>" : "";
-    var v = gaugeValues(g, primaryId, false);
     if (!v.length) {
       return '<div class="cx cx-river">' + head + '<p class="cx-f">' + USGS_GAP + '. <a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></p>' + extraBlock + "</div>";
     }
@@ -219,7 +264,10 @@
 
   // ---- Fish at the hatchery (WDFW trap estimates) ----
   function hatch() { return counts && counts.status === "ok" && counts.hatchery && counts.hatchery.status === "ok" && Array.isArray(counts.hatchery.groups) ? counts.hatchery : null; }
-  function countsFresh() { return !!(counts && ageH(counts.generated_utc) <= COUNTS_STALE_H); }
+  function countsFresh() {
+    var h = counts ? ageH(counts.generated_utc) : Infinity;
+    return !!(counts && Number.isFinite(h) && h >= 0 && h <= COUNTS_STALE_H);
+  }
   function fishWord(g) { var w = (g.run ? g.run + " " : "") + String(g.species || "").toLowerCase(); return w.charAt(0).toUpperCase() + w.slice(1); }
   function countText(a, j) { return (a ? num(a) + " adult" + (a === 1 ? "" : "s") : "") + (a && j ? " + " : "") + (j ? num(j) + " jack" + (j === 1 ? "" : "s") : ""); }
   function hatcheryHTML(id) {
@@ -431,7 +479,7 @@
     var lakeLive = isTrulyLive({ online: lakeOnline, degraded: false, showingSaved: lakeCached, freshWithinWindow: age < LAKE_STALE_H });
     var lakeTail = lakeLive
       ? castLabel + esc(clock)
-      : ' · <span class="cx-old">' + esc(liveStatusLabel({ online: lakeOnline, degraded: false, showingSaved: lakeCached, stamp: clock })) + "</span>";
+      : ' · <span class="cx-old">' + esc(liveStatusLabel({ online: lakeOnline, degraded: false, showingSaved: lakeCached, freshWithinWindow: age < LAKE_STALE_H, stamp: clock })) + "</span>";
     return open + '<p class="lk-now">' + now + lakeTail + "</p>" + stamp.date +
       '<details class="lk-fold"><summary class="lk-more">Temperature by depth</summary>' +
       profileSVG(L, lay, aria) + '<p class="lk-cap">Temperature (°F) across · depth (ft) down · one cast at this buoy</p><div class="lk-facts">' + facts + "</div>" +
@@ -455,7 +503,6 @@
     });
     if (isFinite(delay)) lakeTimer = window.setTimeout(expireLakes, delay);
   }
-  ["pageshow", "visibilitychange"].forEach(function (event) { window.addEventListener(event, expireLakes); });
 
   function waterInner(id) { return riverHTML(id) + hatcheryHTML(id) + ballardHTML(id) + dartHTML(id) + lakeHTML(id); }
   // waters.js calls this while building a card/sheet; before the data arrive it
@@ -495,17 +542,61 @@
     var best = null;
     Object.keys(temps.stations || {}).forEach(function (id) {
       var s = temps.stations[id];
-      if (s.status !== "ok" || s.water_temp_c == null || !s.observed_utc || s.lat == null) return;
+      if (!s || s.status !== "ok" || typeof s.water_temp_c !== "number" || !Number.isFinite(s.water_temp_c) ||
+          typeof s.lat !== "number" || !Number.isFinite(s.lat) || typeof s.lon !== "number" || !Number.isFinite(s.lon) ||
+          !Number.isFinite(validUtcIso(s.observed_utc))) return;
       var d = km(lat, lon, s.lat, s.lon);
       if (d <= TEMP_KM && (!best || d < best.km)) best = { id: id, km: d, st: s };
     });
     return best;
   }
   var THERMO = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#9FD3C7" stroke-width="2" stroke-linecap="round"><path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0Z"/><path d="M3 20c2-1.3 3.5-1.3 5 0" opacity=".7"/></svg>';
+  function seaInnerHTML(n) {
+    var s = n.st, f = s.water_temp_f != null ? Math.round(s.water_temp_f) : Math.round(s.water_temp_c * 9 / 5 + 32), old = ageH(s.observed_utc) > STALE_H;
+    var seaOnline = typeof navigator === "undefined" || navigator.onLine !== false;
+    var seaCached = !!(temps && temps.__fromCache);
+    var seaLive = isTrulyLive({ online: seaOnline, degraded: false, showingSaved: seaCached, freshWithinWindow: !old });
+    var seaTimeTxt = old
+      ? (!seaOnline ? "Offline · " : seaCached ? "Cached · " : "") + "Last reading " + when(s.observed_utc) + " · stale"
+      : !seaLive ? liveStatusLabel({ online: seaOnline, degraded: false, showingSaved: seaCached, freshWithinWindow: !old, stamp: when(s.observed_utc) })
+      : when(s.observed_utc);
+    var nm = Math.max(0.5, n.km / 1.852);
+    var distTxt = nm >= 10 ? Math.round(nm) + " nm" : nm.toFixed(1) + " nm";
+    return THERMO + "<span>Water <b>" + esc(f) + "°F</b> (" + esc(s.water_temp_c.toFixed(1)) + "°C) at " + esc(String(s.name).replace(/\s*\(.*\)$/, "")) + ", " + esc(distTxt) + " away" +
+      '<small><span class="' + (old || !seaLive ? "cx-old" : "") + '">' + esc(seaTimeTxt) + "</span> · " + (s.source === "coops" ? "NOAA tide station" : "NOAA NDBC buoy") +
+      (safeURL(s.page_url) ? ' · <a href="' + esc(safeURL(s.page_url)) + '" target="_blank" rel="noopener noreferrer">Source ↗</a>' : "") + "</small></span>";
+  }
   // The card element is reused for every location, even during a pending load.
-  var cardGeneration = 0;
+  var cardGeneration = 0, activeSea = null;
+  function refreshSeaNodes() {
+    var nodes = [];
+    if (activeSea) {
+      if (!activeSea.el || activeSea.el.isConnected === false || (activeSea.card && (activeSea.card.hidden || activeSea.card.isConnected === false))) {
+        activeSea = null;
+      } else {
+        nodes.push(activeSea.el);
+      }
+    }
+    if (typeof document !== "undefined" && document.querySelectorAll) {
+      document.querySelectorAll(".cx-sea").forEach(function (el) {
+        if (nodes.indexOf(el) < 0) nodes.push(el);
+      });
+    }
+    nodes.forEach(function (p) {
+      var meta = p && p._cxSea;
+      if (!meta || p.isConnected === false) return;
+      var n = seaTempNear(meta.lat, meta.lon);
+      if (!n) {
+        if (typeof p.remove === "function") p.remove();
+        if (activeSea && activeSea.el === p) activeSea = null;
+        return;
+      }
+      p.innerHTML = seaInnerHTML(n);
+    });
+  }
   function onCard(e) {
     var visit = ++cardGeneration;
+    activeSea = null;
     var d = e.detail || {}, el = d.el;
     if (!el || d.isMarine === false) return;
     ready.then(function () {
@@ -515,56 +606,107 @@
       if (!body || body.querySelector(".cx-sea") || el.querySelector(".wpin,.st-pin,.wc,.cx-slot")) return;
       var n = seaTempNear(d.lat, d.lon);
       if (!n) return;
-      var s = n.st, f = s.water_temp_f != null ? Math.round(s.water_temp_f) : Math.round(s.water_temp_c * 9 / 5 + 32), old = ageH(s.observed_utc) > STALE_H;
-      var seaOnline = typeof navigator === "undefined" || navigator.onLine !== false;
-      var seaCached = !!(temps && temps.__fromCache);
-      var seaLive = isTrulyLive({ online: seaOnline, degraded: false, showingSaved: seaCached, freshWithinWindow: !old });
-      var seaTimeTxt = old ? "Last reading " + when(s.observed_utc)
-        : !seaLive ? liveStatusLabel({ online: seaOnline, degraded: false, showingSaved: seaCached, stamp: when(s.observed_utc) })
-        : when(s.observed_utc);
       var p = document.createElement("p");
       p.className = "cx-sea";
-      var nm = Math.max(0.5, n.km / 1.852);
-      var distTxt = nm >= 10 ? Math.round(nm) + " nm" : nm.toFixed(1) + " nm";
-      p.innerHTML = THERMO + "<span>Water <b>" + esc(f) + "°F</b> (" + esc(s.water_temp_c.toFixed(1)) + "°C) at " + esc(String(s.name).replace(/\s*\(.*\)$/, "")) + ", " + esc(distTxt) + " away" +
-        '<small><span class="' + (old || !seaLive ? "cx-old" : "") + '">' + esc(seaTimeTxt) + "</span> · " + (s.source === "coops" ? "NOAA tide station" : "NOAA NDBC buoy") +
-        (safeURL(s.page_url) ? ' · <a href="' + esc(safeURL(s.page_url)) + '" target="_blank" rel="noopener noreferrer">Source ↗</a>' : "") + "</small></span>";
+      p._cxSea = { lat: d.lat, lon: d.lon };
+      p.innerHTML = seaInnerHTML(n);
       var anchor = body.querySelector(":scope > .bd-near") || body.querySelector(":scope > .src");
       if (anchor) body.insertBefore(p, anchor); else body.appendChild(p);
+      activeSea = { el: p, card: el, lat: d.lat, lon: d.lon };
     });
   }
   window.addEventListener("salish:card", onCard);
-  window.addEventListener("salish:card-close", function () { ++cardGeneration; });
+  window.addEventListener("salish:card-close", function () { ++cardGeneration; activeSea = null; });
 
   // ---- load ----
   var readyResolve;
   var ready = new Promise(function (resolve) { readyResolve = resolve; });
+  var feedGen = { rivers: 0, counts: 0, temps: 0, lakes: 0 };
+  var reloadPairIgnore = null, reloadPairTimer = null;
+  function clearReloadPair() {
+    reloadPairIgnore = null;
+    if (reloadPairTimer != null && typeof clearTimeout === "function") {
+      clearTimeout(reloadPairTimer);
+      reloadPairTimer = null;
+    }
+  }
+  function refreshAllOpen() {
+    fillSlots();
+    refreshSeaNodes();
+    expireLakes();
+  }
   function loadConditions() {
+    var gR = ++feedGen.rivers, gC = ++feedGen.counts, gT = ++feedGen.temps, gL = ++feedGen.lakes;
+    var applied = false;
     Promise.all([
-      getJSON("./data/rivers.json").then(function (d) { rivers = d || {}; }).catch(function () { rivers = {}; }),
-      getJSON("./data/counts.json").then(function (d) { counts = d; }).catch(function () { counts = null; }),
-      getJSON("./data/water_temp.json").then(function (d) { temps = d; }).catch(function () { temps = null; }),
-      getJSON("./data/lake_profiles.json").then(function (d) { lakes = d; }).catch(function () { lakes = null; })
+      getJSON("./data/rivers.json").then(function (d) { if (gR !== feedGen.rivers) return; rivers = d || {}; applied = true; }).catch(function () { if (gR !== feedGen.rivers) return; rivers = {}; applied = true; }),
+      getJSON("./data/counts.json").then(function (d) { if (gC !== feedGen.counts) return; counts = d; applied = true; }).catch(function () { if (gC !== feedGen.counts) return; counts = null; applied = true; }),
+      getJSON("./data/water_temp.json").then(function (d) { if (gT !== feedGen.temps) return; temps = d; applied = true; }).catch(function () { if (gT !== feedGen.temps) return; temps = null; applied = true; }),
+      getJSON("./data/lake_profiles.json").then(function (d) { if (gL !== feedGen.lakes) return; lakes = d; applied = true; }).catch(function () { if (gL !== feedGen.lakes) return; lakes = null; applied = true; })
     ]).then(function () {
-      fillSlots();
-      expireLakes();
-      try { window.dispatchEvent(new Event("salish:conditions")); } catch (e) { /* old browser */ }
+      if (applied) {
+        refreshAllOpen();
+        try { window.dispatchEvent(new Event("salish:conditions")); } catch (e) { /* old browser */ }
+      }
       readyResolve();
     });
   }
-  function reloadIfCached() {
-    if (typeof navigator !== "undefined" && navigator.onLine === false) { fillSlots(); return; }
-    var jobs = [];
-    if (!rivers || !rivers.status || rivers.__fromCache) jobs.push(getJSON("./data/rivers.json").then(function (d) { rivers = d || {}; }).catch(function () {}));
-    if (!counts || counts.__fromCache) jobs.push(getJSON("./data/counts.json").then(function (d) { counts = d; }).catch(function () {}));
-    if (!temps || temps.__fromCache) jobs.push(getJSON("./data/water_temp.json").then(function (d) { temps = d; }).catch(function () {}));
-    if (!lakes || lakes.__fromCache) jobs.push(getJSON("./data/lake_profiles.json").then(function (d) { lakes = d; }).catch(function () {}));
-    Promise.all(jobs).then(function () { fillSlots(); expireLakes(); });
+  function reloadIfCached(ev) {
+    var evType = ev && typeof ev.type === "string" ? ev.type : "";
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      clearReloadPair();
+      refreshAllOpen();
+      return;
+    }
+    if (evType && reloadPairIgnore && evType === reloadPairIgnore) {
+      clearReloadPair();
+      return;
+    }
+    clearReloadPair();
+    if (evType === "online" || evType === "salish:online") {
+      reloadPairIgnore = evType === "online" ? "salish:online" : "online";
+      if (typeof setTimeout === "function") {
+        reloadPairTimer = setTimeout(function () {
+          reloadPairTimer = null;
+          reloadPairIgnore = null;
+        }, 0);
+      }
+    }
+    var jobs = [], applied = false;
+    function refreshFeed(key, url, onVal) {
+      var gen = ++feedGen[key];
+      jobs.push(getJSON(url, true).then(function (d) {
+        if (gen !== feedGen[key]) return;
+        onVal(d);
+        applied = true;
+      }).catch(function () {}));
+    }
+    if (!rivers || !rivers.status || rivers.__fromCache) refreshFeed("rivers", "./data/rivers.json", function (d) { rivers = d || {}; });
+    if (!counts || counts.__fromCache) refreshFeed("counts", "./data/counts.json", function (d) { counts = d; });
+    if (!temps || temps.__fromCache) refreshFeed("temps", "./data/water_temp.json", function (d) { temps = d; });
+    if (!lakes || lakes.__fromCache) refreshFeed("lakes", "./data/lake_profiles.json", function (d) { lakes = d; });
+    if (!jobs.length) { refreshAllOpen(); return; }
+    Promise.all(jobs).then(function () {
+      if (applied) refreshAllOpen();
+    });
   }
-  window.addEventListener("offline", fillSlots);
+  window.addEventListener("offline", function () { clearReloadPair(); refreshAllOpen(); });
   window.addEventListener("online", reloadIfCached);
   window.addEventListener("salish:online", reloadIfCached);
-  window.addEventListener("salish:timechange", fillSlots);
+  window.addEventListener("salish:timechange", refreshAllOpen);
+  window.addEventListener("salish:time", refreshAllOpen);
+  window.addEventListener("pageshow", refreshAllOpen);
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) refreshAllOpen();
+    });
+  }
+  if (typeof setInterval === "function") {
+    setInterval(function () {
+      if (typeof document !== "undefined" && document.hidden) return;
+      refreshAllOpen();
+    }, 60000);
+  }
   if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(loadConditions);
   else loadConditions();
 
