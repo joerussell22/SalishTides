@@ -25,12 +25,17 @@
   var WP_KEY = "st-waypoints";
   var HYDRATE_SEQ = 0;
   var BEACH_BIOTOXIN_FALLBACK = "Biotoxin status unknown. Check WA DOH today.";
+  var BEACH_STALE_MS = 24 * 3600000;
+  var BEACH_TIMEOUT_MS = 10000;
   var activeBeachCards = [];
   var beachLifecycleWired = false;
   var beachReload = null;
+  var beachReloadAbort = null;
   var beachReloadGen = 0;
+  var beachReconnectPair = null;
   var beachReqGen = 0;
   var beachReconnectPending = false;
+  var beachExpTimer = null;
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var MONTH_INITIALS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
@@ -1858,6 +1863,119 @@
       '<div class="rb-body">' + body + slotSources + safety + "</div></div>";
   }
 
+  function readBeachHeader(headers, names) {
+    if (!headers) return null;
+    if (typeof headers.get === "function") {
+      for (var i = 0; i < names.length; i++) {
+        var v = headers.get(names[i]);
+        if (v != null && v !== false) return v;
+      }
+    }
+    if (typeof headers.forEach === "function") {
+      var target = names[0];
+      var found = null;
+      headers.forEach(function (val, key) {
+        if (found == null && String(key).toLowerCase() === target && val != null && val !== false) found = val;
+      });
+      if (found != null) return found;
+    }
+    return null;
+  }
+  function hasBeachHeader(headers, names) {
+    if (!headers) return false;
+    if (typeof headers.has === "function") {
+      for (var i = 0; i < names.length; i++) {
+        if (headers.has(names[i])) return true;
+      }
+    }
+    return readBeachHeader(headers, names) != null;
+  }
+  function hasStrictBeachCacheHeader(headers) {
+    if (window.SalishFetch && typeof window.SalishFetch.hasShellfishCacheHeader === "function") {
+      return window.SalishFetch.hasShellfishCacheHeader(headers);
+    }
+    if (!headers) return false;
+    if (hasBeachHeader(headers, ["x-st-from-cache", "X-ST-From-Cache", "X-St-From-Cache"]) ||
+        hasBeachHeader(headers, ["x-salish-cached", "X-Salish-Cached"])) return true;
+    var ageNames = ["age", "Age"];
+    if (hasBeachHeader(headers, ageNames)) {
+      var ageVal = readBeachHeader(headers, ageNames);
+      if (ageVal == null || String(ageVal).trim() === "") return true;
+      var ageParts = String(ageVal).split(",");
+      for (var ai = 0; ai < ageParts.length; ai++) {
+        var agePart = ageParts[ai].trim();
+        if (!agePart || !/^\d+$/.test(agePart) || Number(agePart) > 0) return true;
+      }
+    }
+    var cfNames = ["cf-cache-status", "CF-Cache-Status", "Cf-Cache-Status"];
+    if (hasBeachHeader(headers, cfNames)) {
+      var cfVal = readBeachHeader(headers, cfNames);
+      if (cfVal == null || String(cfVal).trim() === "") return true;
+      var cfParts = String(cfVal).split(",");
+      for (var ci = 0; ci < cfParts.length; ci++) {
+        var cfTok = cfParts[ci].trim().toUpperCase();
+        if (cfTok !== "DYNAMIC" && cfTok !== "MISS" && cfTok !== "BYPASS" && cfTok !== "EXPIRED") return true;
+      }
+    }
+    return false;
+  }
+  function raceBeachTimeout(promise, ms, controller) {
+    if (typeof setTimeout !== "function" || !(ms > 0)) return promise;
+    var timer = null;
+    var settled = false;
+    function cleanup() {
+      if (timer != null && typeof clearTimeout === "function") {
+        clearTimeout(timer);
+        timer = null;
+      }
+    }
+    return new Promise(function (resolve, reject) {
+      timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        timer = null;
+        if (controller) {
+          try { controller.abort(); } catch (e) { /* ignore */ }
+        }
+        reject(new Error("timeout"));
+      }, ms);
+      if (timer && typeof timer.unref === "function") timer.unref();
+      if (controller && controller.signal && typeof controller.signal.addEventListener === "function") {
+        controller.signal.addEventListener("abort", function () {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error("aborted"));
+        });
+      }
+      Promise.resolve(promise).then(function (v) {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(v);
+      }, function (err) {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(err);
+      });
+    });
+  }
+  function clearBeachExpiryTimer() {
+    if (beachExpTimer != null && typeof clearTimeout === "function") {
+      clearTimeout(beachExpTimer);
+      beachExpTimer = null;
+    }
+  }
+  function cancelBeachReload() {
+    beachReqGen++;
+    if (beachReloadAbort) {
+      try { beachReloadAbort.abort(); } catch (e) { /* ignore */ }
+      beachReloadAbort = null;
+    }
+    beachReload = null;
+    beachReconnectPair = null;
+  }
   function pruneBeachCards() {
     var kept = [];
     for (var i = 0; i < activeBeachCards.length; i++) {
@@ -1866,79 +1984,206 @@
     activeBeachCards = kept;
     return activeBeachCards;
   }
-  function applyBeachBiotoxin(binding, feed) {
+  function rescheduleBeachExpiryTimer() {
+    clearBeachExpiryTimer();
+    var list = pruneBeachCards();
+    if (!list.length || typeof setTimeout !== "function") return;
+    var soonest = Infinity;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].expiresAt && list[i].expiresAt < soonest) soonest = list[i].expiresAt;
+    }
+    if (!Number.isFinite(soonest)) return;
+    var delay = Math.max(1, soonest - Date.now());
+    beachExpTimer = setTimeout(function () {
+      beachExpTimer = null;
+      var cur = pruneBeachCards();
+      for (var j = 0; j < cur.length; j++) applyBeachBiotoxin(cur[j], cur[j].feed, true);
+      rescheduleBeachExpiryTimer();
+    }, delay);
+    if (beachExpTimer && typeof beachExpTimer.unref === "function") beachExpTimer.unref();
+  }
+  function isValidBeachFeed(feed, now) {
+    if (isOffline()) return false;
+    if (!feed || typeof feed !== "object" || Array.isArray(feed)) return false;
+    if (feed.status !== "ok" || feed.__fromCache === true || feed.stale === true || !!feed.error) return false;
+    if (window.SalishFetch && typeof window.SalishFetch.isShellfishMetaRejected === "function" &&
+        window.SalishFetch.isShellfishMetaRejected(feed)) return false;
+    if (typeof feed.generated_utc !== "string") return false;
+    var time = Date.parse(feed.generated_utc);
+    if (!Number.isFinite(time)) return false;
+    var ageMs = now - time;
+    return ageMs >= 0 && ageMs < BEACH_STALE_MS;
+  }
+  function isShellPairPending() {
+    return !!(window.SalishFetch && typeof window.SalishFetch.isShellfishPairPending === "function" &&
+      window.SalishFetch.isShellfishPairPending());
+  }
+  function applyBeachBiotoxin(binding, feed, skipReschedule) {
     if (!binding || !binding.isStillCurrent() || !binding.statusEl) return false;
-    var offline = isOffline();
-    if (offline || !feed || feed.status !== "ok" || feed.__fromCache) {
+    var now = Date.now();
+    if (isShellPairPending() || !isValidBeachFeed(feed, now)) {
+      binding.feed = null;
+      binding.expiresAt = 0;
       binding.statusEl.textContent = BEACH_BIOTOXIN_FALLBACK;
+      if (!skipReschedule) rescheduleBeachExpiryTimer();
       return true;
     }
     var time = Date.parse(feed.generated_utc);
-    var now = Date.now();
-    if (!Number.isFinite(time) || time > now) {
-      binding.statusEl.textContent = BEACH_BIOTOXIN_FALLBACK;
-      return true;
-    }
+    binding.feed = feed;
+    binding.expiresAt = time + BEACH_STALE_MS;
     binding.statusEl.textContent = BEACH_BIOTOXIN_FALLBACK + " Regional data read " +
       new Date(time).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric",
         year: "numeric", hour: "numeric", minute: "2-digit" }) + " PT.";
+    if (!skipReschedule) rescheduleBeachExpiryTimer();
     return true;
   }
-  function fetchShellfishMeta(forceLive, reqGen) {
-    if (forceLive && typeof fetch === "function") {
-      if (beachReload && beachReloadGen === reqGen) return beachReload;
-      beachReloadGen = reqGen;
-      var p = fetch("./data/shellfish.json", { cache: "no-store" }).then(function (r) {
-        if (!r || !r.ok || r.redirected) return null;
-        if (r.headers && r.headers.get && r.headers.get("x-st-from-cache") === "1") return null;
-        return r.json();
-      }).catch(function () { return null; }).then(function (d) {
-        if (beachReload === p) beachReload = null;
-        return d;
-      });
-      beachReload = p;
-      return p;
+  function fetchShellfishMeta(forceLive, reqGen, eventType) {
+    if (isOffline()) return Promise.resolve(null);
+    if (beachReload && beachReloadGen === reqGen) return beachReload;
+    if (beachReloadAbort) {
+      try { beachReloadAbort.abort(); } catch (e) { /* ignore */ }
+      beachReloadAbort = null;
     }
-    if (window.fetchOnce) return window.fetchOnce("./data/shellfish.json").catch(function () { return null; });
-    return Promise.resolve(null);
+    beachReloadGen = reqGen;
+    var AC = typeof AbortController === "function" ? AbortController
+      : (typeof window !== "undefined" && typeof window.AbortController === "function" ? window.AbortController : null);
+    var controller = AC ? new AC() : null;
+    var signal = controller ? controller.signal : null;
+    beachReloadAbort = controller;
+    var req;
+    if (window.SalishFetch && typeof window.SalishFetch.shellfishMeta === "function") {
+      req = raceBeachTimeout(
+        window.SalishFetch.shellfishMeta({
+          force: !!forceLive,
+          signal: signal,
+          eventType: eventType || (forceLive ? "reload" : "initial"),
+          consumer: "recon"
+        }),
+        BEACH_TIMEOUT_MS,
+        controller
+      );
+    } else if (forceLive && typeof fetch === "function") {
+      var init = signal ? { cache: "no-store", signal: signal } : { cache: "no-store" };
+      req = raceBeachTimeout(
+        fetch("./data/shellfish.json", init).then(function (r) {
+          if (!r || !r.ok || r.redirected) return null;
+          if (hasStrictBeachCacheHeader(r.headers)) return null;
+          return r.json().then(function (d) {
+            if (!d || typeof d !== "object" || Array.isArray(d) || d.__fromCache === true) return null;
+            return d;
+          });
+        }),
+        BEACH_TIMEOUT_MS,
+        controller
+      );
+    } else if (window.fetchOnce) {
+      req = window.fetchOnce("./data/shellfish.json");
+    } else if (typeof fetch === "function") {
+      var initOnce = signal ? { cache: "no-store", signal: signal } : { cache: "no-store" };
+      req = raceBeachTimeout(
+        fetch("./data/shellfish.json", initOnce).then(function (r) {
+          if (!r || !r.ok || r.redirected) return null;
+          if (hasStrictBeachCacheHeader(r.headers)) return null;
+          return r.json().then(function (d) {
+            if (!d || typeof d !== "object" || Array.isArray(d) || d.__fromCache === true) return null;
+            return d;
+          });
+        }),
+        BEACH_TIMEOUT_MS,
+        controller
+      );
+    } else {
+      req = Promise.resolve(null);
+    }
+    var p = Promise.resolve(req).catch(function () { return null; }).then(function (d) {
+      if (beachReloadAbort === controller) beachReloadAbort = null;
+      if (beachReload === p) {
+        beachReload = null;
+        beachReconnectPair = null;
+      }
+      return d;
+    });
+    beachReload = p;
+    return p;
   }
-  function onBeachReconnect() {
+  function onBeachCardClosed() {
+    if (!pruneBeachCards().length) {
+      cancelBeachReload();
+      clearBeachExpiryTimer();
+    } else {
+      rescheduleBeachExpiryTimer();
+    }
+  }
+  function onBeachReconnect(ev) {
+    var evType = ev && typeof ev.type === "string" ? ev.type : "";
+    var current = pruneBeachCards();
+    if (!current.length) {
+      cancelBeachReload();
+      clearBeachExpiryTimer();
+      return;
+    }
+    if (isOffline()) {
+      cancelBeachReload();
+      for (var i = 0; i < current.length; i++) applyBeachBiotoxin(current[i], null, true);
+      clearBeachExpiryTimer();
+      return;
+    }
+    var isOnlinePair = !!(evType === "salish:online" && window.SalishFetch &&
+      typeof window.SalishFetch._inOnlineDispatch === "function" && window.SalishFetch._inOnlineDispatch());
+    var keepOnlinePair = !!(isOnlinePair && beachReconnectPair === "online");
+    if (beachReload && beachReconnectPair &&
+        (evType === beachReconnectPair || keepOnlinePair)) {
+      if (!keepOnlinePair) beachReconnectPair = null;
+      return;
+    }
     if (beachReconnectPending) return;
     beachReconnectPending = true;
     Promise.resolve().then(function () { beachReconnectPending = false; });
-    var current = pruneBeachCards();
-    if (!current.length) return;
-    if (isOffline()) {
-      beachReqGen++;
-      beachReload = null;
-      for (var i = 0; i < current.length; i++) applyBeachBiotoxin(current[i], null);
-      return;
-    }
+    for (var k = 0; k < current.length; k++) applyBeachBiotoxin(current[k], null, true);
+    clearBeachExpiryTimer();
     var reqGen = ++beachReqGen;
-    fetchShellfishMeta(true, reqGen).then(function (feed) {
+    var p = fetchShellfishMeta(true, reqGen, evType || "reload");
+    beachReconnectPair = beachReload ? (evType === "online" ? "salish:online" : (evType === "salish:online" ? "online" : null)) : null;
+    p.then(function (feed) {
       if (reqGen !== beachReqGen) return;
       var list = pruneBeachCards();
-      for (var j = 0; j < list.length; j++) applyBeachBiotoxin(list[j], feed);
+      for (var j = 0; j < list.length; j++) applyBeachBiotoxin(list[j], feed, true);
+      rescheduleBeachExpiryTimer();
     }).catch(function () {});
   }
   function ensureBeachLifecycleWired() {
     if (beachLifecycleWired) return;
     beachLifecycleWired = true;
+    if (window.SalishFetch && typeof window.SalishFetch.onShellfishMetaInvalidated === "function") {
+      window.SalishFetch.onShellfishMetaInvalidated(function () {
+        var list = pruneBeachCards();
+        for (var i = 0; i < list.length; i++) applyBeachBiotoxin(list[i], null, true);
+        clearBeachExpiryTimer();
+      });
+    }
+    if (window.SalishFetch && typeof window.SalishFetch.onShellfishPairVerified === "function") {
+      window.SalishFetch.onShellfishPairVerified(function (verifiedMeta) {
+        var list = pruneBeachCards();
+        for (var i = 0; i < list.length; i++) applyBeachBiotoxin(list[i], verifiedMeta, true);
+        rescheduleBeachExpiryTimer();
+      });
+    }
     if (typeof window !== "undefined" && window.addEventListener) {
       window.addEventListener("online", onBeachReconnect);
       window.addEventListener("salish:online", onBeachReconnect);
       window.addEventListener("pageshow", onBeachReconnect);
+      window.addEventListener("salish:card-close", onBeachCardClosed);
       window.addEventListener("offline", function () {
-        beachReqGen++;
-        beachReload = null;
+        cancelBeachReload();
         var list = pruneBeachCards();
-        for (var i = 0; i < list.length; i++) applyBeachBiotoxin(list[i], null);
+        for (var i = 0; i < list.length; i++) applyBeachBiotoxin(list[i], null, true);
+        clearBeachExpiryTimer();
       });
     }
     if (typeof document !== "undefined" && document.addEventListener) {
       document.addEventListener("visibilitychange", function () {
         var visible = document.visibilityState ? document.visibilityState === "visible" : !document.hidden;
-        if (visible) onBeachReconnect();
+        if (visible) onBeachReconnect({ type: "visibilitychange" });
       });
     }
   }
@@ -2015,19 +2260,21 @@
     }
     var lat = +spec.lat, lon = +spec.lon;
     if (!isFinite(lat) || !isFinite(lon)) return;
-    if (spec.kind === "beach" && (window.fetchOnce || typeof fetch === "function")) {
+    if (spec.kind === "beach" && ((window.SalishFetch && typeof window.SalishFetch.shellfishMeta === "function") || window.fetchOnce || typeof fetch === "function")) {
       var status = root.querySelector("[data-rb-biotoxin]");
       if (status) {
-        var beachBinding = { root: root, statusEl: status, isStillCurrent: isStillCurrent };
+        var beachBinding = { root: root, statusEl: status, isStillCurrent: isStillCurrent, feed: null, expiresAt: 0 };
         activeBeachCards = pruneBeachCards().filter(function (b) { return b.root !== root; });
         activeBeachCards.push(beachBinding);
         ensureBeachLifecycleWired();
         var reqGen = ++beachReqGen;
-        fetchShellfishMeta(false, reqGen).then(function (feed) {
+        fetchShellfishMeta(false, reqGen, "initial").then(function (feed) {
           if (reqGen !== beachReqGen) return;
           applyBeachBiotoxin(beachBinding, feed);
         }).catch(function () {});
       }
+    } else {
+      onBeachCardClosed();
     }
     if (window.SalishWeather && window.SalishWeather.hours) {
       var windReqSeq = 0;
@@ -2274,6 +2521,7 @@
       var closeBtn = e.target.closest(".x");
       if (closeBtn) {
         clearDepthBand();
+        onBeachCardClosed();
         return;
       }
       var condBtn = e.target.closest("[data-rb-open-conditions]");
@@ -2407,6 +2655,7 @@
   function close() {
     clearDepthBand();
     if (window.SalishCloseCard) window.SalishCloseCard();
+    onBeachCardClosed();
   }
 
   if (typeof window !== "undefined" && window.addEventListener) {

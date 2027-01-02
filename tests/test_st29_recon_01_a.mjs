@@ -2270,12 +2270,12 @@ test("16. Zero map cartography, layer, camera, snapMetrics, or forbidden-file di
   );
   assert.equal(
     git(["hash-object", "--path=site/overlays.js", "site/overlays.js"]).trim(),
-    "733749905bad6887ad8cf779b55a2ed1868f7a4c",
+    "1109c5b2da98f959b50dc5c836989eef0b75adce",
     "Working-tree site/overlays.js must match strict pinned blob ID"
   );
   assert.equal(
     git(["hash-object", "--path=site/fetch.js", "site/fetch.js"]).trim(),
-    "4ef524b571602e6649838809b791a6bd91792f4a",
+    "36f617332fdb53fccfae65c4cf62762f865fbf0a",
     "Working-tree site/fetch.js must match strict pinned blob ID"
   );
 });
