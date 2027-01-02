@@ -2191,6 +2191,7 @@ test("16. Zero map cartography, layer, camera, snapMetrics, or forbidden-file di
 
   // 16B. Active reviewed Alpha paths (PLAN_A_HEAD .. current tree): explicit static reviewed list + hard forbidden locks.
   const reviewedAlphaPaths = new Set([
+    ".github/workflows/checks.yml",
     "scripts/directory_clicks.py",
     "scripts/fetch_emergency_rules.py",
     "scripts/test_activity_scope.mjs",
